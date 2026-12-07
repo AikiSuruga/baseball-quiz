@@ -3910,6 +3910,8 @@
             if (sessionIndex < sessionQuestions.length - 1) {
                 sessionIndex++;
                 loadQuestion(sessionIndex);
+                // スマホで毎回上にスクロールしなくていいように、画面のいちばん上へ戻す
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 finishChallenge();
             }
@@ -3924,6 +3926,7 @@
 
             document.getElementById('quiz-screen').classList.add('hidden');
             document.getElementById('result-screen').classList.remove('hidden');
+            window.scrollTo(0, 0);
 
             document.getElementById('res-jersey').textContent = currentPlayer.jersey;
             document.getElementById('res-name').textContent = currentPlayer.name;
