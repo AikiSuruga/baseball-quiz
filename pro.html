@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        ruby { ruby-align: center; }
         html, body { font-family: 'M PLUS Rounded 1c', sans-serif; background: #fff7ed; margin: 0; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
         ruby rt { font-size: 0.5em; font-weight: 700; color: #64748b; }
         .no-furi rt { display: none; }
@@ -19,10 +20,10 @@
 <body>
 <div class="min-h-[100dvh] flex flex-col">
     <header class="bg-gradient-to-r from-orange-500 via-red-500 to-rose-600 text-white px-3 py-2.5 border-b-4 border-amber-300 sticky top-0 z-30 shadow-md">
-        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
-            <a href="index.html" class="bg-white/95 text-rose-700 font-black px-2.5 py-1 rounded-lg text-xs shadow whitespace-nowrap"><i class="fa-solid fa-house mr-1"></i>トップ</a>
-            <h1 class="text-base sm:text-xl font-black tracking-wide whitespace-nowrap">🏟️ プロ野球クイズ 2026</h1>
-            <button id="furi-btn" onclick="toggleFuri()" class="btn-bounce bg-white text-rose-700 border-2 border-amber-300 px-2 py-1 rounded-xl text-xs font-black whitespace-nowrap">ふりがな ON</button>
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-1.5">
+            <a href="index.html" class="shrink-0 bg-white/95 text-rose-700 font-black px-2 py-1 rounded-lg text-xs shadow whitespace-nowrap"><i class="fa-solid fa-house mr-1"></i>トップ</a>
+            <h1 class="flex-1 min-w-0 text-center text-sm sm:text-xl font-black whitespace-nowrap truncate">🏟️ プロ野球クイズ 2026</h1>
+            <button id="furi-btn" onclick="toggleFuri()" class="shrink-0 btn-bounce bg-white text-rose-700 border-2 border-amber-300 px-1.5 sm:px-2 py-1 rounded-xl text-[11px] sm:text-xs font-black whitespace-nowrap">ふりがなON</button>
         </div>
     </header>
 
@@ -55,6 +56,7 @@
                 </div>
             </div>
             <button onclick="startQuiz()" class="btn-bounce w-full bg-rose-600 hover:bg-rose-500 text-white font-black py-3.5 rounded-2xl shadow-lg text-lg">プレイボール！</button>
+            <button onclick="openRanking()" class="btn-bounce w-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-black py-3 rounded-2xl shadow">🏆 ランキングを見る</button>
             <p id="best-score" class="text-center text-xs font-bold text-slate-500"></p>
         </div>
         <p class="text-[11px] text-slate-400 font-bold text-center">2026年12月時点の情報です（出典：日本野球機構〈NPB〉公式サイト、各報道）</p>
@@ -93,6 +95,8 @@
         <div class="inline-block bg-amber-100 text-amber-800 px-4 py-1.5 rounded-full font-black text-sm">ゲームセット！</div>
         <p class="font-bold text-slate-600"><span id="res-name"></span> さんの記録</p>
         <div class="text-5xl font-black text-rose-600"><span id="res-score">0</span><span class="text-2xl text-slate-700"> / <span id="res-total">10</span> 問正解</span></div>
+        <p class="text-sm font-bold text-slate-500">クリアタイム <span id="res-time" class="text-slate-800">0分00秒</span></p>
+        <p id="res-rank" class="text-lg font-black text-amber-700"></p>
         <div class="bg-white border-2 border-amber-300 rounded-2xl p-5 shadow-sm">
             <div id="res-icon" class="text-5xl mb-2">🏆</div>
             <h3 id="res-title" class="text-xl font-black text-slate-800 mb-1 jp"></h3>
@@ -100,10 +104,34 @@
         </div>
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
             <button onclick="shareLine()" class="btn-bounce bg-[#06C755] text-white font-black px-6 py-3 rounded-2xl shadow"><i class="fa-brands fa-line mr-1"></i>LINEで送る</button>
+            <button onclick="openRanking()" class="btn-bounce bg-amber-400 text-slate-900 font-black px-6 py-3 rounded-2xl shadow">🏆 ランキング</button>
             <button onclick="startQuiz()" class="btn-bounce bg-rose-600 text-white font-black px-6 py-3 rounded-2xl shadow">もう一度</button>
         </div>
         <button onclick="goHome()" class="text-slate-500 underline text-sm font-bold">スタート画面へ</button>
     </section>
+</div>
+
+<!-- ランキング -->
+<div id="ranking-modal" class="hidden fixed inset-0 bg-slate-900/70 z-40 flex items-center justify-center p-3" onclick="if(event.target===this)closeRanking()">
+    <div class="bg-white rounded-3xl border-4 border-amber-400 w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+            <h2 class="font-black">🏆 プロ野球クイズ ランキング</h2>
+            <button onclick="closeRanking()" class="text-slate-300 text-xl px-2" aria-label="とじる">✕</button>
+        </div>
+        <div class="bg-slate-100 px-3 py-2 border-b border-slate-200 flex flex-wrap gap-2 items-center">
+            <div id="rank-count-tabs" class="flex gap-1.5"></div>
+            <select id="rank-cat" onchange="renderRanking()" class="ml-auto text-xs font-black border-2 border-slate-300 rounded-lg px-1.5 py-1 bg-white">
+                <option value="all">ぜんぶ</option>
+                <option value="season">2026年のシーズン</option>
+                <option value="title">タイトル</option>
+                <option value="award">MVP・新人王</option>
+                <option value="world">WBC・ドラフト・メジャー</option>
+                <option value="basic">プロ野球のきほん</option>
+            </select>
+        </div>
+        <div id="ranking-list" class="p-3 overflow-y-auto flex-1 space-y-2"></div>
+        <div class="bg-slate-50 px-4 py-2 border-t border-slate-200 text-[11px] font-bold text-slate-500" id="rank-note">※同じ正解数なら、クリアタイムが速い順。1人1つ（いちばん良い記録）を表示</div>
+    </div>
 </div>
 
 <script>
@@ -1369,7 +1397,7 @@
     let furiOn = (() => { try { return localStorage.getItem('pq_furi') !== 'off'; } catch (e) { return true; } })();
     function applyFuri() {
         document.body.classList.toggle('no-furi', !furiOn);
-        document.getElementById('furi-btn').textContent = furiOn ? 'ふりがな ON' : 'ふりがな OFF';
+        document.getElementById('furi-btn').textContent = furiOn ? 'ふりがなON' : 'ふりがなOFF';
     }
     function toggleFuri() {
         furiOn = !furiOn;
@@ -1485,7 +1513,7 @@
     }
 
     // ---------- クイズ ----------
-    let session = [], idx = 0, score = 0, answered = false, playerName = '';
+    let session = [], idx = 0, score = 0, answered = false, playerName = '', startTime = 0, sessionCat = 'all', sessionCount = 10;
 
     function shuffle(a) {
         for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -1496,6 +1524,7 @@
         try { localStorage.setItem('pq_name', playerName); } catch (e) {}
         const cat = document.getElementById('select-cat').value;
         const count = parseInt(document.getElementById('select-count').value, 10);
+        sessionCat = cat; sessionCount = count; startTime = Date.now();
         let pool = QUESTIONS.filter(q => cat === 'all' || q.cat === cat);
         pool = shuffle([...pool]).slice(0, Math.min(count, pool.length));
         if (pool.length < count) alert(`このジャンルは ${pool.length}問 あります。${pool.length}問で はじめます。`);
@@ -1593,6 +1622,12 @@
             if (!best[playerName] || rate > best[playerName]) best[playerName] = rate;
             localStorage.setItem('pq_best', JSON.stringify(best));
         } catch (e) {}
+        const timeSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+        document.getElementById('res-time').textContent = formatDuration(timeSec);
+        const rec = { name: playerName, cat: sessionCat, count: total, score, timeSec, date: new Date().toLocaleDateString('ja-JP') };
+        saveScore(rec);
+        const myRank = rankOf(rec);
+        document.getElementById('res-rank').textContent = myRank ? `ランキング ${myRank.rank}位 ／ ${myRank.total}人中（${catLabelShort(sessionCat)}・${total}問）` : '';
         show('result-screen');
         speak(`${score}問正解。${title}`);
     }
@@ -1604,6 +1639,72 @@
             document.getElementById('best-score').textContent = n && best[n] !== undefined ? `${n} さんのベスト正答率：${best[n]}%` : '';
         } catch (e) {}
     }
+    // ---------- ランキング ----------
+    // この端末に保存。守備マスタークイズでFirebase（チーム同期）を設定していれば、その設定でチーム全員の記録を合算する
+    let rankCount = 10;
+    function formatDuration(sec) { return `${Math.floor(sec / 60)}分${String(sec % 60).padStart(2, '0')}秒`; }
+    function catLabelShort(c) { return c === 'all' ? 'ぜんぶ' : CAT_LABEL[c]; }
+    function getScores() { try { return JSON.parse(localStorage.getItem('pq_scores') || '[]'); } catch (e) { return []; } }
+    function saveScore(rec) {
+        const all = getScores(); all.push(rec);
+        try { localStorage.setItem('pq_scores', JSON.stringify(all.slice(-500))); } catch (e) {}
+        if (typeof window.pushProScore === 'function') window.pushProScore(rec);
+    }
+    function bestList(count, cat) {
+        const best = {};
+        getScores().filter(s => s.count === count && (s.cat || 'all') === cat).forEach(s => {
+            const b = best[s.name];
+            if (!b || s.score > b.score || (s.score === b.score && s.timeSec < b.timeSec)) best[s.name] = s;
+        });
+        return Object.values(best).sort((a, b) => b.score - a.score || a.timeSec - b.timeSec);
+    }
+    function rankOf(rec) {
+        const list = bestList(rec.count, rec.cat);
+        const i = list.findIndex(s => s.name === rec.name);
+        if (i < 0) return null;
+        // 同じ正解数・同じタイムは同じ順位
+        let rank = 1;
+        for (let k = 0; k < i; k++) if (list[k].score !== list[i].score || list[k].timeSec !== list[i].timeSec) rank = k + 2;
+        return { rank, total: list.length };
+    }
+    function openRanking() {
+        const isResult = !document.getElementById('result-screen').classList.contains('hidden');
+        rankCount = isResult ? sessionCount : parseInt(document.getElementById('select-count').value, 10);
+        document.getElementById('rank-cat').value = isResult ? sessionCat : document.getElementById('select-cat').value;
+        document.getElementById('ranking-modal').classList.remove('hidden');
+        renderRanking();
+        if (typeof window.syncProScores === 'function') window.syncProScores().then(renderRanking);
+    }
+    function closeRanking() { document.getElementById('ranking-modal').classList.add('hidden'); }
+    function setRankCount(c) { rankCount = c; renderRanking(); }
+    function renderRanking() {
+        document.getElementById('rank-count-tabs').innerHTML = [10, 20].map(c =>
+            `<button onclick="setRankCount(${c})" class="px-3 py-1 rounded-xl text-xs font-black ${rankCount === c ? 'bg-amber-500 text-slate-900 shadow-sm' : 'bg-white text-slate-600'}">${c}問コース</button>`).join('');
+        const cat = document.getElementById('rank-cat').value;
+        const list = bestList(rankCount, cat);
+        const me = (document.getElementById('input-name').value || playerName || '').trim();
+        const box = document.getElementById('ranking-list');
+        if (!list.length) { box.innerHTML = '<div class="text-center py-10 text-slate-400 font-bold text-sm">まだ記録がありません。最初の1位になろう！</div>'; return; }
+        let rank = 0;
+        box.innerHTML = list.slice(0, 50).map((s, i) => {
+            if (i === 0 || s.score !== list[i - 1].score || s.timeSec !== list[i - 1].timeSec) rank = i + 1;
+            const badge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `<span class="inline-flex w-7 h-7 rounded-full bg-slate-200 text-slate-700 text-sm items-center justify-center">${rank}</span>`;
+            const bg = rank === 1 ? 'bg-amber-50 border-amber-400' : rank === 2 ? 'bg-slate-50 border-slate-300' : rank === 3 ? 'bg-orange-50 border-orange-300' : 'bg-white border-slate-200';
+            const mine = s.name === me ? '<span class="ml-1 text-[10px] bg-rose-600 text-white px-1.5 py-0.5 rounded">あなた</span>' : '';
+            const name = String(s.name).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            return `<div class="${bg} border-2 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 text-center text-2xl font-black">${badge}</div>
+                    <div class="min-w-0">
+                        <div class="font-black text-slate-800 truncate">${name}${mine}</div>
+                        <div class="text-[11px] text-slate-500 font-bold">クリアタイム ${formatDuration(s.timeSec)}（${s.date || ''}）</div>
+                    </div>
+                </div>
+                <div class="text-right shrink-0"><span class="text-xl font-black text-rose-600">${s.score}</span><span class="text-xs font-bold text-slate-500"> / ${s.count}問</span></div>
+            </div>`;
+        }).join('');
+    }
+
     function shareLine() {
         const text = `【プロ野球クイズ2026】${playerName}さんは ${session.length}問中 ${score}問正解！ ${location.href}`;
         window.open('https://line.me/R/msg/text/?' + encodeURIComponent(text), '_blank');
@@ -1614,6 +1715,33 @@
         showBest();
         document.getElementById('input-name').addEventListener('input', showBest);
     });
+</script>
+<!-- チーム同期（任意）：守備マスタークイズで保存したFirebase設定があれば、それを使ってランキングを共有 -->
+<script type="module">
+    let cfg = null;
+    try { cfg = JSON.parse(localStorage.getItem('yb_firebase_config') || 'null'); } catch (e) {}
+    if (cfg && cfg.apiKey) {
+        try {
+            const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+            const { getAuth, signInAnonymously } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+            const { getFirestore, collection, getDocs, addDoc, serverTimestamp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+            const app = initializeApp(cfg, 'proquiz');
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+            await signInAnonymously(auth);
+            const col = collection(db, 'artifacts', 'youth-baseball-quiz-v1', 'public', 'data', 'pro_scores');
+            window.pushProScore = async (rec) => { try { await addDoc(col, { ...rec, createdAt: serverTimestamp() }); } catch (e) { console.warn('ランキング送信エラー', e); } };
+            window.syncProScores = async () => {
+                try {
+                    const snap = await getDocs(col);
+                    const list = []; snap.forEach(d => { const x = d.data(); delete x.createdAt; list.push(x); });
+                    if (list.length) localStorage.setItem('pq_scores', JSON.stringify(list));
+                } catch (e) { console.warn('ランキング取得エラー', e); }
+            };
+            const note = document.getElementById('rank-note');
+            if (note) note.textContent = '☁️ チーム全員の記録を表示中。同じ正解数なら、クリアタイムが速い順';
+        } catch (e) { console.warn('チーム同期なし', e); }
+    }
 </script>
 </body>
 </html>

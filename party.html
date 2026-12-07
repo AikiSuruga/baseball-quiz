@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
     <style>
-        html, body { font-family: 'M PLUS Rounded 1c', sans-serif; background: #f5f3ff; margin: 0; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+        html, body { overflow-x: hidden; font-family: 'M PLUS Rounded 1c', sans-serif; background: #f5f3ff; margin: 0; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
         .btn-bounce { transition: transform .1s ease; }
         .btn-bounce:active:not(:disabled) { transform: translateY(3px); }
         .chip-on { background: #7c3aed !important; color: #fff !important; border-color: #7c3aed !important; }
@@ -15,16 +15,16 @@
         @keyframes pop { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.08) } 100% { transform: scale(1); opacity: 1 } }
         .pop { animation: pop .5s ease-out both; }
         @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
-        .confetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 50; animation: fall linear forwards; pointer-events: none; }
+        .confetti { position: fixed; left: 0; top: -20px; width: 10px; height: 14px; z-index: 50; animation: fall linear forwards; pointer-events: none; }
     </style>
 </head>
 <body>
 <div class="min-h-[100dvh] flex flex-col">
     <header class="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 text-white px-3 py-2.5 border-b-4 border-amber-300 sticky top-0 z-30 shadow-md">
-        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
-            <a href="index.html" class="bg-white/95 text-violet-700 font-black px-2.5 py-1 rounded-lg text-xs shadow whitespace-nowrap">🏠 トップ</a>
-            <h1 class="text-base sm:text-xl font-black tracking-wide whitespace-nowrap">🎉 みんなでクイズ大会</h1>
-            <button id="tts-auto-btn" onclick="toggleAutoRead()" class="text-[11px] font-black px-2 py-1 rounded-lg bg-emerald-600 text-white whitespace-nowrap">よみあげ ON</button>
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-1.5">
+            <a href="index.html" class="shrink-0 bg-white/95 text-violet-700 font-black px-2 py-1 rounded-lg text-xs shadow whitespace-nowrap">🏠 トップ</a>
+            <h1 class="flex-1 min-w-0 text-center text-sm sm:text-xl font-black whitespace-nowrap truncate">🎉 みんなでクイズ大会</h1>
+            <button id="tts-auto-btn" onclick="toggleAutoRead()" class="shrink-0 text-[11px] font-black px-1.5 py-1 rounded-lg bg-emerald-600 text-white whitespace-nowrap">よみあげON</button>
         </div>
     </header>
 
@@ -34,20 +34,21 @@
         <div class="bg-white rounded-3xl border-2 border-violet-200 p-4 sm:p-5 shadow-sm">
             <h2 class="font-black text-violet-800 mb-2">① 参加するメンバー <span class="text-xs text-slate-500 font-bold">（1〜8人）</span></h2>
             <div class="flex gap-2">
-                <input id="member-input" maxlength="10" placeholder="なまえを入れてね" class="flex-1 border-2 border-violet-200 focus:border-violet-500 rounded-xl px-3 py-2 font-black outline-none" onkeydown="if(event.key==='Enter'){addMember()}">
-                <button onclick="addMember()" class="btn-bounce bg-violet-600 text-white font-black px-4 rounded-xl shadow">追加</button>
+                <input id="member-input" size="1" maxlength="10" placeholder="なまえを入れてね" class="flex-1 min-w-0 w-full text-base border-2 border-violet-200 focus:border-violet-500 rounded-xl px-3 py-2 font-black outline-none" onkeydown="if(event.key==='Enter'){addMember()}">
+                <button onclick="addMember()" class="shrink-0 btn-bounce bg-violet-600 text-white font-black px-4 rounded-xl shadow">追加</button>
             </div>
             <div id="member-list" class="flex flex-wrap gap-2 mt-3"></div>
         </div>
 
         <div class="bg-white rounded-3xl border-2 border-violet-200 p-4 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
-                <h2 class="font-black text-violet-800">② ジャンル <span class="text-xs text-slate-500 font-bold">（いくつでも）</span></h2>
+                <h2 class="font-black text-violet-800 whitespace-nowrap">② ジャンルと対象年齢</h2>
                 <div class="flex gap-1.5">
-                    <button onclick="selectAllGenres(true)" class="text-xs font-black px-2 py-1 rounded-lg bg-violet-100 text-violet-800">ぜんぶ</button>
-                    <button onclick="selectAllGenres(false)" class="text-xs font-black px-2 py-1 rounded-lg bg-slate-100 text-slate-600">クリア</button>
+                    <button onclick="selectAllGenres(true)" class="text-xs font-black px-2 py-1 rounded-lg bg-violet-100 text-violet-800 whitespace-nowrap">ぜんぶ</button>
+                    <button onclick="selectAllGenres(false)" class="text-xs font-black px-2 py-1 rounded-lg bg-slate-100 text-slate-600 whitespace-nowrap">クリア</button>
                 </div>
             </div>
+            <p class="text-[11px] font-bold text-slate-500 mb-2">ジャンルをえらぶと、その下で対象年齢（1〜3年／4〜6年／中学〜）を変えられます</p>
             <div id="genre-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
@@ -57,7 +58,8 @@
                 <div id="seg-mode" class="grid grid-cols-1 gap-2"></div>
             </div>
             <div class="bg-white rounded-3xl border-2 border-violet-200 p-4 shadow-sm">
-                <h2 class="font-black text-violet-800 mb-2">④ 対象年齢</h2>
+                <h2 class="font-black text-violet-800 mb-1">④ 対象年齢をまとめて変える</h2>
+                <p class="text-[11px] font-bold text-slate-500 mb-2">おすと、すべてのジャンルがこの年齢になります</p>
                 <div id="seg-age" class="grid grid-cols-3 gap-2"></div>
             </div>
             <div class="bg-white rounded-3xl border-2 border-violet-200 p-4 shadow-sm">
@@ -124,14 +126,14 @@
     const MEMBER_COLORS = ['#ef4444', '#2563eb', '#16a34a', '#f59e0b', '#9333ea', '#0891b2', '#db2777', '#65a30d'];
     const CHOICE_COLORS = ['#dc2626', '#7c3aed', '#0891b2', '#ea580c', '#16a34a'];
     const LETTERS = 'ABCDE';
-    const AGES = [{ v: 1, label: '小学1〜3年' }, { v: 2, label: '小学4〜6年' }, { v: 3, label: '中学生〜大人' }];
+    const AGES = [{ v: 1, label: '小学1〜3年', short: '1〜3年' }, { v: 2, label: '小学4〜6年', short: '4〜6年' }, { v: 3, label: '中学生〜大人', short: '中学〜' }];
     const COUNTS = [5, 10, 15, 20, 30];
     const CHOICES = [3, 4, 5];
     const MODES = [{ v: 'mix', label: '🔀 ジャンルをまぜてランダム' }, { v: 'seq', label: '📚 ジャンルごとに順番に' }];
 
     const state = (() => {
-        const def = { members: [], genres: ['riddle', 'jmap'], mode: 'mix', age: 2, count: 10, choices: 4 };
-        try { return { ...def, ...JSON.parse(localStorage.getItem('party_settings') || '{}') }; } catch (e) { return def; }
+        const def = { members: [], genres: ['riddle', 'jmap'], genreAge: {}, mode: 'mix', age: 2, count: 10, choices: 4 };
+        try { const s = { ...def, ...JSON.parse(localStorage.getItem('party_settings') || '{}') }; s.genreAge = s.genreAge || {}; return s; } catch (e) { return def; }
     })();
     function save() { try { localStorage.setItem('party_settings', JSON.stringify(state)); } catch (e) {} }
 
@@ -230,8 +232,8 @@
     function updateTtsButton() {
         const b = document.getElementById('tts-auto-btn');
         if (!TTS.supported) { b.classList.add('hidden'); return; }
-        b.textContent = TTS.enabled ? 'よみあげ ON' : 'よみあげ OFF';
-        b.className = `text-[11px] font-black px-2 py-1 rounded-lg whitespace-nowrap ${TTS.enabled ? 'bg-emerald-600 text-white' : 'bg-white/80 text-slate-600'}`;
+        b.textContent = TTS.enabled ? 'よみあげON' : 'よみあげOFF';
+        b.className = `shrink-0 text-[11px] font-black px-1.5 py-1 rounded-lg whitespace-nowrap ${TTS.enabled ? 'bg-emerald-600 text-white' : 'bg-white/80 text-slate-600'}`;
     }
     function toggleAutoRead() {
         TTS.enabled = !TTS.enabled;
@@ -261,7 +263,14 @@
         save(); renderSetup();
     }
     function selectAllGenres(on) { state.genres = on ? BANK.map(g => g.id) : []; save(); renderSetup(); }
-    function setOpt(key, v) { state[key] = v; save(); renderSetup(); }
+    function setOpt(key, v) {
+        state[key] = v;
+        // 「まとめて」の年齢を変えたら、すべてのジャンルの年齢をそろえる
+        if (key === 'age') BANK.forEach(g => { state.genreAge[g.id] = v; });
+        save(); renderSetup();
+    }
+    function ageFor(gid) { return state.genreAge[gid] || state.age; }
+    function setGenreAge(gid, v) { state.genreAge[gid] = v; save(); renderSetup(); }
     function alertBox(msg) {
         const s = document.getElementById('setup-summary');
         s.innerHTML = `<span class="text-red-600">⚠ ${escapeHtml(msg)}</span>`;
@@ -272,7 +281,7 @@
         document.getElementById(elId).innerHTML = items.map(it => {
             const v = typeof it === 'object' ? it.v : it;
             const label = typeof it === 'object' ? it.label : fmt(it);
-            return `<button onclick='setOpt("${key}", ${JSON.stringify(v)})' class="btn-bounce border-2 border-violet-200 bg-white text-violet-800 font-black text-sm py-2 px-1 rounded-xl ${state[key] === v ? 'seg-on' : ''}">${label}</button>`;
+            return `<button onclick='setOpt("${key}", ${JSON.stringify(v)})' class="btn-bounce border-2 border-violet-200 bg-white text-violet-800 font-black text-xs sm:text-sm leading-tight py-2 px-1 rounded-xl ${(key === 'age' ? (state.genres.length > 0 && state.genres.every(id => ageFor(id) === v)) : state[key] === v) ? 'seg-on' : ''}">${label}</button>`;
         }).join('');
     }
 
@@ -280,18 +289,24 @@
         document.getElementById('member-list').innerHTML = state.members.length
             ? state.members.map((m, i) => `<span class="flex items-center gap-1 text-white font-black text-sm pl-3 pr-1 py-1 rounded-full shadow" style="background:${MEMBER_COLORS[i]}">${escapeHtml(m)}<button onclick="removeMember(${i})" class="w-6 h-6 rounded-full bg-white/30 text-white text-xs" aria-label="${escapeHtml(m)}を消す">✕</button></span>`).join('')
             : '<span class="text-sm text-slate-400 font-bold">まだだれもいません。なまえを入れて「追加」をおしてね。</span>';
-        document.getElementById('genre-grid').innerHTML = BANK.map(g =>
-            `<button onclick="toggleGenre('${g.id}')" class="btn-bounce border-2 border-violet-200 bg-white text-slate-800 font-black text-sm py-2.5 px-2 rounded-xl text-left ${state.genres.includes(g.id) ? 'chip-on' : ''}">${g.icon} ${g.name}</button>`
-        ).join('');
+        document.getElementById('genre-grid').innerHTML = BANK.map(g => {
+            const on = state.genres.includes(g.id);
+            const ageRow = on ? `<div class="grid grid-cols-3 gap-1 mt-1.5">${AGES.map(a =>
+                `<button onclick="setGenreAge('${g.id}', ${a.v})" class="btn-bounce text-[11px] font-black py-1 rounded-lg border ${ageFor(g.id) === a.v ? 'bg-amber-300 border-amber-400 text-slate-900' : 'bg-white/90 border-violet-200 text-violet-700'}" aria-label="${g.name}の対象年齢 ${a.label}">${a.short}</button>`).join('')}</div>` : '';
+            return `<div class="rounded-xl border-2 p-1.5 ${on ? 'bg-violet-600 border-violet-600' : 'bg-white border-violet-200'}">
+                <button onclick="toggleGenre('${g.id}')" class="btn-bounce w-full font-black text-xs sm:text-sm leading-tight py-1.5 px-1 rounded-lg text-left flex items-center gap-1 ${on ? 'text-white' : 'text-slate-800'}"><span class="shrink-0">${on ? '✅' : g.icon}</span><span class="min-w-0 ${g.name.length > 7 ? 'text-[11px] sm:text-sm' : ''}">${g.name}</span></button>
+                ${ageRow}
+            </div>`;
+        }).join('');
         segButtons('seg-mode', MODES, 'mode');
         segButtons('seg-age', AGES, 'age');
         segButtons('seg-count', COUNTS, 'count', v => `${v}問`);
         segButtons('seg-choices', CHOICES, 'choices', v => `${v}択`);
 
         const max = state.genres.reduce((s, id) => s + BANK.find(g => g.id === id).qs.length, 0);
-        const fit = state.genres.reduce((s, id) => s + BANK.find(g => g.id === id).qs.filter(q => ageFit(q.lv)).length, 0);
+        const fit = state.genres.reduce((s, id) => s + BANK.find(g => g.id === id).qs.filter(q => ageFit(q.lv, id)).length, 0);
         const okMembers = state.members.length >= 1, okGenres = state.genres.length >= 1;
-        let msg = `👥 ${state.members.length}人 ／ 📚 ${state.genres.length}ジャンル ／ ${MODES.find(m => m.v === state.mode).label.replace(/^\S+\s/, '')} ／ ${AGES.find(a => a.v === state.age).label} ／ ${state.count}問 ／ ${state.choices}択`;
+        let msg = `👥 ${state.members.length}人 ／ 📚 ${state.genres.length}ジャンル ／ ${MODES.find(m => m.v === state.mode).label.replace(/^\S+\s/, '')} ／ ${ageSummary()} ／ ${state.count}問 ／ ${state.choices}択`;
         if (!okMembers) msg = '① メンバーを1人以上入れてね';
         else if (!okGenres) msg = '② ジャンルを1つ以上えらんでね';
         else if (state.count > max) msg += `<br><span class="text-red-600">⚠ えらんだジャンルの問題は全部で${max}問です。${max}問で始めます。</span>`;
@@ -300,12 +315,18 @@
         document.getElementById('start-btn').disabled = !(okMembers && okGenres);
     }
 
-    // 対象年齢に合うレベル（ぴったり＋1つ下）
-    function ageFit(lv) { return lv === state.age || lv === state.age - 1; }
-    function levelRank(lv) {
-        if (lv === state.age) return 0;
-        if (lv === state.age - 1) return 1;
-        if (lv === state.age + 1) return 2;
+    function ageSummary() {
+        const used = [...new Set(state.genres.map(ageFor))];
+        if (used.length === 1) return AGES.find(a => a.v === used[0]).label;
+        return '対象年齢はジャンルごと';
+    }
+    // 対象年齢に合うレベル（ぴったり＋1つ下）。年齢はジャンルごと
+    function ageFit(lv, gid) { const a = ageFor(gid); return lv === a || lv === a - 1; }
+    function levelRank(lv, gid) {
+        const a = ageFor(gid);
+        if (lv === a) return 0;
+        if (lv === a - 1) return 1;
+        if (lv === a + 1) return 2;
         return 3;
     }
 
@@ -316,7 +337,7 @@
         const genres = state.genres.map(id => BANK.find(g => g.id === id));
         // ジャンルごとに、年齢に合う順（同じレベルの中はランダム）に並べる
         const pools = genres.map(g => ({
-            g, list: shuffle(g.qs.map(q => ({ ...q, gid: g.id }))).sort((a, b) => levelRank(a.lv) - levelRank(b.lv))
+            g, list: shuffle(g.qs.map(q => ({ ...q, gid: g.id }))).sort((a, b) => levelRank(a.lv, g.id) - levelRank(b.lv, g.id))
         }));
         const total = Math.min(state.count, pools.reduce((s, p) => s + p.list.length, 0));
         // ジャンルが均等になるように順番に1問ずつ取る
@@ -481,7 +502,7 @@
         for (let i = 0; i < 60; i++) {
             const c = document.createElement('div');
             c.className = 'confetti';
-            c.style.left = Math.random() * 100 + 'vw';
+            c.style.left = Math.floor(Math.random() * (document.documentElement.clientWidth - 14)) + "px";
             c.style.background = MEMBER_COLORS[i % MEMBER_COLORS.length];
             c.style.animationDuration = (2 + Math.random() * 2) + 's';
             c.style.animationDelay = (Math.random() * 0.8) + 's';
