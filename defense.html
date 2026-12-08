@@ -3785,12 +3785,11 @@
 
                 const btn = document.createElement('button');
                 btn.className = "choice-btn btn-bounce flex-1 text-left bg-white hover:bg-sky-50 border-2 border-sky-200 hover:border-sky-500 rounded-2xl p-3.5 text-slate-800 shadow-sm flex items-start gap-3 cursor-pointer";
-                const parts = splitChoice(text);
+
                 btn.innerHTML = `
                     <span class="choice-mark text-white font-black w-9 h-9 text-lg rounded-full flex items-center justify-center shrink-0" style="background:${CHOICE_COLORS[i]}">${marks[i]}</span>
                     <span class="flex flex-col">
-                        <span class="choice-main font-black text-base sm:text-lg leading-loose">${displayText(parts.main)}</span>
-                        ${parts.sub ? `<span class="choice-sub font-bold text-xs sm:text-sm text-slate-500 leading-relaxed">${displayText(parts.sub)}</span>` : ''}
+                        <span class="choice-main font-bold text-base sm:text-lg text-slate-800">${displayText(text)}</span>
                         ${arrowIdx.has(i) ? '' : `<span class="text-[10px] text-slate-400 font-bold mt-0.5">${isKanaMode ? '（グラウンドに やじるし なし）' : '（矢印なし）'}</span>`}
                     </span>
                 `;
