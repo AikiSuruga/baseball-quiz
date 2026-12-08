@@ -50,6 +50,7 @@
             <h1 class="flex-1 min-w-0 text-center text-base sm:text-xl font-black whitespace-nowrap truncate">🎀 ともちゃんを探せ</h1>
             <div class="flex items-center gap-1.5 shrink-0">
                 <span class="hidden sm:inline-block text-xs font-black bg-black/20 px-2 py-1.5 rounded-xl whitespace-nowrap" id="clear-count-badge">0/7 クリア</span>
+                <button onclick="exportHtmlFile()" class="btn-bounce bg-white/95 text-indigo-700 font-black px-2.5 py-2 rounded-xl text-xs shadow whitespace-nowrap" title="tomochan.htmlとして保存">💾 保存</button>
                 <button onclick="toggleSound()" class="sound-toggle-btn btn-bounce bg-white/95 text-rose-600 font-black px-2.5 py-2 rounded-xl text-xs shadow whitespace-nowrap" aria-label="音の切り替え">🔊 音:有</button>
             </div>
         </div>
@@ -109,9 +110,17 @@
         <button onclick="startGame()" class="btn-bounce w-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 text-white font-black text-xl py-4 rounded-2xl shadow-lg border-b-4 border-rose-700">
             さがしにいく！ ▶
         </button>
-        <p class="text-center text-xs font-bold text-slate-500 pb-4">🔍 画面をドラッグで移動、＋/−ボタンで拡大縮小もできるよ！</p>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pb-4">
+            <p class="text-center sm:text-left text-xs font-bold text-slate-500">🔍 画面をドラッグで移動、＋/−ボタンで拡大縮小もできるよ！</p>
+            <button onclick="exportHtmlFile()" class="btn-bounce shrink-0 bg-white text-indigo-700 border-2 border-indigo-200 font-black text-xs px-3.5 py-2 rounded-xl shadow-sm whitespace-nowrap">
+                💾 tomochan.html をダウンロード
+            </button>
+        </div>
     </main>
 </div>
+
+<!-- 通知トースト -->
+<div id="toast-msg" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] bg-slate-900/90 text-white border-2 border-amber-300 font-black text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap pointer-events-none"></div>
 
 <!-- ==================== オープニング動画画面 ==================== -->
 <div id="opening-screen" class="hidden">
@@ -240,15 +249,14 @@
             <div id="end-mood-tag" class="absolute top-2 left-2 bg-white/90 text-rose-600 font-black text-[11px] px-2.5 py-0.5 rounded-full shadow"></div>
         </div>
 
-        <!-- ストーリー本文（タップで全文表示） -->
-        <div onclick="handleEndingTextTap()" class="mt-3 bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-3.5 sm:p-4 min-h-[124px] flex flex-col justify-between cursor-pointer">
+        <!-- ストーリー本文（デフォルトで全文表示） -->
+        <div class="mt-3 bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-3.5 sm:p-4 min-h-[116px] flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                     <div class="flex items-center gap-1.5">
                         <span id="end-speaker" class="inline-block bg-rose-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-lg"></span>
-                        <button onclick="event.stopPropagation(); replayEndingVoice();" id="end-voice-btn" class="btn-bounce bg-white border border-amber-300 text-amber-800 text-[11px] font-black px-2 py-0.5 rounded-lg shadow-sm">🔊 聞く</button>
+                        <button onclick="replayEndingVoice()" id="end-voice-btn" class="btn-bounce bg-white border border-amber-300 text-amber-800 text-[11px] font-black px-2 py-0.5 rounded-lg shadow-sm">🔊 聞く</button>
                     </div>
-                    <span id="end-tap-hint" class="text-[10px] font-bold text-amber-600">タップで全文表示</span>
                 </div>
                 <p id="end-text" class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed"></p>
             </div>
@@ -323,6 +331,7 @@ const DIFFS = {
 };
 
 // 7ステージ完全データ
+// 7ステージ完全データ（各スポットに固有の背景・施設・プロップを定義）
 const STAGES = [
     {
         id: 'ogikubo', num: 1, name: '荻窪', icon: '🌸', sub: '自宅周辺・出発の記憶',
@@ -330,13 +339,12 @@ const STAGES = [
         desc: 'いつもの公園や商店街。ちょっとしたすれ違いで、クロミのぬいぐるみと小さなお財布を持って飛び出したともちゃんを追いかけよう。',
         sky: ['#7dd3fc', '#e0f2fe'], ground: '#d6d3d1', road: '#94a3b8', accent: '#f472b6',
         env: 'town', specialNpc: 'baker',
-        spots: ['自宅近くの公園', '小学校前', '荻窪駅前の商店街（パン屋さん）', 'LUMINE前', '駅前のお花屋さん'],
-        clues: [
-            '近所の友達のお母さん「さっきともちゃん、クロミのぬいぐるみと小さなお財布を持って走っていったわよ！」',
-            '小学校の門の前で、ともちゃんが「もうお姉ちゃんなんだから！」と背伸びしていたのを同級生が見たみたい。',
-            '商店街のパン屋さん「さっき、少し寂しそうな顔で駅の方へ向かったよ。なんだか構ってほしそうだったな。」',
-            'LUMINEの前で「お母さん、ピンクのお花が好きだったよね…」とつぶやきながら歩いていたらしい！',
-            '駅前のお花屋さんで、小さなお財布から一生懸命お金を出しているともちゃんをついに発見！'
+        spots: [
+            { name: '自宅近くの公園', type: 'ogikubo_park', sky: ['#7dd3fc', '#e0f2fe'], ground: '#bbf7d0', road: '#d6d3d1', clue: '近所の友達のお母さん「さっきともちゃん、クロミのぬいぐるみと小さなお財布を持って滑り台の横を走っていったわよ！」' },
+            { name: '小学校前', type: 'ogikubo_school', sky: ['#7dd3fc', '#bae6fd'], ground: '#e2e8f0', road: '#94a3b8', clue: '小学校の校門の前で、ともちゃんが「もうお姉ちゃんなんだから！」と背伸びしていたのを同級生が見たみたい。' },
+            { name: '荻窪駅前の商店街（パン屋さん）', type: 'ogikubo_bakery', sky: ['#bae6fd', '#fef3c7'], ground: '#fed7aa', road: '#78716c', clue: '商店街のパン屋さん「さっき、少し寂しそうな顔で駅の方へ向かったよ。なんだか構ってほしそうだったな。」' },
+            { name: 'LUMINE（ルミネ）前', type: 'ogikubo_lumine', sky: ['#93c5fd', '#fce7f3'], ground: '#e2e8f0', road: '#64748b', clue: 'LUMINEのショーウィンドウの前で「お母さん、ピンクのお花が好きだったよね…」とつぶやきながら歩いていたらしい！' },
+            { name: '駅前のお花屋さん', type: 'ogikubo_flower', sky: ['#fb923c', '#fde68a'], ground: '#fce7f3', road: '#94a3b8', clue: '駅前のお花屋さんで、小さなお財布から一生懸命お金を出しているともちゃんをついに発見！' }
         ],
         endingTitle: 'ピンクのお花と、ちいさな「ありがとう」',
         endingArt: 'ogikubo',
@@ -355,13 +363,12 @@ const STAGES = [
         desc: '井の頭公園やサンロード。bot(GPS)を頼りに追いかけても次々と移動するともちゃん。少し心細くなりながらも向かった先は…？',
         sky: ['#fb923c', '#fde68a'], ground: '#bbf7d0', road: '#78716c', accent: '#10b981',
         env: 'park', specialNpc: 'student',
-        spots: ['井の頭公園', '井の頭自然文化園', 'サンロード商店街', '夕暮れのベンチ', '駅近くのゲームセンター'],
-        clues: [
-            'bot(GPS)が井の頭公園を指している！でも着いたときにはもう別の場所へ移動していたみたい。',
-            '動物園の近くで「自分ひとりでどこまで行けるか試すんだ！」と張り切っていたともちゃんを目撃！',
-            'サンロード商店街のにぎわいに少し圧倒されて、きょろきょろしていたみたい。',
-            '夕暮れのベンチに、塾のノートと家族の写真を眺めていた痕跡が。やっぱりまだ小1、少し心細くなったのかな…。',
-            '駅近くのゲームセンターのクレーンゲームの前で、真剣な顔のともちゃんを発見！'
+        spots: [
+            { name: '井の頭公園', type: 'inokashira_park', sky: ['#38bdf8', '#bae6fd'], ground: '#bbf7d0', road: '#a8a29e', clue: 'bot(GPS)が井の頭公園のスワンボート乗り場を指している！でも着いたときにはもう別の場所へ移動していたみたい。' },
+            { name: '井の頭自然文化園（動物園）', type: 'kichijoji_zoo', sky: ['#7dd3fc', '#dcfce7'], ground: '#fef08a', road: '#a8a29e', clue: '動物園の近くで「自分ひとりでどこまで行けるか試すんだ！」と張り切っていたともちゃんを目撃！' },
+            { name: 'サンロード商店街', type: 'kichijoji_sunroad', sky: ['#bae6fd', '#f1f5f9'], ground: '#e2e8f0', road: '#64748b', clue: 'サンロード商店街のにぎわいと並ぶお店に少し圧倒されて、きょろきょろしていたみたい。' },
+            { name: '夕暮れのベンチ', type: 'kichijoji_bench', sky: ['#f97316', '#fde68a'], ground: '#fed7aa', road: '#78716c', clue: '夕暮れのベンチに、塾のノートと家族の写真を眺めていた痕跡が。やっぱりまだ小1、少し心細くなったのかな…。' },
+            { name: '駅近くのゲームセンター', type: 'kichijoji_game', sky: ['#6366f1', '#fbcfe8'], ground: '#cbd5e1', road: '#475569', clue: '駅近くのゲームセンターのクレーンゲームの前で、真剣な顔のともちゃんを発見！' }
         ],
         endingTitle: 'まことお兄ちゃんへの、ポケモンのぬいぐるみ',
         endingArt: 'kichijoji',
@@ -380,13 +387,12 @@ const STAGES = [
         desc: 'ディープな中野ブロードウェイ。少し迷子になりかけたともちゃんを助けてくれたのは、ちょっと変わった優しい大人たちだった。',
         sky: ['#6366f1', '#c7d2fe'], ground: '#cbd5e1', road: '#64748b', accent: '#a855f7',
         env: 'neon', specialNpc: 'cosplayer',
-        spots: ['中野サンモール', '中野ブロードウェイ', 'サブカルショップ通り', 'ディープな広場', '新しくなった中野駅'],
-        clues: [
-            'サンモールのお店の人「小さい女の子が一人で歩いてたから、お菓子をあげたよ。『遠くまで行くなら気をつけな』ってね。」',
-            'ブロードウェイのコスプレイヤーさん「迷子になりかけてたから、飲み物をあげて駅の方まで案内したよ！」',
-            'ちょっと変わった優しい大人たちと触れ合って、ともちゃんもすっかり元気を取り戻したみたい。',
-            '「昨日YouTubeのショート動画で見た、新しくなった中野駅を見に行くんだ！」と話していたよ。',
-            '新しくなった中野駅の前で、なんとアイドルにコスプレしてポーズを決めるともちゃんを発見！'
+        spots: [
+            { name: '中野サンモール', type: 'nakano_sunmall', sky: ['#7dd3fc', '#e0e7ff'], ground: '#e2e8f0', road: '#64748b', clue: 'サンモールのお店の人「小さい女の子が一人で歩いてたから、お菓子をあげたよ。『遠くまで行くなら気をつけな』ってね。」' },
+            { name: '中野ブロードウェイ', type: 'nakano_broadway', sky: ['#818cf8', '#ddd6fe'], ground: '#cbd5e1', road: '#475569', clue: 'ブロードウェイのコスプレイヤーさん「迷子になりかけてたから、飲み物をあげて駅の方まで案内したよ！」' },
+            { name: 'サブカルショップ通り', type: 'nakano_subcul', sky: ['#a855f7', '#fbcfe8'], ground: '#e2e8f0', road: '#64748b', clue: 'ちょっと変わった優しい大人たちと触れ合って、ともちゃんもすっかり元気を取り戻したみたい。' },
+            { name: 'ディープなレトロ広場', type: 'nakano_retro', sky: ['#fb923c', '#c7d2fe'], ground: '#d6d3d1', road: '#57534e', clue: '「昨日YouTubeのショート動画で見た、新しくなった中野駅を見に行くんだ！」と話していたよ。' },
+            { name: '新しくなった中野駅', type: 'nakano_station', sky: ['#38bdf8', '#f0f9ff'], ground: '#f1f5f9', road: '#64748b', clue: '新しくなった中野駅の前で、なんとアイドルにコスプレしてポーズを決めるともちゃんを発見！' }
         ],
         endingTitle: 'キラキラ変身！中野駅のちいさなアイドル',
         endingArt: 'nakano',
@@ -405,13 +411,12 @@ const STAGES = [
         desc: '大好きなK-POPの音楽とダンスが流れる街。目を輝かせるともちゃんは、もっと素敵な自分になるための前向きなエネルギーを得る。',
         sky: ['#ec4899', '#fbcfe8'], ground: '#f1f5f9', road: '#475569', accent: '#f43f5e',
         env: 'kpop', specialNpc: 'dancer',
-        spots: ['K-POPショップ通り', '韓国グルメ通り', '大型ビジョン前', 'ダンススタジオ周辺', 'ストリートダンス広場'],
-        clues: [
-            'K-POPショップの店員さん「MVを見ながら『いつかこんな風にキラキラしたお姉さんになりたい！』って目を輝かせてたよ！」',
-            '韓国グルメ通りのにぎやかな音楽に合わせて、ともちゃんが小さくステップを踏んでいたらしい。',
-            '大型ビジョンの前で、お気に入りのグループのダンスをじっと見つめていたよ。',
-            'いつもは控えめで人前が苦手なともちゃん。でも今日は「新しい自分になりたい！」と決意したみたい！',
-            'ストリートダンス広場で人だかりができている！真ん中でK-POPダンスを披露しているのは…ともちゃん！？'
+        spots: [
+            { name: 'K-POPショップ通り', type: 'okubo_shop', sky: ['#f472b6', '#fbcfe8'], ground: '#fce7f3', road: '#64748b', clue: 'K-POPショップの店員さん「MVを見ながら『いつかこんな風にキラキラしたお姉さんになりたい！』って目を輝かせてたよ！」' },
+            { name: '韓国グルメ通り', type: 'okubo_food', sky: ['#fb923c', '#fef08a'], ground: '#ffedd5', road: '#57534e', clue: '韓国グルメ通りのにぎやかな音楽と屋台に合わせて、ともちゃんが小さくステップを踏んでいたらしい。' },
+            { name: '大型ビジョン前', type: 'okubo_vision', sky: ['#818cf8', '#fbcfe8'], ground: '#e2e8f0', road: '#475569', clue: '大型ビジョンの前で、お気に入りのグループのダンスをじっと見つめていたよ。' },
+            { name: 'ダンススタジオ周辺', type: 'okubo_studio', sky: ['#38bdf8', '#fce7f3'], ground: '#f1f5f9', road: '#64748b', clue: 'いつもは控えめで人前が苦手なともちゃん。でも今日は「新しい自分になりたい！」と決意したみたい！' },
+            { name: 'ストリートダンス広場', type: 'okubo_square', sky: ['#ec4899', '#fde68a'], ground: '#f8fafc', road: '#334155', clue: 'ストリートダンス広場で人だかりができている！真ん中でK-POPダンスを披露しているのは…ともちゃん！？' }
         ],
         endingTitle: '恥ずかしがり屋をこえて！路上のK-POPダンス',
         endingArt: 'okubo',
@@ -430,13 +435,12 @@ const STAGES = [
         desc: '竹下通りやクレープ屋さん、スクイーズショップ。一番好きな場所で念願のスイーツを食べたともちゃんが気づいた大切なこととは。',
         sky: ['#f472b6', '#fef08a'], ground: '#fce7f3', road: '#9ca3af', accent: '#ec4899',
         env: 'harajuku', specialNpc: 'crepe',
-        spots: ['竹下通り', 'クレープ屋さん', 'スクイーズショップ', 'かわいい雑貨屋さん', '帰り道のコンビニ'],
-        clues: [
-            '竹下通りの入り口で「わあ、かわいいお店がいっぱい！」と大はしゃぎしていたともちゃん。',
-            'クレープ屋さんで念願のスイーツを買ったけれど、隣に笑い合う人がいなくて少し寂しそうだったよ。',
-            'スクイーズショップの店員さん「『美味しいねって言い合える人がいないと、なんだか味気ないな…』ってつぶやいてたわ。」',
-            '一番好きな場所なのに、初めてホームシックを感じ始めたみたい。とぼとぼと帰り道へ向かったよ。',
-            '帰り道のコンビニの前で、いつものチョコを握りしめて立っているともちゃんを発見！'
+        spots: [
+            { name: '竹下通り', type: 'harajuku_takeshita', sky: ['#f472b6', '#fef08a'], ground: '#fce7f3', road: '#94a3b8', clue: '竹下通りの入り口で「わあ、かわいいお店がいっぱい！」と大はしゃぎしていたともちゃん。' },
+            { name: 'クレープ屋さん', type: 'harajuku_crepe', sky: ['#38bdf8', '#fbcfe8'], ground: '#fef3c7', road: '#9ca3af', clue: 'クレープ屋さんで念願のスイーツを買ったけれど、隣に笑い合う人がいなくて少し寂しそうだったよ。' },
+            { name: 'スクイーズショップ', type: 'harajuku_squeeze', sky: ['#c084fc', '#fce7f3'], ground: '#f3e8ff', road: '#94a3b8', clue: 'スクイーズショップの店員さん「『美味しいねって言い合える人がいないと、なんだか味気ないな…』ってつぶやいてたわ。」' },
+            { name: 'かわいい雑貨屋さん', type: 'harajuku_goods', sky: ['#fb923c', '#fbcfe8'], ground: '#ffedd5', road: '#78716c', clue: '一番好きな場所なのに、初めてホームシックを感じ始めたみたい。とぼとぼと帰り道へ向かったよ。' },
+            { name: '帰り道のコンビニ', type: 'harajuku_konbini', sky: ['#6366f1', '#fed7aa'], ground: '#cbd5e1', road: '#475569', clue: '帰り道のコンビニの前で、いつものチョコを握りしめて立っているともちゃんを発見！' }
         ],
         endingTitle: 'どこに行くかじゃなくて、誰と行くかだね',
         endingArt: 'harajuku',
@@ -455,13 +459,14 @@ const STAGES = [
         desc: '新幹線でお父さんの地元・神戸へ。おばあちゃんと4人の従姉妹たちに温かく迎えられ、お父さんの青春の記憶をたどる旅。',
         sky: ['#38bdf8', '#bae6fd'], ground: '#dcfce7', road: '#64748b', accent: '#0284c7',
         env: 'kobe', specialNpc: 'cousin',
-        spots: ['実家近くの公園', '須磨区の鉢伏山', '須磨海岸', 'ハーバーランド', '南京町', '三宮', '総合運動公園の陸上競技場前'],
-        clues: [
-            'おばあちゃん「お父さんも小さい頃、同じようなことをしたんだよ」と昔話をしてくれて、ともちゃんの心がほぐれたみたい！',
-            '高校生・中学生のお姉ちゃん従姉妹たちが、小1のともちゃんの話を否定せずにじっくり聞いてくれたよ。',
-            '須磨海岸で小学生の従姉妹2人と思い切り遊んで、とびきりの笑顔になったともちゃん！',
-            'ハーバーランドや南京町を巡りながら、「お父さんが昔よく走っていた場所を見てみたい！」と言い出したよ。',
-            '三宮を抜けて、総合運動公園の陸上競技場前で目を丸くして立ち尽くすともちゃんを発見！'
+        spots: [
+            { name: '実家近くの公園', type: 'kobe_park', sky: ['#38bdf8', '#bae6fd'], ground: '#dcfce7', road: '#a8a29e', clue: 'おばあちゃん「お父さんも小さい頃、同じようなことをしたんだよ」と昔話をしてくれて、ともちゃんの心がほぐれたみたい！' },
+            { name: '須磨区の鉢伏山', type: 'kobe_mountain', sky: ['#0ea5e9', '#e0f2fe'], ground: '#bbf7d0', road: '#78716c', clue: '高校生・中学生のお姉ちゃん従姉妹たちが、ロープウェイの見える展望台でともちゃんの話をじっくり聞いてくれたよ。' },
+            { name: '須磨海岸', type: 'kobe_beach', sky: ['#0284c7', '#bae6fd'], ground: '#fde68a', road: '#f59e0b', clue: '須磨海岸で小学生の従姉妹2人と砂浜や波打ち際で思い切り遊んで、とびきりの笑顔になったともちゃん！' },
+            { name: 'ハーバーランド', type: 'kobe_harbor', sky: ['#38bdf8', '#fef3c7'], ground: '#e2e8f0', road: '#64748b', clue: 'ポートタワーや観覧車が見えるハーバーランドで、「お父さんが昔よく走っていた場所を見てみたい！」と言い出したよ。' },
+            { name: '南京町', type: 'kobe_nankin', sky: ['#fb923c', '#fef08a'], ground: '#fed7aa', road: '#78716c', clue: '赤い提灯が並ぶ南京町で豚まんを食べながら、従姉妹たちと仲良く歩いていたよ！' },
+            { name: '三宮', type: 'kobe_sannomiya', sky: ['#60a5fa', '#e0e7ff'], ground: '#f1f5f9', road: '#475569', clue: 'おしゃれなお店が並ぶ三宮を抜けて、電車で総合運動公園の方へ向かったみたい！' },
+            { name: '総合運動公園の陸上競技場前', type: 'kobe_stadium', sky: ['#38bdf8', '#dcfce7'], ground: '#bbf7d0', road: '#ea580c', clue: '総合運動公園の陸上競技場前で、大きなスタジアムを見上げて立ち尽くすともちゃんを発見！' }
         ],
         endingTitle: 'お父さんの青春と、マンションの周りの約束',
         endingArt: 'kobe',
@@ -480,13 +485,12 @@ const STAGES = [
         desc: 'お母さんの地元・大分。おじいちゃん、おばあちゃん、18歳の従姉妹の優しさに包まれ、ついに素直な気持ちがあふれ出す。',
         sky: ['#60a5fa', '#fef3c7'], ground: '#d9f99d', road: '#78716c', accent: '#f97316',
         env: 'oita', specialNpc: 'onsen',
-        spots: ['実家近くの公園', '温泉街', 'TOKIWA（百貨店）', '都町', '大分駅前'],
-        clues: [
-            'おじいちゃんとおばあちゃんの圧倒的な包容力に包まれて、ともちゃんの肩の力がすっと抜けたみたい。',
-            '温泉街で立ち上る湯気の中、18歳の従姉妹が「いつでも味方だよ」と優しく背中を押してくれたよ。',
-            'TOKIWAや都町を歩きながら、「お母さんはこんな良い街で育ったんだね」と東京との違いに感動していたよ。',
-            '自然の温もりに触れて、ついに「お家に帰りたい…お母さんとお父さんに会いたい」と素直な涙がこぼれたみたい。',
-            '大分駅前で、お父さんとお母さんを待っているともちゃんをついに発見！'
+        spots: [
+            { name: '実家近くの公園', type: 'oita_park', sky: ['#38bdf8', '#dcfce7'], ground: '#d9f99d', road: '#a8a29e', clue: 'おじいちゃんとおばあちゃんの圧倒的な包容力に包まれて、ともちゃんの肩の力がすっと抜けたみたい。' },
+            { name: '温泉街', type: 'oita_onsen', sky: ['#60a5fa', '#fef3c7'], ground: '#e7e5e4', road: '#78716c', clue: '温泉街で立ち上る湯気の中、18歳の従姉妹が「いつでも味方だよ」と優しく背中を押してくれたよ。' },
+            { name: 'TOKIWA（トキワ百貨店）', type: 'oita_tokiwa', sky: ['#7dd3fc', '#f1f5f9'], ground: '#e2e8f0', road: '#64748b', clue: 'TOKIWA（百貨店）の並ぶショーウィンドウを見ながら、「お母さんはこんな良い街で育ったんだね」と感動していたよ。' },
+            { name: '都町', type: 'oita_miyako', sky: ['#fb923c', '#fde68a'], ground: '#ffedd5', road: '#57534e', clue: '都町のあたたかい灯りに触れて、ついに「お家に帰りたい…お母さんとお父さんに会いたい」と素直な涙がこぼれたみたい。' },
+            { name: '大分駅前', type: 'oita_station', sky: ['#38bdf8', '#fef3c7'], ground: '#f1f5f9', road: '#64748b', clue: '大分駅前で、お父さんとお母さんを待っているともちゃんをついに発見！' }
         ],
         endingTitle: 'ただいま、お家へ。いっしょに作るとり天',
         endingArt: 'oita',
@@ -1735,61 +1739,170 @@ function startGame() {
     setupScene();
 }
 
+function getSceneSpot(stage, idx, total) {
+    const spots = stage.spots;
+    if (total === 3) {
+        if (idx === 0) return spots[0];
+        if (idx === 2) return spots[spots.length - 1];
+        return spots[Math.floor((spots.length - 1) / 2)];
+    }
+    if (total === 5) {
+        if (spots.length === 5) return spots[idx];
+        const mapped = Math.round((idx / 4) * (spots.length - 1));
+        return spots[mapped];
+    }
+    // 10シーン：前半5シーン・後半5シーンで全スポットを巡りつつ時間帯変化をつける
+    const mapped = idx % spots.length;
+    const base = spots[mapped];
+    if (idx >= spots.length && idx < total - 1) {
+        return {
+            ...base,
+            name: `${base.name}（夕方）`,
+            sky: ['#fb923c', '#fde68a']
+        };
+    }
+    return base;
+}
+
 function getSpotName(stage, idx, total) {
-    if (idx === total - 1) return stage.spots[stage.spots.length - 1];
-    return stage.spots[idx % (stage.spots.length - 1)];
+    return getSceneSpot(stage, idx, total).name;
 }
 function getClueText(stage, idx, total) {
-    if (idx === total - 1) return stage.clues[stage.clues.length - 1];
-    const ratio = idx / Math.max(1, total - 1);
-    const cIdx = Math.min(stage.clues.length - 2, Math.floor(ratio * (stage.clues.length - 1)));
-    return stage.clues[cIdx];
+    return getSceneSpot(stage, idx, total).clue;
 }
 
 function setupScene() {
     const st = G.stage, df = G.diff, si = G.sceneIdx;
     const isFinalScene = si === G.totalScenes - 1;
+    const spotObj = getSceneSpot(st, si, G.totalScenes);
+    G.currentSpot = spotObj;
     G.found = false; G.foundTimer = 0; G.hintRing = 0;
     G.sparkles = []; G.missMarks = [];
 
-    const spot = getSpotName(st, si, G.totalScenes);
     document.getElementById('hud-stage-scene').textContent = `${st.icon} ${st.name} ${si + 1}/${G.totalScenes}`;
-    document.getElementById('hud-spot').textContent = spot;
+    document.getElementById('hud-spot').textContent = spotObj.name;
 
     const minY = 270, maxY = WORLD_H - 70;
     const tomoCol = getClothColor(settings.color);
 
-    // 1. 障害物・街のオブジェクト
+    // 1. シーンごとの専用プロップ＆街のオブジェクト配置
     G.obstacles = [];
-    const obsCount = df.obs + Math.floor(si * 0.8);
-    for (let i = 0; i < obsCount; i++) {
-        G.obstacles.push({
-            x: rnd(120, WORLD_W - 120),
-            y: rnd(minY + 30, maxY - 30),
-            kind: pick(['tree', 'bench', 'stall', 'lamp', 'flower'])
-        });
+    const sType = spotObj.type;
+    const addProp = (kind, x, y) => G.obstacles.push({ kind, x, y });
+
+    // シーン固有のランドマーク的プロップを広場に配置
+    if (sType.includes('park')) {
+        addProp('slide', 310, 420);
+        addProp('sandbox', 560, 560);
+        addProp('swing', 1080, 410);
+        addProp('clock_pole', 820, 350);
+    } else if (sType === 'ogikubo_school') {
+        addProp('school_gate', 750, 310);
+        addProp('flower', 420, 460);
+        addProp('flower', 1080, 460);
+    } else if (sType === 'ogikubo_bakery') {
+        addProp('bakery_stall', 420, 410);
+        addProp('stall', 880, 520);
+        addProp('bench', 1180, 660);
+    } else if (sType === 'ogikubo_lumine' || sType === 'oita_tokiwa' || sType === 'kobe_sannomiya') {
+        addProp('shop_window', 340, 390);
+        addProp('shop_window', 750, 430);
+        addProp('shop_window', 1160, 390);
+        addProp('bench', 540, 680);
+    } else if (sType === 'ogikubo_flower') {
+        addProp('flower_shop', 460, 410);
+        addProp('flower', 740, 470);
+        addProp('flower', 960, 430);
+        addProp('flower', 1180, 560);
+    } else if (sType === 'kichijoji_zoo') {
+        addProp('zoo_fence', 420, 430);
+        addProp('zoo_fence', 1040, 450);
+        addProp('bench', 740, 640);
+    } else if (sType === 'kichijoji_game') {
+        addProp('crane_game', 340, 410);
+        addProp('crane_game', 560, 410);
+        addProp('crane_game', 940, 430);
+        addProp('crane_game', 1160, 430);
+    } else if (sType === 'nakano_broadway' || sType === 'nakano_subcul') {
+        addProp('showcase', 360, 420);
+        addProp('gacha', 680, 460);
+        addProp('showcase', 1040, 420);
+        addProp('gacha', 1260, 560);
+    } else if (sType === 'nakano_station' || sType === 'okubo_square') {
+        addProp('mini_stage', 750, 420);
+        addProp('speaker', 520, 430);
+        addProp('speaker', 980, 430);
+    } else if (sType === 'okubo_shop' || sType === 'harajuku_goods' || sType === 'harajuku_squeeze') {
+        addProp('kawaii_shop', 400, 410);
+        addProp('kawaii_shop', 1080, 420);
+        addProp('stall', 740, 580);
+    } else if (sType === 'okubo_food' || sType === 'kobe_nankin' || sType === 'oita_miyako') {
+        addProp('food_stall', 380, 420);
+        addProp('food_stall', 760, 470);
+        addProp('food_stall', 1140, 420);
+    } else if (sType === 'harajuku_crepe') {
+        addProp('crepe_wagon', 480, 420);
+        addProp('parasol_table', 840, 520);
+        addProp('parasol_table', 1120, 620);
+    } else if (sType === 'harajuku_konbini') {
+        addProp('konbini_front', 480, 400);
+        addProp('lamp', 920, 420);
+        addProp('bench', 1140, 580);
+    } else if (sType === 'kobe_beach') {
+        addProp('parasol_table', 380, 430);
+        addProp('sandbox', 750, 560);
+        addProp('parasol_table', 1120, 460);
+    } else if (sType === 'kobe_stadium') {
+        addProp('stadium_gate', 750, 320);
+        addProp('hurdle', 420, 540);
+        addProp('hurdle', 1080, 580);
+    } else if (sType === 'oita_onsen') {
+        addProp('ashiyu', 520, 450);
+        addProp('onsen_egg', 980, 430);
+        addProp('bench', 1220, 620);
     }
 
-    // 2. 動く環境要素（車・船・電車・風の花びら・温泉の湯気）
+    // 周囲の補助オブジェクト（重なりすぎない位置に配置）
+    const extraCount = Math.max(2, Math.floor((df.obs + Math.floor(si * 0.6)) * 0.65));
+    const basePool = sType.includes('park') || sType.includes('zoo') ? ['tree', 'bench', 'flower'] :
+                     sType === 'kobe_beach' ? ['palm', 'flower'] :
+                     sType === 'kobe_stadium' ? ['tree', 'lamp'] :
+                     ['tree', 'lamp', 'flower', 'bench'];
+    for (let i = 0; i < extraCount; i++) {
+        let ox = rnd(110, WORLD_W - 110), oy = rnd(minY + 35, maxY - 35);
+        if (G.obstacles.some(ex => Math.hypot(ex.x - ox, ex.y - oy) < 130)) continue;
+        G.obstacles.push({ x: ox, y: oy, kind: pick(basePool) });
+    }
+
+    // 2. 動く環境要素（車・船・ロープウェイ・風の花びら・温泉の湯気）
     G.ambients = [];
-    if (st.env === 'town' || st.env === 'neon' || st.env === 'kpop' || st.env === 'harajuku') {
-        for (let i = 0; i < 4; i++) {
+    const hasRoadTraffic = !['kobe_beach', 'kobe_mountain', 'inokashira_park', 'kichijoji_zoo'].includes(sType);
+    if (hasRoadTraffic) {
+        const carCount = sType.includes('park') ? 2 : 4;
+        for (let i = 0; i < carCount; i++) {
             const dir = i % 2 === 0 ? 1 : -1;
             G.ambients.push({ kind: 'car', x: rnd(0, WORLD_W), y: dir > 0 ? 236 : 258, vx: dir * rnd(85, 145), col: pick(['#ef4444', '#3b82f6', '#facc15', '#ffffff', '#10b981']) });
         }
     }
-    if (st.env === 'park' || st.env === 'kobe') {
-        for (let i = 0; i < 3; i++) {
-            G.ambients.push({ kind: 'boat', x: rnd(100, WORLD_W - 100), y: rnd(175, 225), vx: (i % 2 ? 1 : -1) * rnd(20, 38) });
+    if (sType === 'inokashira_park') {
+        for (let i = 0; i < 4; i++) {
+            G.ambients.push({ kind: 'swan_boat', x: rnd(100, WORLD_W - 100), y: rnd(178, 222), vx: (i % 2 ? 1 : -1) * rnd(18, 32) });
         }
+    } else if (sType === 'kobe_beach' || sType === 'kobe_harbor') {
+        for (let i = 0; i < 3; i++) {
+            G.ambients.push({ kind: 'boat', x: rnd(100, WORLD_W - 100), y: rnd(175, 220), vx: (i % 2 ? 1 : -1) * rnd(22, 40) });
+        }
+    } else if (sType === 'kobe_mountain') {
+        G.ambients.push({ kind: 'ropeway', x: 300, y: 115, vx: 42 });
     }
+
     // 風・花びら・湯気・音符
     G.particles = [];
     for (let i = 0; i < 22; i++) {
         G.particles.push({
             x: rnd(0, WORLD_W), y: rnd(40, WORLD_H),
-            vx: st.env === 'oita' ? rnd(-6, 6) : rnd(18, 42),
-            vy: st.env === 'oita' ? rnd(-28, -14) : rnd(8, 22),
+            vx: sType === 'oita_onsen' ? rnd(-6, 6) : rnd(18, 42),
+            vy: sType === 'oita_onsen' ? rnd(-30, -15) : rnd(8, 22),
             size: rnd(3, 7), phase: rnd(0, 6.28)
         });
     }
@@ -2149,102 +2262,342 @@ function updateGame(dt) {
     G.missMarks = G.missMarks.filter(m => m.life > 0);
 }
 
-// 背景＆ステージ装飾描画
+// 背景＆ステージ・シーン別ランドマーク描画
 function drawStageBackground(ctx, st, t) {
+    const spot = G.currentSpot || st.spots[0];
+    const sType = spot.type;
+    const skyCols = spot.sky || st.sky;
+    const groundCol = spot.ground || st.ground;
+    const roadCol = spot.road || st.road;
+
     // 空
     const gr = ctx.createLinearGradient(0, 0, 0, 260);
-    gr.addColorStop(0, st.sky[0]); gr.addColorStop(1, st.sky[1]);
+    gr.addColorStop(0, skyCols[0]); gr.addColorStop(1, skyCols[1]);
     ctx.fillStyle = gr; ctx.fillRect(0, 0, WORLD_W, 260);
 
     // 流れる雲
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
     for (let i = 0; i < 6; i++) {
         const cx = ((i * 290 + t * 14) % (WORLD_W + 200)) - 100;
-        const cy = 48 + (i % 3) * 28;
+        const cy = 44 + (i % 3) * 26;
         ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 6, 26, 0, Math.PI * 2); ctx.arc(cx + 46, cy, 20, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 遠景（ステージ別）
-    if (st.env === 'kobe') {
-        // 鉢伏山＋ポートタワー＋海
+    // シーン別遠景・建築物・看板
+    if (sType.includes('park')) {
+        // 公園の緑の丘と木々
         ctx.fillStyle = '#4ade80';
-        ctx.beginPath(); ctx.moveTo(0, 170); ctx.quadraticCurveTo(320, 75, 680, 170); ctx.quadraticCurveTo(1080, 95, WORLD_W, 170); ctx.fill();
-        // ポートタワー風
-        ctx.fillStyle = '#ef4444'; ctx.fillRect(1180, 72, 16, 98); ctx.fillRect(1172, 92, 32, 12);
-        // 須磨海岸の海
+        ctx.beginPath(); ctx.moveTo(0, 225); ctx.quadraticCurveTo(380, 120, 760, 225); ctx.quadraticCurveTo(1140, 130, WORLD_W, 225); ctx.fill();
+        for (let x = 30; x < WORLD_W; x += 85) {
+            ctx.fillStyle = (sType === 'ogikubo_park' && x % 170 === 30) ? '#f9a8d4' : '#22c55e';
+            ctx.beginPath(); ctx.arc(x + 35, 175, 44, 0, Math.PI * 2); ctx.fill();
+        }
+        if (sType === 'inokashira_park') {
+            // 井の頭公園の池と赤い橋
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 172, WORLD_W, 56);
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 8;
+            ctx.beginPath(); ctx.arc(750, 215, 75, Math.PI, 0); ctx.stroke();
+        }
+    } else if (sType === 'ogikubo_school') {
+        // 小学校の校舎と大時計
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(220, 62, 1060, 160);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(210, 52, 1080, 14);
+        ctx.fillStyle = '#bae6fd';
+        for (let r = 0; r < 2; r++) for (let c = 0; c < 11; c++) {
+            if (c === 5) continue;
+            ctx.fillRect(255 + c * 92, 85 + r * 58, 56, 36);
+        }
+        // 中央時計
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(750, 102, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(750, 102); ctx.lineTo(750, 86); ctx.moveTo(750, 102); ctx.lineTo(762, 102); ctx.stroke();
+    } else if (sType === 'ogikubo_lumine' || sType === 'oita_tokiwa') {
+        // LUMINE / TOKIWA の大きな駅ビル＆並ぶショップ群
+        const title = sType === 'ogikubo_lumine' ? 'LUMINE OGIKUBO' : 'TOKIWA DEPARTMENT';
+        const brandCol = sType === 'ogikubo_lumine' ? '#ec4899' : '#1d4ed8';
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(140, 42, 1220, 180);
+        ctx.fillStyle = brandCol; ctx.fillRect(460, 54, 580, 36);
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 22px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
+        ctx.fillText(title, 750, 79);
+        // 1階の並ぶショップ群（6店舗のショーウィンドウ）
+        const shopCols = ['#fbcfe8', '#fde68a', '#bae6fd', '#ddd6fe', '#fed7aa', '#bbf7d0'];
+        const shopNames = ['FASHION', 'SWEETS', 'BOOKS', 'CAFE', 'GOODS', 'COSME'];
+        for (let i = 0; i < 6; i++) {
+            const sx = 175 + i * 195;
+            ctx.fillStyle = shopCols[i]; ctx.fillRect(sx, 112, 175, 110);
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.strokeRect(sx, 112, 175, 110);
+            ctx.fillStyle = '#334155'; ctx.fillRect(sx, 112, 175, 22);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px "M PLUS Rounded 1c"';
+            ctx.fillText(shopNames[i], sx + 87, 127);
+        }
+    } else if (sType === 'kichijoji_zoo') {
+        // 動物園ゲートとキリン・ゾウのシルエット
+        ctx.fillStyle = '#4ade80'; ctx.fillRect(0, 140, WORLD_W, 85);
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(610, 68, 280, 44);
+        ctx.fillStyle = '#fff'; ctx.font = '900 24px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
+        ctx.fillText('🦁 INOKASHIRA ZOO 🐘', 750, 98);
+        // キリンの首と頭
+        ctx.fillStyle = '#facc15'; ctx.fillRect(340, 75, 16, 95); ctx.beginPath(); ctx.arc(352, 72, 14, 0, Math.PI * 2); ctx.fill();
+        // ゾウ
+        ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(1140, 145, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(1100, 140, 14, 38);
+    } else if (sType === 'kichijoji_game') {
+        // ゲームセンター外観
+        ctx.fillStyle = '#312e81'; ctx.fillRect(160, 48, 1180, 174);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(440, 62, 620, 42);
+        ctx.fillStyle = '#1e1b4b'; ctx.font = '900 24px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
+        ctx.fillText('🕹️ GAME CENTER 🕹️', 750, 91);
+        for (let i = 0; i < 8; i++) {
+            ctx.fillStyle = i % 2 ? '#38bdf8' : '#f472b6';
+            ctx.fillRect(200 + i * 140, 125, 110, 88);
+        }
+    } else if (sType === 'nakano_broadway' || sType === 'nakano_subcul') {
+        // 中野ブロードウェイ＆サブカルショップ
+        ctx.fillStyle = '#475569'; ctx.fillRect(120, 45, 1260, 177);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(420, 56, 660, 38);
+        ctx.fillStyle = '#fff'; ctx.font = '900 21px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
+        ctx.fillText('★ NAKANO BROADWAY ★', 750, 82);
+        const neonCols = ['#f472b6', '#38bdf8', '#facc15', '#a855f7', '#4ade80'];
+        for (let i = 0; i < 7; i++) {
+            ctx.fillStyle = neonCols[i % neonCols.length];
+            ctx.fillRect(155 + i * 172, 112, 148, 96);
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(165 + i * 172, 122, 128, 30);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 12px "M PLUS Rounded 1c"';
+            ctx.fillText(['ANIME', 'MANGA', 'TOYS', 'CARDS', 'COSPLAY', 'RETRO', 'IDOL'][i], 229 + i * 172, 141);
+        }
+    } else if (sType === 'nakano_station' || sType === 'oita_station') {
+        // 新しくなった中野駅 / 大分駅
+        const stTitle = sType === 'nakano_station' ? '🚉 NEW NAKANO STATION' : '🚉 OITA STATION';
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(200, 68, 1100, 154);
+        ctx.fillStyle = sType === 'nakano_station' ? '#38bdf8' : '#f97316';
+        ctx.beginPath(); ctx.moveTo(170, 68); ctx.lineTo(750, 28); ctx.lineTo(1330, 68); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(490, 82, 520, 36);
+        ctx.fillStyle = '#facc15'; ctx.font = '900 22px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
+        ctx.fillText(stTitle, 750, 107);
+        ctx.fillStyle = '#bae6fd';
+        for (let i = 0; i < 6; i++) ctx.fillRect(245 + i * 175, 134, 135, 82);
+    } else if (sType === 'kobe_beach' || sType === 'kobe_harbor' || sType === 'kobe_mountain') {
+        // 六甲・鉢伏山
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath(); ctx.moveTo(0, 175); ctx.quadraticCurveTo(340, 65, 700, 175); ctx.quadraticCurveTo(1100, 85, WORLD_W, 175); ctx.fill();
+        if (sType === 'kobe_mountain') {
+            // ロープウェイのワイヤー
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(120, 95); ctx.lineTo(1380, 145); ctx.stroke();
+        }
+        if (sType === 'kobe_harbor') {
+            // ポートタワー＆観覧車
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(1140, 56, 18, 114); ctx.fillRect(1130, 78, 38, 14);
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(420, 115, 48, 0, Math.PI * 2); ctx.stroke();
+        }
+        // 青い海
         ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, 168, WORLD_W, 82);
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2;
         for (let i = 0; i < 14; i++) {
             const wx = ((i * 120 + t * 22) % (WORLD_W + 80)) - 40;
             const wy = 182 + (i % 3) * 22;
             ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 20, wy - 5, wx + 40, wy); ctx.stroke();
         }
-    } else if (st.env === 'park') {
-        // 井の頭公園の池と木々
-        ctx.fillStyle = '#22c55e';
-        for (let x = 0; x < WORLD_W; x += 90) {
-            ctx.beginPath(); ctx.arc(x + 40, 155, 48, 0, Math.PI * 2); ctx.fill();
+    } else if (sType === 'kobe_nankin') {
+        // 南京町の中華門と赤い提灯
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(580, 48, 340, 174);
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(540, 52); ctx.lineTo(750, 22); ctx.lineTo(960, 52); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#111827'; ctx.fillRect(675, 118, 150, 104);
+        ctx.fillStyle = '#facc15'; ctx.font = '900 20px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
+        ctx.fillText('南京町・長安門', 750, 86);
+        for (let i = 0; i < 12; i++) {
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(70 + i * 124, 130, 14, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 168, WORLD_W, 78);
-    } else if (st.env === 'oita') {
-        // 緑の山と温泉街の湯気
+    } else if (sType === 'kobe_stadium') {
+        // 総合運動公園の陸上競技場スタジアム
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.ellipse(750, 195, 580, 115, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#0284c7'; ctx.fillRect(480, 112, 540, 34);
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 20px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
+        ctx.fillText('🏟️ KOBE ATHLETIC STADIUM 🏟️', 750, 136);
+    } else if (sType === 'oita_onsen') {
+        // 温泉街の旅館群
         ctx.fillStyle = '#4ade80';
         ctx.beginPath(); ctx.moveTo(0, 210); ctx.quadraticCurveTo(350, 95, 760, 210); ctx.quadraticCurveTo(1150, 110, WORLD_W, 210); ctx.fill();
-        ctx.fillStyle = '#fef3c7';
-        for (let x = 80; x < WORLD_W; x += 220) {
-            ctx.fillRect(x, 145, 110, 75);
-            ctx.fillStyle = '#78350f'; ctx.fillRect(x - 8, 138, 126, 12);
-            ctx.fillStyle = '#fef3c7';
+        for (let x = 70; x < WORLD_W; x += 230) {
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(x, 128, 140, 94);
+            ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.moveTo(x - 12, 130); ctx.lineTo(x + 70, 96); ctx.lineTo(x + 152, 130); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ef4444'; ctx.font = 'bold 16px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
+            ctx.fillText('♨ ゆ', x + 70, 175);
         }
     } else {
-        // 都会・商店街のビル群
+        // 商店街・竹下通り・大久保などの並ぶお店
         const bCols = st.env === 'harajuku' ? ['#fbcfe8', '#fde68a', '#bae6fd', '#ddd6fe'] :
                       st.env === 'kpop' ? ['#f472b6', '#818cf8', '#38bdf8', '#fb7185'] :
-                      st.env === 'neon' ? ['#475569', '#312e81', '#64748b', '#4c1d95'] :
                       ['#e2e8f0', '#cbd5e1', '#fde68a', '#fed7aa'];
-        for (let i = 0; i < 14; i++) {
-            const bx = i * 112 + 8, bh = 85 + (i * 37 % 75);
+        for (let i = 0; i < 12; i++) {
+            const bx = i * 124 + 10, bh = 95 + (i * 37 % 65);
             ctx.fillStyle = bCols[i % bCols.length];
-            ctx.fillRect(bx, 222 - bh, 98, bh);
-            ctx.fillStyle = st.env === 'neon' ? '#fde047' : 'rgba(255,255,255,0.6)';
-            for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-                ctx.fillRect(bx + 12 + c * 28, 222 - bh + 16 + r * 22, 16, 12);
+            ctx.fillRect(bx, 222 - bh, 110, bh);
+            // 1階のショップテント（ひさし）
+            for (let k = 0; k < 5; k++) {
+                ctx.fillStyle = k % 2 ? '#ffffff' : st.accent;
+                ctx.fillRect(bx + k * 22, 168, 22, 12);
             }
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+            for (let c = 0; c < 3; c++) ctx.fillRect(bx + 14 + c * 30, 222 - bh + 16, 20, 18);
         }
-        // 原宿の竹下通りアーチ / 大久保のビジョン
-        if (st.env === 'harajuku') {
+        if (sType.includes('takeshita') || sType.includes('harajuku')) {
             ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 10;
-            ctx.beginPath(); ctx.arc(WORLD_W / 2, 222, 110, Math.PI, 0); ctx.stroke();
+            ctx.beginPath(); ctx.arc(WORLD_W / 2, 222, 115, Math.PI, 0); ctx.stroke();
             ctx.fillStyle = '#fff'; ctx.font = '900 18px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
-            ctx.fillText('TAKESHITA ST.', WORLD_W / 2, 145);
-        } else if (st.env === 'kpop') {
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(620, 95, 260, 95);
+            ctx.fillText('🎀 TAKESHITA ST. 🎀', WORLD_W / 2, 142);
+        } else if (sType === 'okubo_vision' || sType === 'okubo_square') {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(580, 78, 340, 110);
             ctx.fillStyle = Math.sin(t * 4) > 0 ? '#ec4899' : '#38bdf8';
-            ctx.font = '900 26px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
-            ctx.fillText('♪ K-POP LIVE ♪', 750, 152);
+            ctx.font = '900 28px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
+            ctx.fillText('♪ K-POP LIVE ♪', 750, 142);
+        } else if (sType === 'kichijoji_sunroad' || sType === 'nakano_sunmall') {
+            const arcTitle = sType === 'kichijoji_sunroad' ? '☀️ SUNROAD ☀️' : '🚩 NAKANO SUNMALL 🚩';
+            ctx.fillStyle = '#0284c7'; ctx.fillRect(510, 64, 480, 42);
+            ctx.fillStyle = '#fff'; ctx.font = '900 22px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
+            ctx.fillText(arcTitle, 750, 92);
         }
     }
 
-    // 道路・広場
-    ctx.fillStyle = st.road; ctx.fillRect(0, 222, WORLD_W, 48);
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 3; ctx.setLineDash([22, 18]);
-    ctx.beginPath(); ctx.moveTo(0, 246); ctx.lineTo(WORLD_W, 246); ctx.stroke(); ctx.setLineDash([]);
+    // 道路・広場（砂浜や競技場トラックは専用表現）
+    if (sType === 'kobe_beach') {
+        ctx.fillStyle = '#fde68a'; ctx.fillRect(0, 244, WORLD_W, WORLD_H - 244);
+    } else if (sType === 'kobe_stadium') {
+        ctx.fillStyle = roadCol; ctx.fillRect(0, 222, WORLD_W, 56);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+        [234, 248, 262].forEach(ly => { ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(WORLD_W, ly); ctx.stroke(); });
+        ctx.fillStyle = groundCol; ctx.fillRect(0, 278, WORLD_W, WORLD_H - 278);
+    } else {
+        ctx.fillStyle = roadCol; ctx.fillRect(0, 222, WORLD_W, 48);
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 3; ctx.setLineDash([22, 18]);
+        ctx.beginPath(); ctx.moveTo(0, 246); ctx.lineTo(WORLD_W, 246); ctx.stroke(); ctx.setLineDash([]);
 
-    ctx.fillStyle = st.ground; ctx.fillRect(0, 270, WORLD_W, WORLD_H - 270);
-    // タイル模様
-    ctx.strokeStyle = 'rgba(15,23,42,0.06)'; ctx.lineWidth = 1;
-    for (let x = 0; x < WORLD_W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 270); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
-    for (let y = 270; y < WORLD_H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+        ctx.fillStyle = groundCol; ctx.fillRect(0, 270, WORLD_W, WORLD_H - 270);
+        // 公園・動物園は芝生ドット、それ以外はタイル模様
+        if (sType.includes('park') || sType === 'kichijoji_zoo' || sType === 'kobe_stadium') {
+            ctx.fillStyle = 'rgba(22,163,74,0.14)';
+            for (let y = 290; y < WORLD_H; y += 64) for (let x = 30; x < WORLD_W; x += 96) {
+                ctx.beginPath(); ctx.arc(x + (y % 128) * 0.3, y, 6, 0, Math.PI * 2); ctx.fill();
+            }
+        } else {
+            ctx.strokeStyle = 'rgba(15,23,42,0.06)'; ctx.lineWidth = 1;
+            for (let x = 0; x < WORLD_W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 270); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
+            for (let y = 270; y < WORLD_H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+        }
+    }
 }
 
 function drawObstacle(ctx, o, t) {
     ctx.save();
     ctx.translate(o.x, o.y);
     const sway = Math.sin(t * 2.4 + o.x * 0.02) * 3;
-    ctx.fillStyle = 'rgba(15,23,42,0.16)';
-    ctx.beginPath(); ctx.ellipse(0, 0, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(15,23,42,0.15)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 24, 7, 0, 0, Math.PI * 2); ctx.fill();
 
-    if (o.kind === 'tree') {
+    if (o.kind === 'slide') {
+        // 公園の滑り台
+        ctx.fillStyle = '#3b82f6'; ctx.fillRect(-38, -56, 8, 56); ctx.fillRect(-20, -56, 8, 56);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.moveTo(-20, -52); ctx.quadraticCurveTo(10, -45, 42, -4); ctx.lineTo(28, 0); ctx.quadraticCurveTo(2, -34, -20, -40); ctx.closePath(); ctx.fill();
+    } else if (o.kind === 'sandbox') {
+        // 公園の砂場（お山とバケツ・スコップ）
+        ctx.fillStyle = '#92400e'; fillRoundRect(ctx, -56, -24, 112, 26, 8);
+        ctx.fillStyle = '#fde68a'; fillRoundRect(ctx, -50, -20, 100, 18, 6);
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.moveTo(-26, -6); ctx.lineTo(-10, -24); ctx.lineTo(6, -6); ctx.fill();
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(18, -16, 10, 10);
+    } else if (o.kind === 'swing') {
+        // 公園のブランコ
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-22, -58); ctx.lineTo(22, -58); ctx.lineTo(34, 0); ctx.stroke();
+        const sw = Math.sin(t * 3) * 6;
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-8, -58); ctx.lineTo(-8 + sw, -16); ctx.moveTo(8, -58); ctx.lineTo(8 + sw, -16); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.fillRect(-13 + sw, -17, 26, 5);
+    } else if (o.kind === 'clock_pole') {
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(-3, -64, 6, 64);
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, -68, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+    } else if (o.kind === 'school_gate') {
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-65, -48, 16, 48); ctx.fillRect(49, -48, 16, 48);
+        ctx.fillStyle = '#fff'; ctx.fillRect(-61, -42, 8, 32);
+    } else if (o.kind === 'bakery_stall' || o.kind === 'flower_shop' || o.kind === 'crepe_wagon' || o.kind === 'food_stall') {
+        // 専門店屋台（パン屋・花屋・クレープ屋・グルメ屋台）
+        const topCol = o.kind === 'bakery_stall' ? '#d97706' : o.kind === 'flower_shop' ? '#ec4899' : o.kind === 'crepe_wagon' ? '#f472b6' : '#ef4444';
+        ctx.fillStyle = '#fef3c7'; fillRoundRect(ctx, -44, -36, 88, 36, 4);
+        for (let i = 0; i < 6; i++) {
+            ctx.fillStyle = i % 2 ? '#ffffff' : topCol;
+            ctx.fillRect(-48 + i * 16, -54, 16, 18);
+        }
+        // 商品ディスプレイ
+        if (o.kind === 'flower_shop') {
+            ['#f43f5e', '#facc15', '#ec4899', '#a855f7', '#38bdf8'].forEach((c, i) => {
+                ctx.fillStyle = c; ctx.beginPath(); ctx.arc(-28 + i * 14, -38, 6, 0, Math.PI * 2); ctx.fill();
+            });
+        } else if (o.kind === 'bakery_stall') {
+            ctx.fillStyle = '#b45309';
+            [-24, -6, 12, 28].forEach(bx => { ctx.beginPath(); ctx.ellipse(bx, -37, 7, 4, 0, 0, Math.PI * 2); ctx.fill(); });
+        }
+    } else if (o.kind === 'shop_window' || o.kind === 'kawaii_shop' || o.kind === 'konbini_front') {
+        // LUMINE / TOKIWA / 原宿ショップ / コンビニの並ぶお店ディスプレイ
+        ctx.fillStyle = '#ffffff'; fillRoundRect(ctx, -54, -56, 108, 56, 6);
+        ctx.fillStyle = o.kind === 'kawaii_shop' ? '#fbcfe8' : o.kind === 'konbini_front' ? '#e0f2fe' : '#fef3c7';
+        ctx.fillRect(-46, -42, 92, 34);
+        ctx.fillStyle = o.kind === 'kawaii_shop' ? '#ec4899' : o.kind === 'konbini_front' ? '#22c55e' : '#3b82f6';
+        ctx.fillRect(-54, -56, 108, 12);
+        // マネキン・陳列品
+        ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(-22, -22, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, -22, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(22, -22, 7, 0, Math.PI * 2); ctx.fill();
+    } else if (o.kind === 'crane_game') {
+        // クレーンゲーム筐体（黄色のぬいぐるみ入り）
+        ctx.fillStyle = '#f43f5e'; fillRoundRect(ctx, -26, -62, 52, 62, 5);
+        ctx.fillStyle = '#e0f2fe'; ctx.fillRect(-20, -54, 40, 28);
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(-6, -32, 6, 0, Math.PI * 2); ctx.arc(8, -32, 6, 0, Math.PI * 2); ctx.fill();
+    } else if (o.kind === 'showcase' || o.kind === 'gacha') {
+        // 中野ブロードウェイのショーケース / ガチャガチャ
+        ctx.fillStyle = o.kind === 'gacha' ? '#38bdf8' : '#cbd5e1';
+        fillRoundRect(ctx, -28, -54, 56, 54, 4);
+        ctx.fillStyle = '#fff'; ctx.fillRect(-22, -48, 44, 18); ctx.fillRect(-22, -26, 44, 18);
+        ['#ef4444', '#facc15', '#ec4899', '#22c55e'].forEach((c, i) => {
+            ctx.fillStyle = c; ctx.beginPath(); ctx.arc(-14 + i * 9, -39, 4, 0, Math.PI * 2); ctx.arc(-14 + i * 9, -17, 4, 0, Math.PI * 2); ctx.fill();
+        });
+    } else if (o.kind === 'mini_stage') {
+        ctx.fillStyle = '#334155'; fillRoundRect(ctx, -70, -14, 140, 14, 4);
+        ctx.fillStyle = '#ec4899'; ctx.fillRect(-70, -14, 140, 4);
+    } else if (o.kind === 'speaker') {
+        ctx.fillStyle = '#1e293b'; fillRoundRect(ctx, -16, -42, 32, 42, 4);
+        ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.arc(0, -14, 9, 0, Math.PI * 2); ctx.arc(0, -31, 6, 0, Math.PI * 2); ctx.fill();
+    } else if (o.kind === 'parasol_table') {
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, -16, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#64748b'; ctx.fillRect(-2, -52, 4, 52);
+        ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.moveTo(-34, -46); ctx.quadraticCurveTo(0, -68, 34, -46); ctx.closePath(); ctx.fill();
+    } else if (o.kind === 'zoo_fence') {
+        ctx.fillStyle = '#92400e'; ctx.fillRect(-48, -22, 96, 5); ctx.fillRect(-48, -11, 96, 5);
+        [-42, 0, 42].forEach(fx => ctx.fillRect(fx - 3, -28, 6, 28));
+    } else if (o.kind === 'stadium_gate') {
+        ctx.fillStyle = '#0284c7'; ctx.fillRect(-62, -46, 14, 46); ctx.fillRect(48, -46, 14, 46);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(-66, -54, 132, 12);
+    } else if (o.kind === 'hurdle') {
+        ctx.fillStyle = '#fff'; ctx.fillRect(-22, -20, 44, 5);
+        ctx.fillStyle = '#334155'; ctx.fillRect(-20, -20, 4, 20); ctx.fillRect(16, -20, 4, 20);
+    } else if (o.kind === 'ashiyu') {
+        // 大分の足湯
+        ctx.fillStyle = '#78350f'; fillRoundRect(ctx, -56, -24, 112, 24, 8);
+        ctx.fillStyle = '#38bdf8'; fillRoundRect(ctx, -48, -20, 96, 16, 6);
+    } else if (o.kind === 'onsen_egg') {
+        ctx.fillStyle = '#78350f'; ctx.fillRect(-26, -26, 52, 26);
+        ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.arc(0, -26, 22, Math.PI, 0); ctx.fill();
+    } else if (o.kind === 'palm') {
+        ctx.fillStyle = '#92400e'; ctx.fillRect(-4, -52, 8, 52);
+        ctx.fillStyle = '#16a34a';
+        [-0.7, -0.2, 0.3, 0.8].forEach(a => {
+            ctx.save(); ctx.translate(0, -52); ctx.rotate(a + sway * 0.02);
+            ctx.beginPath(); ctx.ellipse(16, 0, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        });
+    } else if (o.kind === 'tree') {
         ctx.fillStyle = '#78350f'; ctx.fillRect(-5, -34, 10, 34);
         ctx.fillStyle = G.stage.id === 'ogikubo' ? '#f9a8d4' : '#22c55e';
         ctx.beginPath(); ctx.arc(sway, -48, 24, 0, Math.PI * 2); ctx.arc(-14 + sway, -38, 16, 0, Math.PI * 2); ctx.arc(14 + sway, -38, 16, 0, Math.PI * 2); ctx.fill();
@@ -2287,13 +2640,21 @@ function renderGame(t) {
 
     drawStageBackground(ctx, G.stage, t);
 
-    // 動く車・船
+    // 動く車・船・スワンボート・ロープウェイ
     G.ambients.forEach(a => {
         ctx.save(); ctx.translate(a.x, a.y);
         if (a.kind === 'car') {
             ctx.fillStyle = a.col; fillRoundRect(ctx, -24, -14, 48, 14, 4); fillRoundRect(ctx, -14, -24, 28, 12, 4);
             ctx.fillStyle = '#bae6fd'; ctx.fillRect(-10, -22, 20, 8);
             ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-14, 0, 5, 0, Math.PI * 2); ctx.arc(14, 0, 5, 0, Math.PI * 2); ctx.fill();
+        } else if (a.kind === 'swan_boat') {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.ellipse(0, 0, 20, 9, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(12, -2); ctx.quadraticCurveTo(18, -22, 10, -24); ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+            ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(13, -24, 3, 0, Math.PI * 2); ctx.fill();
+        } else if (a.kind === 'ropeway') {
+            ctx.fillStyle = '#facc15'; fillRoundRect(ctx, -18, 0, 36, 22, 5);
+            ctx.fillStyle = '#bae6fd'; ctx.fillRect(-13, 4, 26, 9);
         } else if (a.kind === 'boat') {
             ctx.fillStyle = '#ffffff';
             ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(22, 0); ctx.lineTo(15, 9); ctx.lineTo(-15, 9); ctx.closePath(); ctx.fill();
@@ -2384,7 +2745,7 @@ let END = null;
 
 function startEnding(stage, clearTime) {
     sfx.ending();
-    END = { stage, page: 0, clearTime, t: 0, charIdx: 0, textDone: false };
+    END = { stage, page: 0, clearTime, t: 0 };
     document.getElementById('ending-screen').classList.remove('hidden');
     updateSoundUI();
     syncAmbientAudio();
@@ -2405,16 +2766,12 @@ function renderEndingPage() {
     const isFinal = END.page === total - 1;
     const pageData = st.endingPages[END.page];
 
-    END.charIdx = 0;
-    END.textDone = false;
-
     document.getElementById('end-stage-badge').textContent = `${st.icon} ステージ${st.num}：${st.name} 10シーン完走！`;
     document.getElementById('end-page-indicator').textContent = `${END.page + 1} / ${total}`;
     document.getElementById('end-title').textContent = st.endingTitle;
     document.getElementById('end-mood-tag').textContent = pageData.tag || '';
     document.getElementById('end-speaker').textContent = pageData.speaker || 'おはなし';
-    document.getElementById('end-text').textContent = '';
-    document.getElementById('end-tap-hint').textContent = 'タップで全文表示';
+    document.getElementById('end-text').textContent = pageData.text;
 
     document.getElementById('end-prev-btn').disabled = END.page === 0;
     document.getElementById('end-nav-next').classList.toggle('hidden', isFinal);
@@ -2438,17 +2795,6 @@ function renderEndingPage() {
     replayEndingVoice();
 }
 
-function handleEndingTextTap() {
-    if (!END) return;
-    const fullText = END.stage.endingPages[END.page].text;
-    if (!END.textDone) {
-        END.charIdx = fullText.length;
-        END.textDone = true;
-        document.getElementById('end-text').textContent = fullText;
-        document.getElementById('end-tap-hint').textContent = 'つぎへ進めます';
-    }
-}
-
 function prevEndingPage() {
     if (!END || END.page <= 0) return;
     sfx.tap();
@@ -2458,11 +2804,6 @@ function prevEndingPage() {
 
 function nextEndingPage() {
     if (!END) return;
-    const fullText = END.stage.endingPages[END.page].text;
-    if (!END.textDone) {
-        handleEndingTextTap();
-        return;
-    }
     if (END.page < END.stage.endingPages.length - 1) {
         END.page++;
         renderEndingPage();
@@ -2516,18 +2857,7 @@ function renderEndingCanvas(dt) {
     if (!END) return;
     END.t += dt;
 
-    // タイプライター文字送り更新
     const pageData = END.stage.endingPages[END.page];
-    const fullText = pageData.text;
-    if (!END.textDone) {
-        END.charIdx += dt * 28;
-        if (END.charIdx >= fullText.length) {
-            END.charIdx = fullText.length;
-            END.textDone = true;
-            document.getElementById('end-tap-hint').textContent = 'つぎへ進めます';
-        }
-        document.getElementById('end-text').textContent = fullText.slice(0, Math.floor(END.charIdx));
-    }
 
     const cv = document.getElementById('end-cv');
     if (!cv) return;
@@ -2576,7 +2906,7 @@ function renderEndingCanvas(dt) {
         if (p === 1) drawSpeechBubble(ctx, W * 0.5, gy - 92, 'あと1ミリなのに〜！');
         if (p >= 5) {
             // まことお兄ちゃん登場
-            drawNPC(ctx, W * 0.80, gy + 4, { x: 0, y: 0, scale: 1.45, type: 'child', cloth: CLOTH_COLORS[1], skirt: false, hairCol: '#1f2937', hairStyle: 'short', pantsCol: '#1e293b', walkFreq: 4, phase: 0 }, t);
+            drawNPC(ctx, { x: W * 0.80, y: gy + 4, scale: 1.45, type: 'child', cloth: CLOTH_COLORS[1], skirt: false, hairCol: '#1f2937', hairStyle: 'short', pantsCol: '#1e293b', walkFreq: 4, phase: 0 }, t);
             drawSpeechBubble(ctx, W * 0.80, gy - 82, 'ともちゃんありがとう！');
         }
     } else if (art === 'nakano') {
@@ -2604,16 +2934,24 @@ function renderEndingCanvas(dt) {
             drawSpeechBubble(ctx, W * 0.5, gy - 94, '誰と行くかだね！');
         }
     } else if (art === 'kobe') {
-        // 陸上競技場トラック＆須磨の海
-        ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, gy - 26, W, 26);
+        // 須磨の海＆総合運動公園の陸上競技場スタジアム
+        ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, gy - 32, W, 32);
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.ellipse(W * 0.5, gy - 26, W * 0.34, 48, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#0284c7'; ctx.fillRect(W * 0.32, gy - 56, W * 0.36, 14);
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 9px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
+        ctx.fillText('KOBE STADIUM', W * 0.5, gy - 46);
+        // 赤い陸上トラック
         ctx.fillStyle = '#ea580c'; ctx.fillRect(0, gy, W, H - gy);
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(0, gy + 13); ctx.lineTo(W, gy + 13); ctx.stroke();
-        // おばあちゃん＆従姉妹たち
-        drawNPC(ctx, W * 0.14, gy + 4, { x: 0, y: 0, scale: 1.4, type: 'adult', cloth: CLOTH_COLORS[8], skirt: true, hairCol: '#9ca3af', hairStyle: 'bun', pantsCol: '#475569', walkFreq: 3, phase: 0 }, t);
-        drawNPC(ctx, W * 0.86, gy + 4, { x: 0, y: 0, scale: 1.35, type: 'child', cloth: CLOTH_COLORS[2], skirt: true, hairCol: '#451a03', hairStyle: 'long', pantsCol: '#475569', walkFreq: 5, phase: 1 }, t);
+        // おばあちゃん＆4人の従姉妹たち（高校生・中学生・小学生2人）
+        drawNPC(ctx, { x: W * 0.11, y: gy + 4, scale: 1.38, type: 'adult', cloth: CLOTH_COLORS[8], skirt: true, hairCol: '#9ca3af', hairStyle: 'bun', pantsCol: '#475569', walkFreq: 3, phase: 0 }, t);
+        drawNPC(ctx, { x: W * 0.21, y: gy + 4, scale: 1.36, type: 'adult', cloth: CLOTH_COLORS[4], skirt: true, hairCol: '#451a03', hairStyle: 'long', pantsCol: '#475569', walkFreq: 4, phase: 1.2 }, t);
+        drawNPC(ctx, { x: W * 0.79, y: gy + 4, scale: 1.32, type: 'child', cloth: CLOTH_COLORS[2], skirt: true, hairCol: '#451a03', hairStyle: 'long', pantsCol: '#475569', walkFreq: 5, phase: 0.6 }, t);
+        drawNPC(ctx, { x: W * 0.89, y: gy + 4, scale: 1.28, type: 'child', cloth: CLOTH_COLORS[1], skirt: false, hairCol: '#1f2937', hairStyle: 'short', pantsCol: '#1e3a8a', walkFreq: 5.5, phase: 2.1 }, t);
         if (p === 1) {
-            drawSpeechBubble(ctx, W * 0.14, gy - 84, 'お父さんも昔ね…');
+            drawSpeechBubble(ctx, W * 0.15, gy - 84, 'お父さんも昔ね…');
             drawSpeechBubble(ctx, W * 0.34, gy - 98, 'お、お母さん内緒〜！');
         }
         if (p === 4) drawSpeechBubble(ctx, W * 0.5, gy - 94, 'いっしょに走ろうね！');
@@ -2625,9 +2963,10 @@ function renderEndingCanvas(dt) {
             const sx = W * (0.12 + i * 0.15), sy = gy - 20 - ((t * 25 + i * 20) % 90);
             ctx.beginPath(); ctx.arc(sx + Math.sin(t * 2 + i) * 6, sy, 12, 0, Math.PI * 2); ctx.fill();
         }
-        // おじいちゃん・18歳の従姉妹
-        drawNPC(ctx, W * 0.14, gy + 4, { x: 0, y: 0, scale: 1.45, type: 'adult', cloth: CLOTH_COLORS[3], skirt: false, hairCol: '#cbd5e1', hairStyle: 'short', pantsCol: '#334155', walkFreq: 3, phase: 0 }, t);
-        drawNPC(ctx, W * 0.86, gy + 4, { x: 0, y: 0, scale: 1.45, type: 'adult', cloth: CLOTH_COLORS[4], skirt: true, hairCol: '#451a03', hairStyle: 'long', pantsCol: '#334155', walkFreq: 4, phase: 2 }, t);
+        // おじいちゃん・おばあちゃん・18歳の従姉妹
+        drawNPC(ctx, { x: W * 0.10, y: gy + 4, scale: 1.40, type: 'adult', cloth: CLOTH_COLORS[3], skirt: false, hairCol: '#cbd5e1', hairStyle: 'short', pantsCol: '#334155', walkFreq: 3, phase: 0 }, t);
+        drawNPC(ctx, { x: W * 0.20, y: gy + 4, scale: 1.35, type: 'adult', cloth: CLOTH_COLORS[8], skirt: true, hairCol: '#9ca3af', hairStyle: 'bun', pantsCol: '#334155', walkFreq: 3, phase: 1.5 }, t);
+        drawNPC(ctx, { x: W * 0.86, y: gy + 4, scale: 1.45, type: 'adult', cloth: CLOTH_COLORS[4], skirt: true, hairCol: '#451a03', hairStyle: 'long', pantsCol: '#334155', walkFreq: 4, phase: 2 }, t);
         if (p === 1) drawSpeechBubble(ctx, W * 0.5, gy - 94, 'おなかぽんぽこりん♪');
         if (p === 2) drawSpeechBubble(ctx, W * 0.86, gy - 86, 'いつでも味方だよ！');
         if (p === 6) drawSpeechBubble(ctx, W * 0.5, gy - 94, 'いっしょにとり天作ろうね！');
@@ -2663,6 +3002,50 @@ function spawnConfetti() {
         el.style.animationDelay = Math.random() * 0.6 + 's';
         document.body.appendChild(el);
         setTimeout(() => el.remove(), 4800);
+    }
+}
+
+function showToast(msg) {
+    const el = document.getElementById('toast-msg');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+}
+
+function exportHtmlFile() {
+    sfx.tap();
+    try {
+        const clone = document.documentElement.cloneNode(true);
+        // 初期メニュー状態に整えてからHTMLを書き出す
+        ['menu-screen'].forEach(id => {
+            const el = clone.querySelector('#' + id);
+            if (el) el.classList.remove('hidden');
+        });
+        ['opening-screen', 'game-screen', 'ending-screen', 'found-modal', 'exit-modal', 'clear-modal', 'toast-msg'].forEach(id => {
+            const el = clone.querySelector('#' + id);
+            if (el) el.classList.add('hidden');
+        });
+        ['stages-grid', 'colors-grid', 'seg-diff', 'seg-scenes', 'seg-timer'].forEach(id => {
+            const el = clone.querySelector('#' + id);
+            if (el) el.innerHTML = '';
+        });
+        clone.querySelectorAll('.confetti').forEach(el => el.remove());
+
+        const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tomochan.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('💾 tomochan.html をダウンロードしました！');
+    } catch (e) {
+        showToast('ダウンロードに失敗しました');
     }
 }
 
