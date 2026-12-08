@@ -53,9 +53,15 @@
             <div class="bg-white rounded-3xl border-2 border-indigo-200 p-4 shadow-sm">
                 <h2 class="font-black text-indigo-800 mb-2">③ はやさ</h2>
                 <div id="seg-level" class="grid grid-cols-3 gap-2"></div>
-                <h2 class="font-black text-indigo-800 mt-3 mb-2">④ カートの色</h2>
+                <h2 class="font-black text-indigo-800 mt-3 mb-2">⑤ 色</h2>
                 <div id="colors" class="flex flex-wrap gap-2"></div>
             </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border-2 border-indigo-200 p-4 shadow-sm">
+            <h2 class="font-black text-indigo-800 mb-2">④ のりものをえらぶ</h2>
+            <div id="vehicles" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <p class="text-[11px] font-bold text-slate-500 mt-2">● が多いほど とくい。どれをえらんでも 1位をねらえるよ！</p>
         </div>
 
         <div class="bg-white rounded-3xl border-2 border-amber-300 p-4 shadow-sm">
@@ -129,7 +135,7 @@ const easeInOut = (a, b, p) => a + (b - a) * ((-Math.cos(p * Math.PI) / 2) + 0.5
 function fmtTime(t) { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`; }
 
 const settings = (() => {
-    const def = { course: 'tokyo', control: 'touch', level: 'normal', color: 0, sfx: true };
+    const def = { course: 'tokyo', control: 'touch', level: 'normal', color: 0, sfx: true, vehicle: 'kart' };
     try { return { ...def, ...JSON.parse(localStorage.getItem('kart_settings') || '{}') }; } catch (e) { return def; }
 })();
 function saveSettings() { try { localStorage.setItem('kart_settings', JSON.stringify(settings)); } catch (e) {} }
@@ -140,6 +146,19 @@ const KART_COLORS = [
     { name: 'イエロー', c: '#facc15', d: '#a16207' }, { name: 'グリーン', c: '#22c55e', d: '#166534' },
     { name: 'パープル', c: '#a855f7', d: '#6b21a8' }, { name: 'オレンジ', c: '#fb923c', d: '#9a3412' }
 ];
+// 乗り物：sp=はやさ ac=かそく hd=まがりやすさ（合計はどれも12でバランスをとる）
+const VEHICLES = {
+    sports:   { name: 'スポーツカー', icon: '🏎️', w: 900, sp: 5, ac: 3, hd: 4 },
+    kart:     { name: 'ゴーカート', icon: '🏁', w: 760, sp: 4, ac: 4, hd: 4 },
+    hover:    { name: '未来のホバーマシン', icon: '🛸', w: 880, sp: 5, ac: 4, hd: 3 },
+    bike:     { name: 'バイク', icon: '🏍️', w: 520, sp: 4, ac: 5, hd: 3 },
+    bicycle:  { name: '自転車', icon: '🚲', w: 470, sp: 3, ac: 4, hd: 5 },
+    runner:   { name: '足の速い人', icon: '🏃', w: 430, sp: 3, ac: 5, hd: 4 },
+    rickshaw: { name: '人力車', icon: '🛺', w: 780, sp: 3, ac: 4, hd: 5 },
+    carriage: { name: '馬車', icon: '🐴', w: 900, sp: 5, ac: 2, hd: 5 }
+};
+const VKEYS = Object.keys(VEHICLES);
+const vMul = (r) => { const v = VEHICLES[r.veh] || VEHICLES.kart; return { sp: 1 + 0.03 * (v.sp - 4), ac: 1 + 0.15 * (v.ac - 4), hd: 1 + 0.12 * (v.hd - 4) }; };
 const LEVELS = {
     easy:   { label: 'ゆっくり', cpu: 0.80, assist: true },
     normal: { label: 'ふつう',   cpu: 0.88, assist: true },
@@ -261,7 +280,7 @@ const ITEMS = {
     oil:    { icon: '🛢️', label: 'オイル' }
 };
 function newRacer(i, color, isPlayer) {
-    return { i, color, isPlayer, name: isPlayer ? 'キミ' : color.name, dist: 0, x: 0, v: 0, steer: 0, spin: 0, boost: 0, shield: 0, item: null, roulette: 0, finished: null, targetX: 0, think: 0, bump: 0 };
+    return { i, color, isPlayer, veh: isPlayer ? (VEHICLES[settings.vehicle] ? settings.vehicle : 'kart') : VKEYS[Math.floor(Math.random() * VKEYS.length)], name: isPlayer ? 'キミ' : color.name, dist: 0, x: 0, v: 0, steer: 0, spin: 0, boost: 0, shield: 0, item: null, roulette: 0, finished: null, targetX: 0, think: 0, bump: 0 };
 }
 function startRace() {
     course = COURSES.find(c => c.id === settings.course) || COURSES[0];
@@ -491,15 +510,16 @@ function updateRacer(r, dt, steer) {
     if (r.spin > 0) { r.spin -= dt; steer = 0; }
     if (r.boost > 0) r.boost -= dt;
     if (r.shield > 0) r.shield -= dt;
-    const cap = (r.isPlayer || r.finished !== null ? 1 : r.skill * rubber(r)) * MAX_V * (r.boost > 0 ? 1.35 : 1);
+    const M = vMul(r);
+    const cap = (r.isPlayer || r.finished !== null ? 1 : r.skill * rubber(r)) * MAX_V * M.sp * (r.boost > 0 ? 1.35 : 1);
     if (r.spin > 0) r.v = Math.max(0, r.v - MAX_V * 0.9 * dt);
-    else if (r.v < cap) r.v = Math.min(cap, r.v + ACCEL * dt * (r.boost > 0 ? 3 : 1));
+    else if (r.v < cap) r.v = Math.min(cap, r.v + ACCEL * M.ac * dt * (r.boost > 0 ? 3 : 1));
     else r.v = Math.max(cap, r.v - ACCEL * 1.5 * dt);
     // ハンドル
-    const dx = dt * 2.1 * Math.max(0.35, p);
+    const dx = dt * 2.1 * Math.max(0.35, p) * M.hd;
     r.steer = lerp(r.steer, steer, Math.min(1, dt * 10));
     r.x += dx * r.steer;
-    r.x -= dx * p * seg.curve * CENTRIFUGAL * (r.isPlayer ? 1 : 0.2);
+    r.x -= dx / M.hd / M.hd * p * seg.curve * CENTRIFUGAL * (r.isPlayer ? 1 : 0.2);
     if (r.isPlayer && L.assist && Math.abs(steer) < 0.1) { r.x -= r.x * dt * 0.5; r.x += dx * p * seg.curve * CENTRIFUGAL * 0.6; }
     // 道の外
     if (Math.abs(r.x) > 1.05 && r.v > OFF_LIMIT) r.v = Math.max(OFF_LIMIT, r.v - MAX_V * 1.4 * dt);
@@ -558,7 +578,7 @@ function onPlayerFinish() {
 //  描画
 // ---------------------------------------------------------------------
 const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
+let ctx = cv.getContext('2d');
 let W = 0, H = 0, U = 1, bg = null;
 function resize() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -683,17 +703,17 @@ function render() {
             const sx = lerp(s1.x, s2.x, f) + scl * ox * ROAD_W * U;
             const sy = lerp(s1.y, s2.y, f);
             withClip(clipY, () => {
-                if (o.kind === 'kart') { const w = 760 * scl * U; drawKart(sx, sy, w, o.r.color, o.r.steer, o.r.spin, o.r.shield > 0, o.r.boost > 0, false, o.r.name); }
+                if (o.kind === 'kart') { const w = VEHICLES[o.r.veh].w * scl * U; drawKart(sx, sy, w, o.r.color, o.r.steer, o.r.spin, o.r.shield > 0, o.r.boost > 0, false, o.r.name, o.r.veh, o.r.v / MAX_V); }
                 else if (o.kind === 'oil') drawOil(sx, sy, SPRITE_W.oil * scl * U);
                 else if (o.kind === 'rocket') drawRocket(sx, sy - 260 * scl * U, SPRITE_W.rocket * scl * U);
                 else drawBoom(sx, sy, 1400 * scl * U, o.f.t);
             });
         });
         if (seg === pSeg) {
-            const pw = 760 * (CAM_D / PLAYER_Z) * U;
+            const pw = VEHICLES[me.veh].w * (CAM_D / PLAYER_Z) * U;
             const py = H / 2 - (CAM_D / PLAYER_Z) * lerp(pSeg.p1.camera.y, pSeg.p2.camera.y, pp) * U;
             const bounce = me.v > 0 ? Math.sin(R.t * 30) * (Math.abs(me.x) > 1.05 ? 2.5 : 0.8) : 0;
-            drawKart(W / 2, py + bounce, pw, me.color, me.steer, me.spin, me.shield > 0, me.boost > 0, true);
+            drawKart(W / 2, py + bounce, pw, me.color, me.steer, me.spin, me.shield > 0, me.boost > 0, true, '', me.veh, me.v / MAX_V);
         }
     }
     // スピード線
@@ -937,33 +957,154 @@ function drawRocket(x, y, w) {
     ctx.restore();
 }
 function drawBoom(x, y, w, t) { ctx.globalAlpha = Math.min(1, t * 2); ctx.fillStyle = '#facc15'; star(ctx, x, y - w * 0.3, w * 0.5 * (1.2 - t), w * 0.25); ctx.fillStyle = '#f97316'; star(ctx, x, y - w * 0.3, w * 0.3 * (1.2 - t), w * 0.12); ctx.globalAlpha = 1; }
-function drawKart(x, y, w, col, steer, spin, shield, boost, isMe, name) {
+// 乗り物の絵（うしろから見たところ）。足もとが (0,0)、上がマイナス。高さを返す
+const BODY = {
+    kart(w, col, st, ph) {
+        const h = w * 0.62, tilt = st * w * 0.05;
+        ctx.fillStyle = '#111';
+        ctx.fillRect(-w * 0.5, -h * 0.42, w * 0.2, h * 0.42); ctx.fillRect(w * 0.3, -h * 0.42, w * 0.2, h * 0.42);
+        ctx.fillRect(-w * 0.42 + tilt, -h * 0.8, w * 0.14, h * 0.25); ctx.fillRect(w * 0.28 + tilt, -h * 0.8, w * 0.14, h * 0.25);
+        ctx.fillStyle = col.c; ctx.beginPath(); ctx.moveTo(-w * 0.32, -h * 0.12); ctx.lineTo(w * 0.32, -h * 0.12); ctx.lineTo(w * 0.24 + tilt, -h * 0.62); ctx.lineTo(-w * 0.24 + tilt, -h * 0.62); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = col.d; ctx.fillRect(-w * 0.34, -h * 0.28, w * 0.68, h * 0.16); ctx.fillRect(-w * 0.36, -h * 0.5, w * 0.72, h * 0.1);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(tilt * 1.4, -h * 0.82, w * 0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = col.c; ctx.fillRect(-w * 0.15 + tilt * 1.4, -h * 0.86, w * 0.3, w * 0.06);
+        return h;
+    },
+    sports(w, col, st) {
+        const tilt = st * w * 0.03;
+        ctx.fillStyle = '#111'; ctx.fillRect(-w * 0.5, -w * 0.2, w * 0.15, w * 0.2); ctx.fillRect(w * 0.35, -w * 0.2, w * 0.15, w * 0.2);
+        ctx.fillStyle = col.c; ctx.beginPath(); ctx.moveTo(-w * 0.5, -w * 0.07); ctx.lineTo(w * 0.5, -w * 0.07); ctx.lineTo(w * 0.46, -w * 0.3); ctx.lineTo(-w * 0.46, -w * 0.3); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-w * 0.34 + tilt, -w * 0.3); ctx.lineTo(w * 0.34 + tilt, -w * 0.3); ctx.lineTo(w * 0.24 + tilt, -w * 0.46); ctx.lineTo(-w * 0.24 + tilt, -w * 0.46); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#1e3a8a'; ctx.beginPath(); ctx.moveTo(-w * 0.28 + tilt, -w * 0.31); ctx.lineTo(w * 0.28 + tilt, -w * 0.31); ctx.lineTo(w * 0.2 + tilt, -w * 0.43); ctx.lineTo(-w * 0.2 + tilt, -w * 0.43); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(-w * 0.44, -w * 0.24, w * 0.14, w * 0.05); ctx.fillRect(w * 0.3, -w * 0.24, w * 0.14, w * 0.05);
+        ctx.fillStyle = col.d; ctx.fillRect(-w * 0.42, -w * 0.36, w * 0.84, w * 0.04); ctx.fillRect(-w * 0.15, -w * 0.13, w * 0.3, w * 0.05);
+        return w * 0.48;
+    },
+    hover(w, col, st, ph) {
+        const fy = -w * 0.1 + Math.sin(ph * 6) * w * 0.015, tilt = st * w * 0.04;
+        ctx.fillStyle = 'rgba(34,211,238,0.35)'; ctx.beginPath(); ctx.ellipse(0, -w * 0.03, w * 0.45, w * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.translate(0, fy); ctx.rotate(st * 0.08);
+        ctx.fillStyle = col.d; ctx.beginPath(); ctx.moveTo(-w * 0.52, 0); ctx.lineTo(-w * 0.44, -w * 0.3); ctx.lineTo(-w * 0.36, -w * 0.12); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(w * 0.52, 0); ctx.lineTo(w * 0.44, -w * 0.3); ctx.lineTo(w * 0.36, -w * 0.12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = col.c; ctx.beginPath(); ctx.moveTo(-w * 0.48, 0); ctx.lineTo(w * 0.48, 0); ctx.lineTo(w * 0.3, -w * 0.18); ctx.lineTo(-w * 0.3, -w * 0.18); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#a5f3fc'; ctx.beginPath(); ctx.ellipse(tilt, -w * 0.19, w * 0.16, w * 0.09, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#e5e7eb'; ctx.fillRect(-w * 0.4, -w * 0.06, w * 0.8, w * 0.025);
+        [-0.18, 0.18].forEach(o => { ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(w * o, -w * 0.07, w * 0.065, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.arc(w * o, -w * 0.07, w * 0.04 + Math.random() * w * 0.01, 0, Math.PI * 2); ctx.fill(); });
+        ctx.restore();
+        return w * 0.42;
+    },
+    bike(w, col, st, ph) {
+        ctx.save(); ctx.rotate(st * 0.22);
+        ctx.fillStyle = '#111'; ctx.fillRect(-w * 0.1, -w * 0.5, w * 0.2, w * 0.5);
+        ctx.fillStyle = '#9ca3af'; ctx.fillRect(w * 0.12, -w * 0.32, w * 0.14, w * 0.06);
+        ctx.fillStyle = col.d; ctx.fillRect(-w * 0.16, -w * 0.62, w * 0.32, w * 0.16);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(-w * 0.08, -w * 0.6, w * 0.16, w * 0.05);
+        // ライダー
+        ctx.fillStyle = '#1f2937'; ctx.fillRect(-w * 0.32, -w * 0.72, w * 0.16, w * 0.32); ctx.fillRect(w * 0.16, -w * 0.72, w * 0.16, w * 0.32);
+        ctx.fillStyle = col.c; ctx.beginPath(); ctx.ellipse(0, -w * 0.9, w * 0.3, w * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = col.d; ctx.beginPath(); ctx.arc(0, -w * 1.18, w * 0.17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e5e7eb'; ctx.fillRect(-w * 0.17, -w * 1.2, w * 0.34, w * 0.05);
+        ctx.restore();
+        return w * 1.35;
+    },
+    bicycle(w, col, st, ph) {
+        const a = Math.sin(ph * 10);
+        ctx.save(); ctx.rotate(st * 0.18);
+        ctx.fillStyle = '#111'; ctx.fillRect(-w * 0.05, -w * 0.6, w * 0.1, w * 0.6);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-w * 0.015, -w * 0.62, w * 0.03, w * 0.62);
+        // ペダルをこぐ足
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(-w * 0.22, -w * 0.82 + a * w * 0.08, w * 0.12, w * 0.4); ctx.fillRect(w * 0.1, -w * 0.82 - a * w * 0.08, w * 0.12, w * 0.4);
+        ctx.fillStyle = '#fff'; ctx.fillRect(-w * 0.24, -w * 0.44 + a * w * 0.08, w * 0.16, w * 0.06); ctx.fillRect(w * 0.08, -w * 0.44 - a * w * 0.08, w * 0.16, w * 0.06);
+        ctx.fillStyle = col.c; ctx.beginPath(); ctx.ellipse(0, -w * 1.0, w * 0.27, w * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#334155'; ctx.fillRect(-w * 0.48, -w * 1.08, w * 0.96, w * 0.04);
+        ctx.fillStyle = col.d; ctx.beginPath(); ctx.ellipse(0, -w * 1.28, w * 0.17, w * 0.13, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(-w * 0.17, -w * 1.28, w * 0.34, w * 0.05);
+        ctx.restore();
+        return w * 1.4;
+    },
+    runner(w, col, st, ph) {
+        const a = Math.sin(ph * 14);
+        ctx.save(); ctx.rotate(st * 0.12);
+        // 足
+        ctx.fillStyle = '#fcd9b6';
+        ctx.fillRect(-w * 0.2, -w * 0.62 + Math.max(0, a) * w * 0.2, w * 0.15, w * 0.5); ctx.fillRect(w * 0.05, -w * 0.62 + Math.max(0, -a) * w * 0.2, w * 0.15, w * 0.5);
+        ctx.fillStyle = '#fff'; ctx.fillRect(-w * 0.22, -w * 0.14 + Math.max(0, a) * w * 0.2, w * 0.19, w * 0.1); ctx.fillRect(w * 0.03, -w * 0.14 + Math.max(0, -a) * w * 0.2, w * 0.19, w * 0.1);
+        ctx.fillStyle = col.d; ctx.fillRect(-w * 0.24, -w * 0.78, w * 0.48, w * 0.2);
+        // うで
+        ctx.fillStyle = '#fcd9b6';
+        ctx.fillRect(-w * 0.42, -w * 1.2 - a * w * 0.12, w * 0.12, w * 0.36); ctx.fillRect(w * 0.3, -w * 1.2 + a * w * 0.12, w * 0.12, w * 0.36);
+        ctx.fillStyle = col.c; ctx.fillRect(-w * 0.3, -w * 1.25, w * 0.6, w * 0.5);
+        ctx.fillStyle = '#fff'; ctx.font = `900 ${w * 0.22}px "M PLUS Rounded 1c"`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('1', 0, -w * 1.02);
+        ctx.fillStyle = '#fcd9b6'; ctx.beginPath(); ctx.arc(0, -w * 1.42, w * 0.17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(0, -w * 1.46, w * 0.17, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+        ctx.fillStyle = col.c; ctx.fillRect(-w * 0.18, -w * 1.5, w * 0.36, w * 0.06);
+        ctx.restore();
+        return w * 1.62;
+    },
+    rickshaw(w, col, st, ph) {
+        const a = Math.sin(ph * 12);
+        // 前で引く人（少し先にいるので小さく上に見える）
+        const py = -w * 1.0 + Math.abs(a) * w * 0.03;
+        ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = Math.max(1, w * 0.025); ctx.beginPath(); ctx.moveTo(-w * 0.3, -w * 0.5); ctx.lineTo(-w * 0.12, py + w * 0.12); ctx.moveTo(w * 0.3, -w * 0.5); ctx.lineTo(w * 0.12, py + w * 0.12); ctx.stroke();
+        ctx.fillStyle = '#1e3a8a'; ctx.fillRect(-w * 0.11, py - w * 0.02, w * 0.22, w * 0.24);
+        ctx.fillStyle = '#fcd9b6'; ctx.beginPath(); ctx.arc(0, py - w * 0.09, w * 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(0, py - w * 0.14, w * 0.15, w * 0.04, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(0, py - w * 0.15, w * 0.06, Math.PI, 0); ctx.fill();
+        // 大きな車輪
+        ctx.fillStyle = '#7c2d12'; ctx.fillRect(-w * 0.48, -w * 0.72, w * 0.07, w * 0.72); ctx.fillRect(w * 0.41, -w * 0.72, w * 0.07, w * 0.72);
+        ctx.fillStyle = '#111'; ctx.fillRect(-w * 0.49, -w * 0.06, w * 0.09, w * 0.06); ctx.fillRect(w * 0.4, -w * 0.06, w * 0.09, w * 0.06);
+        // 座席とほろ
+        ctx.fillStyle = '#44403c'; ctx.fillRect(-w * 0.36, -w * 0.52, w * 0.72, w * 0.3);
+        ctx.fillStyle = col.c; ctx.beginPath(); ctx.moveTo(-w * 0.4, -w * 0.48); ctx.quadraticCurveTo(-w * 0.42, -w * 0.95, 0, -w * 0.97); ctx.quadraticCurveTo(w * 0.42, -w * 0.95, w * 0.4, -w * 0.48); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = col.d; ctx.lineWidth = Math.max(1, w * 0.02); [0.6, 0.75, 0.88].forEach(y => { ctx.beginPath(); ctx.moveTo(-w * 0.38, -w * y); ctx.quadraticCurveTo(0, -w * (y + 0.06), w * 0.38, -w * y); ctx.stroke(); });
+        return w * 1.22;
+    },
+    carriage(w, col, st, ph) {
+        const a = Math.sin(ph * 10);
+        // 前の馬（頭と耳）
+        const hy = -w * 1.3 + a * w * 0.025;
+        ctx.fillStyle = '#92400e'; ctx.fillRect(-w * 0.08, hy, w * 0.16, w * 0.4);
+        ctx.beginPath(); ctx.ellipse(0, hy, w * 0.13, w * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-w * 0.11, hy - w * 0.04); ctx.lineTo(-w * 0.08, hy - w * 0.2); ctx.lineTo(-w * 0.03, hy - w * 0.06); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(w * 0.11, hy - w * 0.04); ctx.lineTo(w * 0.08, hy - w * 0.2); ctx.lineTo(w * 0.03, hy - w * 0.06); ctx.fill();
+        ctx.fillStyle = '#451a03'; ctx.fillRect(-w * 0.03, hy - w * 0.1, w * 0.06, w * 0.38);
+        // 御者
+        ctx.fillStyle = '#1f2937'; ctx.fillRect(-w * 0.1, -w * 0.98, w * 0.2, w * 0.18);
+        ctx.fillStyle = '#111'; ctx.fillRect(-w * 0.09, -w * 1.06, w * 0.18, w * 0.05); ctx.fillRect(-w * 0.06, -w * 1.13, w * 0.12, w * 0.08);
+        // 車輪と箱
+        ctx.fillStyle = '#78350f'; ctx.fillRect(-w * 0.5, -w * 0.6, w * 0.07, w * 0.6); ctx.fillRect(w * 0.43, -w * 0.6, w * 0.07, w * 0.6);
+        ctx.fillStyle = col.c; ctx.fillRect(-w * 0.4, -w * 0.82, w * 0.8, w * 0.62);
+        ctx.fillStyle = col.d; ctx.fillRect(-w * 0.44, -w * 0.86, w * 0.88, w * 0.07); ctx.fillRect(-w * 0.4, -w * 0.26, w * 0.8, w * 0.06);
+        ctx.fillStyle = '#fde68a'; ctx.fillRect(-w * 0.2, -w * 0.7, w * 0.4, w * 0.26);
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(-w * 0.3, -w * 0.9, w * 0.035, 0, Math.PI * 2); ctx.arc(w * 0.3, -w * 0.9, w * 0.035, 0, Math.PI * 2); ctx.fill();
+        return w * 1.45;
+    }
+};
+function drawKart(x, y, w, col, steer, spin, shield, boost, isMe, name, veh = 'kart', speedP = 1) {
     if (w < 2) return;
-    const h = w * 0.62;
     ctx.save(); ctx.translate(x, y);
     if (spin > 0) ctx.rotate(Math.sin(spin * 18) * 0.5);
-    // かげ
-    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, 0, w * 0.55, h * 0.12, 0, 0, Math.PI * 2); ctx.fill();
-    const tilt = steer * w * 0.05;
-    // タイヤ
-    ctx.fillStyle = '#111';
-    ctx.fillRect(-w * 0.5, -h * 0.42, w * 0.2, h * 0.42); ctx.fillRect(w * 0.3, -h * 0.42, w * 0.2, h * 0.42);
-    ctx.fillRect(-w * 0.42 + tilt, -h * 0.8, w * 0.14, h * 0.25); ctx.fillRect(w * 0.28 + tilt, -h * 0.8, w * 0.14, h * 0.25);
-    // ボディ
-    ctx.fillStyle = col.c;
-    ctx.beginPath(); ctx.moveTo(-w * 0.32, -h * 0.12); ctx.lineTo(w * 0.32, -h * 0.12); ctx.lineTo(w * 0.24 + tilt, -h * 0.62); ctx.lineTo(-w * 0.24 + tilt, -h * 0.62); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = col.d; ctx.fillRect(-w * 0.34, -h * 0.28, w * 0.68, h * 0.16);
-    // うしろのウイング
-    ctx.fillStyle = col.d; ctx.fillRect(-w * 0.36, -h * 0.5, w * 0.72, h * 0.1);
-    // ドライバー（ヘルメット）
-    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(tilt * 1.4, -h * 0.82, w * 0.15, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = col.c; ctx.fillRect(-w * 0.15 + tilt * 1.4, -h * 0.86, w * 0.3, w * 0.06);
-    // マフラーの火（ターボ）
-    if (boost) { ctx.fillStyle = Math.random() < 0.5 ? '#f97316' : '#facc15'; [-0.12, 0.12].forEach(o => { ctx.beginPath(); ctx.moveTo(w * o - w * 0.05, -h * 0.15); ctx.lineTo(w * o + w * 0.05, -h * 0.15); ctx.lineTo(w * o, h * 0.15 + Math.random() * h * 0.2); ctx.fill(); }); }
-    if (shield) { ctx.strokeStyle = 'rgba(56,189,248,0.9)'; ctx.fillStyle = 'rgba(56,189,248,0.2)'; ctx.lineWidth = Math.max(2, w * 0.04); ctx.beginPath(); ctx.ellipse(0, -h * 0.45, w * 0.65, h * 0.75, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-    if (isMe) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(0, -h * 1.25); ctx.lineTo(-w * 0.06, -h * 1.38); ctx.lineTo(w * 0.06, -h * 1.38); ctx.fill(); }
-    else if (name && w > 26 && w < 160) { ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 3; ctx.font = `900 ${clamp(w * 0.16, 9, 14)}px "M PLUS Rounded 1c"`; ctx.textAlign = 'center'; ctx.strokeText(name, 0, -h * 1.15); ctx.fillText(name, 0, -h * 1.15); }
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, 0, w * 0.55, w * 0.075, 0, 0, Math.PI * 2); ctx.fill();
+    const ph = performance.now() / 1000 * (0.3 + speedP);
+    const h = (BODY[veh] || BODY.kart)(w, col, steer, ph);
+    if (boost) { ctx.fillStyle = Math.random() < 0.5 ? '#f97316' : '#facc15'; [-0.12, 0.12].forEach(o => { ctx.beginPath(); ctx.moveTo(w * o - w * 0.05, -w * 0.08); ctx.lineTo(w * o + w * 0.05, -w * 0.08); ctx.lineTo(w * o, w * 0.1 + Math.random() * w * 0.12); ctx.fill(); }); }
+    if (shield) { ctx.strokeStyle = 'rgba(56,189,248,0.9)'; ctx.fillStyle = 'rgba(56,189,248,0.2)'; ctx.lineWidth = Math.max(2, w * 0.04); ctx.beginPath(); ctx.ellipse(0, -h * 0.5, Math.max(w * 0.65, h * 0.5), h * 0.65, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    const top = -h - Math.max(6, w * 0.08);
+    if (isMe) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(-Math.max(5, w * 0.06), top - Math.max(7, w * 0.09)); ctx.lineTo(Math.max(5, w * 0.06), top - Math.max(7, w * 0.09)); ctx.fill(); }
+    else if (name && w > 16 && w < 160) { ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 3; ctx.font = `900 ${clamp(w * 0.16, 9, 14)}px "M PLUS Rounded 1c"`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.strokeText(name, 0, top); ctx.fillText(name, 0, top); }
     ctx.restore();
+}
+function drawVehiclePreview(can, veh, col) {
+    const g = can.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = can.clientWidth || 96, ch = can.clientHeight || 72;
+    can.width = cw * dpr; can.height = ch * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, cw, ch);
+    const keep = ctx; ctx = g;
+    const v = VEHICLES[veh];
+    // 高さが収まる大きさ
+    const ratio = { kart: 0.62, sports: 0.5, hover: 0.45, bike: 1.4, bicycle: 1.45, runner: 1.65, rickshaw: 1.25, carriage: 1.5 }[veh];
+    const w = Math.min(cw * 0.8, (ch * 0.85) / ratio);
+    drawKart(cw / 2, ch * 0.94, w, col, 0, 0, false, false, false, '', veh, 0.6);
+    ctx = keep;
 }
 
 // ---- HUD ----
@@ -1012,7 +1153,7 @@ function showResult() {
         <li class="flex items-center gap-2 px-3 py-1.5 rounded-xl ${r.isPlayer ? 'bg-amber-100 border-2 border-amber-300' : 'bg-slate-50'}">
             <span class="w-7 font-black text-slate-500">${['🥇', '🥈', '🥉'][i] || (i + 1)}</span>
             <span class="w-4 h-4 rounded-full shrink-0" style="background:${r.color.c}"></span>
-            <span class="flex-1 font-black text-slate-800 truncate">${r.name}</span>
+            <span class="flex-1 font-black text-slate-800 truncate">${r.name} <span class="text-xs font-bold text-slate-500">${VEHICLES[r.veh].icon}${VEHICLES[r.veh].name}</span></span>
             <span class="font-bold text-slate-500 tabular-nums text-sm">${r.est ? '—' : fmtTime(r.finished)}</span>
         </li>`).join('');
     document.getElementById('result').classList.remove('hidden');
@@ -1117,6 +1258,20 @@ function renderMenu() {
     document.getElementById('colors').innerHTML = KART_COLORS.map((k, i) => `<button data-i="${i}" class="btn-bounce w-10 h-10 rounded-full border-4 ${+settings.color === i ? 'border-amber-400 scale-110' : 'border-white'} shadow" style="background:${k.c}" aria-label="${k.name}"></button>`).join('');
     document.querySelectorAll('#colors button').forEach(b => b.onclick = () => { settings.color = +b.dataset.i; saveSettings(); renderMenu(); });
     document.getElementById('sfx-check').checked = !!settings.sfx;
+    const dots = n => '●'.repeat(n) + '<span class="text-slate-300">' + '●'.repeat(5 - n) + '</span>';
+    const col = KART_COLORS[settings.color] || KART_COLORS[0];
+    document.getElementById('vehicles').innerHTML = VKEYS.map(k => { const v = VEHICLES[k]; return `
+        <button data-v="${k}" class="btn-bounce rounded-2xl border-2 ${settings.vehicle === k ? 'border-amber-400 bg-amber-50 course-on' : 'border-indigo-100 bg-slate-50'} p-2 text-center">
+            <canvas class="w-full h-16 sm:h-20 block" data-prev="${k}"></canvas>
+            <div class="font-black text-[13px] text-slate-800 leading-tight mt-1">${v.name}</div>
+            <div class="text-[10px] font-bold text-slate-500 mt-0.5 leading-snug text-left inline-block">
+                <div>はやさ <span class="text-rose-500">${dots(v.sp)}</span></div>
+                <div>かそく <span class="text-amber-500">${dots(v.ac)}</span></div>
+                <div>まがる <span class="text-sky-500">${dots(v.hd)}</span></div>
+            </div>
+        </button>`; }).join('');
+    document.querySelectorAll('#vehicles button').forEach(b => b.onclick = () => { settings.vehicle = b.dataset.v; saveSettings(); renderMenu(); });
+    requestAnimationFrame(() => document.querySelectorAll('#vehicles canvas').forEach(c => drawVehiclePreview(c, c.dataset.prev, col)));
 }
 document.getElementById('sfx-check').addEventListener('change', e => { settings.sfx = e.target.checked; saveSettings(); if (!settings.sfx) engineStop(); });
 settings.color = +settings.color || 0;
