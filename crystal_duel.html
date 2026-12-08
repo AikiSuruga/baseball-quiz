@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>クリスタル・デュエル（Crystal Duel）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background: radial-gradient(circle at 50% 30%, #1e293b 0%, #0f172a 65%, #020617 100%);
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 背景の魔法陣・グリッド装飾 */
+    .bg-arena-pattern {
+      background-image: 
+        radial-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+        radial-gradient(rgba(250, 204, 21, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+
+    /* 属性グラデーション */
+    .attr-fire {
+      background: linear-gradient(135deg, #ef4444 0%, #f97316 55%, #b91c1c 100%);
+      border-color: #fca5a5;
+    }
+    .attr-water {
+      background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 55%, #1d4ed8 100%);
+      border-color: #93c5fd;
+    }
+    .attr-grass {
+      background: linear-gradient(135deg, #22c55e 0%, #10b981 55%, #047857 100%);
+      border-color: #86efac;
+    }
+    .attr-energy-fire {
+      background: radial-gradient(circle at 30% 30%, #fca5a5, #ef4444 60%, #7f1d1d 100%);
+      border-color: #fef08a;
+    }
+    .attr-energy-water {
+      background: radial-gradient(circle at 30% 30%, #bae6fd, #0284c7 60%, #1e3a8a 100%);
+      border-color: #fef08a;
+    }
+    .attr-energy-grass {
+      background: radial-gradient(circle at 30% 30%, #bbf7d0, #16a34a 60%, #064e3b 100%);
+      border-color: #fef08a;
+    }
+
+    /* プレイ可能ハイライト（ネオン発光＆浮き上がり） */
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 10px #facc15, 0 0 22px rgba(250, 204, 21, 0.75);
+        border-color: #fef08a;
+      }
+      50% {
+        box-shadow: 0 0 18px #fde047, 0 0 34px rgba(253, 224, 71, 0.95);
+        border-color: #ffffff;
+      }
+    }
+
+    @keyframes targetPulse {
+      0%, 100% {
+        box-shadow: 0 0 12px #38bdf8, inset 0 0 12px rgba(56, 189, 248, 0.5);
+        border-color: #7dd3fc;
+        transform: scale(1.02);
+      }
+      50% {
+        box-shadow: 0 0 24px #0ea5e9, inset 0 0 20px rgba(14, 165, 233, 0.8);
+        border-color: #ffffff;
+        transform: scale(1.05);
+      }
+    }
+
+    .playable-card {
+      animation: pulseGlow 1.5s infinite ease-in-out;
+      transform: translateY(-6px);
+      cursor: pointer;
+      z-index: 10;
+      opacity: 1 !important;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .playable-card:hover {
+      transform: translateY(-12px) scale(1.04);
+    }
+
+    .selected-card {
+      transform: translateY(-16px) scale(1.07) !important;
+      box-shadow: 0 0 20px #22d3ee, 0 0 36px rgba(34, 211, 238, 0.9) !important;
+      border-color: #67e8f9 !important;
+      z-index: 25 !important;
+    }
+
+    .unplayable-card {
+      opacity: 0.45;
+      filter: grayscale(35%);
+      cursor: not-allowed;
+      transition: all 0.2s ease;
+    }
+
+    .valid-target {
+      animation: targetPulse 1.1s infinite ease-in-out;
+      cursor: pointer !important;
+      z-index: 20;
+    }
+
+    .skill-ready {
+      animation: pulseGlow 1.3s infinite ease-in-out;
+      background: linear-gradient(90deg, #f59e0b, #eab308, #f59e0b);
+      color: #1e1b4b;
+      cursor: pointer;
+    }
+    .skill-ready:active {
+      transform: scale(0.95);
+    }
+
+    /* 画面シェイク演出 */
+    @keyframes shakeNormal {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 4px); }
+      40% { transform: translate(6px, -4px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 3px); }
+    }
+
+    @keyframes shakeHeavy {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-12px, 8px) rotate(-1.5deg); }
+      30% { transform: translate(12px, -8px) rotate(1.5deg); }
+      45% { transform: translate(-10px, -6px) rotate(-1deg); }
+      60% { transform: translate(10px, 6px) rotate(1deg); }
+      75% { transform: translate(-6px, 4px) rotate(-0.5deg); }
+      90% { transform: translate(6px, -3px) rotate(0.5deg); }
+    }
+
+    .shake-normal {
+      animation: shakeNormal 0.35s ease-in-out;
+    }
+    .shake-heavy {
+      animation: shakeHeavy 0.5s ease-in-out;
+    }
+
+    /* ダメージ数値ポップアップ */
+    @keyframes damageFloat {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 10px) scale(0.4);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -15px) scale(1.25);
+      }
+      75% {
+        opacity: 1;
+        transform: translate(-50%, -35px) scale(1.0);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -55px) scale(0.9);
+      }
+    }
+
+    .damage-popup {
+      position: absolute;
+      left: 50%;
+      top: 35%;
+      pointer-events: none;
+      z-index: 60;
+      animation: damageFloat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      text-shadow: 0 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+    }
+
+    /* 進化・配置フラッシュ */
+    @keyframes spawnPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-spawn {
+      animation: spawnPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes evolveFlash {
+      0% { filter: brightness(1); transform: scale(1); }
+      40% { filter: brightness(2.8) drop-shadow(0 0 25px #fde047); transform: scale(1.15); }
+      100% { filter: brightness(1); transform: scale(1); }
+    }
+    .animate-evolve {
+      animation: evolveFlash 0.6s ease-out;
+    }
+
+    /* 攻撃突進アニメーション */
+    @keyframes lungeUp {
+      0%, 100% { transform: translateY(0); }
+      45% { transform: translateY(-28px) scale(1.08); }
+    }
+    @keyframes lungeDown {
+      0%, 100% { transform: translateY(0); }
+      45% { transform: translateY(28px) scale(1.08); }
+    }
+    .animate-lunge-up { animation: lungeUp 0.35s ease-in-out; }
+    .animate-lunge-down { animation: lungeDown 0.35s ease-in-out; }
+
+    /* パーティクルエフェクト */
+    @keyframes particleBurst {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1.2);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(0.3);
+      }
+    }
+    .particle-item {
+      position: absolute;
+      pointer-events: none;
+      z-index: 55;
+      animation: particleBurst 0.65s ease-out forwards;
+    }
+
+    /* イラストの浮遊感 */
+    @keyframes floatEmoji {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .emoji-art {
+      animation: floatEmoji 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    /* カスタムスクロールバー非表示（手札横並び用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* ==================== オープニング画面専用リッチ演出 ==================== */
+    /* サイバー×ファンタジー デュエルフィールドのパースグリッド */
+    .arena-perspective-grid {
+      position: absolute;
+      inset: -50% -50% 0 -50%;
+      background-image: 
+        linear-gradient(to right, rgba(56, 189, 248, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.18) 1px, transparent 1px);
+      background-size: 48px 48px;
+      transform: perspective(420px) rotateX(62deg);
+      transform-origin: center 75%;
+      animation: gridMove 8s linear infinite;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 15%, transparent 75%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 15%, transparent 75%);
+    }
+
+    @keyframes gridMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 48px; }
+    }
+
+    /* 回転する光のサンバースト（光芒） */
+    .sunburst-rays {
+      position: absolute;
+      width: 180vmax;
+      height: 180vmax;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(250, 204, 21, 0.06) 0deg 8deg,
+        transparent 8deg 20deg,
+        rgba(56, 189, 248, 0.05) 20deg 28deg,
+        transparent 28deg 40deg
+      );
+      animation: rotateRays 45s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes rotateRays {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* 浮遊するクリスタルの破片・オーブ */
+    @keyframes crystalFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.65; }
+      50% { transform: translateY(-18px) rotate(12deg) scale(1.08); opacity: 1; }
+    }
+    .floating-crystal {
+      animation: crystalFloat var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    /* ショーケースカードの3Dホログラム＆虹色光沢 */
+    .holo-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .holo-shimmer {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.15) 35%,
+        rgba(56, 189, 248, 0.35) 45%,
+        rgba(250, 204, 21, 0.4) 50%,
+        rgba(244, 114, 182, 0.35) 55%,
+        rgba(255, 255, 255, 0.15) 65%,
+        transparent 80%
+      );
+      background-size: 250% 250%;
+      mix-blend-mode: color-dodge;
+      pointer-events: none;
+      animation: holoSweep 4.5s ease-in-out infinite;
+    }
+
+    @keyframes holoSweep {
+      0%, 100% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+    }
+
+    /* カードタップ時のキラッとフラッシュ */
+    @keyframes cardSparklePop {
+      0% { filter: brightness(1); transform: scale(1); }
+      35% { filter: brightness(1.85) drop-shadow(0 0 22px #fef08a); transform: scale(1.08); }
+      100% { filter: brightness(1); transform: scale(1); }
+    }
+    .card-tap-flash {
+      animation: cardSparklePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 三すくみ回転リング */
+    @keyframes spinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .trinity-ring {
+      animation: spinSlow 24s linear infinite;
+    }
+
+    /* スタートボタンの光のスイープ */
+    .btn-shine-sweep {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shine-sweep::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.65) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(25deg);
+      animation: btnSweep 3s infinite ease-in-out;
+    }
+    @keyframes btnSweep {
+      0%, 55% { left: -60%; }
+      100% { left: 130%; }
+    }
+
+    /* 開幕トランジションフラッシュ */
+    @keyframes screenFlashOut {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .opening-flash-overlay {
+      animation: screenFlashOut 0.65s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-arena-pattern select-none">
+
+  <!-- 開幕フラッシュ演出用オーバーレイ -->
+  <div id="opening-flash" class="hidden fixed inset-0 z-[70] bg-white pointer-events-none"></div>
+
+  <!-- ==================== タイトル画面（リッチ・オープニング） ==================== -->
+  <div id="title-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-between py-3 px-3 sm:py-5 sm:px-6 bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-950 overflow-hidden">
+
+    <!-- 1. ダイナミック背景演出（光芒・パースグリッド・浮遊オーブ＆クリスタル） -->
+    <div class="sunburst-rays"></div>
+    <div class="arena-perspective-grid"></div>
+    <canvas id="title-particles-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <!-- 浮遊する属性クリスタル装飾（四隅・背景） -->
+    <div class="floating-crystal absolute top-8 left-4 sm:left-12 text-2xl sm:text-4xl pointer-events-none opacity-75" style="--dur: 4.2s; --delay: 0s;">💎</div>
+    <div class="floating-crystal absolute top-14 right-5 sm:right-14 text-2xl sm:text-4xl pointer-events-none opacity-75" style="--dur: 3.8s; --delay: 0.8s;">🔥</div>
+    <div class="floating-crystal absolute bottom-28 left-5 sm:left-16 text-2xl sm:text-4xl pointer-events-none opacity-70" style="--dur: 4.6s; --delay: 1.2s;">💧</div>
+    <div class="floating-crystal absolute bottom-28 right-5 sm:right-16 text-2xl sm:text-4xl pointer-events-none opacity-70" style="--dur: 4.0s; --delay: 0.4s;">🌿</div>
+
+    <!-- 2. 上部キャッチ＆重厚クリスタルタイトルロゴ -->
+    <div class="relative z-10 flex flex-col items-center text-center mt-1 sm:mt-2 shrink-0">
+      <!-- スピードバトルバッジ -->
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-900/90 border border-amber-400/70 shadow-[0_0_15px_rgba(251,191,36,0.35)] mb-2">
+        <span class="text-xs sm:text-sm font-black text-amber-300 tracking-wide">⚡ 1戦2分のスピードカードバトル ⚡</span>
+      </div>
+
+      <!-- メインタイトルロゴ -->
+      <div class="relative group">
+        <div class="absolute -inset-3 bg-gradient-to-r from-rose-500 via-amber-400 to-cyan-400 rounded-3xl blur-xl opacity-35 animate-pulse"></div>
+        <div class="relative bg-slate-950/85 border-2 border-amber-300/80 rounded-2xl sm:rounded-3xl px-5 py-2.5 sm:px-9 sm:py-3.5 shadow-[0_10px_30px_rgba(0,0,0,0.8)] backdrop-blur-md">
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-lg sm:text-2xl animate-bounce">💎</span>
+            <h1 class="text-2xl sm:text-5xl font-black tracking-tight bg-gradient-to-b from-white via-amber-200 to-amber-500 bg-clip-text text-transparent drop-shadow-[0_3px_0_rgba(120,53,15,0.9)]">
+              クリスタル・デュエル
+            </h1>
+            <span class="text-lg sm:text-2xl animate-bounce" style="animation-delay: 0.2s;">💎</span>
+          </div>
+          <div class="text-[10px] sm:text-xs font-black tracking-[0.28em] text-cyan-300/90 mt-0.5">
+            CRYSTAL DUEL • POCKET CARD ARENA
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 主役モンスター＆ホログラムカードショーケース（扇状3枚＋三すくみリング） -->
+    <div class="relative z-10 flex-1 w-full max-w-2xl flex items-center justify-center my-1 min-h-0">
+      <!-- 背後の光る三すくみエネルギーリング -->
+      <div class="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full border-2 border-dashed border-cyan-400/35 trinity-ring pointer-events-none flex items-center justify-center">
+        <div class="w-48 h-48 sm:w-64 sm:h-64 rounded-full border border-amber-400/30"></div>
+      </div>
+
+      <!-- 上部：属性相性ピル（一目でわかる三すくみ） -->
+      <div class="absolute top-0 sm:top-1 z-30 flex items-center gap-1.5 bg-slate-950/90 border border-slate-600/80 rounded-full px-3 py-1 shadow-lg backdrop-blur-sm">
+        <span class="text-xs sm:text-sm font-black text-rose-400">🔥火</span>
+        <span class="text-amber-400 text-xs font-black">▶</span>
+        <span class="text-xs sm:text-sm font-black text-emerald-400">🌿草</span>
+        <span class="text-amber-400 text-xs font-black">▶</span>
+        <span class="text-xs sm:text-sm font-black text-sky-400">💧水</span>
+        <span class="text-amber-400 text-xs font-black">▶</span>
+        <span class="text-xs sm:text-sm font-black text-rose-400">🔥</span>
+        <span class="ml-1 text-[10px] sm:text-xs font-black bg-amber-400 text-slate-950 px-1.5 py-0.2 rounded-full">弱点+20</span>
+      </div>
+
+      <!-- 3枚の扇状カードショーケース（タップで入れ替え＆キラキラ演出） -->
+      <div id="showcase-stage" class="relative w-full h-56 sm:h-72 flex items-center justify-center mt-4">
+        <!-- JSで3枚のインタラクティブ・ホログラムカードを描画 -->
+      </div>
+
+      <!-- タップ促進ミニヒント -->
+      <div class="absolute -bottom-1 sm:bottom-0 z-30 text-[10px] sm:text-xs font-bold text-cyan-200/85 bg-slate-900/80 px-3 py-0.5 rounded-full border border-cyan-500/30 pointer-events-none">
+        ✨ カードをタップして切り替えてみよう！
+      </div>
+    </div>
+
+    <!-- 4. 下部：アイコン中心の直感ビジュアルバッジ（3ステップ）＋ スタートボタン -->
+    <div class="relative z-10 w-full max-w-lg flex flex-col items-center gap-2.5 sm:gap-3.5 shrink-0 mb-1">
+      <!-- 3ステップ・ガラスモーフィズムバッジ -->
+      <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 w-full">
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 flex flex-col items-center text-center shadow-lg">
+          <div class="text-base sm:text-xl font-black mb-0.5">🥚<span class="text-amber-300 text-xs mx-0.5">➡</span>🐉</div>
+          <div class="text-[10px] sm:text-xs font-black text-white leading-tight">進化で<br class="sm:hidden">パワーアップ</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 flex flex-col items-center text-center shadow-lg">
+          <div class="text-base sm:text-xl font-black mb-0.5">🔥💧🌿</div>
+          <div class="text-[10px] sm:text-xs font-black text-white leading-tight">エネルギー<br class="sm:hidden">装着で技発動</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 flex flex-col items-center text-center shadow-lg">
+          <div class="text-base sm:text-xl font-black mb-0.5">🏆 <span class="text-cyan-300 text-sm sm:text-base">💎×2</span></div>
+          <div class="text-[10px] sm:text-xs font-black text-white leading-tight">先に2体<br class="sm:hidden">撃破で勝利！</div>
+        </div>
+      </div>
+
+      <!-- ワクワク感を高めるスタートボタン -->
+      <button id="start-btn" class="btn-shine-sweep w-full max-w-sm py-3.5 sm:py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-500 text-slate-950 font-black shadow-[0_0_28px_rgba(251,191,36,0.75)] hover:scale-105 active:scale-95 transition-all cursor-pointer border-2 border-yellow-100 flex flex-col items-center justify-center leading-tight">
+        <span class="text-lg sm:text-2xl tracking-wide">⚔️ デュエル開始！</span>
+        <span class="text-[10px] sm:text-xs font-extrabold tracking-widest text-amber-950/90">DUEL START</span>
+      </button>
+      <a href="index.html" class="text-[11px] sm:text-xs font-black text-slate-300/90 border border-slate-500/50 rounded-full px-3 py-1 bg-slate-900/60">🏠 トップへもどる</a>
+    </div>
+  </div>
+
+  <!-- ==================== メインバトル画面 ==================== -->
+  <div id="battle-screen" class="hidden flex-1 flex flex-col justify-between w-full max-w-4xl mx-auto px-2 py-1.5 sm:px-4 sm:py-2 h-full overflow-hidden relative">
+
+    <!-- 1. トップバー：ガイド吹き出し＆サウンドボタン -->
+    <header class="flex items-center justify-between gap-2 shrink-0 z-30">
+      <!-- 相手情報ミニバッジ -->
+      <div class="flex items-center bg-slate-900/90 border border-rose-500/40 rounded-xl px-2 py-1 gap-1.5 shadow">
+        <span class="text-xs sm:text-sm font-black text-rose-400">CPU</span>
+        <div id="cpu-crystals" class="flex items-center text-sm sm:text-base" title="撃破数">
+          <span class="opacity-30">💎</span><span class="opacity-30">💎</span>
+        </div>
+        <span class="text-[10px] sm:text-xs text-slate-400 font-bold ml-1">🃏<span id="cpu-deck-count">10</span></span>
+      </div>
+
+      <!-- ガイド吹き出しナビゲーション（最重要） -->
+      <div id="guide-banner" class="flex-1 bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 border-2 border-amber-400/80 rounded-2xl px-3 py-1.5 text-center shadow-[0_0_15px_rgba(251,191,36,0.25)] transition-all">
+        <p id="guide-text" class="text-xs sm:text-base font-black text-amber-300 truncate">
+          バトル準備中...
+        </p>
+      </div>
+
+      <!-- サウンド切替ボタン -->
+      <button id="sound-toggle-btn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 rounded-xl p-1.5 sm:px-3 sm:py-1.5 text-sm sm:text-base font-bold shadow cursor-pointer shrink-0" title="サウンド切替">
+        🔊
+      </button>
+    </header>
+
+    <!-- 2. CPUエリア（相手ベンチ ＋ 相手バトル場） -->
+    <section class="flex flex-col items-center justify-center flex-1 min-h-0 gap-1 sm:gap-2 py-0.5">
+      <!-- CPU手札枚数＆ベンチ -->
+      <div class="w-full flex items-center justify-center gap-2 sm:gap-4">
+        <!-- CPU手札インジケータ -->
+        <div class="flex flex-col items-center justify-center bg-slate-900/70 border border-slate-700/80 rounded-xl px-2 py-1 text-[10px] sm:text-xs text-slate-300 font-bold">
+          <span>相手手札</span>
+          <span id="cpu-hand-count" class="text-sm sm:text-base font-black text-rose-300">3枚</span>
+        </div>
+
+        <!-- CPUベンチ（最大2体） -->
+        <div id="cpu-bench-0" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-dashed border-slate-700 bg-slate-900/40 flex items-center justify-center relative">
+          <span class="text-[10px] text-slate-600 font-bold">ベンチ</span>
+        </div>
+        <div id="cpu-bench-1" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-dashed border-slate-700 bg-slate-900/40 flex items-center justify-center relative">
+          <span class="text-[10px] text-slate-600 font-bold">ベンチ</span>
+        </div>
+      </div>
+
+      <!-- CPUバトル場（1体） -->
+      <div id="cpu-active-slot" class="w-44 h-28 sm:w-56 sm:h-36 rounded-2xl border-2 border-dashed border-rose-500/40 bg-slate-900/50 flex items-center justify-center relative transition-all">
+        <span class="text-xs text-slate-500 font-bold">相手バトル場</span>
+      </div>
+    </section>
+
+    <!-- 中央ディバイダー（VSライン & ターン表示） -->
+    <div class="flex items-center justify-center gap-3 my-0.5 shrink-0">
+      <div class="h-[1px] flex-1 bg-gradient-to-r from-transparent via-slate-600 to-transparent"></div>
+      <div id="turn-badge" class="px-3 py-0.5 rounded-full bg-cyan-950 border border-cyan-400/60 text-[11px] sm:text-xs font-black text-cyan-300 tracking-wider shadow">
+        YOUR TURN
+      </div>
+      <div class="h-[1px] flex-1 bg-gradient-to-r from-transparent via-slate-600 to-transparent"></div>
+    </div>
+
+    <!-- 3. プレイヤーエリア（自分バトル場 ＋ 自分ベンチ） -->
+    <section class="flex flex-col items-center justify-center flex-1 min-h-0 gap-1 sm:gap-2 py-0.5">
+      <!-- 自分バトル場（1体） -->
+      <div id="player-active-slot" class="w-48 h-32 sm:w-64 sm:h-40 rounded-2xl border-2 border-dashed border-cyan-500/40 bg-slate-900/50 flex items-center justify-center relative transition-all">
+        <span class="text-xs text-slate-500 font-bold">バトル場</span>
+      </div>
+
+      <!-- 自分ベンチ（最大2体）＆ ステータス・ターン終了ボタン -->
+      <div class="w-full flex items-center justify-between gap-1.5 sm:gap-3 px-1">
+        <!-- 左：撃破クリスタル＆山札 -->
+        <div class="flex flex-col items-center bg-slate-900/90 border border-cyan-500/40 rounded-xl px-2 py-1 shadow min-w-[64px] sm:min-w-[80px]">
+          <span class="text-[10px] sm:text-xs font-black text-cyan-300">YOU</span>
+          <div id="player-crystals" class="flex items-center text-sm sm:text-lg my-0.5">
+            <span class="opacity-30">💎</span><span class="opacity-30">💎</span>
+          </div>
+          <span class="text-[10px] sm:text-xs text-slate-400 font-bold">山札 <span id="player-deck-count" class="text-white">10</span></span>
+        </div>
+
+        <!-- 中央：自分ベンチ2枠 -->
+        <div class="flex items-center justify-center gap-2 sm:gap-3">
+          <div id="player-bench-0" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-dashed border-slate-600 bg-slate-900/40 flex items-center justify-center relative transition-all">
+            <span class="text-[10px] text-slate-500 font-bold">ベンチ</span>
+          </div>
+          <div id="player-bench-1" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-dashed border-slate-600 bg-slate-900/40 flex items-center justify-center relative transition-all">
+            <span class="text-[10px] text-slate-500 font-bold">ベンチ</span>
+          </div>
+        </div>
+
+        <!-- 右：アクションボタン（選択解除 / ターン終了） -->
+        <div class="flex flex-col gap-1.5 min-w-[76px] sm:min-w-[96px]">
+          <button id="cancel-select-btn" class="hidden py-1.5 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-400 text-white font-black text-[11px] sm:text-xs shadow cursor-pointer active:scale-95">
+            ✖ やめる
+          </button>
+          <button id="end-turn-btn" class="py-2 px-2.5 rounded-xl bg-gradient-to-b from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 border border-slate-500 text-slate-200 font-black text-xs sm:text-sm shadow-md cursor-pointer active:scale-95 transition-all">
+            ターン終了
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. プレイヤー手札エリア -->
+    <footer class="shrink-0 pt-1 pb-1 sm:pb-2 z-20">
+      <div id="player-hand" class="flex items-center justify-center gap-1.5 sm:gap-3 overflow-x-auto no-scrollbar py-2 px-1 min-h-[126px] sm:min-h-[152px]">
+        <!-- 手札カードがJSで動的に描画される -->
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==================== リザルトモーダル ==================== -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-[0_0_40px_rgba(251,191,36,0.4)] animate-spawn space-y-5">
+      <div id="result-icon" class="text-6xl sm:text-7xl">🏆</div>
+      <div>
+        <h2 id="result-title" class="text-3xl sm:text-4xl font-black text-amber-300">YOU WIN!</h2>
+        <p id="result-subtitle" class="text-sm sm:text-base font-bold text-slate-300 mt-1">相手のモンスターを2体撃破！</p>
+      </div>
+      <div class="flex justify-center gap-6 bg-slate-800/80 rounded-2xl py-3 px-4 border border-slate-700">
+        <div>
+          <div class="text-xs text-slate-400 font-bold">あなた</div>
+          <div id="result-player-score" class="text-xl font-black text-cyan-300">💎×2</div>
+        </div>
+        <div class="w-[1px] bg-slate-700"></div>
+        <div>
+          <div class="text-xs text-slate-400 font-bold">CPU</div>
+          <div id="result-cpu-score" class="text-xl font-black text-rose-400">💎×0</div>
+        </div>
+      </div>
+      <button id="rematch-btn" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 text-slate-950 font-black text-lg sm:text-xl shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer border-2 border-yellow-200">
+        🔄 もういちど対戦！
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. サウンドエンジン（Web Audio API シンセサイザー）
+     * ============================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      playTone(freq, type, duration, startTimeOffset = 0, vol = 0.15, slideFreq = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + startTimeOffset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideFreq) {
+          osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+        }
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      draw() {
+        this.playTone(520, 'sine', 0.08, 0, 0.12, 780);
+      }
+
+      select() {
+        this.playTone(660, 'triangle', 0.07, 0, 0.12);
+      }
+
+      place() {
+        this.playTone(260, 'triangle', 0.12, 0, 0.18, 420);
+      }
+
+      energy() {
+        this.playTone(587.33, 'sine', 0.12, 0, 0.14);
+        this.playTone(880, 'sine', 0.18, 0.07, 0.14);
+      }
+
+      evolve() {
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'triangle', 0.18, i * 0.07, 0.16);
+        });
+      }
+
+      attackNormal() {
+        this.playTone(220, 'sawtooth', 0.18, 0, 0.2, 75);
+        this.playTone(140, 'square', 0.15, 0.04, 0.15, 55);
+      }
+
+      attackWeakness() {
+        this.playTone(300, 'sawtooth', 0.25, 0, 0.24, 60);
+        this.playTone(180, 'square', 0.28, 0.05, 0.22, 45);
+        this.playTone(980, 'triangle', 0.15, 0.08, 0.15, 420);
+      }
+
+      ko() {
+        this.playTone(320, 'sawtooth', 0.35, 0, 0.2, 65);
+        this.playTone(210, 'triangle', 0.4, 0.12, 0.18, 50);
+      }
+
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'triangle', 0.25, i * 0.11, 0.18);
+        });
+      }
+
+      lose() {
+        const notes = [392.00, 349.23, 329.63, 261.63];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'sawtooth', 0.28, i * 0.14, 0.14);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * ============================================================================
+     * 2. カードマスターデータ & ヘルパー定義
+     * ============================================================================
+     */
+    const ATTR_INFO = {
+      fire:  { icon: '🔥', label: '火', weakTo: 'water', strongAgainst: 'grass', bgClass: 'attr-fire', energyClass: 'attr-energy-fire', particle: ['🔥', '💥', '✨'] },
+      water: { icon: '💧', label: '水', weakTo: 'grass', strongAgainst: 'fire',  bgClass: 'attr-water', energyClass: 'attr-energy-water', particle: ['💧', '🌊', '🫧'] },
+      grass: { icon: '🌿', label: '草', weakTo: 'fire',  strongAgainst: 'water', bgClass: 'attr-grass', energyClass: 'attr-energy-grass', particle: ['🌿', '🍃', '✨'] }
+    };
+
+    const CARD_CATALOG = {
+      hinokko: {
+        id: 'hinokko',
+        type: 'basic',
+        attr: 'fire',
+        name: 'ヒノッコ',
+        hp: 50,
+        art: '🔥🦊',
+        skill: { name: 'ひのこ', cost: ['any'], damage: 20 }
+      },
+      flared: {
+        id: 'flared',
+        type: 'stage1',
+        attr: 'fire',
+        name: 'フレアード',
+        hp: 90,
+        art: '🔥🐉',
+        skill: { name: 'かえんほうしゃ', cost: ['fire', 'any'], damage: 50 }
+      },
+      awamaru: {
+        id: 'awamaru',
+        type: 'basic',
+        attr: 'water',
+        name: 'アワ丸',
+        hp: 50,
+        art: '💧🦦',
+        skill: { name: 'みずでっぽう', cost: ['any'], damage: 20 }
+      },
+      tidalf: {
+        id: 'tidalf',
+        type: 'stage1',
+        attr: 'water',
+        name: 'タイダルフ',
+        hp: 90,
+        art: '💧🐢',
+        skill: { name: 'ハイドロポンプ', cost: ['water', 'any'], damage: 50 }
+      },
+      happan: {
+        id: 'happan',
+        type: 'basic',
+        attr: 'grass',
+        name: 'ハッパん',
+        hp: 50,
+        art: '🌿🌱',
+        skill: { name: 'つるのムチ', cost: ['any'], damage: 20 }
+      },
+      foreston: {
+        id: 'foreston',
+        type: 'stage1',
+        attr: 'grass',
+        name: 'フォレストン',
+        hp: 90,
+        art: '🌿🦖',
+        skill: { name: 'ソーラービーム', cost: ['grass', 'any'], damage: 50 }
+      },
+      energy_fire: {
+        id: 'energy_fire',
+        type: 'energy',
+        attr: 'fire',
+        name: '火エネルギー',
+        art: '🔥'
+      },
+      energy_water: {
+        id: 'energy_water',
+        type: 'energy',
+        attr: 'water',
+        name: '水エネルギー',
+        art: '💧'
+      },
+      energy_grass: {
+        id: 'energy_grass',
+        type: 'energy',
+        attr: 'grass',
+        name: '草エネルギー',
+        art: '🌿'
+      }
+    };
+
+    let uidCounter = 1;
+    function createCardInstance(catalogKey) {
+      return {
+        uid: `card_${uidCounter++}`,
+        ...JSON.parse(JSON.stringify(CARD_CATALOG[catalogKey]))
+      };
+    }
+
+    /**
+     * 10枚ミニデッキ生成（たね4枚[3属性すべて含む] + 進化3枚 + エネルギー3枚）
+     * 初期手札3枚に必ず「たねモンスター」が1枚以上含まれるように保証
+     */
+    function buildBalancedDeck() {
+      const basicsPool = ['hinokko', 'awamaru', 'happan'];
+      const extraBasic = basicsPool[Math.floor(Math.random() * basicsPool.length)];
+      const deckKeys = [
+        'hinokko', 'awamaru', 'happan', extraBasic,
+        'flared', 'tidalf', 'foreston',
+        'energy_fire', 'energy_water', 'energy_grass'
+      ];
+
+      let cards = deckKeys.map(k => createCardInstance(k));
+
+      // シャッフルして先頭3枚にたねが含まれるまで再抽選
+      for (let attempt = 0; attempt < 30; attempt++) {
+        for (let i = cards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [cards[i], cards[j]] = [cards[j], cards[i]];
+        }
+        const initialThree = cards.slice(0, 3);
+        if (initialThree.some(c => c.type === 'basic')) {
+          break;
+        }
+      }
+      return cards;
+    }
+
+    /**
+     * ============================================================================
+     * 3. ゲーム状態管理
+     * ============================================================================
+     */
+    const state = {
+      turn: 'player',         // 'player' | 'cpu'
+      phase: 'main',          // 'main' | 'promote' | 'animating' | 'gameover'
+      turnCount: 1,
+      selectedHandUid: null,  // プレイヤーが選択中の手札UID
+      energyAttachedThisTurn: false,
+      player: {
+        deck: [],
+        hand: [],
+        active: null,         // { card, currentHp, maxHp, energies: ['fire', ...] }
+        bench: [null, null],
+        kos: 0
+      },
+      cpu: {
+        deck: [],
+        hand: [],
+        active: null,
+        bench: [null, null],
+        kos: 0
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 4. ルール判定ロジック
+     * ============================================================================
+     */
+    // コスト判定（無色 'any' は任意のエネルギーで支払い可能）
+    function canUseSkill(monObj) {
+      if (!monObj) return false;
+      const cost = monObj.card.skill.cost;
+      const energies = [...monObj.energies];
+
+      // まず色指定コストを消費
+      for (const req of cost) {
+        if (req !== 'any') {
+          const idx = energies.indexOf(req);
+          if (idx === -1) return false;
+          energies.splice(idx, 1);
+        }
+      }
+      // 残りのエネルギー数で 'any' コストを消費
+      const anyCount = cost.filter(c => c === 'any').length;
+      return energies.length >= anyCount;
+    }
+
+    // 場にいるすべてのモンスター一覧取得
+    function getAllFieldSlots(side) {
+      const p = state[side];
+      const list = [];
+      if (p.active) list.push({ zone: 'active', index: 0, mon: p.active });
+      p.bench.forEach((b, idx) => {
+        if (b) list.push({ zone: 'bench', index: idx, mon: b });
+      });
+      return list;
+    }
+
+    // 手札のカードが現在プレイ可能かどうか
+    function isHandCardPlayable(card, side = 'player') {
+      if (state.phase !== 'main' || state.turn !== side) return false;
+      const p = state[side];
+
+      if (card.type === 'basic') {
+        // バトル場が空、またはベンチに空きがある
+        return p.active === null || p.bench[0] === null || p.bench[1] === null;
+      }
+      if (card.type === 'stage1') {
+        // 場にいる同じ属性の「たねモンスター」がいるか
+        const slots = getAllFieldSlots(side);
+        return slots.some(s => s.mon.card.type === 'basic' && s.mon.card.attr === card.attr);
+      }
+      if (card.type === 'energy') {
+        // このターンまだエネルギーをつけておらず、場にモンスターが1体以上いる
+        if (state.energyAttachedThisTurn) return false;
+        return getAllFieldSlots(side).length > 0;
+      }
+      return false;
+    }
+
+    // 選択した手札を適用できるターゲット枠のリストを返す
+    function getValidTargetsForCard(card, side = 'player') {
+      const p = state[side];
+      const targets = [];
+
+      if (card.type === 'basic') {
+        if (p.active === null) {
+          targets.push({ zone: 'active', index: 0 });
+        } else {
+          if (p.bench[0] === null) targets.push({ zone: 'bench', index: 0 });
+          if (p.bench[1] === null) targets.push({ zone: 'bench', index: 1 });
+        }
+      } else if (card.type === 'stage1') {
+        getAllFieldSlots(side).forEach(s => {
+          if (s.mon.card.type === 'basic' && s.mon.card.attr === card.attr) {
+            targets.push({ zone: s.zone, index: s.index });
+          }
+        });
+      } else if (card.type === 'energy') {
+        getAllFieldSlots(side).forEach(s => {
+          targets.push({ zone: s.zone, index: s.index });
+        });
+      }
+      return targets;
+    }
+
+    /**
+     * ============================================================================
+     * 5. アクション実行関数（配置・進化・エネルギー・攻撃・交代）
+     * ============================================================================
+     */
+    function drawCard(side, playSound = true) {
+      const p = state[side];
+      if (p.deck.length === 0) return null;
+      const card = p.deck.shift();
+      p.hand.push(card);
+      if (playSound && side === 'player') sfx.draw();
+      return card;
+    }
+
+    function applyCardToTarget(side, handUid, targetZone, targetIndex) {
+      const p = state[side];
+      const handIdx = p.hand.findIndex(c => c.uid === handUid);
+      if (handIdx === -1) return false;
+
+      const card = p.hand[handIdx];
+      const slotEl = getSlotElement(side, targetZone, targetIndex);
+
+      if (card.type === 'basic') {
+        const monObj = {
+          card: card,
+          currentHp: card.hp,
+          maxHp: card.hp,
+          energies: []
+        };
+        if (targetZone === 'active') {
+          p.active = monObj;
+        } else {
+          p.bench[targetIndex] = monObj;
+        }
+        p.hand.splice(handIdx, 1);
+        sfx.place();
+        renderAll();
+        animateElement(getSlotElement(side, targetZone, targetIndex), 'animate-spawn');
+        return true;
+      }
+
+      if (card.type === 'stage1') {
+        const targetMon = targetZone === 'active' ? p.active : p.bench[targetIndex];
+        if (!targetMon) return false;
+        // 進化：HP全快90、エネルギー引き継ぎ
+        targetMon.card = card;
+        targetMon.maxHp = card.hp;
+        targetMon.currentHp = card.hp;
+        p.hand.splice(handIdx, 1);
+        sfx.evolve();
+        renderAll();
+        const el = getSlotElement(side, targetZone, targetIndex);
+        animateElement(el, 'animate-evolve');
+        spawnParticles(el, ['✨', '🌟', ATTR_INFO[card.attr].icon]);
+        return true;
+      }
+
+      if (card.type === 'energy') {
+        const targetMon = targetZone === 'active' ? p.active : p.bench[targetIndex];
+        if (!targetMon) return false;
+        targetMon.energies.push(card.attr);
+        state.energyAttachedThisTurn = true;
+        p.hand.splice(handIdx, 1);
+        sfx.energy();
+        renderAll();
+        const el = getSlotElement(side, targetZone, targetIndex);
+        spawnParticles(el, [ATTR_INFO[card.attr].icon, '✨']);
+        return true;
+      }
+
+      return false;
+    }
+
+    // 攻撃処理（アニメーション＆ダメージ計算＆きぜつ判定）
+    async function executeAttack(attackerSide) {
+      if (state.phase === 'animating' || state.phase === 'gameover') return;
+      const defenderSide = attackerSide === 'player' ? 'cpu' : 'player';
+      const attacker = state[attackerSide].active;
+      const defender = state[defenderSide].active;
+
+      if (!attacker || !defender || !canUseSkill(attacker)) return;
+
+      state.phase = 'animating';
+      state.selectedHandUid = null;
+      renderAll();
+
+      const attackerEl = getSlotElement(attackerSide, 'active', 0);
+      const defenderEl = getSlotElement(defenderSide, 'active', 0);
+
+      // 1. 攻撃突進アニメーション
+      animateElement(attackerEl, attackerSide === 'player' ? 'animate-lunge-up' : 'animate-lunge-down');
+      await sleep(180);
+
+      // 2. ダメージ＆弱点計算
+      const baseDamage = attacker.card.skill.damage;
+      const isWeakness = ATTR_INFO[attacker.card.attr].strongAgainst === defender.card.attr;
+      const totalDamage = isWeakness ? baseDamage + 20 : baseDamage;
+
+      // 3. サウンド・シェイク・パーティクル・数値ポップアップ
+      if (isWeakness) {
+        sfx.attackWeakness();
+        triggerScreenShake(true);
+      } else {
+        sfx.attackNormal();
+        triggerScreenShake(false);
+      }
+
+      spawnParticles(defenderEl, ATTR_INFO[attacker.card.attr].particle);
+      showDamagePopup(defenderEl, totalDamage, isWeakness);
+
+      defender.currentHp = Math.max(0, defender.currentHp - totalDamage);
+      renderAll();
+
+      await sleep(750);
+
+      // 4. きぜつ判定
+      if (defender.currentHp <= 0) {
+        sfx.ko();
+        spawnParticles(defenderEl, ['💥', '💫', '💨']);
+        await sleep(350);
+
+        state[defenderSide].active = null;
+        state[attackerSide].kos += 1;
+        renderAll();
+
+        // 勝利条件チェック1：2体撃破
+        if (state[attackerSide].kos >= 2) {
+          endGame(attackerSide);
+          return;
+        }
+
+        // 勝利条件チェック2：相手のベンチに控えが0体
+        const benchMons = state[defenderSide].bench
+          .map((m, idx) => ({ m, idx }))
+          .filter(item => item.m !== null);
+
+        if (benchMons.length === 0) {
+          endGame(attackerSide);
+          return;
+        }
+
+        // ベンチからバトル場への交代処理
+        if (defenderSide === 'cpu') {
+          // CPUはHPが高い方（または進化済み）を優先して自動でバトル場に出す
+          benchMons.sort((a, b) => b.m.currentHp - a.m.currentHp);
+          const chosen = benchMons[0];
+          state.cpu.active = chosen.m;
+          state.cpu.bench[chosen.idx] = null;
+          sfx.place();
+          renderAll();
+          animateElement(getSlotElement('cpu', 'active', 0), 'animate-spawn');
+          await sleep(400);
+        } else {
+          // プレイヤーの交代：1体だけなら自動交代、2体なら選択させる
+          if (benchMons.length === 1) {
+            const chosen = benchMons[0];
+            state.player.active = chosen.m;
+            state.player.bench[chosen.idx] = null;
+            sfx.place();
+            renderAll();
+            animateElement(getSlotElement('player', 'active', 0), 'animate-spawn');
+            await sleep(400);
+          } else {
+            // 2体いる場合はプレイヤーに光っているベンチを選ばせる
+            state.phase = 'promote';
+            // 交代完了後にターンが切り替わるようにフラグを保持
+            state.pendingTurnAfterPromote = attackerSide === 'player' ? 'cpu' : 'player';
+            renderAll();
+            return;
+          }
+        }
+      }
+
+      // 5. ターン交代
+      const nextTurn = attackerSide === 'player' ? 'cpu' : 'player';
+      startTurn(nextTurn);
+    }
+
+    function promoteBenchToActive(side, benchIndex) {
+      const mon = state[side].bench[benchIndex];
+      if (!mon) return;
+      state[side].active = mon;
+      state[side].bench[benchIndex] = null;
+      sfx.place();
+      renderAll();
+      animateElement(getSlotElement(side, 'active', 0), 'animate-spawn');
+
+      if (state.phase === 'promote') {
+        state.phase = 'main';
+        const nextTurn = state.pendingTurnAfterPromote || 'cpu';
+        state.pendingTurnAfterPromote = null;
+        setTimeout(() => startTurn(nextTurn), 350);
+      }
+    }
+
+    function startTurn(side) {
+      if (state.phase === 'gameover') return;
+      state.turn = side;
+      state.phase = 'main';
+      state.selectedHandUid = null;
+      state.energyAttachedThisTurn = false;
+      if (side === 'player') state.turnCount++;
+
+      // ターン開始時に1枚ドロー
+      drawCard(side, true);
+      renderAll();
+
+      if (side === 'cpu') {
+        runCpuTurn();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. CPU AIロジック（テンポよく賢く行動）
+     * ============================================================================
+     */
+    async function runCpuTurn() {
+      await sleep(650);
+      if (state.phase === 'gameover') return;
+
+      // 1. 手札の「たねモンスター」を出せるだけ出す（バトル場優先）
+      let placed = true;
+      while (placed) {
+        placed = false;
+        const basicCard = state.cpu.hand.find(c => c.type === 'basic' && isHandCardPlayable(c, 'cpu'));
+        if (basicCard) {
+          const targets = getValidTargetsForCard(basicCard, 'cpu');
+          if (targets.length > 0) {
+            applyCardToTarget('cpu', basicCard.uid, targets[0].zone, targets[0].index);
+            placed = true;
+            await sleep(500);
+          }
+        }
+      }
+
+      // 2. 手札の「進化モンスター」を進化できるなら進化させる（バトル場優先）
+      let evolved = true;
+      while (evolved) {
+        evolved = false;
+        const stage1Card = state.cpu.hand.find(c => c.type === 'stage1' && isHandCardPlayable(c, 'cpu'));
+        if (stage1Card) {
+          const targets = getValidTargetsForCard(stage1Card, 'cpu');
+          if (targets.length > 0) {
+            // バトル場があれば優先
+            const activeTarget = targets.find(t => t.zone === 'active') || targets[0];
+            applyCardToTarget('cpu', stage1Card.uid, activeTarget.zone, activeTarget.index);
+            evolved = true;
+            await sleep(550);
+          }
+        }
+      }
+
+      // 3. エネルギーカードを1枚つける（バトル場優先・色一致優先）
+      const energyCards = state.cpu.hand.filter(c => c.type === 'energy');
+      if (energyCards.length > 0 && !state.energyAttachedThisTurn) {
+        const slots = getAllFieldSlots('cpu');
+        if (slots.length > 0) {
+          // バトル場のモンスターの属性に合うエネルギーがあれば優先
+          const activeMon = state.cpu.active;
+          let chosenEnergy = energyCards[0];
+          let chosenTarget = { zone: 'active', index: 0 };
+
+          if (activeMon) {
+            const matching = energyCards.find(e => e.attr === activeMon.card.attr);
+            if (matching) chosenEnergy = matching;
+          } else {
+            chosenTarget = { zone: slots[0].zone, index: slots[0].index };
+          }
+
+          applyCardToTarget('cpu', chosenEnergy.uid, chosenTarget.zone, chosenTarget.index);
+          await sleep(550);
+        }
+      }
+
+      // 4. バトル場の技が使えるなら攻撃！使えなければターン終了
+      if (state.cpu.active && canUseSkill(state.cpu.active)) {
+        await sleep(300);
+        await executeAttack('cpu');
+      } else {
+        await sleep(450);
+        startTurn('player');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. 視覚エフェクト・アニメーションユーティリティ
+     * ============================================================================
+     */
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function animateElement(el, className) {
+      if (!el) return;
+      el.classList.remove(className);
+      void el.offsetWidth; // reflow
+      el.classList.add(className);
+    }
+
+    function triggerScreenShake(isHeavy) {
+      const screen = document.getElementById('battle-screen');
+      const cls = isHeavy ? 'shake-heavy' : 'shake-normal';
+      screen.classList.remove('shake-heavy', 'shake-normal');
+      void screen.offsetWidth;
+      screen.classList.add(cls);
+    }
+
+    function showDamagePopup(targetEl, amount, isWeakness) {
+      if (!targetEl) return;
+      const popup = document.createElement('div');
+      popup.className = 'damage-popup flex flex-col items-center';
+      popup.innerHTML = `
+        ${isWeakness ? '<span class="bg-amber-400 text-slate-950 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full mb-0.5 shadow">弱点 +20!</span>' : ''}
+        <span class="text-3xl sm:text-5xl font-black ${isWeakness ? 'text-amber-300' : 'text-white'}">-${amount}</span>
+      `;
+      targetEl.appendChild(popup);
+      setTimeout(() => popup.remove(), 1200);
+    }
+
+    function spawnParticles(targetEl, emojis) {
+      if (!targetEl) return;
+      const rect = targetEl.getBoundingClientRect();
+      for (let i = 0; i < 10; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle-item text-xl sm:text-2xl';
+        p.textContent = emojis[i % emojis.length];
+        const angle = (Math.PI * 2 * i) / 10 + (Math.random() * 0.4);
+        const dist = 40 + Math.random() * 45;
+        p.style.left = `${rect.width / 2 - 12}px`;
+        p.style.top = `${rect.height / 2 - 12}px`;
+        p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        targetEl.appendChild(p);
+        setTimeout(() => p.remove(), 700);
+      }
+    }
+
+    function getSlotElement(side, zone, index) {
+      if (zone === 'active') {
+        return document.getElementById(`${side}-active-slot`);
+      }
+      return document.getElementById(`${side}-bench-${index}`);
+    }
+
+    /**
+     * ============================================================================
+     * 8. UIレンダリング（カード・場・手札・ガイドナビゲーション）
+     * ============================================================================
+     */
+    function renderEnergyIcons(costArray, sizeClass = 'text-xs sm:text-sm') {
+      return costArray.map(c => {
+        if (c === 'any') {
+          return `<span class="inline-flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-slate-200 text-slate-900 ${sizeClass} font-black shadow-sm border border-slate-400">⚪</span>`;
+        }
+        return `<span class="inline-flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-slate-900/60 ${sizeClass} shadow-sm border border-white/40">${ATTR_INFO[c].icon}</span>`;
+      }).join('');
+    }
+
+    // バトル場のモンスターカードHTML生成
+    function createActiveMonHTML(monObj, side) {
+      const c = monObj.card;
+      const info = ATTR_INFO[c.attr];
+      const weakIcon = ATTR_INFO[info.weakTo].icon;
+      const hpPercent = Math.max(0, Math.min(100, (monObj.currentHp / monObj.maxHp) * 100));
+      const hpBarColor = hpPercent > 50 ? 'bg-emerald-400' : hpPercent > 25 ? 'bg-amber-400' : 'bg-rose-500';
+
+      const isPlayer = side === 'player';
+      const skillReady = isPlayer && state.turn === 'player' && state.phase === 'main' && canUseSkill(monObj);
+
+      return `
+        <div class="w-full h-full rounded-2xl border-2 ${info.bgClass} p-2 sm:p-2.5 flex flex-col justify-between shadow-xl relative overflow-hidden">
+          <!-- 上段：進化バッジ・名前・HP -->
+          <div class="flex items-center justify-between gap-1 z-10">
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-black/40 text-white shrink-0">
+                ${c.type === 'stage1' ? '進化' : 'たね'}
+              </span>
+              <span class="text-xs sm:text-base font-black text-white truncate drop-shadow">${c.name}</span>
+            </div>
+            <div class="flex items-center gap-0.5 bg-black/45 px-1.5 py-0.5 rounded-lg shrink-0">
+              <span class="text-[10px] sm:text-xs">❤️</span>
+              <span class="text-xs sm:text-sm font-black text-white">${monObj.currentHp}</span>
+              <span class="text-[9px] text-white/70">/${monObj.maxHp}</span>
+            </div>
+          </div>
+
+          <!-- HPバー -->
+          <div class="w-full h-1.5 sm:h-2 bg-black/50 rounded-full overflow-hidden my-0.5 z-10">
+            <div class="h-full ${hpBarColor} transition-all duration-300" style="width: ${hpPercent}%"></div>
+          </div>
+
+          <!-- 中段：イラスト絵文字 ＋ 装着エネルギー ＋ 弱点 -->
+          <div class="flex items-center justify-between my-auto z-10 px-1">
+            <!-- 装着エネルギー一覧 -->
+            <div class="flex flex-wrap gap-0.5 max-w-[44px] sm:max-w-[60px]">
+              ${monObj.energies.length > 0
+                ? monObj.energies.map(e => `<span class="text-sm sm:text-base drop-shadow">${ATTR_INFO[e].icon}</span>`).join('')
+                : '<span class="text-[9px] text-white/60 font-bold">エネ0</span>'}
+            </div>
+
+            <!-- モンスターイラスト -->
+            <div class="text-3xl sm:text-5xl emoji-art leading-none">
+              ${c.art}
+            </div>
+
+            <!-- 弱点表示 -->
+            <div class="flex flex-col items-center bg-black/40 rounded-lg px-1.5 py-0.5 border border-white/15">
+              <span class="text-[8px] sm:text-[9px] text-white/80 font-bold">弱点</span>
+              <span class="text-xs sm:text-sm">${weakIcon}</span>
+            </div>
+          </div>
+
+          <!-- 下段：技ボタン（自分のバトル場はクリック可能） -->
+          <button
+            ${skillReady ? 'id="player-attack-btn"' : 'disabled'}
+            class="w-full py-1 sm:py-1.5 px-2 rounded-xl flex items-center justify-between font-black text-xs sm:text-sm transition-all z-10 border ${
+              skillReady
+                ? 'skill-ready border-yellow-100 shadow-lg'
+                : 'bg-black/45 border-white/20 text-white/85 cursor-default'
+            }"
+          >
+            <div class="flex items-center gap-1">
+              ${renderEnergyIcons(c.skill.cost, 'text-[10px] sm:text-xs')}
+            </div>
+            <span class="truncate mx-1">${c.skill.name}</span>
+            <span class="shrink-0 font-black">⚔️${c.skill.damage}</span>
+          </button>
+        </div>
+      `;
+    }
+
+    // ベンチのコンパクトモンスター表示HTML
+    function createBenchMonHTML(monObj) {
+      const c = monObj.card;
+      const info = ATTR_INFO[c.attr];
+      const hpPercent = Math.max(0, Math.min(100, (monObj.currentHp / monObj.maxHp) * 100));
+
+      return `
+        <div class="w-full h-full rounded-xl border-2 ${info.bgClass} p-1.5 flex flex-col justify-between shadow-md relative overflow-hidden">
+          <div class="flex items-center justify-between text-[10px] sm:text-xs font-black text-white">
+            <span class="truncate">${c.name}</span>
+            <span class="shrink-0">❤️${monObj.currentHp}</span>
+          </div>
+          <div class="w-full h-1 bg-black/50 rounded-full overflow-hidden">
+            <div class="h-full bg-emerald-400" style="width: ${hpPercent}%"></div>
+          </div>
+          <div class="text-xl sm:text-2xl text-center emoji-art leading-none my-auto">
+            ${c.art}
+          </div>
+          <div class="flex items-center justify-center gap-0.5 min-h-[14px]">
+            ${monObj.energies.map(e => `<span class="text-[11px] sm:text-xs leading-none">${ATTR_INFO[e].icon}</span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 手札カードHTML生成
+    function createHandCardHTML(card, playable, isSelected) {
+      const stateClass = isSelected
+        ? 'playable-card selected-card'
+        : playable
+          ? 'playable-card'
+          : 'unplayable-card';
+
+      if (card.type === 'energy') {
+        const info = ATTR_INFO[card.attr];
+        return `
+          <div data-uid="${card.uid}" class="hand-card-item ${stateClass} w-20 h-28 sm:w-24 sm:h-36 rounded-2xl border-2 ${info.energyClass} p-2 flex flex-col items-center justify-between shadow-lg shrink-0 relative">
+            <span class="text-[9px] sm:text-[10px] font-black bg-black/40 text-amber-200 px-1.5 py-0.5 rounded-full">エネルギー</span>
+            <div class="text-3xl sm:text-5xl emoji-art">${card.art}</div>
+            <span class="text-[10px] sm:text-xs font-black text-white drop-shadow text-center leading-tight">${card.name}</span>
+          </div>
+        `;
+      }
+
+      const info = ATTR_INFO[card.attr];
+      return `
+        <div data-uid="${card.uid}" class="hand-card-item ${stateClass} w-22 h-28 sm:w-28 sm:h-36 rounded-2xl border-2 ${info.bgClass} p-1.5 sm:p-2 flex flex-col justify-between shadow-lg shrink-0 relative">
+          <!-- 上部：進化区分 ＋ HP -->
+          <div class="flex items-center justify-between gap-0.5">
+            <span class="text-[8px] sm:text-[10px] font-black px-1 py-0.5 rounded bg-black/45 text-white">
+              ${card.type === 'stage1' ? '進化' : 'たね'}
+            </span>
+            <span class="text-[10px] sm:text-xs font-black text-white drop-shadow">❤️${card.hp}</span>
+          </div>
+
+          <!-- 名前 -->
+          <div class="text-[10px] sm:text-xs font-black text-white text-center truncate drop-shadow">
+            ${card.name}
+          </div>
+
+          <!-- イラスト -->
+          <div class="text-2xl sm:text-4xl text-center emoji-art leading-none my-auto">
+            ${card.art}
+          </div>
+
+          <!-- 技情報（コスト ＋ 威力） -->
+          <div class="bg-black/45 rounded-lg px-1.5 py-1 flex items-center justify-between">
+            <div class="flex items-center gap-0.5">
+              ${renderEnergyIcons(card.skill.cost, 'text-[9px] sm:text-[10px]')}
+            </div>
+            <span class="text-[10px] sm:text-xs font-black text-amber-300">⚔️${card.skill.damage}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ガイドナビゲーションの更新
+    function updateGuideMessage() {
+      const guideEl = document.getElementById('guide-text');
+      const bannerEl = document.getElementById('guide-banner');
+
+      if (state.phase === 'gameover') {
+        guideEl.textContent = 'バトル決着！';
+        return;
+      }
+
+      if (state.phase === 'promote') {
+        guideEl.textContent = '⚡ バトル場に出すベンチモンスターを選ぼう！';
+        return;
+      }
+
+      if (state.turn === 'cpu') {
+        guideEl.textContent = '🤖 相手のターンです...';
+        bannerEl.classList.remove('border-amber-400/80');
+        bannerEl.classList.add('border-rose-500/60');
+        return;
+      }
+
+      bannerEl.classList.remove('border-rose-500/60');
+      bannerEl.classList.add('border-amber-400/80');
+
+      if (state.phase === 'promote') {
+        guideEl.textContent = '⚡ バトル場に出すベンチモンスターを選ぼう！';
+        return;
+      }
+
+      if (state.phase === 'animating') {
+        guideEl.textContent = '💥 バトル演出中！';
+        return;
+      }
+
+      if (state.selectedHandUid) {
+        const card = state.player.hand.find(c => c.uid === state.selectedHandUid);
+        if (card) {
+          if (card.type === 'basic') {
+            guideEl.textContent = '✨ 光っている枠をタップして場に出そう！';
+          } else if (card.type === 'stage1') {
+            guideEl.textContent = `✨ 同じ属性のたねモンスターをタップして進化！`;
+          } else if (card.type === 'energy') {
+            guideEl.textContent = '✨ エネルギーをつけるモンスターをタップ！';
+          }
+          return;
+        }
+      }
+
+      // 何も選択していない時の状況別ガイド
+      const canAttack = state.player.active && canUseSkill(state.player.active);
+      const hasPlayableHand = state.player.hand.some(c => isHandCardPlayable(c, 'player'));
+
+      if (canAttack && hasPlayableHand) {
+        guideEl.textContent = '🔥 手札を使うか、光っている「技」で攻撃だ！';
+      } else if (canAttack) {
+        guideEl.textContent = '⚔️ 光っている「技」をタップして攻撃だ！';
+      } else if (hasPlayableHand) {
+        guideEl.textContent = '🃏 光っている手札をタップして使おう！';
+      } else {
+        guideEl.textContent = '👉 できることがなければ「ターン終了」を押そう！';
+      }
+    }
+
+    // 全体レンダリング
+    function renderAll() {
+      // クリスタル（撃破数）＆ 山札・手札枚数
+      const renderCrystals = (kos) => {
+        return [0, 1].map(i => `<span class="${i < kos ? 'opacity-100 drop-shadow-[0_0_6px_#38bdf8]' : 'opacity-25'}">💎</span>`).join('');
+      };
+      document.getElementById('player-crystals').innerHTML = renderCrystals(state.player.kos);
+      document.getElementById('cpu-crystals').innerHTML = renderCrystals(state.cpu.kos);
+      document.getElementById('player-deck-count').textContent = state.player.deck.length;
+      document.getElementById('cpu-deck-count').textContent = state.cpu.deck.length;
+      document.getElementById('cpu-hand-count').textContent = `${state.cpu.hand.length}枚`;
+
+      // ターンバッジ
+      const turnBadge = document.getElementById('turn-badge');
+      if (state.turn === 'player') {
+        turnBadge.textContent = `TURN ${state.turnCount} • YOUR TURN`;
+        turnBadge.className = 'px-3 py-0.5 rounded-full bg-cyan-950 border border-cyan-400/70 text-[11px] sm:text-xs font-black text-cyan-300 tracking-wider shadow';
+      } else {
+        turnBadge.textContent = `CPU TURN`;
+        turnBadge.className = 'px-3 py-0.5 rounded-full bg-rose-950 border border-rose-400/70 text-[11px] sm:text-xs font-black text-rose-300 tracking-wider shadow';
+      }
+
+      // 選択中の手札に対するターゲット枠一覧を取得
+      let validTargets = [];
+      if (state.selectedHandUid && state.turn === 'player' && state.phase === 'main') {
+        const selectedCard = state.player.hand.find(c => c.uid === state.selectedHandUid);
+        if (selectedCard) {
+          validTargets = getValidTargetsForCard(selectedCard, 'player');
+        }
+      }
+
+      const isTargetSlot = (zone, index) => {
+        if (state.phase === 'promote' && zone === 'bench' && state.player.bench[index] !== null) {
+          return true;
+        }
+        return validTargets.some(t => t.zone === zone && t.index === index);
+      };
+
+      // 1. CPUバトル場 & ベンチ
+      const cpuActiveEl = document.getElementById('cpu-active-slot');
+      cpuActiveEl.innerHTML = state.cpu.active
+        ? createActiveMonHTML(state.cpu.active, 'cpu')
+        : '<span class="text-xs text-slate-600 font-bold">相手バトル場</span>';
+
+      [0, 1].forEach(idx => {
+        const el = document.getElementById(`cpu-bench-${idx}`);
+        el.innerHTML = state.cpu.bench[idx]
+          ? createBenchMonHTML(state.cpu.bench[idx])
+          : '<span class="text-[10px] text-slate-600 font-bold">ベンチ</span>';
+      });
+
+      // 2. プレイヤーバトル場
+      const playerActiveEl = document.getElementById('player-active-slot');
+      playerActiveEl.classList.remove('valid-target');
+      if (state.player.active) {
+        playerActiveEl.innerHTML = createActiveMonHTML(state.player.active, 'player');
+      } else {
+        playerActiveEl.innerHTML = '<span class="text-xs text-slate-500 font-bold">バトル場</span>';
+      }
+      if (isTargetSlot('active', 0)) {
+        playerActiveEl.classList.add('valid-target');
+      }
+
+      // 3. プレイヤーベンチ
+      [0, 1].forEach(idx => {
+        const el = document.getElementById(`player-bench-${idx}`);
+        el.classList.remove('valid-target');
+        if (state.player.bench[idx]) {
+          el.innerHTML = createBenchMonHTML(state.player.bench[idx]);
+        } else {
+          el.innerHTML = '<span class="text-[10px] text-slate-500 font-bold">ベンチ</span>';
+        }
+        if (isTargetSlot('bench', idx)) {
+          el.classList.add('valid-target');
+        }
+      });
+
+      // 4. プレイヤー手札
+      const handContainer = document.getElementById('player-hand');
+      handContainer.innerHTML = state.player.hand.map(card => {
+        const playable = isHandCardPlayable(card, 'player');
+        const isSelected = card.uid === state.selectedHandUid;
+        return createHandCardHTML(card, playable, isSelected);
+      }).join('');
+
+      // 5. アクションボタン状態
+      const cancelBtn = document.getElementById('cancel-select-btn');
+      const endTurnBtn = document.getElementById('end-turn-btn');
+
+      if (state.selectedHandUid) {
+        cancelBtn.classList.remove('hidden');
+      } else {
+        cancelBtn.classList.add('hidden');
+      }
+
+      if (state.turn === 'player' && state.phase === 'main') {
+        endTurnBtn.disabled = false;
+        endTurnBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+      } else {
+        endTurnBtn.disabled = true;
+        endTurnBtn.classList.add('opacity-40', 'cursor-not-allowed');
+      }
+
+      // 6. ガイドメッセージ更新
+      updateGuideMessage();
+    }
+
+    /**
+     * ============================================================================
+     * 9. ユーザーインタラクション＆イベントバインド
+     * ============================================================================
+     */
+    function handleHandCardClick(uid) {
+      if (state.turn !== 'player' || state.phase !== 'main') return;
+      const card = state.player.hand.find(c => c.uid === uid);
+      if (!card || !isHandCardPlayable(card, 'player')) return;
+
+      // すでに選択中のカードをもう一度クリックした場合：直感的な自動配置！
+      if (state.selectedHandUid === uid) {
+        const targets = getValidTargetsForCard(card, 'player');
+        if (targets.length > 0) {
+          state.selectedHandUid = null;
+          applyCardToTarget('player', uid, targets[0].zone, targets[0].index);
+        }
+        return;
+      }
+
+      sfx.select();
+      state.selectedHandUid = uid;
+      renderAll();
+    }
+
+    function handlePlayerSlotClick(zone, index) {
+      // バトル場きぜつ後のベンチ交代モード（相手の攻撃で倒されたときは相手のターン中でも選べる）
+      if (state.phase === 'promote' && zone === 'bench' && state.player.bench[index]) {
+        promoteBenchToActive('player', index);
+        return;
+      }
+      if (state.turn !== 'player') return;
+
+      // 手札カード選択中のターゲット指定
+      if (state.phase === 'main' && state.selectedHandUid) {
+        const card = state.player.hand.find(c => c.uid === state.selectedHandUid);
+        if (!card) return;
+        const targets = getValidTargetsForCard(card, 'player');
+        const matched = targets.find(t => t.zone === zone && t.index === index);
+        if (matched) {
+          const uid = state.selectedHandUid;
+          state.selectedHandUid = null;
+          applyCardToTarget('player', uid, zone, index);
+        }
+      }
+    }
+
+    function endGame(winnerSide) {
+      state.phase = 'gameover';
+      renderAll();
+
+      const modal = document.getElementById('result-modal');
+      const icon = document.getElementById('result-icon');
+      const title = document.getElementById('result-title');
+      const sub = document.getElementById('result-subtitle');
+
+      document.getElementById('result-player-score').textContent = `💎×${state.player.kos}`;
+      document.getElementById('result-cpu-score').textContent = `💎×${state.cpu.kos}`;
+
+      if (winnerSide === 'player') {
+        sfx.win();
+        icon.textContent = '🏆';
+        title.textContent = 'YOU WIN!';
+        title.className = 'text-3xl sm:text-4xl font-black text-amber-300';
+        sub.textContent = state.player.kos >= 2
+          ? '相手のモンスターを2体撃破した！'
+          : '相手の場のモンスターをすべて倒した！';
+      } else {
+        sfx.lose();
+        icon.textContent = '💀';
+        title.textContent = 'YOU LOSE...';
+        title.className = 'text-3xl sm:text-4xl font-black text-rose-400';
+        sub.textContent = '次こそ勝利をつかみ取ろう！';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * 10. オープニング画面・ホログラムショーケース＆パーティクルCanvas
+     * ============================================================================
+     */
+    const SHOWCASE_ORDER = ['tidalf', 'flared', 'foreston']; // 左・中央・右の初期並び
+    let showcaseFocusIndex = 1; // 最初は中央のフレアード（火）がメイン
+
+    function renderTitleShowcase() {
+      const stage = document.getElementById('showcase-stage');
+      if (!stage) return;
+
+      // フォーカス中のカードを中央(pos=0)、残り2枚を左(pos=-1)と右(pos=1)に配置
+      const leftIdx = (showcaseFocusIndex + 2) % 3;
+      const centerIdx = showcaseFocusIndex;
+      const rightIdx = (showcaseFocusIndex + 1) % 3;
+
+      const slots = [
+        { key: SHOWCASE_ORDER[leftIdx], idx: leftIdx, pos: -1 },
+        { key: SHOWCASE_ORDER[rightIdx], idx: rightIdx, pos: 1 },
+        { key: SHOWCASE_ORDER[centerIdx], idx: centerIdx, pos: 0 } // 中央を最後に描画して最前面に
+      ];
+
+      stage.innerHTML = slots.map(slot => {
+        const card = CARD_CATALOG[slot.key];
+        const info = ATTR_INFO[card.attr];
+        const weakIcon = ATTR_INFO[info.weakTo].icon;
+        const isCenter = slot.pos === 0;
+
+        // 扇状配置のトランスフォーム＆サイズ
+        const positionStyle = isCenter
+          ? 'transform: translateX(0px) translateY(-4px) rotate(0deg) scale(1); z-index: 25;'
+          : slot.pos === -1
+            ? 'transform: translateX(-92px) translateY(14px) rotate(-13deg) scale(0.84); z-index: 15;'
+            : 'transform: translateX(92px) translateY(14px) rotate(13deg) scale(0.84); z-index: 15;';
+
+        return `
+          <div
+            data-showcase-idx="${slot.idx}"
+            style="${positionStyle}"
+            class="showcase-card-item holo-card absolute w-36 h-48 sm:w-44 sm:h-60 rounded-2xl sm:rounded-3xl border-2 ${info.bgClass} p-2.5 sm:p-3 flex flex-col justify-between shadow-[0_14px_32px_rgba(0,0,0,0.75)] cursor-pointer select-none ${isCenter ? 'ring-2 ring-amber-300/90' : 'opacity-90 hover:opacity-100'}"
+          >
+            <!-- 虹色ホログラム光沢レイヤー -->
+            <div class="holo-shimmer"></div>
+
+            <!-- 上部：進化バッジ ＋ 名前 ＋ HP -->
+            <div class="flex items-center justify-between gap-1 z-10">
+              <span class="text-[9px] sm:text-[11px] font-black px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 shadow">
+                ⬆️進化
+              </span>
+              <div class="flex items-center gap-0.5 bg-black/50 px-1.5 py-0.5 rounded-lg">
+                <span class="text-[10px] sm:text-xs">❤️</span>
+                <span class="text-xs sm:text-sm font-black text-white">${card.hp}</span>
+              </div>
+            </div>
+
+            <!-- モンスター名 -->
+            <div class="text-center z-10">
+              <div class="text-sm sm:text-lg font-black text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)] tracking-wide">
+                ${card.name}
+              </div>
+            </div>
+
+            <!-- 中央イラスト絵文字 -->
+            <div class="relative flex items-center justify-center my-auto z-10">
+              <div class="absolute w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white/20 blur-md"></div>
+              <span class="text-4xl sm:text-6xl emoji-art relative">${card.art}</span>
+            </div>
+
+            <!-- 下部：技コスト・技名・攻撃力 ＋ 弱点 -->
+            <div class="bg-black/55 backdrop-blur-xs rounded-xl p-1.5 sm:p-2 border border-white/20 z-10 space-y-1">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-0.5">
+                  ${renderEnergyIcons(card.skill.cost, 'text-[10px] sm:text-xs')}
+                </div>
+                <span class="text-xs sm:text-sm font-black text-amber-300">⚔️${card.skill.damage}</span>
+              </div>
+              <div class="flex items-center justify-between text-[9px] sm:text-[11px] font-bold text-white/90">
+                <span class="truncate">${card.skill.name}</span>
+                <span class="shrink-0 text-white/75">弱点${weakIcon}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ショーケースカードのクリック＆マウス3Dチルトインタラクション
+    function setupShowcaseInteractions() {
+      const stage = document.getElementById('showcase-stage');
+      if (!stage) return;
+
+      stage.addEventListener('click', (e) => {
+        const cardEl = e.target.closest('.showcase-card-item');
+        if (!cardEl) return;
+        const clickedIdx = Number(cardEl.dataset.showcaseIdx);
+        sfx.evolve();
+
+        if (clickedIdx !== showcaseFocusIndex) {
+          showcaseFocusIndex = clickedIdx;
+          renderTitleShowcase();
+        }
+        // 中央カードをキラッとフラッシュ演出
+        const centerCard = stage.querySelector(`[data-showcase-idx="${showcaseFocusIndex}"]`);
+        if (centerCard) {
+          animateElement(centerCard, 'card-tap-flash');
+          spawnParticles(centerCard, ['✨', '💎', ATTR_INFO[CARD_CATALOG[SHOWCASE_ORDER[showcaseFocusIndex]].attr].icon]);
+        }
+      });
+
+      // PCマウスホバー時の3Dチルト追従
+      stage.addEventListener('mousemove', (e) => {
+        const centerCard = stage.querySelector(`[data-showcase-idx="${showcaseFocusIndex}"]`);
+        if (!centerCard) return;
+        const rect = centerCard.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        if (Math.abs(x) <= 0.7 && Math.abs(y) <= 0.7) {
+          centerCard.style.transform = `translateX(0px) translateY(-6px) perspective(600px) rotateY(${x * 22}deg) rotateX(${-y * 22}deg) scale(1.04)`;
+        }
+      });
+
+      stage.addEventListener('mouseleave', () => {
+        const centerCard = stage.querySelector(`[data-showcase-idx="${showcaseFocusIndex}"]`);
+        if (centerCard) {
+          centerCard.style.transform = 'translateX(0px) translateY(-4px) rotate(0deg) scale(1)';
+        }
+      });
+    }
+
+    // タイトル背景の光のオーブ＆クリスタル粒子Canvasアニメーション
+    function initTitleParticlesCanvas() {
+      const canvas = document.getElementById('title-particles-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const colors = [
+        'rgba(248, 113, 113, 0.65)', // 火
+        'rgba(56, 189, 248, 0.65)',  // 水
+        'rgba(52, 211, 153, 0.65)',  // 草
+        'rgba(250, 204, 21, 0.65)'   // クリスタル金
+      ];
+
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('title-screen').classList.contains('hidden')) {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        }
+      });
+
+      const particles = Array.from({ length: 36 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 1.8 + Math.random() * 3.5,
+        vy: -0.35 - Math.random() * 0.75,
+        vx: (Math.random() - 0.5) * 0.4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        isDiamond: Math.random() > 0.55,
+        angle: Math.random() * Math.PI * 2
+      }));
+
+      function loop() {
+        if (!document.getElementById('title-screen').classList.contains('hidden')) {
+          ctx.clearRect(0, 0, width, height);
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.angle += 0.02;
+            if (p.y < -15) {
+              p.y = height + 15;
+              p.x = Math.random() * width;
+            }
+            if (p.x < -15) p.x = width + 15;
+            if (p.x > width + 15) p.x = -15;
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle);
+            ctx.fillStyle = p.color;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = p.color;
+
+            if (p.isDiamond) {
+              ctx.beginPath();
+              ctx.moveTo(0, -p.r * 1.6);
+              ctx.lineTo(p.r * 1.1, 0);
+              ctx.lineTo(0, p.r * 1.6);
+              ctx.lineTo(-p.r * 1.1, 0);
+              ctx.closePath();
+              ctx.fill();
+            } else {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function initNewGame(withOpeningFlash = false) {
+      sfx.init();
+
+      if (withOpeningFlash) {
+        // 開幕ファンファーレ効果音＆フラッシュ演出
+        sfx.evolve();
+        const flashEl = document.getElementById('opening-flash');
+        flashEl.classList.remove('hidden', 'opening-flash-overlay');
+        void flashEl.offsetWidth;
+        flashEl.classList.add('opening-flash-overlay');
+        setTimeout(() => flashEl.classList.add('hidden'), 680);
+      }
+
+      document.getElementById('title-screen').classList.add('hidden');
+      document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('battle-screen').classList.remove('hidden');
+
+      state.turn = 'player';
+      state.phase = 'main';
+      state.turnCount = 1;
+      state.selectedHandUid = null;
+      state.energyAttachedThisTurn = false;
+      state.pendingTurnAfterPromote = null;
+
+      state.player = {
+        deck: buildBalancedDeck(),
+        hand: [],
+        active: null,
+        bench: [null, null],
+        kos: 0
+      };
+
+      state.cpu = {
+        deck: buildBalancedDeck(),
+        hand: [],
+        active: null,
+        bench: [null, null],
+        kos: 0
+      };
+
+      // お互いに初期手札3枚ドロー
+      for (let i = 0; i < 3; i++) {
+        drawCard('player', false);
+        drawCard('cpu', false);
+      }
+
+      // CPUは準備として初期たねモンスターをバトル場に1体配置しておく（スピード展開）
+      const cpuFirstBasicIdx = state.cpu.hand.findIndex(c => c.type === 'basic');
+      if (cpuFirstBasicIdx !== -1) {
+        const card = state.cpu.hand.splice(cpuFirstBasicIdx, 1)[0];
+        state.cpu.active = {
+          card,
+          currentHp: card.hp,
+          maxHp: card.hp,
+          energies: []
+        };
+      }
+
+      // プレイヤーの1ターン目開始ドロー（手札4枚スタート）
+      drawCard('player', true);
+      renderAll();
+    }
+
+    // イベントリスナー登録
+    document.getElementById('start-btn').addEventListener('click', () => initNewGame(true));
+    document.getElementById('rematch-btn').addEventListener('click', () => initNewGame(false));
+
+    // オープニング画面の初期描画と演出起動
+    renderTitleShowcase();
+    setupShowcaseInteractions();
+    initTitleParticlesCanvas();
+    // ---------------------------------------------------------------------
+    // 画面タップの受け付け（手札・場・技・ターン終了・やめる・音）
+    // ---------------------------------------------------------------------
+    document.getElementById('player-hand').addEventListener('click', (e) => {
+      const el = e.target.closest('.hand-card-item');
+      if (el) handleHandCardClick(el.dataset.uid);
+    });
+    document.getElementById('player-active-slot').addEventListener('click', (e) => {
+      if (e.target.closest('#player-attack-btn')) {
+        if (state.turn === 'player' && state.phase === 'main') executeAttack('player');
+        return;
+      }
+      handlePlayerSlotClick('active', 0);
+    });
+    [0, 1].forEach(idx => {
+      document.getElementById(`player-bench-${idx}`).addEventListener('click', () => handlePlayerSlotClick('bench', idx));
+    });
+    document.getElementById('end-turn-btn').addEventListener('click', () => {
+      if (state.turn !== 'player' || state.phase !== 'main') return;
+      sfx.select();
+      state.selectedHandUid = null;
+      startTurn('cpu');
+    });
+    document.getElementById('cancel-select-btn').addEventListener('click', () => {
+      state.selectedHandUid = null;
+      renderAll();
+    });
+    document.getElementById('sound-toggle-btn').addEventListener('click', (e) => {
+      const on = sfx.toggle();
+      e.currentTarget.textContent = on ? '🔊' : '🔇';
+    });
+  </script>
+</body>
+</html>
