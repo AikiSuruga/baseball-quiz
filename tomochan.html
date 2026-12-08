@@ -49,8 +49,7 @@
             <button onclick="startOpening()" class="btn-bounce shrink-0 bg-white/95 text-rose-600 font-black px-2.5 py-2 rounded-xl text-xs shadow whitespace-nowrap">🎬 オープニング</button>
             <h1 class="flex-1 min-w-0 text-center text-base sm:text-xl font-black whitespace-nowrap truncate">🎀 ともちゃんを探せ</h1>
             <div class="flex items-center gap-1.5 shrink-0">
-                <span class="hidden sm:inline-block text-xs font-black bg-black/20 px-2 py-1.5 rounded-xl whitespace-nowrap" id="clear-count-badge">0/7 クリア</span>
-                <button onclick="exportHtmlFile()" class="btn-bounce bg-white/95 text-indigo-700 font-black px-2.5 py-2 rounded-xl text-xs shadow whitespace-nowrap" title="tomochan.htmlとして保存">💾 保存</button>
+                <span class="text-[11px] sm:text-xs font-black bg-black/20 px-2 py-1.5 rounded-xl whitespace-nowrap" id="clear-count-badge">今回 0/7 (0回)</span>
                 <button onclick="toggleSound()" class="sound-toggle-btn btn-bounce bg-white/95 text-rose-600 font-black px-2.5 py-2 rounded-xl text-xs shadow whitespace-nowrap" aria-label="音の切り替え">🔊 音:有</button>
             </div>
         </div>
@@ -110,12 +109,7 @@
         <button onclick="startGame()" class="btn-bounce w-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 text-white font-black text-xl py-4 rounded-2xl shadow-lg border-b-4 border-rose-700">
             さがしにいく！ ▶
         </button>
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pb-4">
-            <p class="text-center sm:text-left text-xs font-bold text-slate-500">🔍 画面をドラッグで移動、＋/−ボタンで拡大縮小もできるよ！</p>
-            <button onclick="exportHtmlFile()" class="btn-bounce shrink-0 bg-white text-indigo-700 border-2 border-indigo-200 font-black text-xs px-3.5 py-2 rounded-xl shadow-sm whitespace-nowrap">
-                💾 tomochan.html をダウンロード
-            </button>
-        </div>
+        <p class="text-center text-xs font-bold text-slate-500 pb-4">🔍 画面をドラッグで移動、＋/−ボタンで拡大縮小もできるよ！</p>
     </main>
 </div>
 
@@ -506,17 +500,21 @@ const STAGES = [
     }
 ];
 
-// 保存データ
+// 保存データ（セッションごとに独立してカウント・管理）
 const settings = (() => {
     const def = { stage: 'ogikubo', color: 'pink', diff: 'normal', scenes: 5, timer: true, sfx: true, seenOp: false };
-    try { return { ...def, ...JSON.parse(localStorage.getItem('tomo_settings') || '{}') }; } catch (e) { return def; }
+    try { return { ...def, ...JSON.parse(sessionStorage.getItem('tomo_session_settings') || '{}') }; } catch (e) { return def; }
 })();
-function saveSettings() { try { localStorage.setItem('tomo_settings', JSON.stringify(settings)); } catch (e) {} }
+function saveSettings() { try { sessionStorage.setItem('tomo_session_settings', JSON.stringify(settings)); } catch (e) {} }
 
 let records = (() => {
-    try { return JSON.parse(localStorage.getItem('tomo_records') || '{}'); } catch (e) { return {}; }
+    const def = { clearedStages: {}, totalClears: 0 };
+    try {
+        const parsed = JSON.parse(sessionStorage.getItem('tomo_session_records') || 'null');
+        return parsed && parsed.clearedStages ? parsed : def;
+    } catch (e) { return def; }
 })();
-function saveRecords() { try { localStorage.setItem('tomo_records', JSON.stringify(records)); } catch (e) {} }
+function saveRecords() { try { sessionStorage.setItem('tomo_session_records', JSON.stringify(records)); } catch (e) {} }
 
 // =====================================================================
 //  Web Audio API 効果音・シーン別環境音 & Gemini TTS ボイス読み上げ
@@ -1475,17 +1473,17 @@ function triggerPreviewJump() {
 }
 
 function renderMenu() {
-    // クリア数バッジ
-    const cleared = STAGES.filter(s => records[s.id]).length;
-    document.getElementById('clear-count-badge').textContent = `${cleared}/${STAGES.length} クリア`;
+    // セッションごとのクリア数・累計クリア回数バッジ
+    const clearedCount = Object.keys(records.clearedStages || {}).length;
+    const totalClears = records.totalClears || 0;
+    document.getElementById('clear-count-badge').textContent = `今回 ${clearedCount}/${STAGES.length} (${totalClears}回)`;
 
     // ステージ一覧
     document.getElementById('stages-grid').innerHTML = STAGES.map(st => {
-        const rec = records[st.id];
+        const rec = (records.clearedStages || {})[st.id];
         const on = settings.stage === st.id;
         return `
         <button data-st="${st.id}" class="btn-bounce relative rounded-2xl border-2 border-rose-100 p-2 text-center shadow-sm ${on ? 'stage-on' : ''}" style="background:linear-gradient(155deg, ${st.sky[0]}33, ${st.sky[1]})">
-            ${rec ? `<span class="absolute -top-1.5 -right-1.5 ${rec.ended ? 'bg-gradient-to-r from-amber-400 to-pink-500' : 'bg-amber-400'} text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow">${rec.ended ? '👑ED済' : '★済'}</span>` : ''}
             <div class="text-2xl sm:text-3xl leading-none">${st.icon}</div>
             <div class="font-black text-sm text-slate-800 mt-1">${st.num}. ${st.name}</div>
             <div class="text-[10px] font-bold text-slate-500 truncate">${rec && rec.best ? '⏱ ' + fmtTime(rec.best) : st.sub.split('・')[0]}</div>
@@ -2113,15 +2111,15 @@ function nextScene() {
         G.sceneIdx++;
         setupScene();
     } else {
-        // ステージクリア！
+        // ステージクリア！（セッションごとにカウント）
         const isTenScenes = G.totalScenes === 10;
-        const prev = records[G.stage.id];
+        const prev = (records.clearedStages || {})[G.stage.id];
         const best = (!prev || !prev.best || G.elapsed < prev.best) ? G.elapsed : prev.best;
-        records[G.stage.id] = {
+        records.clearedStages[G.stage.id] = {
             cleared: true,
-            ended: Boolean((prev && prev.ended) || isTenScenes),
             best: settings.timer ? best : (prev ? prev.best : null)
         };
+        records.totalClears = (records.totalClears || 0) + 1;
         saveRecords();
 
         const clearTime = G.elapsed;
@@ -3012,41 +3010,6 @@ function showToast(msg) {
     el.classList.remove('hidden');
     clearTimeout(el._timer);
     el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
-}
-
-function exportHtmlFile() {
-    sfx.tap();
-    try {
-        const clone = document.documentElement.cloneNode(true);
-        // 初期メニュー状態に整えてからHTMLを書き出す
-        ['menu-screen'].forEach(id => {
-            const el = clone.querySelector('#' + id);
-            if (el) el.classList.remove('hidden');
-        });
-        ['opening-screen', 'game-screen', 'ending-screen', 'found-modal', 'exit-modal', 'clear-modal', 'toast-msg'].forEach(id => {
-            const el = clone.querySelector('#' + id);
-            if (el) el.classList.add('hidden');
-        });
-        ['stages-grid', 'colors-grid', 'seg-diff', 'seg-scenes', 'seg-timer'].forEach(id => {
-            const el = clone.querySelector('#' + id);
-            if (el) el.innerHTML = '';
-        });
-        clone.querySelectorAll('.confetti').forEach(el => el.remove());
-
-        const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
-        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'tomochan.html';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('💾 tomochan.html をダウンロードしました！');
-    } catch (e) {
-        showToast('ダウンロードに失敗しました');
-    }
 }
 
 // =====================================================================
