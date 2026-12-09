@@ -86,6 +86,54 @@
       gap: 6px;
     }
 
+    .stage-selector {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(35, 27, 54, 0.88) 0%, rgba(18, 13, 30, 0.94) 100%);
+      border: 2.5px solid rgba(255, 214, 153, 0.55);
+      border-radius: 999px;
+      padding: 6px 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .stage-arrow-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: linear-gradient(180deg, #ffaa2b 0%, #e86200 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #8a3600;
+      transition: transform 0.08s ease;
+    }
+
+    .stage-arrow-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #8a3600;
+    }
+
+    .stage-select-display {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffe6b8;
+      font-weight: 900;
+      font-size: clamp(20px, 5vw, 24px);
+      min-width: 54px;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
     .crowd-badge {
       position: absolute;
       left: 50%;
@@ -126,7 +174,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Boss HP Bar (Icon + visual gauge ONLY) */
+    /* Boss HP Bar (Visual gauge ONLY) */
     #boss-hp-wrap {
       position: absolute;
       left: 50%;
@@ -269,10 +317,10 @@
       cursor: pointer;
       border: 4px solid #ffffff;
       border-radius: 999px;
-      padding: 16px 54px;
+      padding: 16px 48px;
       font-family: inherit;
       font-weight: 900;
-      font-size: clamp(26px, 7vw, 34px);
+      font-size: clamp(24px, 6.5vw, 32px);
       letter-spacing: 0.08em;
       color: #ffffff;
       text-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
@@ -408,7 +456,7 @@
       </div>
     </div>
 
-    <!-- Title Overlay (Logo + PLAY button ONLY) -->
+    <!-- Title Overlay (Logo + Stage Selector + スタート button ONLY) -->
     <div id="title-screen" class="overlay-screen">
       <div class="emblem-box">
         <svg class="logo-svg" viewBox="0 0 420 220" fill="none">
@@ -445,13 +493,24 @@
         </svg>
       </div>
 
-      <div style="display:flex;flex-direction:column;align-items:center;gap:18px">
-        <button id="play-btn" class="action-btn">PLAY</button>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+        <div class="stage-selector">
+          <button id="stage-prev-btn" class="stage-arrow-btn" aria-label="前のステージ">◀</button>
+          <div class="stage-select-display">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#d93829" stroke-width="2"/>
+              <path d="M7 5.5C9.5 8.5 9.5 15.5 7 18.5M17 5.5C14.5 8.5 14.5 15.5 17 18.5" stroke="#d93829" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span id="title-stage-num">1</span>
+          </div>
+          <button id="stage-next-btn" class="stage-arrow-btn" aria-label="次のステージ">▶</button>
+        </div>
+        <button id="play-btn" class="action-btn">スタート</button>
         <a href="index.html" style="pointer-events:auto;color:#ffe6b8;font-weight:900;font-size:14px;text-decoration:none;border:2px solid rgba(255,214,153,0.5);border-radius:999px;padding:6px 16px;background:rgba(20,15,34,0.6)">🏠 トップ</a>
       </div>
     </div>
 
-    <!-- Result Overlay (Visual Medal + RETRY or NEXT button ONLY) -->
+    <!-- Result Overlay (Visual Medal + もういちど or つぎへ button ONLY) -->
     <div id="result-screen" class="overlay-screen hidden">
       <div class="result-emblem">
         <svg id="medal-win" class="result-medal" viewBox="0 0 140 140" fill="none">
@@ -489,7 +548,7 @@
         </div>
       </div>
 
-      <button id="result-btn" class="action-btn">NEXT</button>
+      <button id="result-btn" class="action-btn">つぎへ</button>
     </div>
   </div>
 
@@ -608,6 +667,14 @@
         bossLaunch() {
           this.playTone(160, 520, 0.35, 'sawtooth', 0.22, 0);
           this.playNoise(0.45, 900, 0.3);
+        }
+
+        pitchShoot() {
+          this.playTone(680, 260, 0.12, 'sine', 0.11, 0);
+        }
+
+        tireBounce() {
+          this.playTone(150, 95, 0.11, 'triangle', 0.13, 0);
         }
 
         winFanfare() {
@@ -840,37 +907,30 @@
         return tex;
       }
 
-      // Detailed Baseball Jersey Texture (Front team crest + Back number + Pinstripes + Belt)
       function createJerseyTexture(numStr = '7') {
         const canvas = document.createElement('canvas');
         canvas.width = 256;
         canvas.height = 128;
         const ctx = canvas.getContext('2d');
 
-        // Crisp white jersey base
         ctx.fillStyle = '#f8f9fa';
         ctx.fillRect(0, 0, 256, 128);
 
-        // Navy pinstripes
         ctx.fillStyle = '#1d3557';
         for (let x = 8; x < 256; x += 16) {
           ctx.fillRect(x, 0, 2, 128);
         }
 
-        // Navy shoulder yoke & button placket
         ctx.fillRect(0, 0, 256, 16);
-        // Front is centered around x = 64 (-Z in Cylinder UV), Back around x = 192 (+Z)
         ctx.fillStyle = '#e63946';
         ctx.fillRect(62, 16, 4, 96);
 
-        // Front chest emblem ("N" star crest for Nishida)
         ctx.fillStyle = '#1d3557';
         ctx.font = '900 32px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('N★', 46, 52);
 
-        // Back number (visible from trailing camera!)
         ctx.font = '900 66px sans-serif';
         ctx.lineWidth = 9;
         ctx.strokeStyle = '#ffffff';
@@ -878,7 +938,6 @@
         ctx.fillStyle = '#1d3557';
         ctx.fillText(numStr, 192, 64);
 
-        // Waist belt with gold buckle
         ctx.fillStyle = '#14213d';
         ctx.fillRect(0, 110, 256, 18);
         ctx.fillStyle = '#ffd166';
@@ -889,7 +948,6 @@
         return tex;
       }
 
-      // Expressive Character Face Texture (Eyes with shine, eyebrows, cheeks, mouth)
       function createFaceTexture(skinHex, style = 'kid') {
         const canvas = document.createElement('canvas');
         canvas.width = 256;
@@ -899,11 +957,9 @@
         ctx.fillStyle = skinHex;
         ctx.fillRect(0, 0, 256, 256);
 
-        // Front of SphereGeometry (with rotation.y = -Math.PI/2) maps to center u=0.5 (x=128)
         const cx = 128;
         const eyeY = 126;
 
-        // Rosy cheeks
         if (style === 'kid' || style === 'obasan') {
           ctx.fillStyle = 'rgba(255, 107, 107, 0.36)';
           ctx.beginPath();
@@ -912,33 +968,27 @@
           ctx.fill();
         }
 
-        // Eyes
         [-26, 26].forEach((ox) => {
-          // Eye white
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.ellipse(cx + ox, eyeY, 12, style === 'boss' ? 9 : 13, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Iris
           ctx.fillStyle = '#1b1924';
           ctx.beginPath();
           ctx.arc(cx + ox, eyeY + 1, style === 'boss' ? 6 : 8, 0, Math.PI * 2);
           ctx.fill();
 
-          // Catchlight shine
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.arc(cx + ox - 3, eyeY - 3, 3, 0, Math.PI * 2);
           ctx.fill();
         });
 
-        // Eyebrows
         ctx.strokeStyle = '#241c18';
         ctx.lineWidth = style === 'boss' ? 8 : 5;
         ctx.lineCap = 'round';
         if (style === 'kid') {
-          // Determined athletic eyebrows
           ctx.beginPath();
           ctx.moveTo(cx - 38, eyeY - 22);
           ctx.lineTo(cx - 14, eyeY - 16);
@@ -946,7 +996,6 @@
           ctx.lineTo(cx + 14, eyeY - 16);
           ctx.stroke();
         } else if (style === 'boss' || style === 'police') {
-          // Stern thick brow
           ctx.beginPath();
           ctx.moveTo(cx - 42, eyeY - 20);
           ctx.lineTo(cx - 10, eyeY - 10);
@@ -954,7 +1003,6 @@
           ctx.lineTo(cx + 10, eyeY - 10);
           ctx.stroke();
         } else {
-          // Surprised / worried adult brow
           ctx.beginPath();
           ctx.moveTo(cx - 38, eyeY - 16);
           ctx.lineTo(cx - 14, eyeY - 22);
@@ -963,7 +1011,6 @@
           ctx.stroke();
         }
 
-        // Glasses for Ojisan
         if (style === 'ojisan') {
           ctx.strokeStyle = '#2b2d42';
           ctx.lineWidth = 4;
@@ -975,15 +1022,12 @@
           ctx.stroke();
         }
 
-        // Mouth
         if (style === 'kid') {
-          // Happy open grin
           ctx.fillStyle = '#c92a2a';
           ctx.beginPath();
           ctx.arc(cx, eyeY + 34, 13, 0, Math.PI);
           ctx.fill();
         } else if (style === 'boss') {
-          // Gritted teeth / roar
           ctx.fillStyle = '#ffffff';
           ctx.strokeStyle = '#241c18';
           ctx.lineWidth = 4;
@@ -992,7 +1036,6 @@
           ctx.fill();
           ctx.stroke();
         } else {
-          // "O" surprised mouth
           ctx.fillStyle = '#9e2a2b';
           ctx.beginPath();
           ctx.ellipse(cx, eyeY + 36, 9, 11, 0, 0, Math.PI * 2);
@@ -1004,7 +1047,6 @@
         return tex;
       }
 
-      // Patterned Apron Texture for Obasan & Shopkeeper
       function createApronTexture(bgHex, stripeHex, isShopkeeper = false) {
         const canvas = document.createElement('canvas');
         canvas.width = 128;
@@ -1014,7 +1056,6 @@
         ctx.fillRect(0, 0, 128, 128);
 
         if (isShopkeeper) {
-          // Traditional indigo maekake border & white geometric emblem
           ctx.strokeStyle = stripeHex;
           ctx.lineWidth = 8;
           ctx.strokeRect(10, 10, 108, 108);
@@ -1024,7 +1065,6 @@
           ctx.fillStyle = stripeHex;
           ctx.fillRect(60, 38, 8, 52);
         } else {
-          // Plaid / polka dot housewife apron + front pocket
           ctx.fillStyle = stripeHex;
           for (let y = 16; y < 128; y += 28) {
             for (let x = 16; x < 128; x += 28) {
@@ -1097,8 +1137,34 @@
         return tex;
       }
 
+      function createHazardStripeTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffd43b';
+        ctx.fillRect(0, 0, 256, 128);
+        ctx.fillStyle = '#1f1d24';
+        for (let x = -128; x < 384; x += 48) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x + 24, 0);
+          ctx.lineTo(x - 24, 128);
+          ctx.lineTo(x - 48, 128);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, 250, 122);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
       // =========================================================================
-      // 3. THREE.JS SCENE, GOLDEN HOUR LIGHTING & ATMOSPHERE
+      // 3. THREE.JS SCENE, DYNAMIC TIME-OF-DAY LIGHTING & ATMOSPHERE
       // =========================================================================
       const frameEl = document.getElementById('game-frame');
       const canvasEl = document.getElementById('gl-canvas');
@@ -1124,20 +1190,11 @@
       camera.position.set(0, 10.5, 13.5);
       camera.lookAt(0, 1.5, -10);
 
-      // Sky gradient dome
       const skyGeo = new THREE.SphereGeometry(190, 24, 16);
       const skyCanvas = document.createElement('canvas');
       skyCanvas.width = 32;
       skyCanvas.height = 256;
       const skyCtx = skyCanvas.getContext('2d');
-      const skyGrad = skyCtx.createLinearGradient(0, 0, 0, 256);
-      skyGrad.addColorStop(0.0, '#2c539e');
-      skyGrad.addColorStop(0.32, '#698ec9');
-      skyGrad.addColorStop(0.55, '#f6a773');
-      skyGrad.addColorStop(0.72, '#ffd093');
-      skyGrad.addColorStop(1.0, '#f3b382');
-      skyCtx.fillStyle = skyGrad;
-      skyCtx.fillRect(0, 0, 32, 256);
       const skyTex = new THREE.CanvasTexture(skyCanvas);
       skyTex.encoding = THREE.sRGBEncoding;
       const skyDome = new THREE.Mesh(
@@ -1146,7 +1203,24 @@
       );
       scene.add(skyDome);
 
-      // HemisphereLight + Pre-Sunset DirectionalLight
+      const starGeo = new THREE.BufferGeometry();
+      const starPositions = new Float32Array(180 * 3);
+      for (let i = 0; i < 180; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 0.42;
+        const r = 175;
+        starPositions[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
+        starPositions[i * 3 + 1] = Math.cos(phi) * r;
+        starPositions[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * r;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+      const starField = new THREE.Points(
+        starGeo,
+        new THREE.PointsMaterial({ color: 0xfff9db, size: 1.4, fog: false, transparent: true, opacity: 0.85 })
+      );
+      starField.visible = false;
+      scene.add(starField);
+
       const hemiLight = new THREE.HemisphereLight(0x9ac4ff, 0xd98a5b, 0.95);
       hemiLight.position.set(0, 40, 0);
       scene.add(hemiLight);
@@ -1167,6 +1241,90 @@
       dirLight.shadow.normalBias = 0.025;
       scene.add(dirLight);
       scene.add(dirLight.target);
+
+      const TIME_THEMES = {
+        afternoon: {
+          sky: ['#2a6fdb', '#67a6f7', '#a8d5ff', '#ffe2b0', '#f7c594'],
+          fog: 0xf5c89a,
+          fogDensity: 0.0076,
+          hemiSky: 0xb5dcff,
+          hemiGround: 0xd99b6c,
+          hemiInt: 1.05,
+          dirColor: 0xfff0d4,
+          dirInt: 2.25,
+          stars: false
+        },
+        golden: {
+          sky: ['#2c539e', '#698ec9', '#f6a773', '#ffd093', '#f3b382'],
+          fog: 0xf3b382,
+          fogDensity: 0.0088,
+          hemiSky: 0x9ac4ff,
+          hemiGround: 0xd98a5b,
+          hemiInt: 0.95,
+          dirColor: 0xffcf96,
+          dirInt: 2.15,
+          stars: false
+        },
+        sunset: {
+          sky: ['#281d59', '#6e3570', '#d9534f', '#ff944d', '#f58f58'],
+          fog: 0xeb8657,
+          fogDensity: 0.0094,
+          hemiSky: 0x947bd3,
+          hemiGround: 0xc96444,
+          hemiInt: 0.88,
+          dirColor: 0xff9d5c,
+          dirInt: 2.1,
+          stars: false
+        },
+        twilight: {
+          sky: ['#121638', '#292766', '#693678', '#c75b6d', '#9e536b'],
+          fog: 0x8c4a66,
+          fogDensity: 0.0098,
+          hemiSky: 0x7a8ce0,
+          hemiGround: 0x8c4f63,
+          hemiInt: 0.92,
+          dirColor: 0xffb38a,
+          dirInt: 1.85,
+          stars: true
+        },
+        curfew: {
+          sky: ['#090d24', '#161e4a', '#2b3375', '#52478f', '#3d3970'],
+          fog: 0x3b386b,
+          fogDensity: 0.0092,
+          hemiSky: 0x7389e6,
+          hemiGround: 0x5c5482,
+          hemiInt: 1.02,
+          dirColor: 0xc7d8ff,
+          dirInt: 1.75,
+          stars: true
+        }
+      };
+
+      function applyTimeTheme(themeKey) {
+        const cfg = TIME_THEMES[themeKey] || TIME_THEMES.golden;
+        const grad = skyCtx.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0.0, cfg.sky[0]);
+        grad.addColorStop(0.32, cfg.sky[1]);
+        grad.addColorStop(0.55, cfg.sky[2]);
+        grad.addColorStop(0.74, cfg.sky[3]);
+        grad.addColorStop(1.0, cfg.sky[4]);
+        skyCtx.fillStyle = grad;
+        skyCtx.fillRect(0, 0, 32, 256);
+        skyTex.needsUpdate = true;
+
+        scene.background.setHex(cfg.fog);
+        scene.fog.color.setHex(cfg.fog);
+        scene.fog.density = cfg.fogDensity;
+
+        hemiLight.color.setHex(cfg.hemiSky);
+        hemiLight.groundColor.setHex(cfg.hemiGround);
+        hemiLight.intensity = cfg.hemiInt;
+
+        dirLight.color.setHex(cfg.dirColor);
+        dirLight.intensity = cfg.dirInt;
+        starField.visible = cfg.stars;
+      }
+      applyTimeTheme('golden');
 
       function handleResize() {
         const w = frameEl.clientWidth;
@@ -1192,6 +1350,7 @@
         awningVeg: createAwningTexture('#2a9d58', '#f8f9fa'),
         awningBakery: createAwningTexture('#d96b38', '#fff4e0'),
         baseball: createBaseballTexture(),
+        hazardStripe: createHazardStripeTexture(),
         jerseys: ['1', '3', '4', '6', '7', '9'].map((n) => createJerseyTexture(n)),
         faceKid: createFaceTexture('#ffd2ad', 'kid'),
         faceOjisan: createFaceTexture('#f2be96', 'ojisan'),
@@ -1219,8 +1378,12 @@
         greenLeaf: new THREE.MeshStandardMaterial({ color: 0x4b8b48, roughness: 0.84, metalness: 0.02 }),
         schoolGround: new THREE.MeshStandardMaterial({ color: 0xc99c6b, roughness: 0.95, metalness: 0.02 }),
         baseball: new THREE.MeshStandardMaterial({ map: textures.baseball, roughness: 0.52, metalness: 0.05 }),
+        hazardBarricade: new THREE.MeshStandardMaterial({ map: textures.hazardStripe, roughness: 0.55, metalness: 0.12 }),
+        rubberTire: new THREE.MeshStandardMaterial({ color: 0x23252b, roughness: 0.86, metalness: 0.08 }),
+        tireRim: new THREE.MeshStandardMaterial({ color: 0xd9480f, roughness: 0.45, metalness: 0.4 }),
+        pitchMachineBlue: new THREE.MeshStandardMaterial({ color: 0x1864ab, roughness: 0.32, metalness: 0.68 }),
+        flashYellow: new THREE.MeshBasicMaterial({ color: 0xfff3bf, transparent: true, opacity: 0.95 }),
 
-        // Character Face & Skin Materials
         faceKid: new THREE.MeshStandardMaterial({ map: textures.faceKid, roughness: 0.74, metalness: 0.02 }),
         faceOjisan: new THREE.MeshStandardMaterial({ map: textures.faceOjisan, roughness: 0.76, metalness: 0.02 }),
         faceObasan: new THREE.MeshStandardMaterial({ map: textures.faceObasan, roughness: 0.76, metalness: 0.02 }),
@@ -1231,7 +1394,6 @@
         skinAdult: new THREE.MeshStandardMaterial({ color: 0xf2be96, roughness: 0.77, metalness: 0.02 }),
         skinBoss: new THREE.MeshStandardMaterial({ color: 0xe3a378, roughness: 0.76, metalness: 0.03 }),
 
-        // Ally Uniform Materials
         capNavy: new THREE.MeshStandardMaterial({ color: 0x1d3557, roughness: 0.84, metalness: 0.04 }),
         capRed: new THREE.MeshStandardMaterial({ color: 0xc92a2a, roughness: 0.84, metalness: 0.04 }),
         visorGold: new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.75, metalness: 0.08 }),
@@ -1241,7 +1403,6 @@
         jerseyTops: textures.jerseys.map((tex) => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.84, metalness: 0.03 })),
         goldAura: new THREE.MeshBasicMaterial({ color: 0xffd43b, transparent: true, opacity: 0.42, side: THREE.DoubleSide }),
 
-        // Enemy Outfit Materials
         suitDark: new THREE.MeshStandardMaterial({ color: 0x2b303a, roughness: 0.85, metalness: 0.05 }),
         shirtWhite: new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.84, metalness: 0.02 }),
         tieRed: new THREE.MeshStandardMaterial({ color: 0xc92a2a, roughness: 0.78, metalness: 0.05 }),
@@ -1256,6 +1417,10 @@
         policeNavy: new THREE.MeshStandardMaterial({ color: 0x14213d, roughness: 0.76, metalness: 0.1 }),
         goldBadge: new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.25, metalness: 0.84 }),
         bossTracksuit: new THREE.MeshStandardMaterial({ color: 0x9b2226, roughness: 0.82, metalness: 0.04 }),
+        bossSumo: new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.78, metalness: 0.08 }),
+        bossForeman: new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.78, metalness: 0.06 }),
+        bossGoldSuit: new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.35, metalness: 0.65 }),
+        bossGiga: new THREE.MeshStandardMaterial({ color: 0x6b21a8, roughness: 0.68, metalness: 0.18 }),
         bossPants: new THREE.MeshStandardMaterial({ color: 0x1d2430, roughness: 0.86, metalness: 0.04 })
       };
 
@@ -1288,11 +1453,9 @@
         auraRing: new THREE.RingGeometry(0.26, 0.44, 20)
       };
 
-      // Build Expressive Articulated Baseball Kid Rig
       function createAllyRig(index) {
         const root = new THREE.Group();
 
-        // Ground Power-up Aura Ring (glows when powered up on multiplier pads)
         const auraMesh = new THREE.Mesh(geos.auraRing, mats.goldAura);
         auraMesh.rotation.x = -Math.PI / 2;
         auraMesh.position.y = 0.03;
@@ -1303,32 +1466,27 @@
         hip.position.y = 0.43;
         root.add(hip);
 
-        // Detailed Pinstripe & Numbered Jersey Torso
         const jerseyMat = mats.jerseyTops[index % mats.jerseyTops.length];
         const torso = new THREE.Mesh(geos.torsoKid, jerseyMat);
         torso.position.y = 0.225;
         torso.castShadow = true;
         hip.add(torso);
 
-        // Head Group + Expressive Face + Ears + Hair Tufts + Two-Tone Baseball Cap
         const headGroup = new THREE.Group();
         headGroup.position.y = 0.61;
         hip.add(headGroup);
 
         const head = new THREE.Mesh(geos.head, mats.faceKid);
-        // Rotate sphere so canvas center (u=0.5) faces -Z (forward)
         head.rotation.y = -Math.PI / 2;
         head.castShadow = true;
         headGroup.add(head);
 
-        // Ears
         [-0.24, 0.24].forEach((ex) => {
           const ear = new THREE.Mesh(geos.ear, mats.skinKid);
           ear.position.set(ex, -0.02, 0);
           headGroup.add(ear);
         });
 
-        // Spiky hair tufts peeking out from cap sides & back
         const hairMat = index % 3 === 0 ? mats.hairBrown : mats.hairDark;
         [
           [-0.2, 0.04, -0.06, 0.4],
@@ -1348,7 +1506,6 @@
         cap.castShadow = true;
         headGroup.add(cap);
 
-        // Top button & curved visor
         const button = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), mats.visorGold);
         button.position.y = 0.285;
         headGroup.add(button);
@@ -1359,7 +1516,6 @@
         visor.rotation.y = Math.PI;
         headGroup.add(visor);
 
-        // Left Arm + Hand / Leather Glove
         const leftArm = new THREE.Group();
         leftArm.position.set(-0.24, 0.4, 0);
         hip.add(leftArm);
@@ -1380,7 +1536,6 @@
           leftArm.add(lHand);
         }
 
-        // Right Arm + Hand / Wooden Baseball Bat
         const rightArm = new THREE.Group();
         rightArm.position.set(0.24, 0.4, 0);
         hip.add(rightArm);
@@ -1407,7 +1562,6 @@
           rightArm.add(batGroup);
         }
 
-        // Left Leg (Knickerbocker pants + High Navy Socks + Cleated Shoe)
         const leftLeg = new THREE.Group();
         leftLeg.position.set(-0.1, 0.02, 0);
         hip.add(leftLeg);
@@ -1420,7 +1574,6 @@
         lShoe.position.set(0, -0.37, -0.03);
         leftLeg.add(lPant, lSock, lShoe);
 
-        // Right Leg
         const rightLeg = new THREE.Group();
         rightLeg.position.set(0.1, 0.02, 0);
         hip.add(rightLeg);
@@ -1449,8 +1602,7 @@
         };
       }
 
-      // Build Expressive Articulated Enemy Rig ('ojisan', 'obasan', 'shopkeeper', 'police', 'boss')
-      function createEnemyRig(type) {
+      function createEnemyRig(type, bossStyle = 'coach') {
         const isBoss = type === 'boss';
         const root = new THREE.Group();
         const hip = new THREE.Group();
@@ -1475,10 +1627,27 @@
           legMat = mats.policeNavy;
           faceMat = mats.facePolice;
         } else if (type === 'boss') {
-          torsoMat = mats.bossTracksuit;
-          legMat = mats.bossPants;
           faceMat = mats.faceBoss;
           skinMat = mats.skinBoss;
+          if (bossStyle === 'police') {
+            torsoMat = mats.policeNavy;
+            legMat = mats.policeNavy;
+          } else if (bossStyle === 'sumo') {
+            torsoMat = mats.bossSumo;
+            legMat = mats.bossSumo;
+          } else if (bossStyle === 'foreman') {
+            torsoMat = mats.bossForeman;
+            legMat = mats.bossPants;
+          } else if (bossStyle === 'principal') {
+            torsoMat = mats.bossGoldSuit;
+            legMat = mats.bossGoldSuit;
+          } else if (bossStyle === 'giga') {
+            torsoMat = mats.bossGiga;
+            legMat = mats.bossPants;
+          } else {
+            torsoMat = mats.bossTracksuit;
+            legMat = mats.bossPants;
+          }
         }
 
         const torso = new THREE.Mesh(isBoss ? geos.torsoBoss : geos.torsoAdult, torsoMat);
@@ -1486,9 +1655,7 @@
         torso.castShadow = true;
         hip.add(torso);
 
-        // Role-specific outfit details
         if (type === 'ojisan') {
-          // White shirt V-collar + red necktie + leather belt
           const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.04), mats.shirtWhite);
           shirt.position.set(0, 0.44, 0.215);
           const tie = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.36, 0.045), mats.tieRed);
@@ -1512,28 +1679,30 @@
           buckle.position.set(0, 0.14, 0);
           hip.add(badge, belt, buckle);
         } else if (isBoss) {
-          // White tracksuit stripes + coach whistle around neck
           const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.56), mats.shirtWhite);
           stripe.position.set(0, 0.39, 0.04);
           const whistle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.11, 10), mats.goldBadge);
           whistle.rotation.z = Math.PI / 2;
           whistle.position.set(0, 0.56, 0.34);
           hip.add(stripe, whistle);
+          if (bossStyle === 'principal' || bossStyle === 'giga') {
+            const sash = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.58), mats.tieRed);
+            sash.position.set(0, 0.42, 0.02);
+            sash.rotation.z = 0.42;
+            hip.add(sash);
+          }
         }
 
-        // Head Group (Enemies face +Z toward oncoming kids)
         const headGroup = new THREE.Group();
         headGroup.position.y = isBoss ? 0.94 : 0.74;
         hip.add(headGroup);
 
         const head = new THREE.Mesh(geos.head, faceMat);
-        // Rotate sphere so canvas center (u=0.5) faces +Z (toward camera)
         head.rotation.y = Math.PI / 2;
         if (isBoss) head.scale.setScalar(1.3);
         head.castShadow = true;
         headGroup.add(head);
 
-        // Ears
         const earOffset = isBoss ? 0.31 : 0.24;
         [-earOffset, earOffset].forEach((ex) => {
           const ear = new THREE.Mesh(geos.ear, skinMat);
@@ -1541,8 +1710,7 @@
           headGroup.add(ear);
         });
 
-        // Distinct Hairstyles / Headgear
-        if (type === 'police') {
+        if (type === 'police' || (isBoss && bossStyle === 'police')) {
           const cap = new THREE.Mesh(geos.capDome, mats.policeNavy);
           cap.position.y = 0.04;
           const visor = new THREE.Mesh(geos.capVisor, mats.suitDark);
@@ -1550,9 +1718,25 @@
           visor.rotation.x = -0.15;
           const emblem = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), mats.goldBadge);
           emblem.position.set(0, 0.12, 0.24);
+          if (isBoss) {
+            cap.scale.setScalar(1.32);
+            visor.scale.setScalar(1.32);
+            visor.position.z = 0.2;
+            emblem.position.set(0, 0.16, 0.32);
+          }
           headGroup.add(cap, visor, emblem);
+        } else if (isBoss && bossStyle === 'foreman') {
+          const helmet = new THREE.Mesh(geos.capDome, mats.visorGold);
+          helmet.scale.setScalar(1.35);
+          helmet.position.y = 0.05;
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.04, 16), mats.visorGold);
+          brim.position.y = 0.05;
+          headGroup.add(helmet, brim);
+        } else if (isBoss && (bossStyle === 'principal' || bossStyle === 'giga')) {
+          const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.22, 8), mats.goldBadge);
+          crown.position.y = 0.36;
+          headGroup.add(crown);
         } else if (type === 'shopkeeper') {
-          // Twisted hachimaki headband with knot in front
           const band = new THREE.Mesh(new THREE.CylinderGeometry(0.256, 0.256, 0.075, 16), mats.shirtWhite);
           band.position.y = 0.08;
           const knot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), mats.tieRed);
@@ -1571,7 +1755,6 @@
           headGroup.add(hair);
         }
 
-        // Arms & Hands
         const armGeo = isBoss ? geos.limbBoss : geos.limbUpper;
         const armMat = isBoss ? skinMat : torsoMat;
         const armX = isBoss ? 0.48 : 0.295;
@@ -1605,7 +1788,6 @@
         rHand.position.y = isBoss ? -0.37 : -0.26;
         rightArm.add(rArmMesh, rHand);
 
-        // Held Props
         if (type === 'ojisan') {
           const briefcase = new THREE.Mesh(geos.briefcase, mats.woodDark);
           briefcase.position.set(0, -0.36, 0.04);
@@ -1615,7 +1797,6 @@
           const bag = new THREE.Mesh(geos.bag, mats.shoppingBag);
           bag.position.set(0, -0.34, 0.04);
           bag.castShadow = true;
-          // Green onion (negi) peeking out of grocery bag
           const negi = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.26, 8), mats.negiGreen);
           negi.position.set(0.05, -0.2, 0.05);
           negi.rotation.z = -0.25;
@@ -1627,7 +1808,6 @@
           rightArm.add(crate);
         }
 
-        // Legs & Shoes
         const legGeo = isBoss ? geos.legBoss : geos.legAdult;
         const legX = isBoss ? 0.18 : 0.12;
         const legOffY = isBoss ? -0.28 : -0.22;
@@ -1699,11 +1879,9 @@
         rig.rightLeg.rotation.x = -swing;
 
         if (!isAlly && rig.type === 'police') {
-          // Police commanding "STOP!" raised hand pose
           rig.rightArm.rotation.x = -1.35 + Math.sin(t * 0.5) * 0.15;
           rig.leftArm.rotation.x = swing * 0.6;
         } else if (!isAlly && rig.type === 'boss') {
-          // Boss heavy flexing / pounding arms
           rig.leftArm.rotation.x = -0.65 + Math.sin(t) * 0.45;
           rig.rightArm.rotation.x = -0.65 - Math.sin(t) * 0.45;
         } else {
@@ -1733,7 +1911,6 @@
 
         const totalZ = courseLength + 95;
 
-        // 1. Road segments
         const schoolLen = 46;
         const schoolRoad = new THREE.Mesh(
           new THREE.PlaneGeometry(ROAD_WIDTH, schoolLen),
@@ -1756,7 +1933,6 @@
         textures.asphaltTown.repeat.set(1, townLen / 10);
         worldGroup.add(townRoad);
 
-        // Crosswalks
         for (let z = -12; z > -courseLength + 15; z -= 44) {
           const cw = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH - 1.2, 4.2), mats.crosswalk);
           cw.rotation.x = -Math.PI / 2;
@@ -1765,7 +1941,6 @@
           worldGroup.add(cw);
         }
 
-        // Sidewalks
         const sidewalkGeo = new THREE.BoxGeometry(8, 0.18, totalZ);
         const leftWalk = new THREE.Mesh(sidewalkGeo, mats.sidewalk);
         leftWalk.position.set(-ROAD_WIDTH / 2 - 4, 0.09, -totalZ / 2 + 12);
@@ -1775,7 +1950,6 @@
         rightWalk.receiveShadow = true;
         worldGroup.add(leftWalk, rightWalk);
 
-        // 2. Nishida Elementary School Gate & Cherry Blossom Trees
         [-1, 1].forEach((side) => {
           const pillarX = side * (ROAD_WIDTH / 2 + 0.55);
           const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.7, 0.85), mats.schoolPillar);
@@ -1827,7 +2001,6 @@
           });
         }
 
-        // 3. Utility Poles & Sagging Overhead Power Lines
         const polePositionsLeft = [];
         const polePositionsRight = [];
         for (let z = -4; z > -courseLength + 8; z -= 24) {
@@ -1873,7 +2046,6 @@
           }
         });
 
-        // 4. Ogikubo Residential Houses, Block Walls, Vending Machines & Mom-and-Pop Shops
         const wallColors = [0xe8dec8, 0xd8cfc0, 0xcfd6d9, 0xe6d2be, 0xd5cbb8];
         const roofColors = [0x364152, 0x4f3b36, 0x2e4a43, 0x5c3a32];
 
@@ -2006,17 +2178,14 @@
           });
         }
 
-        // 5. Finish Area: School Ground Arch -> Multiplier Floor Pads -> Enclosed Baseball Backstop Arena
         const finishZ = -courseLength;
 
-        // Large earthen schoolyard field extending well past the Boss so there's zero void
         const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(54, 110), mats.schoolGround);
         groundPlane.rotation.x = -Math.PI / 2;
         groundPlane.position.set(0, 0.02, finishZ - 48);
         groundPlane.receiveShadow = true;
         worldGroup.add(groundPlane);
 
-        // Goal Arch Banner
         [-1, 1].forEach((side) => {
           const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 4.6, 12), mats.shirtWhite);
           post.position.set(side * 4.5, 2.3, finishZ);
@@ -2035,7 +2204,6 @@
         archBeam.castShadow = true;
         worldGroup.add(archBeam);
 
-        // Multiplier Floor Pads (×2, ×3, ×4, ×5)
         const multConfigs = [
           { label: '×2', color: '#2b8aff', mult: 2 },
           { label: '×3', color: '#20c997', mult: 3 },
@@ -2059,14 +2227,12 @@
           worldGroup.add(padMesh);
         });
 
-        // Schoolyard Baseball Backstop Net & Wall behind Final Boss (prevents empty void)
         const backstopZ = finishZ - 34;
         const backstopWall = new THREE.Mesh(new THREE.BoxGeometry(26, 5.2, 0.6), mats.metalFence);
         backstopWall.position.set(0, 2.6, backstopZ);
         backstopWall.castShadow = true;
         worldGroup.add(backstopWall);
 
-        // School building facade behind the backstop
         const schoolBuilding = new THREE.Mesh(
           new THREE.BoxGeometry(34, 11, 8),
           new THREE.MeshStandardMaterial({ color: 0xebe3d5, roughness: 0.88 })
@@ -2082,7 +2248,7 @@
       scene.add(entitiesGroup);
 
       const state = {
-        mode: 'TITLE', // 'TITLE' | 'PLAYING' | 'BOSS_WIN_ANIM' | 'RESULT'
+        mode: 'TITLE',
         stage: 1,
         courseLength: 155,
         crowdX: 0,
@@ -2093,6 +2259,11 @@
         gates: [],
         enemyGroups: [],
         obstacles: [],
+        pitchers: [],
+        pitchedBalls: [],
+        rollingTires: [],
+        barricades: [],
+        midBosses: [],
         shields: [],
         bombs: [],
         particles: [],
@@ -2107,7 +2278,8 @@
         boss: null,
         bossMaxHp: 1,
         bossHp: 1,
-        bossLaunchTimer: 0
+        bossLaunchTimer: 0,
+        bossShootTimer: 0
       };
 
       function createGloveShieldBarrier() {
@@ -2186,7 +2358,6 @@
         }
       }
 
-      // Particles & Ground Shockwave Rings
       const dustGeo = new THREE.DodecahedronGeometry(0.18, 0);
       const sparkGeo = new THREE.BoxGeometry(0.12, 0.12, 0.12);
       const ballPartGeo = new THREE.SphereGeometry(0.14, 10, 10);
@@ -2423,8 +2594,147 @@
         });
       }
 
+      function spawnPitchingMachine(side, z, interval = 1.65, ballSpeed = 9.5) {
+        const x = side * (HALF_ROAD - 0.15);
+        const group = new THREE.Group();
+
+        [[-0.35, -0.35], [0.35, -0.35], [0, 0.4]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.1, 8), mats.metalPole);
+          leg.position.set(lx, 0.55, lz);
+          leg.rotation.z = -lx * 0.4;
+          leg.rotation.x = lz * 0.4;
+          group.add(leg);
+        });
+
+        const housing = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.68, 0.68), mats.pitchMachineBlue);
+        housing.position.y = 1.25;
+        housing.castShadow = true;
+        group.add(housing);
+
+        const wheelTop = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.18, 12), mats.rubberTire);
+        wheelTop.rotation.x = Math.PI / 2;
+        wheelTop.position.set(-side * 0.28, 1.44, 0);
+        const wheelBot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.18, 12), mats.rubberTire);
+        wheelBot.rotation.x = Math.PI / 2;
+        wheelBot.position.set(-side * 0.28, 1.04, 0);
+        group.add(wheelTop, wheelBot);
+
+        const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.16, 0.45, 10), mats.metalFence);
+        hopper.position.y = 1.82;
+        group.add(hopper);
+
+        const flash = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), mats.flashYellow);
+        flash.position.set(-side * 0.55, 1.24, 0);
+        flash.visible = false;
+        group.add(flash);
+
+        group.position.set(x, 0, z);
+        entitiesGroup.add(group);
+
+        state.pitchers.push({
+          group,
+          flash,
+          x,
+          z,
+          side,
+          dirX: -side,
+          interval,
+          ballSpeed,
+          timer: Math.random() * interval,
+          flashTimer: 0
+        });
+      }
+
+      function spawnRollingTire(z, speedX = 4.6) {
+        const group = new THREE.Group();
+        const tire = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.28, 12, 24), mats.rubberTire);
+        tire.rotation.y = Math.PI / 2;
+        tire.castShadow = true;
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.24, 14), mats.tireRim);
+        rim.rotation.z = Math.PI / 2;
+        group.add(tire, rim);
+
+        const startX = (Math.random() > 0.5 ? 1 : -1) * (HALF_ROAD - 0.8);
+        group.position.set(startX, 1.0, z);
+        entitiesGroup.add(group);
+
+        state.rollingTires.push({
+          group,
+          x: startX,
+          z,
+          vx: startX > 0 ? -Math.abs(speedX) : Math.abs(speedX),
+          bouncePhase: Math.random() * Math.PI * 2,
+          hitCooldown: 0
+        });
+      }
+
+      function spawnSlidingBarricade(z, width = 3.6, speed = 2.1, phase = 0) {
+        const group = new THREE.Group();
+        const board = new THREE.Mesh(new THREE.BoxGeometry(width, 0.85, 0.24), mats.hazardBarricade);
+        board.position.y = 1.05;
+        board.castShadow = true;
+        group.add(board);
+
+        [-width / 2 + 0.25, width / 2 - 0.25].forEach((lx) => {
+          const stand = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.45, 0.55), mats.metalFence);
+          stand.position.set(lx, 0.72, 0);
+          stand.castShadow = true;
+          group.add(stand);
+
+          const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), mats.tieRed);
+          beacon.position.set(lx, 1.56, 0);
+          group.add(beacon);
+        });
+
+        group.position.set(0, 0, z);
+        entitiesGroup.add(group);
+
+        state.barricades.push({
+          group,
+          x: 0,
+          z,
+          width,
+          speed,
+          phase,
+          hitCooldown: 0
+        });
+      }
+
+      function spawnMidBoss(x, z, hp, scale = 1.42, style = 'foreman') {
+        const rig = createEnemyRig('boss', style);
+        rig.root.scale.setScalar(scale);
+        rig.root.position.set(x, 0, z);
+        entitiesGroup.add(rig.root);
+
+        const barBg = new THREE.Mesh(
+          new THREE.BoxGeometry(1.75, 0.22, 0.08),
+          new THREE.MeshBasicMaterial({ color: 0x181226 })
+        );
+        barBg.position.set(0, 2.35 * scale, 0);
+        rig.root.add(barBg);
+
+        const barFill = new THREE.Mesh(
+          new THREE.BoxGeometry(1.65, 0.14, 0.1),
+          new THREE.MeshBasicMaterial({ color: 0xff4d4d })
+        );
+        barFill.position.set(0, 2.35 * scale, 0.01);
+        rig.root.add(barFill);
+
+        state.midBosses.push({
+          rig,
+          barFill,
+          x,
+          z,
+          hp,
+          maxHp: hp,
+          scale,
+          engaged: false,
+          hitCooldown: 0
+        });
+      }
+
       // =========================================================================
-      // 7. STAGE GENERATOR (Balanced Early Difficulty + Guaranteed Boss Arena)
+      // 7. 10 DISTINCT STAGE ARCHITECTURES (+ ENDLESS STAGE 11+ REMIXES)
       // =========================================================================
       function clearEntities() {
         while (entitiesGroup.children.length > 0) {
@@ -2434,6 +2744,11 @@
         state.gates = [];
         state.enemyGroups = [];
         state.obstacles = [];
+        state.pitchers = [];
+        state.pitchedBalls = [];
+        state.rollingTires = [];
+        state.barricades = [];
+        state.midBosses = [];
         state.shields = [];
         state.bombs = [];
         state.particles = [];
@@ -2441,14 +2756,261 @@
         state.boss = null;
       }
 
+      const STAGE_BLUEPRINTS = [
+        // STAGE 1: School Gate Warmup
+        {
+          theme: 'afternoon',
+          length: 145,
+          speed: 10.4,
+          startKids: 3,
+          bossScale: { x: 1.0, y: 1.0, z: 1.0 },
+          bossStyle: 'coach',
+          bossHp: 34,
+          bossAbility: 'none',
+          buildWaves() {
+            spawnGatePair(-20, { op: '+', val: 8 }, { op: '+', val: 12 }, false);
+            spawnEnemySquad(-1.3, -38, 4, ['ojisan', 'obasan']);
+            spawnGlovePickup(1.8, -36);
+            spawnRotatingBat(1.5, -56, 2.1, 2.1);
+            spawnGatePair(-74, { op: '×', val: 2 }, { op: '-', val: 4 }, false);
+            spawnEnemySquad(1.2, -92, 6, ['ojisan', 'obasan', 'shopkeeper']);
+            spawnRotatingBat(-1.5, -110, 2.1, -2.2);
+            spawnGatePair(-126, { op: '+', val: 14 }, { op: '×', val: 2 }, false);
+          }
+        },
+        // STAGE 2: Shopping Street Slalom
+        {
+          theme: 'golden',
+          length: 158,
+          speed: 10.8,
+          startKids: 3,
+          bossScale: { x: 1.28, y: 1.25, z: 1.28 },
+          bossStyle: 'coach',
+          bossHp: 56,
+          bossAbility: 'guards',
+          buildWaves() {
+            spawnGatePair(-20, { op: '+', val: 10 }, { op: '×', val: 2 }, false);
+            spawnRotatingBat(-1.85, -40, 1.85, 2.4);
+            spawnRotatingBat(1.85, -40, 1.85, -2.4);
+            spawnEnemySquad(0, -60, 8, ['shopkeeper', 'obasan']);
+            spawnGatePair(-78, { op: '×', val: 2 }, { op: '÷', val: 2 }, true);
+            spawnGlovePickup(-1.9, -92);
+            spawnRotatingBat(-1.7, -98, 1.9, -2.6);
+            spawnRotatingBat(1.7, -108, 1.9, 2.6);
+            spawnEnemySquad(-1.2, -124, 9, ['shopkeeper', 'obasan', 'ojisan']);
+            spawnGatePair(-140, { op: '+', val: 16 }, { op: '×', val: 2 }, false);
+          }
+        },
+        // STAGE 3: Hardball Bombing Run
+        {
+          theme: 'golden',
+          length: 165,
+          speed: 11.0,
+          startKids: 4,
+          bossScale: { x: 1.48, y: 1.45, z: 1.48 },
+          bossStyle: 'coach',
+          bossHp: 78,
+          bossAbility: 'none',
+          buildWaves() {
+            spawnGatePair(-20, { op: '+', val: 14 }, { op: '×', val: 2 }, false);
+            spawnBaseballBomb(-1.8, -40, -16);
+            spawnBaseballBomb(1.8, -46, -22);
+            spawnGlovePickup(0, -54);
+            spawnEnemySquad(0, -68, 9, ['ojisan', 'shopkeeper']);
+            spawnBaseballBomb(0, -86, -60);
+            spawnBaseballBomb(-2.1, -92, -66);
+            spawnBaseballBomb(2.1, -92, -66);
+            spawnGatePair(-108, { op: '×', val: 2 }, { op: '-', val: 8 }, true);
+            spawnGlovePickup(1.8, -122);
+            spawnBaseballBomb(-1.4, -128, -102);
+            spawnBaseballBomb(1.4, -134, -108);
+            spawnGatePair(-148, { op: '×', val: 3 }, { op: '+', val: 18 }, false);
+          }
+        },
+        // STAGE 4: Police Patrol Blockade
+        {
+          theme: 'sunset',
+          length: 170,
+          speed: 11.1,
+          startKids: 4,
+          bossScale: { x: 1.38, y: 1.62, z: 1.38 },
+          bossStyle: 'police',
+          bossHp: 96,
+          bossAbility: 'police_escort',
+          buildWaves() {
+            spawnGatePair(-20, { op: '×', val: 2 }, { op: '+', val: 12 }, false);
+            spawnEnemySquad(-1.6, -42, 5, ['police']);
+            spawnEnemySquad(1.6, -42, 5, ['police']);
+            spawnGatePair(-62, { op: '×', val: 2 }, { op: '-', val: 6 }, false);
+            spawnGlovePickup(0, -76);
+            spawnRotatingBat(0, -86, 2.35, 2.5);
+            spawnEnemySquad(0, -106, 9, ['police', 'ojisan']);
+            spawnGatePair(-126, { op: '×', val: 3 }, { op: '÷', val: 2 }, true);
+            spawnEnemySquad(-1.5, -144, 6, ['police']);
+            spawnEnemySquad(1.5, -144, 6, ['police']);
+          }
+        },
+        // STAGE 5: Pitching Machine Alley
+        {
+          theme: 'sunset',
+          length: 176,
+          speed: 11.2,
+          startKids: 4,
+          bossScale: { x: 1.65, y: 1.68, z: 1.65 },
+          bossStyle: 'coach',
+          bossHp: 115,
+          bossAbility: 'pitcher',
+          buildWaves() {
+            spawnGatePair(-20, { op: '+', val: 15 }, { op: '×', val: 2 }, false);
+            spawnPitchingMachine(-1, -42, 1.55, 9.5);
+            spawnPitchingMachine(1, -54, 1.55, 9.5);
+            spawnGatePair(-72, { op: '×', val: 2 }, { op: '-', val: 8 }, false);
+            spawnGlovePickup(-1.6, -86);
+            spawnPitchingMachine(-1, -96, 1.35, 10.5);
+            spawnPitchingMachine(1, -96, 1.35, 10.5);
+            spawnEnemySquad(0, -116, 12, ['shopkeeper', 'ojisan']);
+            spawnPitchingMachine(1, -134, 1.4, 10.5);
+            spawnGatePair(-154, { op: '×', val: 3 }, { op: '+', val: 22 }, false);
+          }
+        },
+        // STAGE 6: Bouncing PE Tires & Double Bats
+        {
+          theme: 'sunset',
+          length: 182,
+          speed: 11.4,
+          startKids: 4,
+          bossScale: { x: 2.15, y: 1.65, z: 1.85 },
+          bossStyle: 'sumo',
+          bossHp: 138,
+          bossAbility: 'none',
+          buildWaves() {
+            spawnGatePair(-20, { op: '×', val: 2 }, { op: '+', val: 14 }, false);
+            spawnRollingTire(-42, 4.8);
+            spawnRollingTire(-52, 5.4);
+            spawnGatePair(-68, { op: '×', val: 2 }, { op: '÷', val: 2 }, true);
+            spawnRotatingBat(-1.8, -88, 1.95, 2.8);
+            spawnRotatingBat(1.8, -88, 1.95, -2.8);
+            spawnGlovePickup(0, -104);
+            spawnRollingTire(-114, 5.8);
+            spawnRollingTire(-124, 6.2);
+            spawnEnemySquad(0, -140, 14, ['obasan', 'shopkeeper', 'police']);
+            spawnGatePair(-160, { op: '×', val: 3 }, { op: '+', val: 25 }, false);
+          }
+        },
+        // STAGE 7: Golden Hour Mega-Horde
+        {
+          theme: 'golden',
+          length: 188,
+          speed: 11.6,
+          startKids: 5,
+          bossScale: { x: 2.05, y: 2.1, z: 2.05 },
+          bossStyle: 'coach',
+          bossHp: 210,
+          bossAbility: 'none',
+          buildWaves() {
+            spawnGatePair(-20, { op: '×', val: 3 }, { op: '+', val: 18 }, false);
+            spawnEnemySquad(-1.5, -44, 12, ['ojisan', 'obasan', 'shopkeeper']);
+            spawnEnemySquad(1.5, -44, 12, ['ojisan', 'obasan', 'shopkeeper']);
+            spawnGatePair(-66, { op: '×', val: 3 }, { op: '-', val: 15 }, false);
+            spawnRotatingBat(0, -88, 2.5, 2.7);
+            spawnEnemySquad(0, -110, 26, ['ojisan', 'obasan', 'shopkeeper', 'police']);
+            spawnGatePair(-132, { op: '×', val: 4 }, { op: '÷', val: 2 }, true);
+            spawnEnemySquad(0, -154, 28, ['police', 'shopkeeper', 'ojisan']);
+            spawnGatePair(-170, { op: '+', val: 30 }, { op: '×', val: 2 }, false);
+          }
+        },
+        // STAGE 8: Construction Barricades & Mid-Boss
+        {
+          theme: 'twilight',
+          length: 194,
+          speed: 11.7,
+          startKids: 5,
+          bossScale: { x: 1.95, y: 2.0, z: 1.95 },
+          bossStyle: 'foreman',
+          bossHp: 235,
+          bossAbility: 'none',
+          buildWaves() {
+            spawnGatePair(-20, { op: '×', val: 2 }, { op: '+', val: 16 }, false);
+            spawnSlidingBarricade(-40, 3.8, 2.3, 0);
+            spawnSlidingBarricade(-54, 3.8, 2.3, Math.PI);
+            spawnGatePair(-72, { op: '×', val: 3 }, { op: '-', val: 10 }, false);
+            spawnGlovePickup(-1.8, -86);
+            spawnMidBoss(0, -96, 36, 1.38, 'foreman');
+            spawnBaseballBomb(-1.9, -116, -90);
+            spawnBaseballBomb(1.9, -122, -96);
+            spawnSlidingBarricade(-138, 4.2, 2.7, 1.2);
+            spawnEnemySquad(0, -156, 16, ['ojisan', 'police', 'shopkeeper']);
+            spawnGatePair(-174, { op: '×', val: 3 }, { op: '+', val: 28 }, false);
+          }
+        },
+        // STAGE 9: Twilight Mid-Boss Gauntlet
+        {
+          theme: 'twilight',
+          length: 202,
+          speed: 11.9,
+          startKids: 5,
+          bossScale: { x: 2.2, y: 2.25, z: 2.2 },
+          bossStyle: 'principal',
+          bossHp: 280,
+          bossAbility: 'guards',
+          buildWaves() {
+            spawnGatePair(-20, { op: '×', val: 3 }, { op: '+', val: 20 }, false);
+            spawnMidBoss(-1.4, -46, 34, 1.35, 'police');
+            spawnGlovePickup(1.8, -46);
+            spawnPitchingMachine(-1, -68, 1.3, 10.5);
+            spawnRollingTire(-76, 6.0);
+            spawnGatePair(-94, { op: '×', val: 3 }, { op: '÷', val: 2 }, true);
+            spawnMidBoss(1.4, -118, 46, 1.45, 'sumo');
+            spawnGlovePickup(-1.8, -118);
+            spawnSlidingBarricade(-142, 4.0, 2.8, 0.5);
+            spawnEnemySquad(0, -162, 20, ['police', 'shopkeeper', 'ojisan']);
+            spawnGatePair(-182, { op: '×', val: 3 }, { op: '+', val: 30 }, false);
+          }
+        },
+        // STAGE 10: Grand Finale at Nishida Ground
+        {
+          theme: 'curfew',
+          length: 215,
+          speed: 12.1,
+          startKids: 6,
+          bossScale: { x: 2.55, y: 2.55, z: 2.55 },
+          bossStyle: 'giga',
+          bossHp: 360,
+          bossAbility: 'pitcher',
+          buildWaves() {
+            spawnGatePair(-20, { op: '×', val: 3 }, { op: '+', val: 22 }, false);
+            spawnPitchingMachine(-1, -42, 1.25, 11.0);
+            spawnPitchingMachine(1, -42, 1.25, 11.0);
+            spawnGatePair(-62, { op: '×', val: 3 }, { op: '-', val: 12 }, true);
+            spawnGlovePickup(0, -76);
+            spawnRotatingBat(-1.85, -86, 1.95, 3.0);
+            spawnRotatingBat(1.85, -86, 1.95, -3.0);
+            spawnMidBoss(0, -108, 55, 1.5, 'principal');
+            spawnSlidingBarricade(-130, 4.1, 3.0, 0);
+            spawnRollingTire(-142, 6.5);
+            spawnBaseballBomb(-1.8, -152, -126);
+            spawnBaseballBomb(1.8, -152, -126);
+            spawnGatePair(-170, { op: '×', val: 4 }, { op: '÷', val: 2 }, true);
+            spawnEnemySquad(0, -188, 24, ['police', 'shopkeeper', 'obasan', 'ojisan']);
+          }
+        }
+      ];
+
       function setupStage(stageNum) {
         clearEntities();
         state.stage = stageNum;
-        state.courseLength = 148 + Math.min(stageNum - 1, 5) * 16;
+
+        const bpIndex = (stageNum - 1) % STAGE_BLUEPRINTS.length;
+        const loopCycle = Math.floor((stageNum - 1) / STAGE_BLUEPRINTS.length);
+        const bp = STAGE_BLUEPRINTS[bpIndex];
+
+        applyTimeTheme(bp.theme);
+
+        state.courseLength = bp.length + loopCycle * 14;
         state.crowdX = 0;
         state.targetX = 0;
         state.crowdZ = 4;
-        state.forwardSpeed = 10.6 + Math.min(stageNum - 1, 6) * 0.3;
+        state.forwardSpeed = bp.speed + Math.min(loopCycle, 4) * 0.35;
         state.shieldTimer = 0;
         state.shieldMesh.visible = false;
         state.hitStop = 0;
@@ -2456,6 +3018,7 @@
         state.reachedFinish = false;
         state.bestMultiplier = 1;
         state.bossLaunchTimer = 0;
+        state.bossShootTimer = 0.8;
 
         document.getElementById('stage-num').textContent = String(stageNum);
         document.getElementById('boss-hp-wrap').classList.remove('visible');
@@ -2463,93 +3026,42 @@
 
         buildTownscape(state.courseLength);
 
-        // Start with 2 kids on Stage 1 (3 on higher stages) for crisp early pacing
-        addAllies(stageNum === 1 ? 2 : 3, false);
+        addAllies(bp.startKids, false);
         updateCrowdBadge('');
 
-        let z = -18;
-        let waveIdx = 0;
-        while (z > -state.courseLength + 20) {
-          const pattern = waveIdx % 5;
+        bp.buildWaves();
 
-          if (pattern === 0) {
-            const goodOps = [
-              { op: '+', val: 8 + stageNum * 2 },
-              { op: '+', val: 12 + stageNum * 2 },
-              { op: '×', val: 2 },
-              { op: '×', val: 3 }
-            ];
-            const badOps = [
-              { op: '-', val: 3 + stageNum },
-              { op: '-', val: 6 + stageNum },
-              { op: '÷', val: 2 }
-            ];
-            const g1 = goodOps[(waveIdx + stageNum) % goodOps.length];
-            const g2 = waveIdx === 0
-              ? { op: '+', val: 10 }
-              : badOps[(waveIdx + stageNum) % badOps.length];
-
-            if (waveIdx % 2 === 0) {
-              spawnGatePair(z, g1, g2, waveIdx > 2);
-            } else {
-              spawnGatePair(z, g2, g1, waveIdx > 2);
-            }
-          } else if (pattern === 1) {
-            // Balanced enemy squads + helpful Glove Shield pickup
-            const count = Math.max(3, 2 + stageNum * 2 + Math.floor(waveIdx * 0.6));
-            const rolePool = stageNum === 1
-              ? ['ojisan', 'obasan', 'shopkeeper']
-              : ['ojisan', 'obasan', 'shopkeeper', 'police'];
-            const sx = (waveIdx % 2 === 0 ? -1.4 : 1.4);
-            spawnEnemySquad(sx, z, Math.min(20, count), rolePool);
-
-            if (waveIdx % 2 === 1) {
-              spawnGlovePickup(-sx * 1.35, z + 3.5);
-            }
-          } else if (pattern === 2) {
-            const bx = (waveIdx % 2 === 0) ? -1.6 : 1.6;
-            spawnRotatingBat(bx, z, 2.2, 2.2 + stageNum * 0.15);
-            if (stageNum >= 2 && waveIdx > 3) {
-              spawnRotatingBat(-bx, z - 6.5, 2.05, -(2.2 + stageNum * 0.15));
-            }
-          } else if (pattern === 3) {
-            const b1x = (waveIdx % 2 === 0) ? -1.8 : 1.8;
-            spawnBaseballBomb(b1x, z, z + 24);
-            if (stageNum >= 2) {
-              spawnBaseballBomb(-b1x * 0.75, z - 4.5, z + 20);
-            }
-          } else {
-            spawnGatePair(
-              z + 4,
-              { op: '+', val: 12 + stageNum * 2 },
-              { op: '×', val: 2 },
-              false
-            );
-            spawnEnemySquad(0, z - 6, Math.min(22, 4 + stageNum * 2), ['police', 'ojisan', 'shopkeeper']);
-          }
-
-          z -= 21;
-          waveIdx++;
-        }
-
-        // Final Boss at the end of the Multiplier Pads (z = -courseLength - 29.5)
         const bossZ = -state.courseLength - 29.5;
-        const bossRig = createEnemyRig('boss');
+        const bossRig = createEnemyRig('boss', bp.bossStyle);
+        const sx = bp.bossScale.x * (1 + loopCycle * 0.08);
+        const sy = bp.bossScale.y * (1 + loopCycle * 0.08);
+        const sz = bp.bossScale.z * (1 + loopCycle * 0.08);
+        bossRig.root.scale.set(sx, sy, sz);
         bossRig.root.position.set(0, 0, bossZ);
         entitiesGroup.add(bossRig.root);
 
-        // Tuned Boss HP so reaching ×2/×3 multiplier pads makes defeating him super rewarding
-        state.bossMaxHp = 22 + stageNum * 18;
+        state.bossMaxHp = Math.round(bp.bossHp * (1 + loopCycle * 0.45));
         state.bossHp = state.bossMaxHp;
         state.boss = {
           rig: bossRig,
           x: 0,
           z: bossZ,
+          scaleY: sy,
+          ability: bp.bossAbility,
           engaged: false,
           vx: 0,
           vy: 0,
           vz: 0
         };
+
+        if (bp.bossAbility === 'guards') {
+          spawnEnemySquad(-2.5, bossZ + 2.5, 5, ['shopkeeper', 'obasan']);
+          spawnEnemySquad(2.5, bossZ + 2.5, 5, ['shopkeeper', 'obasan']);
+        } else if (bp.bossAbility === 'police_escort') {
+          spawnEnemySquad(-2.4, bossZ + 2.2, 4, ['police']);
+          spawnEnemySquad(2.4, bossZ + 2.2, 4, ['police']);
+        }
+
         document.getElementById('boss-hp-fill').style.width = '100%';
       }
 
@@ -2606,14 +3118,38 @@
       });
 
       // =========================================================================
-      // 9. UI CONTROLS & STATE TRANSITIONS
+      // 9. UI CONTROLS & STATE TRANSITIONS (Japanese Labels)
       // =========================================================================
       const titleScreen = document.getElementById('title-screen');
       const resultScreen = document.getElementById('result-screen');
       const playBtn = document.getElementById('play-btn');
       const resultBtn = document.getElementById('result-btn');
+      const stagePrevBtn = document.getElementById('stage-prev-btn');
+      const stageNextBtn = document.getElementById('stage-next-btn');
+      const titleStageNumEl = document.getElementById('title-stage-num');
       const crowdBadgeEl = document.getElementById('crowd-badge');
       const crowdCountEl = document.getElementById('crowd-count');
+
+      let selectedStartStage = 1;
+      function updateSelectedStage(newStage) {
+        selectedStartStage = Math.max(1, Math.min(10, newStage));
+        titleStageNumEl.textContent = String(selectedStartStage);
+        setupStage(selectedStartStage);
+      }
+
+      stagePrevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sfx.unlock();
+        sfx.popSpawn();
+        updateSelectedStage(selectedStartStage <= 1 ? 10 : selectedStartStage - 1);
+      });
+
+      stageNextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sfx.unlock();
+        sfx.popSpawn();
+        updateSelectedStage(selectedStartStage >= 10 ? 1 : selectedStartStage + 1);
+      });
 
       let badgeTimeout = null;
       function updateCrowdBadge(animType) {
@@ -2630,6 +3166,8 @@
 
       function startGame(stageNum) {
         sfx.unlock();
+        selectedStartStage = Math.min(10, stageNum);
+        titleStageNumEl.textContent = String(selectedStartStage);
         setupStage(stageNum);
         state.mode = 'PLAYING';
         titleScreen.classList.add('hidden');
@@ -2652,23 +3190,25 @@
           medalLose.style.display = 'none';
           const finalScore = Math.max(1, state.allies.length) * state.bestMultiplier * 10;
           scoreVal.textContent = String(finalScore);
-          resultBtn.textContent = 'NEXT';
+          resultBtn.textContent = 'つぎへ';
           resultBtn.className = 'action-btn next-style';
+          resultBtn.dataset.action = 'next';
         } else {
           sfx.loseFanfare();
           medalWin.style.display = 'none';
           medalLose.style.display = 'block';
           scoreVal.textContent = String(state.stage);
-          resultBtn.textContent = 'RETRY';
+          resultBtn.textContent = 'もういちど';
           resultBtn.className = 'action-btn retry-style';
+          resultBtn.dataset.action = 'retry';
         }
 
         resultScreen.classList.remove('hidden');
       }
 
-      playBtn.addEventListener('click', () => startGame(1));
+      playBtn.addEventListener('click', () => startGame(selectedStartStage));
       resultBtn.addEventListener('click', () => {
-        if (resultBtn.textContent === 'NEXT') {
+        if (resultBtn.dataset.action === 'next') {
           startGame(state.stage + 1);
         } else {
           startGame(state.stage);
@@ -2720,7 +3260,6 @@
       function updateSimulation(dt, elapsed) {
         updateParticles(dt);
 
-        // Dramatic slow-motion knockout launch of Final Boss before showing NEXT button
         if (state.mode === 'BOSS_WIN_ANIM') {
           state.bossLaunchTimer -= dt;
           if (state.boss && state.boss.rig) {
@@ -2731,7 +3270,6 @@
             state.boss.rig.root.rotation.x -= 9 * dt;
             state.boss.rig.root.rotation.z += 5 * dt;
           }
-          // Kids celebrate hopping in place
           state.allies.forEach((a, idx) => {
             animateRig(a.rig, elapsed, 14, true, state.bestMultiplier);
             a.rig.root.position.y = Math.abs(Math.sin(elapsed * 9 + idx)) * 0.35;
@@ -2752,7 +3290,6 @@
           return;
         }
 
-        // Steering
         const keySpeed = 9.5;
         if (keys.left) state.targetX -= keySpeed * dt;
         if (keys.right) state.targetX += keySpeed * dt;
@@ -2801,7 +3338,6 @@
               const al = state.allies[a];
               if (Math.hypot(al.x - em.x, al.z - em.z) < 0.74) {
                 activeBattle = true;
-                // Kids holding wooden bats deal double impact!
                 const dmg = al.rig.hasBat ? 2 : 1;
                 em.hp -= dmg;
                 em.rig.recoil = 1;
@@ -2832,28 +3368,46 @@
 
         // 2. Final Boss Magnetic Funnel, Strict Stop Line & Battle Resolution
         if (state.boss && state.bossHp > 0) {
-          const bossDistZ = state.boss.z - state.crowdZ; // negative when boss is ahead (-Z)
+          const bossDistZ = state.boss.z - state.crowdZ;
           const absDistZ = Math.abs(bossDistZ);
+          const engageDist = 2.8 + state.boss.scaleY * 0.7;
 
-          if (absDistZ < 18) {
+          if (absDistZ < 22) {
             document.getElementById('boss-hp-wrap').classList.add('visible');
-            // Smoothly guide crowd toward the Boss center so they never slip past
             state.targetX += (state.boss.x - state.targetX) * Math.min(1, dt * 4.5);
+
+            if (state.boss.ability === 'pitcher' && absDistZ > engageDist + 1.5) {
+              state.bossShootTimer -= dt;
+              if (state.bossShootTimer <= 0) {
+                state.bossShootTimer = 0.95;
+                const ball = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 12), mats.baseball);
+                const throwX = state.crowdX + (Math.random() - 0.5) * 2.4;
+                ball.position.set(throwX, 1.35, state.boss.z + 1.5);
+                ball.castShadow = true;
+                entitiesGroup.add(ball);
+                state.pitchedBalls.push({
+                  mesh: ball,
+                  x: throwX,
+                  z: state.boss.z + 1.5,
+                  vx: 0,
+                  vz: 14.5,
+                  radius: 0.72
+                });
+                sfx.pitchShoot();
+              }
+            }
           }
 
-          // Engage Boss once crowd reaches front of Boss hitbox (within 3.4m)
-          if (absDistZ <= 3.4) {
+          if (absDistZ <= engageDist) {
             state.boss.engaged = true;
             activeBattle = true;
-            // Clamp crowd Z right at the Boss collision front so they NEVER run past into the void
-            state.crowdZ = Math.max(state.crowdZ, state.boss.z + 2.1);
+            state.crowdZ = Math.max(state.crowdZ, state.boss.z + engageDist * 0.72);
 
             const bdx = state.crowdX - state.boss.x;
             state.boss.x += bdx * Math.min(1, dt * 5);
             state.boss.rig.root.position.x = state.boss.x;
 
-            // Rapid clash exchange: each kid deals damage multiplied by bestMultiplier!
-            if (state.allies.length > 0 && Math.random() < dt * 18) {
+            if (state.allies.length > 0 && Math.random() < dt * 22) {
               const al = state.allies.pop();
               spawnBurst(al.x, 0.95, al.z, 0xffd43b, 7, true);
               entitiesGroup.remove(al.rig.root);
@@ -2868,14 +3422,14 @@
               triggerImpactJuice(0.02, 0.22);
 
               if (state.bossHp <= 0) {
-                // Guarantee at least 1 surviving champion on Boss knockout
                 if (state.allies.length === 0) addAllies(1, false);
-                spawnBurst(state.boss.x, 1.4, state.boss.z, 0xffd43b, 28, true);
+                spawnBurst(state.boss.x, 1.4, state.boss.z, 0xffd43b, 32, true);
+                spawnBurst(state.boss.x - 1.5, 2.2, state.boss.z, 0x38b6ff, 16, false);
+                spawnBurst(state.boss.x + 1.5, 2.2, state.boss.z, 0xff4d4d, 16, false);
                 spawnShockwave(state.boss.x, state.boss.z, 0xffd43b);
                 sfx.bossLaunch();
                 triggerImpactJuice(0.06, 0.45);
 
-                // Launch Boss flying backward into the schoolyard sky!
                 state.boss.vx = (Math.random() - 0.5) * 6;
                 state.boss.vy = 16.5;
                 state.boss.vz = -18.0;
@@ -2891,18 +3445,50 @@
           }
         }
 
-        // Defeat Check
+        // Mid-Bosses on the Road
+        for (let m = state.midBosses.length - 1; m >= 0; m--) {
+          const mb = state.midBosses[m];
+          if (mb.hitCooldown > 0) mb.hitCooldown -= dt;
+          animateRig(mb.rig, elapsed, mb.engaged ? 11 : 4, false, 1);
+
+          const dist = Math.hypot(state.crowdX - mb.x, state.crowdZ - mb.z);
+          if (dist < 2.3) {
+            mb.engaged = true;
+            activeBattle = true;
+            if (mb.hitCooldown <= 0 && state.allies.length > 0) {
+              mb.hitCooldown = 0.06;
+              const al = state.allies.pop();
+              const dmg = al.rig.hasBat ? 2 : 1;
+              mb.hp = Math.max(0, mb.hp - dmg);
+              mb.rig.recoil = 1;
+              mb.barFill.scale.x = Math.max(0.001, mb.hp / mb.maxHp);
+              spawnBurst(al.x, 0.9, al.z, 0xffd166, 6, true);
+              entitiesGroup.remove(al.rig.root);
+              updateCrowdBadge('hurt');
+              sfx.clashHit();
+              triggerImpactJuice(0.018, 0.18);
+
+              if (mb.hp <= 0) {
+                spawnBurst(mb.x, 1.3, mb.z, 0xff922b, 20, true);
+                spawnShockwave(mb.x, mb.z, 0xff922b);
+                entitiesGroup.remove(mb.rig.root);
+                state.midBosses.splice(m, 1);
+              }
+            }
+          }
+        }
+
         if (state.allies.length === 0) {
           showResult(false);
           return;
         }
 
-        // 3. Forward Movement (strictly clamped before backstop)
+        // 3. Forward Movement
         const moveMult = activeBattle ? 0.22 : 1.0;
         const minAllowedZ = state.boss ? state.boss.z + 2.0 : -state.courseLength - 30;
         state.crowdZ = Math.max(minAllowedZ, state.crowdZ - state.forwardSpeed * moveMult * dt);
 
-        // Finish Line & Multiplier Floor Pads (×2, ×3, ×4, ×5)
+        // Finish Line & Multiplier Floor Pads
         const finishZ = -state.courseLength;
         if (state.crowdZ <= finishZ) {
           if (!state.reachedFinish) {
@@ -2922,7 +3508,7 @@
           }
         }
 
-        // 4. Update Crowd Members (Spiral cohesion + golden aura)
+        // 4. Update Crowd Members
         const count = state.allies.length;
         const crowdRadius = Math.min(3.3, 0.35 + Math.sqrt(count) * 0.26);
 
@@ -3092,6 +3678,162 @@
             }
           }
         }
+
+        // 10. Roadside Pitching Machines & Fired Baseballs
+        for (let i = 0; i < state.pitchers.length; i++) {
+          const pm = state.pitchers[i];
+          if (pm.flashTimer > 0) {
+            pm.flashTimer -= dt;
+            if (pm.flashTimer <= 0) pm.flash.visible = false;
+          }
+          if (Math.abs(pm.z - state.crowdZ) < 34 && pm.z < state.crowdZ + 4) {
+            pm.timer -= dt;
+            if (pm.timer <= 0) {
+              pm.timer = pm.interval;
+              pm.flash.visible = true;
+              pm.flashTimer = 0.1;
+              const ball = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), mats.baseball);
+              ball.position.set(pm.x + pm.dirX * 0.5, 1.15, pm.z);
+              ball.castShadow = true;
+              entitiesGroup.add(ball);
+              state.pitchedBalls.push({
+                mesh: ball,
+                x: ball.position.x,
+                z: pm.z,
+                vx: pm.dirX * pm.ballSpeed,
+                vz: 0,
+                radius: 0.55
+              });
+              if (Math.abs(pm.z - state.crowdZ) < 22) sfx.pitchShoot();
+            }
+          }
+        }
+
+        for (let i = state.pitchedBalls.length - 1; i >= 0; i--) {
+          const pb = state.pitchedBalls[i];
+          pb.x += pb.vx * dt;
+          pb.z += pb.vz * dt;
+          pb.mesh.position.set(pb.x, 1.15, pb.z);
+          pb.mesh.rotation.z -= pb.vx * 2 * dt;
+          pb.mesh.rotation.x += pb.vz * 2 * dt;
+
+          if (Math.abs(pb.x) > HALF_ROAD + 0.8 || pb.z > state.crowdZ + 8) {
+            entitiesGroup.remove(pb.mesh);
+            state.pitchedBalls.splice(i, 1);
+            continue;
+          }
+
+          let consumed = false;
+          for (let a = state.allies.length - 1; a >= 0; a--) {
+            const al = state.allies[a];
+            if (Math.hypot(al.x - pb.x, al.z - pb.z) < pb.radius) {
+              consumed = true;
+              if (state.shieldTimer > 0) {
+                sfx.shieldBlock();
+                spawnBurst(pb.x, 1.1, pb.z, 0xffd447, 6, false);
+              } else {
+                spawnBurst(al.x, 0.8, al.z, 0xffffff, 5, true);
+                entitiesGroup.remove(al.rig.root);
+                state.allies.splice(a, 1);
+                updateCrowdBadge('hurt');
+                sfx.batCrack();
+                triggerImpactJuice(0.02, 0.18);
+              }
+              break;
+            }
+          }
+          if (consumed) {
+            entitiesGroup.remove(pb.mesh);
+            state.pitchedBalls.splice(i, 1);
+            if (state.allies.length === 0) {
+              showResult(false);
+              return;
+            }
+          }
+        }
+
+        // 11. Bouncing School PE Tires
+        for (let i = 0; i < state.rollingTires.length; i++) {
+          const rt = state.rollingTires[i];
+          if (rt.hitCooldown > 0) rt.hitCooldown -= dt;
+          rt.x += rt.vx * dt;
+          if (rt.x > HALF_ROAD - 0.65) {
+            rt.x = HALF_ROAD - 0.65;
+            rt.vx = -Math.abs(rt.vx);
+            if (Math.abs(rt.z - state.crowdZ) < 20) sfx.tireBounce();
+          } else if (rt.x < -HALF_ROAD + 0.65) {
+            rt.x = -HALF_ROAD + 0.65;
+            rt.vx = Math.abs(rt.vx);
+            if (Math.abs(rt.z - state.crowdZ) < 20) sfx.tireBounce();
+          }
+          rt.bouncePhase += dt * 7.5;
+          const hopY = 1.0 + Math.abs(Math.sin(rt.bouncePhase)) * 0.95;
+          rt.group.position.set(rt.x, hopY, rt.z);
+          rt.group.rotation.z -= rt.vx * 1.6 * dt;
+
+          if (rt.hitCooldown <= 0 && hopY < 1.55 && Math.abs(rt.z - state.crowdZ) < 1.2) {
+            for (let a = state.allies.length - 1; a >= 0; a--) {
+              const al = state.allies[a];
+              if (Math.hypot(al.x - rt.x, al.z - rt.z) < 0.95) {
+                if (state.shieldTimer > 0) {
+                  rt.hitCooldown = 0.35;
+                  sfx.shieldBlock();
+                  spawnBurst(rt.x, 1.0, rt.z, 0xffd447, 7, false);
+                  break;
+                } else {
+                  spawnBurst(al.x, 0.8, al.z, 0xff922b, 6, false);
+                  entitiesGroup.remove(al.rig.root);
+                  state.allies.splice(a, 1);
+                  updateCrowdBadge('hurt');
+                  sfx.tireBounce();
+                  triggerImpactJuice(0.025, 0.22);
+                  rt.hitCooldown = 0.14;
+                  break;
+                }
+              }
+            }
+            if (state.allies.length === 0) {
+              showResult(false);
+              return;
+            }
+          }
+        }
+
+        // 12. Sliding Yellow-Black Roadwork Barricades
+        for (let i = 0; i < state.barricades.length; i++) {
+          const bar = state.barricades[i];
+          if (bar.hitCooldown > 0) bar.hitCooldown -= dt;
+          const maxSlide = HALF_ROAD - bar.width * 0.5;
+          bar.x = Math.sin(elapsed * bar.speed + bar.phase) * maxSlide;
+          bar.group.position.x = bar.x;
+
+          if (bar.hitCooldown <= 0 && Math.abs(bar.z - state.crowdZ) < 0.85) {
+            for (let a = state.allies.length - 1; a >= 0; a--) {
+              const al = state.allies[a];
+              if (Math.abs(al.x - bar.x) < bar.width * 0.5 + 0.25 && Math.abs(al.z - bar.z) < 0.55) {
+                if (state.shieldTimer > 0) {
+                  bar.hitCooldown = 0.35;
+                  sfx.shieldBlock();
+                  spawnBurst(bar.x, 1.0, bar.z, 0xffd447, 8, false);
+                  break;
+                } else {
+                  spawnBurst(al.x, 0.8, al.z, 0xffd43b, 6, false);
+                  entitiesGroup.remove(al.rig.root);
+                  state.allies.splice(a, 1);
+                  updateCrowdBadge('hurt');
+                  sfx.batCrack();
+                  triggerImpactJuice(0.025, 0.22);
+                  bar.hitCooldown = 0.12;
+                  break;
+                }
+              }
+            }
+            if (state.allies.length === 0) {
+              showResult(false);
+              return;
+            }
+          }
+        }
       }
 
       function updateCamera(dt) {
@@ -3119,6 +3861,7 @@
         dirLight.target.position.set(0, 0, state.crowdZ - 14);
         dirLight.target.updateMatrixWorld();
         skyDome.position.z = state.crowdZ;
+        starField.position.z = state.crowdZ;
 
         camera.lookAt(state.crowdX * 0.35, 1.3, state.crowdZ - 8.5);
       }
