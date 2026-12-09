@@ -1,0 +1,2966 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>激走！杉並区民マラソン大会 〜めざせ！善福寺川・和田堀公園 3kmの頂点〜</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: M PLUS Rounded 1c (児童書・アニメ風の丸ゴシック) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background: linear-gradient(135deg, #e0f7fa 0%, #fff9c4 50%, #fce4ec 100%);
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    /* アニメ・児童書風のポップな枠線と影 */
+    .comic-card {
+      background: #ffffff;
+      border: 4px solid #1e293b;
+      border-radius: 24px;
+      box-shadow: 0 6px 0 #1e293b;
+    }
+    .comic-card-sm {
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #1e293b;
+    }
+    .comic-btn {
+      border: 3px solid #1e293b;
+      border-radius: 18px;
+      box-shadow: 0 5px 0 #1e293b;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .comic-btn:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #1e293b;
+    }
+    .comic-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #1e293b;
+    }
+    .comic-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    /* タイトルロゴ縁取り */
+    .text-stroke {
+      -webkit-text-stroke: 2px #1e293b;
+      paint-order: stroke fill;
+      text-shadow: 3px 4px 0 #1e293b;
+    }
+    .text-stroke-lg {
+      -webkit-text-stroke: 5px #1e293b;
+      paint-order: stroke fill;
+      text-shadow: 4px 6px 0 #1e293b;
+    }
+    /* アニメーション */
+    @keyframes bounceSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-bounce-slow {
+      animation: bounceSlow 2s infinite ease-in-out;
+    }
+    @keyframes pulseFast {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .animate-pulse-fast {
+      animation: pulseFast 0.8s infinite ease-in-out;
+    }
+    @keyframes flameGlow {
+      0%, 100% { box-shadow: 0 0 15px #ff5722, inset 0 0 15px #ff9800; }
+      50% { box-shadow: 0 0 30px #ff1744, inset 0 0 25px #ffeb3b; }
+    }
+    .guts-fire {
+      animation: flameGlow 0.5s infinite alternate;
+      border-color: #ff1744 !important;
+    }
+    /* スクロールバー装飾 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+    /* レンジスライダー装飾 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      border: 2px solid #1e293b;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 3px solid #1e293b;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between min-h-screen">
+
+  <!-- ヘッダーバー（サウンド切替・タイトル戻り・現在フェーズ表示） -->
+  <header class="w-full max-w-4xl px-3 pt-2 pb-1 flex items-center justify-between z-30">
+    <div class="flex items-center gap-2">
+      <a href="index.html" class="comic-btn bg-white hover:bg-amber-50 px-2.5 py-1.5 text-xs sm:text-sm font-extrabold whitespace-nowrap">🏠 トップ</a>
+      <span class="hidden sm:inline-block bg-emerald-500 text-white text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full border-2 border-slate-800 shadow-sm">
+        🌳 杉並区・善福寺川緑地コース
+      </span>
+      <span id="header-phase-badge" class="hidden sm:inline-block bg-amber-300 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-slate-800">
+        タイトル
+      </span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btn-sound-toggle" onclick="SoundManager.toggleMute()" class="comic-btn bg-white hover:bg-amber-50 px-3 py-1.5 text-xs sm:text-sm font-extrabold flex items-center gap-1" title="効果音のオン・オフ">
+        <span id="sound-icon">🔊</span>
+        <span id="sound-label" class="hidden sm:inline">音あり</span>
+      </button>
+      <button id="btn-home-reset" onclick="confirmReturnTitle()" class="hidden comic-btn bg-rose-100 hover:bg-rose-200 px-3 py-1.5 text-xs sm:text-sm font-extrabold text-rose-800">
+        🏠 タイトルへ
+      </button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツコンテナ -->
+  <main id="app-container" class="w-full max-w-4xl flex-1 flex flex-col items-center justify-center px-3 py-2">
+
+    <!-- ==========================================
+         0. タイトル画面
+    =========================================== -->
+    <section id="screen-title" class="w-full flex flex-col items-center justify-center py-2">
+      <div class="comic-card w-full overflow-hidden relative bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-100">
+        <!-- 背景アニメーションCanvas -->
+        <canvas id="title-bg-canvas" class="w-full h-56 sm:h-64 block"></canvas>
+
+        <!-- タイトルロゴオーバーレイ -->
+        <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center pointer-events-none">
+          <div class="bg-amber-400 text-slate-900 font-black text-xs sm:text-base px-4 py-1 rounded-full border-3 border-slate-900 shadow mb-2 animate-bounce-slow">
+            🏃‍♂️ 300人のライバルと3km真剣勝負！ 🏃‍♀️
+          </div>
+          <h1 class="text-3xl sm:text-5xl md:text-6xl font-black text-yellow-300 text-stroke-lg tracking-wider leading-tight">
+            激走！<br class="sm:hidden">杉並区民マラソン大会
+          </h1>
+          <p class="mt-2 bg-white/95 text-slate-900 font-extrabold text-xs sm:text-lg px-4 py-1.5 rounded-full border-2 border-slate-800 shadow">
+            〜めざせ！善福寺川・和田堀公園 3kmの頂点〜
+          </p>
+        </div>
+      </div>
+
+      <!-- メニューボタン群 -->
+      <div class="w-full max-w-md flex flex-col gap-3 mt-5">
+        <button onclick="startCharacterCreation()" class="comic-btn w-full bg-gradient-to-r from-orange-400 via-amber-400 to-yellow-400 py-4 px-6 text-xl sm:text-2xl font-black text-slate-900 flex items-center justify-center gap-3">
+          <span>🔥</span>
+          <span>ゲームスタート！</span>
+          <span>👟</span>
+        </button>
+
+        <button onclick="openRankingModal()" class="comic-btn w-full bg-gradient-to-r from-sky-400 to-blue-500 py-3.5 px-6 text-base sm:text-lg font-extrabold text-white flex items-center justify-center gap-2">
+          <span>🏆</span>
+          <span>みんなのランキング（ローカル記録）</span>
+        </button>
+      </div>
+
+      <!-- 遊び方ミニガイド -->
+      <div class="comic-card-sm w-full mt-5 p-3 sm:p-4 bg-white/95 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
+        <div class="bg-amber-50 rounded-xl p-2.5 border-2 border-amber-200">
+          <div class="text-2xl">✏️</div>
+          <div class="font-extrabold text-sm text-amber-900">① キャラメイク</div>
+          <div class="text-xs text-slate-600 mt-0.5">小学校や体型、5つの能力を決めて分身を作ろう！</div>
+        </div>
+        <div class="bg-emerald-50 rounded-xl p-2.5 border-2 border-emerald-200">
+          <div class="text-2xl">📅</div>
+          <div class="font-extrabold text-sm text-emerald-900">② 30日間の練習</div>
+          <div class="text-xs text-slate-600 mt-0.5">練習・休養・勉強のバランスが大切！偽コーチに注意！</div>
+        </div>
+        <div class="bg-rose-50 rounded-xl p-2.5 border-2 border-rose-200">
+          <div class="text-2xl">🏁</div>
+          <div class="font-extrabold text-sm text-rose-900">③ 3km本番レース</div>
+          <div class="text-xs text-slate-600 mt-0.5">左右スワイプ＆ダッシュでラスボス「するが君」に勝て！</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         1. 初期設定（キャラメイク）画面
+    =========================================== -->
+    <section id="screen-create" class="hidden w-full">
+      <div class="comic-card p-4 sm:p-6 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-3 border-slate-200 pb-3 mb-4">
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+            <span class="bg-amber-400 px-3 py-1 rounded-xl border-2 border-slate-900 text-base">STEP 1</span>
+            <span>ランナー登録＆キャラメイク</span>
+          </h2>
+          <span class="text-xs sm:text-sm font-bold text-slate-500">きみの分身を作ろう！</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- 左側：プロフィール＆リアルタイムキャラプレビュー -->
+          <div class="lg:col-span-6 flex flex-col gap-3">
+            <!-- プレビューボックス -->
+            <div class="comic-card-sm bg-gradient-to-b from-sky-100 to-emerald-100 p-3 flex items-center gap-4">
+              <div class="w-28 h-36 sm:w-32 sm:h-40 bg-white rounded-2xl border-2 border-slate-800 flex items-center justify-center shrink-0 overflow-hidden">
+                <canvas id="create-preview-canvas" width="140" height="170"></canvas>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="inline-block bg-slate-800 text-white text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">
+                  ゼッケン No.128
+                </div>
+                <div id="preview-name-label" class="text-lg sm:text-xl font-black text-slate-900 truncate">すぎなみ たろう</div>
+                <div id="preview-school-label" class="text-xs sm:text-sm font-bold text-emerald-700 truncate">杉並第一小学校 4年生</div>
+                <div id="preview-body-label" class="mt-2 inline-block bg-amber-100 border border-amber-400 text-amber-900 text-xs font-extrabold px-2.5 py-1 rounded-lg">
+                  体型：標準バランス型
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1.5 leading-snug">
+                  ※身長・体重を変えると、見た目のシルエットや走りの特徴が変化するよ！
+                </p>
+              </div>
+            </div>
+
+            <!-- 名前・学年・性別 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">なまえ（ひらがな・カタカナ・漢字）</label>
+                <input id="input-name" type="text" maxlength="12" value="すぎなみ たろう" oninput="updateCreatePreview()"
+                  class="w-full px-3 py-2 rounded-xl border-3 border-slate-800 font-extrabold text-base bg-amber-50 focus:bg-white focus:outline-none" placeholder="例：すぎなみ たろう" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">学年</label>
+                  <select id="input-grade" onchange="updateCreatePreview()"
+                    class="w-full px-2 py-2 rounded-xl border-3 border-slate-800 font-extrabold text-sm bg-white">
+                    <option value="1">小学1年生</option>
+                    <option value="2">小学2年生</option>
+                    <option value="3">小学3年生</option>
+                    <option value="4" selected>小学4年生</option>
+                    <option value="5">小学5年生</option>
+                    <option value="6">小学6年生</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">性別</label>
+                  <select id="input-gender" onchange="updateCreatePreview()"
+                    class="w-full px-2 py-2 rounded-xl border-3 border-slate-800 font-extrabold text-sm bg-white">
+                    <option value="boy">男の子</option>
+                    <option value="girl">女の子</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 小学校選択（実在リスト＋自由入力） -->
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">小学校名（杉並区立小学校から選択、または自由入力）</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="select-school" onchange="onSelectSchoolChange()"
+                  class="w-full px-3 py-2 rounded-xl border-3 border-slate-800 font-bold text-sm bg-white">
+                  <option value="杉並第一小学校">杉並第一小学校</option>
+                  <option value="杉並第二小学校">杉並第二小学校</option>
+                  <option value="桃井第一小学校">桃井第一小学校</option>
+                  <option value="桃井第二小学校">桃井第二小学校</option>
+                  <option value="荻窪小学校">荻窪小学校</option>
+                  <option value="高井戸小学校">高井戸小学校</option>
+                  <option value="久我山小学校">久我山小学校</option>
+                  <option value="西田小学校">西田小学校</option>
+                  <option value="馬橋小学校">馬橋小学校</option>
+                  <option value="堀之内小学校">堀之内小学校</option>
+                  <option value="和田小学校">和田小学校</option>
+                  <option value="方南小学校">方南小学校</option>
+                  <option value="済美小学校">済美小学校</option>
+                  <option value="大宮小学校">大宮小学校</option>
+                  <option value="松庵小学校">松庵小学校</option>
+                  <option value="井荻小学校">井荻小学校</option>
+                  <option value="四宮小学校">四宮小学校</option>
+                  <option value="沓掛小学校">沓掛小学校</option>
+                  <option value="天沼小学校">天沼小学校</option>
+                  <option value="富士見丘小学校">富士見丘小学校</option>
+                  <option value="CUSTOM">✏️ 自由に入力する...</option>
+                </select>
+                <input id="input-school-custom" type="text" maxlength="16" value="杉並第一小学校" oninput="updateCreatePreview()"
+                  class="w-full px-3 py-2 rounded-xl border-3 border-slate-800 font-bold text-sm bg-slate-50 focus:bg-white" placeholder="小学校名を入力" />
+              </div>
+            </div>
+
+            <!-- 身長・体重スライダー -->
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-2xl border-2 border-slate-200">
+              <div>
+                <div class="flex justify-between text-xs font-extrabold mb-1">
+                  <span>📏 身長</span>
+                  <span id="label-height" class="text-sky-700 text-sm">135 cm</span>
+                </div>
+                <input id="input-height" type="range" min="110" max="165" value="135" oninput="updateCreatePreview()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-extrabold mb-1">
+                  <span>⚖️ 体重</span>
+                  <span id="label-weight" class="text-emerald-700 text-sm">31 kg</span>
+                </div>
+                <input id="input-weight" type="range" min="18" max="65" value="31" oninput="updateCreatePreview()" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：初期パラメータ割り振り（合計100ポイント） -->
+          <div class="lg:col-span-6 flex flex-col justify-between bg-amber-50/70 p-4 rounded-2xl border-3 border-slate-800">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="text-base sm:text-lg font-black text-slate-900">📊 初期パラメータ割り振り</h3>
+                <div class="px-3 py-1 rounded-full border-2 border-slate-900 font-black text-sm bg-white">
+                  残りポイント: <span id="remaining-points" class="text-xl text-rose-600">0</span> / 100
+                </div>
+              </div>
+
+              <!-- おまかせプリセットボタン -->
+              <div class="flex flex-wrap items-center gap-1.5 mb-3">
+                <span class="text-xs font-extrabold text-slate-600">おまかせ:</span>
+                <button type="button" onclick="applyStatPreset('balance')" class="px-2.5 py-1 bg-white hover:bg-amber-100 border-2 border-slate-800 rounded-lg text-xs font-extrabold">⚖️ バランス型</button>
+                <button type="button" onclick="applyStatPreset('speed')" class="px-2.5 py-1 bg-white hover:bg-sky-100 border-2 border-slate-800 rounded-lg text-xs font-extrabold">⚡ スピード型</button>
+                <button type="button" onclick="applyStatPreset('stamina')" class="px-2.5 py-1 bg-white hover:bg-emerald-100 border-2 border-slate-800 rounded-lg text-xs font-extrabold">🔋 スタミナ型</button>
+                <button type="button" onclick="applyStatPreset('smart')" class="px-2.5 py-1 bg-white hover:bg-purple-100 border-2 border-slate-800 rounded-lg text-xs font-extrabold">🧠 作戦・根性型</button>
+              </div>
+
+              <!-- 5パラメータ行 -->
+              <div id="stat-alloc-list" class="flex flex-col gap-2.5">
+                <!-- JSで動的生成 -->
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t-2 border-amber-200">
+              <button id="btn-confirm-create" onclick="confirmCharacterCreation()"
+                class="comic-btn w-full bg-gradient-to-r from-emerald-400 to-teal-500 py-3.5 px-6 text-lg sm:text-xl font-black text-white flex items-center justify-center gap-2">
+                <span>👟</span>
+                <span>このランナーで30日間の練習へ！</span>
+              </button>
+              <p id="create-error-msg" class="hidden text-center text-xs font-extrabold text-rose-600 mt-1.5">
+                ※残りポイントを0にしてからスタートしてね！
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         2. 練習パート（本番までの30日間）画面
+    =========================================== -->
+    <section id="screen-training" class="hidden w-full flex flex-col gap-3">
+      <!-- 上部ステータスバー -->
+      <div class="comic-card p-3 sm:p-4 bg-white">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <!-- 残り日数 -->
+          <div class="md:col-span-3 bg-gradient-to-br from-rose-500 to-orange-500 text-white rounded-2xl border-3 border-slate-900 p-2.5 text-center shadow-sm">
+            <div class="text-xs font-extrabold opacity-95">杉並区民マラソン本番まで</div>
+            <div class="text-2xl sm:text-3xl font-black tracking-tight mt-0.5">
+              あと <span id="train-days-left" class="text-yellow-300 text-3xl sm:text-4xl">30</span> 日
+            </div>
+            <div id="train-date-label" class="text-[11px] font-bold bg-black/20 rounded-full px-2 py-0.5 mt-1 inline-block">
+              1日目 / 全30日間
+            </div>
+          </div>
+
+          <!-- 疲労度＆お母さんの機嫌 -->
+          <div class="md:col-span-5 flex flex-col gap-2">
+            <!-- 疲労度バー -->
+            <div class="bg-slate-50 p-2.5 rounded-xl border-2 border-slate-800">
+              <div class="flex justify-between items-center text-xs font-extrabold mb-1">
+                <span>💦 現在の疲労度（100でケガ！）</span>
+                <span id="train-fatigue-text" class="text-sm font-black text-slate-900">0 / 100</span>
+              </div>
+              <div class="w-full h-4 bg-slate-200 rounded-full border-2 border-slate-800 overflow-hidden">
+                <div id="train-fatigue-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- お母さんの機嫌 -->
+            <div id="mom-mood-box" class="bg-pink-50 p-2.5 rounded-xl border-2 border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span id="mom-mood-icon" class="text-2xl sm:text-3xl">😊</span>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-600">お母さんの機嫌</div>
+                  <div id="mom-mood-label" class="text-sm font-black text-pink-700">ニコニコ笑顔（応援OK！）</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] font-bold text-slate-500 block">連続勉強サボり</span>
+                <span id="mom-skip-days" class="text-sm font-black text-slate-800">0日</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ランナーミニカード＆現在パラメータ -->
+          <div class="md:col-span-4 bg-amber-50 p-2.5 rounded-2xl border-2 border-slate-800 flex items-center gap-2.5">
+            <canvas id="train-char-canvas" width="76" height="96" class="bg-white rounded-xl border-2 border-slate-800 shrink-0"></canvas>
+            <div class="flex-1 min-w-0 text-xs">
+              <div id="train-player-name" class="font-black text-sm text-slate-900 truncate">すぎなみ たろう</div>
+              <div id="train-stats-mini" class="grid grid-cols-2 gap-x-2 gap-y-0.5 mt-1 font-extrabold">
+                <!-- JS更新 -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- メイン練習エリア：コマンド選択＆ログ -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <!-- 7つの練習コマンド -->
+        <div class="lg:col-span-8 comic-card p-3 sm:p-4 bg-white">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-base sm:text-lg font-black text-slate-900">📋 今日の行動を選ぼう（1日1回）</h3>
+            <span id="fatigue-warning-badge" class="hidden bg-rose-600 text-white text-xs font-black px-2.5 py-1 rounded-full animate-pulse">
+              ⚠️ 疲労危険！休養しよう！
+            </span>
+          </div>
+
+          <div id="command-buttons-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- JSで7コマンド描画 -->
+          </div>
+        </div>
+
+        <!-- コーチのメモ＆練習日誌ログ -->
+        <div class="lg:col-span-4 comic-card p-3 sm:p-4 bg-sky-50 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-black text-slate-900 mb-2 flex items-center gap-1.5">
+              <span>📔</span>
+              <span>練習日誌・アドバイス</span>
+            </h3>
+            <div id="coach-tip-box" class="bg-white p-3 rounded-xl border-2 border-slate-800 text-xs font-bold text-slate-700 mb-3 leading-relaxed">
+              💡 <b>ヒント：</b>疲労が80を超えるとケガの危険大！5日以上「勉強」をサボるとお母さんが怒って応援に来てくれなくなるぞ！
+            </div>
+            <div class="text-xs font-extrabold text-slate-600 mb-1">最近のきろく：</div>
+            <div id="training-log-list" class="bg-white rounded-xl border-2 border-slate-800 p-2.5 h-44 overflow-y-auto flex flex-col gap-1.5 text-xs">
+              <div class="text-slate-400 font-bold">まだ練習は始まっていません。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         3. 本番パート（3kmレース）画面
+    =========================================== -->
+    <section id="screen-race" class="hidden w-full flex flex-col items-center">
+      <!-- レース上部情報バー -->
+      <div class="w-full comic-card-sm bg-slate-900 text-white px-3 py-2 mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="bg-amber-400 text-slate-900 font-black text-xs px-2.5 py-0.5 rounded-full">3km 本番レース</span>
+          <span id="race-condition-badge" class="bg-emerald-500 text-white font-extrabold text-xs px-2.5 py-0.5 rounded-full">絶好調！</span>
+        </div>
+        <div class="flex items-center gap-4 text-xs sm:text-sm font-black">
+          <div>タイム: <span id="race-timer" class="text-yellow-300 font-mono text-base">00:00.0</span></div>
+          <div>現在順位: <span id="race-rank-top" class="text-rose-400 text-base">150</span> / 300人</div>
+        </div>
+      </div>
+
+      <!-- メイン2.5Dレースキャンバスコンテナ -->
+      <div id="race-canvas-wrapper" class="relative w-full comic-card overflow-hidden bg-sky-300" style="height: min(56vh, 430px);">
+        <canvas id="race-canvas" class="w-full h-full block"></canvas>
+
+        <!-- 状況判断ナビゲーション吹き出し（上部中央） -->
+        <div id="race-navi-bubble" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-white/95 border-3 border-slate-900 rounded-2xl px-3.5 py-2 shadow-lg z-10 pointer-events-none">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">💡</span>
+            <span id="race-navi-text" class="text-xs sm:text-sm font-black text-slate-900">今だ！インコースが空いてるぞ！</span>
+          </div>
+        </div>
+
+        <!-- ギミック・イベント演出バナー（給水・応援・するが君・根性） -->
+        <div id="race-event-banner" class="hidden absolute top-16 left-1/2 -translate-x-1/2 w-[92%] max-w-lg bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500 text-white border-3 border-slate-900 rounded-2xl px-4 py-2.5 shadow-xl text-center z-20 pointer-events-none animate-pulse-fast">
+          <div id="race-event-title" class="text-base sm:text-xl font-black tracking-wide drop-shadow">🔥 ラスボス「するが君」とデッドヒート！！</div>
+          <div id="race-event-sub" class="text-xs font-extrabold text-yellow-200 mt-0.5">負けるな！全力で食らいつけ！</div>
+        </div>
+
+        <!-- スタート前カウントダウンオーバーレイ -->
+        <div id="race-countdown-overlay" class="absolute inset-0 bg-slate-900/75 flex flex-col items-center justify-center p-4 text-center z-30">
+          <div id="countdown-condition-card" class="bg-white border-4 border-slate-900 rounded-3xl p-4 sm:p-6 max-w-md w-full shadow-2xl mb-4">
+            <div class="text-xs font-extrabold text-slate-500">本日のコンディション発表</div>
+            <div id="countdown-condition-title" class="text-2xl sm:text-3xl font-black text-emerald-600 my-1">✨ 絶好調！！ ✨</div>
+            <p id="countdown-condition-desc" class="text-xs sm:text-sm font-bold text-slate-700">
+              体力がバッチリ！スタートから全能力にボーナスがつくぞ！
+            </p>
+            <div id="countdown-mom-status" class="mt-2 text-xs font-extrabold px-3 py-1 rounded-full bg-pink-100 text-pink-800 inline-block">
+              📣 1.5km地点でお父さん・お母さんが応援に来ているよ！
+            </div>
+          </div>
+          <div id="countdown-number" class="text-6xl sm:text-7xl font-black text-yellow-300 text-stroke-lg">
+            位置について…
+          </div>
+        </div>
+
+        <!-- 右下：コース全体ミニマップ＆残り距離 -->
+        <div class="absolute bottom-2.5 right-2.5 bg-white/92 border-3 border-slate-900 rounded-2xl p-2 shadow-md z-10 w-32 sm:w-40 pointer-events-none">
+          <div class="text-[10px] sm:text-xs font-black text-slate-800 flex justify-between">
+            <span>🗺️ コースMAP</span>
+            <span id="minimap-rank" class="text-rose-600">150位</span>
+          </div>
+          <canvas id="race-minimap-canvas" width="140" height="44" class="w-full h-9 my-1 bg-emerald-50 rounded-lg border border-slate-400"></canvas>
+          <div class="text-center text-[11px] sm:text-xs font-black text-slate-900">
+            あと <span id="minimap-remain" class="text-sky-700 text-sm">3000</span> m
+          </div>
+        </div>
+
+        <!-- 左下：スワイプ・キー操作ガイド -->
+        <div class="hidden sm:block absolute bottom-2.5 left-2.5 bg-black/60 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl pointer-events-none">
+          ⬅️➡️ キー / 画面左右スワイプでコース移動
+        </div>
+      </div>
+
+      <!-- 下部ダッシュボード（スタミナ・スピード・操作ボタン） -->
+      <div id="race-dashboard" class="w-full comic-card bg-white p-3 mt-2 grid grid-cols-12 gap-2.5 items-center">
+        <!-- スタミナ＆スピードメーター -->
+        <div class="col-span-7 sm:col-span-8 flex flex-col gap-2">
+          <div>
+            <div class="flex justify-between items-center text-xs font-black mb-0.5">
+              <span id="race-stamina-label">🔋 スタミナ</span>
+              <span id="race-stamina-val">100%</span>
+            </div>
+            <div class="w-full h-4 sm:h-5 bg-slate-200 rounded-full border-2 border-slate-900 overflow-hidden">
+              <div id="race-stamina-bar" class="h-full bg-gradient-to-r from-emerald-400 to-lime-400 transition-all duration-100" style="width: 100%;"></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between bg-slate-100 px-3 py-1.5 rounded-xl border-2 border-slate-800">
+            <span class="text-xs font-extrabold text-slate-600">⚡ スピード</span>
+            <span class="text-sm sm:text-base font-black text-sky-700"><span id="race-speed-kmh">12.5</span> km/h</span>
+          </div>
+        </div>
+
+        <!-- ダッシュボタン＆左右補助ボタン -->
+        <div class="col-span-5 sm:col-span-4 flex flex-col gap-1.5">
+          <button id="btn-race-dash"
+            onmousedown="setDashInput(true)" onmouseup="setDashInput(false)" onmouseleave="setDashInput(false)"
+            ontouchstart="event.preventDefault(); setDashInput(true)" ontouchend="event.preventDefault(); setDashInput(false)"
+            class="comic-btn w-full py-3 sm:py-3.5 bg-gradient-to-b from-amber-300 via-orange-400 to-rose-500 text-slate-900 font-black text-base sm:text-lg flex flex-col items-center justify-center leading-tight">
+            <span>🔥 ダッシュ！</span>
+            <span class="text-[10px] font-extrabold text-slate-900/80">(長押し / Space)</span>
+          </button>
+          <div class="grid grid-cols-2 gap-1.5 sm:hidden">
+            <button onclick="nudgeLane(-1)" class="comic-btn bg-sky-100 py-1.5 font-black text-sm">⬅️ 左へ</button>
+            <button onclick="nudgeLane(1)" class="comic-btn bg-sky-100 py-1.5 font-black text-sm">右へ ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         4. ゴール＆エンディング（結果発表・表彰式）画面
+    =========================================== -->
+    <section id="screen-result" class="hidden w-full flex flex-col gap-4 pb-6">
+      <!-- 表彰台特別演出（1位〜3位入賞時のみ表示） -->
+      <div id="podium-section" class="hidden comic-card overflow-hidden bg-gradient-to-b from-amber-100 via-yellow-50 to-white p-4 text-center relative">
+        <div class="inline-block bg-rose-600 text-white font-black text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-slate-900 mb-2">
+          🎉 祝・表彰台入賞！メダル獲得おめでとう！ 🎉
+        </div>
+        <h2 id="podium-title" class="text-2xl sm:text-4xl font-black text-amber-500 text-stroke mb-2">
+          🥇 杉並区民マラソン 優勝！！
+        </h2>
+        <canvas id="podium-canvas" width="520" height="220" class="w-full max-w-lg mx-auto rounded-2xl border-3 border-slate-900 bg-sky-200 block"></canvas>
+      </div>
+
+      <!-- 総合結果バナー -->
+      <div class="comic-card p-4 sm:p-6 bg-white text-center">
+        <div class="text-xs sm:text-sm font-extrabold text-slate-500">杉並区民マラソン大会 3km 公式記録</div>
+        <div id="result-player-header" class="text-base sm:text-lg font-black text-emerald-700 mt-0.5">
+          杉並第一小学校 4年 すぎなみ たろう
+        </div>
+
+        <div class="my-3 flex flex-wrap items-center justify-center gap-4 sm:gap-8">
+          <div class="bg-amber-50 border-3 border-slate-900 rounded-2xl px-6 py-3">
+            <div class="text-xs font-extrabold text-slate-600">最終順位</div>
+            <div class="text-3xl sm:text-5xl font-black text-rose-600">
+              <span id="result-rank">1</span><span class="text-xl sm:text-2xl text-slate-900">位 / 300人</span>
+            </div>
+          </div>
+          <div class="bg-sky-50 border-3 border-slate-900 rounded-2xl px-6 py-3">
+            <div class="text-xs font-extrabold text-slate-600">フィニッシュタイム</div>
+            <div id="result-time" class="text-3xl sm:text-5xl font-black text-sky-700 font-mono">
+              11分45秒
+            </div>
+          </div>
+        </div>
+
+        <div class="inline-block bg-emerald-100 text-emerald-900 border-2 border-emerald-400 rounded-full px-4 py-1 text-xs font-extrabold">
+          💾 きみの記録は「みんなのランキング」に自動保存されたよ！
+        </div>
+      </div>
+
+      <!-- 関係者からのフィードバック -->
+      <div class="comic-card p-4 sm:p-5 bg-amber-50/80">
+        <h3 class="text-lg sm:text-xl font-black text-slate-900 mb-3 flex items-center gap-2">
+          <span>💬</span>
+          <span>みんなからのメッセージ</span>
+        </h3>
+        <div id="feedback-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- JSでコーチ・両親・ライバル・するが君のコメントを生成 -->
+        </div>
+      </div>
+
+      <!-- 上位20人リザルト一覧表 -->
+      <div class="comic-card p-4 sm:p-5 bg-white">
+        <h3 class="text-lg sm:text-xl font-black text-slate-900 mb-3 flex items-center gap-2">
+          <span>📋</span>
+          <span>大会上位20名 公式リザルト</span>
+        </h3>
+        <div class="overflow-x-auto rounded-xl border-2 border-slate-800">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-800 text-white font-extrabold">
+                <th class="py-2 px-3">順位</th>
+                <th class="py-2 px-3">ランナー名</th>
+                <th class="py-2 px-3">小学校</th>
+                <th class="py-2 px-3 text-right">タイム</th>
+              </tr>
+            </thead>
+            <tbody id="top20-table-body" class="divide-y divide-slate-200 font-bold">
+              <!-- JSで生成 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- アクションボタン -->
+      <div class="flex flex-col sm:flex-row gap-3 justify-center mt-1">
+        <button onclick="openRankingModal()" class="comic-btn bg-sky-500 text-white py-3.5 px-6 text-base sm:text-lg font-black flex items-center justify-center gap-2">
+          <span>🏆</span>
+          <span>みんなのランキングを見る</span>
+        </button>
+        <button onclick="resetToTitle()" class="comic-btn bg-amber-400 text-slate-900 py-3.5 px-8 text-base sm:text-lg font-black flex items-center justify-center gap-2">
+          <span>🔄</span>
+          <span>もういちど遊ぶ（タイトルへ）</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================
+       モーダル1：練習イベント＆結果ダイアログ
+  =========================================== -->
+  <div id="modal-event" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-4">
+    <div class="comic-card bg-white max-w-md w-full p-5 sm:p-6 animate-bounce-slow" style="animation-iteration-count: 1; animation-duration: 0.3s;">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="event-modal-avatar" class="w-16 h-16 rounded-2xl border-3 border-slate-900 bg-amber-100 flex items-center justify-center text-4xl shrink-0">
+          🔥
+        </div>
+        <div>
+          <span id="event-modal-tag" class="inline-block bg-slate-800 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1">
+            今日の練習結果
+          </span>
+          <h3 id="event-modal-title" class="text-lg sm:text-xl font-black text-slate-900 leading-tight">
+            スピード練習をがんばった！
+          </h3>
+        </div>
+      </div>
+
+      <p id="event-modal-body" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 text-sm font-bold text-slate-800 leading-relaxed whitespace-pre-line">
+        ダッシュを繰り返して足が速くなった！
+      </p>
+
+      <div id="event-modal-diff" class="mt-3 flex flex-wrap gap-1.5 justify-center">
+        <!-- パラメータ増減バッジ -->
+      </div>
+
+      <!-- イベント選択肢（必要な場合のみ表示） -->
+      <div id="event-modal-choices" class="mt-4 flex flex-col gap-2">
+        <!-- JSでボタン生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       モーダル2：みんなのランキング（ローカル記録）
+  =========================================== -->
+  <div id="modal-ranking" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-4">
+    <div class="comic-card bg-white max-w-2xl w-full p-4 sm:p-6 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b-3 border-slate-200 pb-3 mb-3">
+        <h3 class="text-lg sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+          <span>🏆</span>
+          <span>みんなのランキング（プレイヤー記録）</span>
+        </h3>
+        <button onclick="closeRankingModal()" class="comic-btn bg-slate-200 px-3 py-1 text-sm font-black">✕ 閉じる</button>
+      </div>
+
+      <p class="text-xs text-slate-600 font-bold mb-3">
+        ※コンピュータ（NPC）を除いた、この端末で遊んだ友達や家族の歴代記録がタイム順に保存されます。
+      </p>
+
+      <div class="flex-1 overflow-y-auto rounded-xl border-2 border-slate-800">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-amber-400 text-slate-900 font-black border-b-2 border-slate-800">
+              <th class="py-2 px-2.5">歴代</th>
+              <th class="py-2 px-2.5">名前（学年）</th>
+              <th class="py-2 px-2.5">小学校</th>
+              <th class="py-2 px-2.5">大会順位</th>
+              <th class="py-2 px-2.5 text-right">タイム</th>
+              <th class="py-2 px-2.5 text-right hidden sm:table-cell">日付</th>
+            </tr>
+          </thead>
+          <tbody id="local-ranking-tbody" class="divide-y divide-slate-200 font-bold">
+            <!-- JS描画 -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 flex items-center justify-between gap-2">
+        <div id="clear-confirm-area">
+          <button onclick="requestClearRanking()" class="text-xs font-extrabold text-rose-600 hover:underline px-2 py-1">
+            🗑️ 記録をすべて消去する
+          </button>
+        </div>
+        <button onclick="closeRankingModal()" class="comic-btn bg-sky-500 text-white px-5 py-2 text-sm font-black">
+          OK！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       モーダル3：汎用確認ダイアログ（alert/confirm代替）
+  =========================================== -->
+  <div id="modal-confirm" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
+    <div class="comic-card bg-white max-w-sm w-full p-5 text-center">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h4 id="confirm-modal-title" class="text-lg font-black text-slate-900 mb-2">タイトルに戻りますか？</h4>
+      <p id="confirm-modal-text" class="text-xs sm:text-sm font-bold text-slate-600 mb-4">
+        現在のプレイデータは保存されません。よろしいですか？
+      </p>
+      <div class="flex gap-3 justify-center">
+        <button onclick="closeConfirmModal()" class="comic-btn bg-slate-200 px-4 py-2 text-sm font-black flex-1">やめる</button>
+        <button id="confirm-modal-yes" class="comic-btn bg-rose-500 text-white px-4 py-2 text-sm font-black flex-1">はい</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       JavaScript ゲームロジック全体
+  =========================================== -->
+  <script>
+    /**
+     * ==========================================================
+     * 1. Web Audio API サウンドマネージャー（外部音声ファイル不要）
+     * ==========================================================
+     */
+    const SoundManager = {
+      ctx: null,
+      muted: false,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        document.getElementById('sound-icon').textContent = this.muted ? '🔇' : '🔊';
+        document.getElementById('sound-label').textContent = this.muted ? '消音中' : '音あり';
+        if (!this.muted) {
+          this.init();
+          this.playClick();
+        }
+      },
+
+      playTone(freq, type, duration, gainVal = 0.15, delay = 0) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {
+          // オーディオ制限時は無視
+        }
+      },
+
+      playClick() {
+        this.playTone(580, 'sine', 0.08, 0.12);
+        this.playTone(820, 'sine', 0.09, 0.1, 0.04);
+      },
+
+      playTrainSuccess() {
+        this.playTone(523.25, 'triangle', 0.12, 0.15, 0);
+        this.playTone(659.25, 'triangle', 0.12, 0.15, 0.09);
+        this.playTone(783.99, 'triangle', 0.22, 0.18, 0.18);
+      },
+
+      playWarning() {
+        this.playTone(220, 'sawtooth', 0.18, 0.14, 0);
+        this.playTone(175, 'sawtooth', 0.28, 0.14, 0.16);
+      },
+
+      playCountdown(isGo = false) {
+        if (isGo) {
+          this.playTone(880, 'square', 0.35, 0.18, 0);
+        } else {
+          this.playTone(440, 'sine', 0.15, 0.15, 0);
+        }
+      },
+
+      playDash() {
+        this.playTone(320, 'sawtooth', 0.1, 0.08, 0);
+        this.playTone(480, 'sawtooth', 0.12, 0.08, 0.05);
+      },
+
+      playHeal() {
+        this.playTone(660, 'sine', 0.12, 0.15, 0);
+        this.playTone(880, 'sine', 0.18, 0.15, 0.08);
+        this.playTone(1174, 'sine', 0.25, 0.15, 0.16);
+      },
+
+      playBump() {
+        this.playTone(140, 'square', 0.14, 0.15, 0);
+      },
+
+      playFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68];
+        const durs  = [0.1, 0.1, 0.1, 0.16, 0.12, 0.45];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', durs[i], 0.18, times[i]));
+      }
+    };
+
+    /**
+     * ==========================================================
+     * 2. ゲームグローバル状態＆定数データ
+     * ==========================================================
+     */
+    const STAT_DEFS = [
+      { key: 'speed',   name: 'スピード', icon: '⚡', color: 'text-sky-600',     bg: 'bg-sky-500',     desc: '最高速度に影響' },
+      { key: 'stamina', name: 'スタミナ', icon: '🔋', color: 'text-emerald-600', bg: 'bg-emerald-500', desc: '3km走り切るエネルギー量' },
+      { key: 'guts',    name: '根性',     icon: '🔥', color: 'text-rose-600',    bg: 'bg-rose-500',    desc: '残り500mのラストスパート力' },
+      { key: 'body',    name: '体力',     icon: '💪', color: 'text-amber-600',   bg: 'bg-amber-500',   desc: 'ケガ予防・当日のコンディション' },
+      { key: 'iq',      name: '状況判断', icon: '🧠', color: 'text-purple-600',  bg: 'bg-purple-500',  desc: '偽コーチ見破り・レース中のナビ精度' }
+    ];
+
+    const TRAIN_COMMANDS = [
+      {
+        id: 'speed',
+        name: 'スピード練習',
+        icon: '⚡',
+        color: 'from-sky-100 to-sky-200 border-sky-700',
+        desc: '短距離ダッシュ中心の練習！',
+        effectText: 'スピード+4 / スタミナ+1 / 疲労+16',
+        delta: { speed: 4, stamina: 1, guts: 0, body: 0, iq: 0 },
+        fatigue: 16
+      },
+      {
+        id: 'stamina',
+        name: 'スタミナ練習',
+        icon: '🏃',
+        color: 'from-emerald-100 to-emerald-200 border-emerald-700',
+        desc: '善福寺川沿いを長距離ジョギング！',
+        effectText: 'スタミナ+4 / 根性+1 / 体力+1 / 疲労+16',
+        delta: { speed: 0, stamina: 4, guts: 1, body: 1, iq: 0 },
+        fatigue: 16
+      },
+      {
+        id: 'interval',
+        name: 'インターバル',
+        icon: '🔥',
+        color: 'from-orange-100 to-rose-200 border-rose-700',
+        desc: '効果絶大！だが疲労が大きくたまる！',
+        effectText: 'スピード+3 / スタミナ+3 / 根性+2 / 疲労+28',
+        delta: { speed: 3, stamina: 3, guts: 2, body: 0, iq: 0 },
+        fatigue: 28
+      },
+      {
+        id: 'muscle',
+        name: '筋トレ',
+        icon: '💪',
+        color: 'from-amber-100 to-yellow-200 border-amber-700',
+        desc: '体幹と足腰を鍛えて体の基礎を作る！',
+        effectText: 'スピード+1 / スタミナ+1 / 根性+2 / 体力+3 / 疲労+14',
+        delta: { speed: 1, stamina: 1, guts: 2, body: 3, iq: 0 },
+        fatigue: 14
+      },
+      {
+        id: 'rest',
+        name: '休養',
+        icon: '🛌',
+        color: 'from-teal-100 to-cyan-200 border-teal-700',
+        desc: 'ぐっすり眠って疲労回復！ケガ予防に必須',
+        effectText: '体力+2 / 疲労-35（大幅回復）',
+        delta: { speed: 0, stamina: 0, guts: 0, body: 2, iq: 0 },
+        fatigue: -35
+      },
+      {
+        id: 'play',
+        name: '遊び',
+        icon: '🎮',
+        color: 'from-lime-100 to-green-200 border-lime-700',
+        desc: '公園で楽しく遊ぶ！サボり癖には注意…',
+        effectText: 'スピード+1 / 体力+1 / 判断+1 / 根性-2 / 疲労-10',
+        delta: { speed: 1, stamina: 0, guts: -2, body: 1, iq: 1 },
+        fatigue: -10
+      },
+      {
+        id: 'study',
+        name: '勉強',
+        icon: '📚',
+        color: 'from-purple-100 to-indigo-200 border-purple-700',
+        desc: '宿題バッチリ！お母さんの機嫌が良くなる！',
+        effectText: '状況判断+4 / 根性+1 / 疲労+5 / お母さん機嫌UP',
+        delta: { speed: 0, stamina: 0, guts: 1, body: 0, iq: 4 },
+        fatigue: 5
+      }
+    ];
+
+    const SUGINAMI_SCHOOLS = [
+      '杉並第一小学校', '杉並第二小学校', '桃井第一小学校', '桃井第二小学校',
+      '荻窪小学校', '高井戸小学校', '久我山小学校', '西田小学校',
+      '馬橋小学校', '堀之内小学校', '和田小学校', '方南小学校',
+      '済美小学校', '大宮小学校', '松庵小学校', '井荻小学校',
+      '四宮小学校', '沓掛小学校', '天沼小学校', '富士見丘小学校'
+    ];
+
+    const RIVAL_FIRST_NAMES = [
+      'れん', 'はると', 'みなと', 'そうた', 'あおと', 'りく', 'ゆいと', 'ゆうま', 'こうき', 'はるき',
+      'ひまり', 'めい', 'あおい', 'ゆいな', 'りこ', 'さくら', 'みお', 'ここな', 'ゆづき', 'えま',
+      'けんた', 'だいき', 'しょうた', 'たくみ', 'つばさ', 'はやと', 'かいと', 'しゅん', 'りょう', 'まこと',
+      'あかり', 'ななみ', 'ほのか', 'みさき', 'あやか', 'はるか', 'ももか', 'ゆい', 'りん', 'すず'
+    ];
+
+    const LOCAL_RANKING_KEY = 'suginami_marathon_records_v1';
+
+    let gameState = {
+      screen: 'title',
+      player: {
+        name: 'すぎなみ たろう',
+        grade: 4,
+        gender: 'boy',
+        school: '杉並第一小学校',
+        height: 135,
+        weight: 31,
+        stats: { speed: 20, stamina: 20, guts: 20, body: 20, iq: 20 }
+      },
+      training: {
+        day: 1, // 1..30
+        fatigue: 0,
+        studySkipDays: 0,
+        momAngry: false,
+        injuryCount: 0,
+        studyCount: 0,
+        playCount: 0,
+        logs: []
+      },
+      race: null
+    };
+
+    /**
+     * ==========================================================
+     * 3. 画面遷移・共通UIヘルパー
+     * ==========================================================
+     */
+    function showScreen(screenName) {
+      gameState.screen = screenName;
+      ['title', 'create', 'training', 'race', 'result'].forEach(id => {
+        const el = document.getElementById('screen-' + id);
+        if (el) el.classList.toggle('hidden', id !== screenName);
+      });
+
+      const badge = document.getElementById('header-phase-badge');
+      const homeBtn = document.getElementById('btn-home-reset');
+      const phaseNames = {
+        title: 'タイトル画面',
+        create: '① キャラメイク',
+        training: '② 30日間の練習',
+        race: '③ 3km本番レース',
+        result: '④ 結果発表・表彰式'
+      };
+      badge.textContent = phaseNames[screenName] || '';
+      homeBtn.classList.toggle('hidden', screenName === 'title');
+    }
+
+    function confirmReturnTitle() {
+      SoundManager.playClick();
+      openConfirmModal(
+        'タイトル画面に戻りますか？',
+        'いま育てているランナーのデータは消えてしまいます。よろしいですか？',
+        () => {
+          if (raceAnimId) cancelAnimationFrame(raceAnimId);
+          resetToTitle();
+        }
+      );
+    }
+
+    function resetToTitle() {
+      SoundManager.playClick();
+      if (raceAnimId) cancelAnimationFrame(raceAnimId);
+      showScreen('title');
+      startTitleAnimation();
+    }
+
+    function openConfirmModal(title, text, onYes) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-text').textContent = text;
+      const yesBtn = document.getElementById('confirm-modal-yes');
+      yesBtn.onclick = () => {
+        closeConfirmModal();
+        onYes();
+      };
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+    }
+
+    /**
+     * ==========================================================
+     * 4. タイトル画面アニメーション
+     * ==========================================================
+     */
+    let titleAnimId = null;
+    function startTitleAnimation() {
+      if (titleAnimId) cancelAnimationFrame(titleAnimId);
+      const canvas = document.getElementById('title-bg-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const runners = [
+        { x: 60,  y: 170, color: '#ef4444', hair: '#1e293b', speed: 2.2, phase: 0, scale: 1.0 },
+        { x: 180, y: 162, color: '#3b82f6', hair: '#78350f', speed: 1.9, phase: 1.4, scale: 0.92 },
+        { x: 310, y: 175, color: '#10b981', hair: '#1e293b', speed: 2.5, phase: 2.8, scale: 1.05 },
+        { x: 450, y: 165, color: '#f59e0b', hair: '#92400e', speed: 2.0, phase: 4.1, scale: 0.95 }
+      ];
+      let scrollX = 0;
+
+      function loop() {
+        if (gameState.screen !== 'title') return;
+        const rect = canvas.getBoundingClientRect();
+        if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+          canvas.width = Math.max(300, Math.floor(rect.width));
+          canvas.height = Math.max(180, Math.floor(rect.height));
+        }
+        const w = canvas.width;
+        const h = canvas.height;
+        scrollX += 2.2;
+
+        // 空と雲
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        for (let i = 0; i < 5; i++) {
+          const cx = ((i * 220 - scrollX * 0.3) % (w + 200) + (w + 200)) % (w + 200) - 100;
+          const cy = 30 + (i % 3) * 22;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+          ctx.arc(cx + 20, cy - 6, 26, 0, Math.PI * 2);
+          ctx.arc(cx + 42, cy, 20, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 遠くの木々（善福寺川緑地イメージ）
+        for (let i = 0; i < 12; i++) {
+          const tx = ((i * 110 - scrollX * 0.7) % (w + 150) + (w + 150)) % (w + 150) - 75;
+          const ty = h - 78;
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(tx - 5, ty, 10, 32);
+          ctx.fillStyle = i % 3 === 0 ? '#f9a8d4' : '#34d399'; // 桜と緑
+          ctx.beginPath();
+          ctx.arc(tx, ty - 8, 24, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 地面・ランニングコース
+        ctx.fillStyle = '#86efac';
+        ctx.fillRect(0, h - 55, w, 20);
+        ctx.fillStyle = '#fcd34d';
+        ctx.fillRect(0, h - 38, w, 38);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([18, 14]);
+        ctx.lineDashOffset = -scrollX * 2;
+        ctx.beginPath();
+        ctx.moveTo(0, h - 19);
+        ctx.lineTo(w, h - 19);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // ランナーアニメーション
+        runners.forEach(r => {
+          r.x += r.speed * 0.6;
+          if (r.x > w + 50) r.x = -50;
+          r.phase += 0.16;
+          drawMiniSideRunner(ctx, r.x, h - 36, r.phase, r.color, r.hair, r.scale);
+        });
+
+        titleAnimId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function drawMiniSideRunner(ctx, x, groundY, phase, shirtColor, hairColor, scale = 1) {
+      ctx.save();
+      ctx.translate(x, groundY);
+      ctx.scale(scale, scale);
+      const bounce = Math.abs(Math.sin(phase)) * 5;
+      ctx.translate(0, -bounce);
+
+      // 影
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.beginPath();
+      ctx.ellipse(0, bounce, 14, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 足
+      const legSwing = Math.sin(phase) * 10;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -16);
+      ctx.lineTo(-legSwing, -2);
+      ctx.moveTo(0, -16);
+      ctx.lineTo(legSwing, -2);
+      ctx.stroke();
+
+      // 体（ユニフォーム）
+      ctx.fillStyle = shirtColor;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-9, -34, 18, 20, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // 頭
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(2, -44, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 髪＆ハチマキ
+      ctx.fillStyle = hairColor;
+      ctx.beginPath();
+      ctx.arc(0, -47, 11, Math.PI, Math.PI * 2.15);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-9, -48, 21, 4);
+
+      ctx.restore();
+    }
+
+    /**
+     * ==========================================================
+     * 5. 初期設定（キャラメイク）ロジック
+     * ==========================================================
+     */
+    let createStats = { speed: 20, stamina: 20, guts: 20, body: 20, iq: 20 };
+
+    function startCharacterCreation() {
+      SoundManager.playClick();
+      createStats = { speed: 20, stamina: 20, guts: 20, body: 20, iq: 20 };
+      renderStatAllocRows();
+      updateCreatePreview();
+      showScreen('create');
+    }
+
+    function onSelectSchoolChange() {
+      const sel = document.getElementById('select-school').value;
+      const customInput = document.getElementById('input-school-custom');
+      if (sel === 'CUSTOM') {
+        customInput.value = '';
+        customInput.focus();
+      } else {
+        customInput.value = sel;
+      }
+      updateCreatePreview();
+    }
+
+    function getBodyTypeInfo(height, weight) {
+      // 標準体重目安（小学生簡易BMI的指標）
+      const hMeter = height / 100;
+      const bmi = weight / (hMeter * hMeter);
+      if (bmi < 15.2) {
+        return { label: 'スリム・軽量型（加速◎）', widthScale: 0.82, speedBonus: 1.03, bodyBonus: 0.96 };
+      } else if (bmi > 20.5) {
+        return { label: 'ガッチリ・パワー型（体力◎）', widthScale: 1.24, speedBonus: 0.97, bodyBonus: 1.05 };
+      } else {
+        return { label: '標準バランス型（安定◎）', widthScale: 1.0, speedBonus: 1.0, bodyBonus: 1.0 };
+      }
+    }
+
+    function updateCreatePreview() {
+      const name = document.getElementById('input-name').value.trim() || 'すぎなみ たろう';
+      const grade = parseInt(document.getElementById('input-grade').value, 10);
+      const gender = document.getElementById('input-gender').value;
+      const school = document.getElementById('input-school-custom').value.trim() || '杉並第一小学校';
+      const height = parseInt(document.getElementById('input-height').value, 10);
+      const weight = parseInt(document.getElementById('input-weight').value, 10);
+
+      document.getElementById('label-height').textContent = `${height} cm`;
+      document.getElementById('label-weight').textContent = `${weight} kg`;
+      document.getElementById('preview-name-label').textContent = name;
+      document.getElementById('preview-school-label').textContent = `${school} ${grade}年生`;
+
+      const bodyInfo = getBodyTypeInfo(height, weight);
+      document.getElementById('preview-body-label').textContent = `体型：${bodyInfo.label}`;
+
+      const canvas = document.getElementById('create-preview-canvas');
+      drawCharacterPortrait(canvas, { grade, gender, height, weight });
+    }
+
+    /**
+     * 身長・体重・性別を反映したキャラクター立ち絵描画
+     */
+    function drawCharacterPortrait(canvas, profile) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const heightNorm = (profile.height - 110) / 55; // 0.0 〜 1.0
+      const bodyInfo = getBodyTypeInfo(profile.height, profile.weight);
+      const hScale = 0.78 + heightNorm * 0.28; // 背丈スケール
+      const wScale = bodyInfo.widthScale;
+
+      ctx.save();
+      ctx.translate(w / 2, h - 10);
+
+      // 地面の影
+      ctx.fillStyle = 'rgba(0,0,0,0.15)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 24 * wScale, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const legLen = 36 * hScale;
+      const torsoH = 40 * hScale;
+      const torsoW = 28 * wScale;
+      const headR = 17 + heightNorm * 2;
+
+      // 足
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(-9 * wScale, -legLen, 6 * wScale, legLen - 5);
+      ctx.strokeRect(-9 * wScale, -legLen, 6 * wScale, legLen - 5);
+      ctx.fillRect(3 * wScale, -legLen, 6 * wScale, legLen - 5);
+      ctx.strokeRect(3 * wScale, -legLen, 6 * wScale, legLen - 5);
+
+      // スニーカー
+      ctx.fillStyle = profile.gender === 'girl' ? '#ec4899' : '#0284c7';
+      ctx.beginPath();
+      ctx.roundRect(-12 * wScale, -8, 10 * wScale, 8, 3);
+      ctx.roundRect(2 * wScale, -8, 10 * wScale, 8, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // 短パン
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(-torsoW / 2, -legLen - 6, torsoW, 14, 4);
+      ctx.fill();
+
+      // 腕
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.roundRect(-torsoW / 2 - 7, -legLen - torsoH + 6, 7, torsoH * 0.75, 4);
+      ctx.roundRect(torsoW / 2, -legLen - torsoH + 6, 7, torsoH * 0.75, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // ユニフォームシャツ
+      ctx.fillStyle = profile.gender === 'girl' ? '#fb7185' : '#38bdf8';
+      ctx.beginPath();
+      ctx.roundRect(-torsoW / 2, -legLen - torsoH, torsoW, torsoH - 2, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // ゼッケン
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-torsoW * 0.34, -legLen - torsoH * 0.72, torsoW * 0.68, torsoH * 0.42);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('128', 0, -legLen - torsoH * 0.44);
+
+      // 頭
+      const headY = -legLen - torsoH - headR + 2;
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(0, headY, headR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 髪型
+      ctx.fillStyle = '#1e293b';
+      if (profile.gender === 'girl') {
+        // ポニーテール
+        ctx.beginPath();
+        ctx.arc(headR * 0.85, headY - 4, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(0, headY - 3, headR, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      // 必勝ハチマキ
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-headR, headY - 6, headR * 2, 5);
+      ctx.strokeRect(-headR, headY - 6, headR * 2, 5);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(0, headY - 3.5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 目と笑顔
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(-5, headY + 2, 2.2, 0, Math.PI * 2);
+      ctx.arc(5, headY + 2, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, headY + 6, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function renderStatAllocRows() {
+      const container = document.getElementById('stat-alloc-list');
+      container.innerHTML = '';
+      const totalUsed = Object.values(createStats).reduce((a, b) => a + b, 0);
+      const remain = 100 - totalUsed;
+
+      document.getElementById('remaining-points').textContent = remain;
+      const errMsg = document.getElementById('create-error-msg');
+      errMsg.classList.toggle('hidden', remain === 0);
+
+      STAT_DEFS.forEach(st => {
+        const val = createStats[st.key];
+        const row = document.createElement('div');
+        row.className = 'bg-white p-2.5 rounded-xl border-2 border-slate-800 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">${st.icon}</span>
+              <span class="font-black text-sm text-slate-900">${st.name}</span>
+              <span class="text-[11px] font-bold text-slate-500 truncate hidden sm:inline">- ${st.desc}</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full mt-1.5 overflow-hidden border border-slate-400">
+              <div class="${st.bg} h-full transition-all duration-150" style="width: ${Math.min(100, val * 1.5)}%"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="adjustCreateStat('${st.key}', -5)" class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 border-2 border-slate-800 font-black text-xs">-5</button>
+            <button type="button" onclick="adjustCreateStat('${st.key}', -1)" class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 border-2 border-slate-800 font-black text-sm">-</button>
+            <span class="w-8 text-center font-black text-base ${st.color}">${val}</span>
+            <button type="button" onclick="adjustCreateStat('${st.key}', 1)" class="w-7 h-7 rounded-lg bg-amber-300 hover:bg-amber-400 border-2 border-slate-800 font-black text-sm">+</button>
+            <button type="button" onclick="adjustCreateStat('${st.key}', 5)" class="w-7 h-7 rounded-lg bg-amber-300 hover:bg-amber-400 border-2 border-slate-800 font-black text-xs">+5</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function adjustCreateStat(key, delta) {
+      SoundManager.playClick();
+      const totalUsed = Object.values(createStats).reduce((a, b) => a + b, 0);
+      const remain = 100 - totalUsed;
+      let nextVal = createStats[key] + delta;
+      if (nextVal < 5) nextVal = 5;
+      if (nextVal > 60) nextVal = 60;
+      const actualDelta = nextVal - createStats[key];
+      if (actualDelta > remain) {
+        nextVal = createStats[key] + remain;
+      }
+      createStats[key] = nextVal;
+      renderStatAllocRows();
+    }
+
+    function applyStatPreset(type) {
+      SoundManager.playClick();
+      if (type === 'balance') createStats = { speed: 20, stamina: 20, guts: 20, body: 20, iq: 20 };
+      if (type === 'speed')   createStats = { speed: 34, stamina: 22, guts: 16, body: 14, iq: 14 };
+      if (type === 'stamina') createStats = { speed: 18, stamina: 35, guts: 18, body: 17, iq: 12 };
+      if (type === 'smart')   createStats = { speed: 16, stamina: 18, guts: 26, body: 14, iq: 26 };
+      renderStatAllocRows();
+    }
+
+    function confirmCharacterCreation() {
+      const totalUsed = Object.values(createStats).reduce((a, b) => a + b, 0);
+      if (totalUsed !== 100) {
+        SoundManager.playWarning();
+        document.getElementById('create-error-msg').classList.remove('hidden');
+        return;
+      }
+      SoundManager.playTrainSuccess();
+
+      gameState.player = {
+        name: document.getElementById('input-name').value.trim() || 'すぎなみ たろう',
+        grade: parseInt(document.getElementById('input-grade').value, 10),
+        gender: document.getElementById('input-gender').value,
+        school: document.getElementById('input-school-custom').value.trim() || '杉並第一小学校',
+        height: parseInt(document.getElementById('input-height').value, 10),
+        weight: parseInt(document.getElementById('input-weight').value, 10),
+        stats: { ...createStats }
+      };
+
+      gameState.training = {
+        day: 1,
+        fatigue: 0,
+        studySkipDays: 0,
+        momAngry: false,
+        injuryCount: 0,
+        studyCount: 0,
+        playCount: 0,
+        logs: ['1日目：杉並区民マラソン大会に向けて30日間の特訓スタート！']
+      };
+
+      updateTrainingUI();
+      showScreen('training');
+    }
+
+    /**
+     * ==========================================================
+     * 6. 練習パート（30日間）＆ランダムイベントロジック
+     * ==========================================================
+     */
+    function updateTrainingUI() {
+      const tr = gameState.training;
+      const pl = gameState.player;
+      const daysLeft = Math.max(0, 31 - tr.day);
+
+      document.getElementById('train-days-left').textContent = daysLeft;
+      document.getElementById('train-date-label').textContent = `${Math.min(30, tr.day)}日目 / 全30日間`;
+
+      // 疲労度バー
+      const fat = Math.max(0, Math.min(100, tr.fatigue));
+      document.getElementById('train-fatigue-text').textContent = `${fat} / 100`;
+      const fatBar = document.getElementById('train-fatigue-bar');
+      fatBar.style.width = `${fat}%`;
+      fatBar.className = 'h-full transition-all duration-300 ' +
+        (fat >= 80 ? 'bg-rose-600' : fat >= 50 ? 'bg-amber-400' : 'bg-emerald-400');
+
+      document.getElementById('fatigue-warning-badge').classList.toggle('hidden', fat < 80);
+
+      // お母さんの機嫌
+      const momIcon = document.getElementById('mom-mood-icon');
+      const momLabel = document.getElementById('mom-mood-label');
+      const momBox = document.getElementById('mom-mood-box');
+      document.getElementById('mom-skip-days').textContent = `${tr.studySkipDays}日`;
+
+      if (tr.momAngry) {
+        momIcon.textContent = '😡';
+        momLabel.textContent = '激怒！！（本番応援なし…）';
+        momLabel.className = 'text-sm font-black text-rose-700';
+        momBox.className = 'bg-rose-100 p-2.5 rounded-xl border-2 border-rose-700 flex items-center justify-between';
+      } else if (tr.studySkipDays >= 4) {
+        momIcon.textContent = '😠';
+        momLabel.textContent = 'ピリピリ！（あと1日サボると激怒！）';
+        momLabel.className = 'text-sm font-black text-orange-700';
+        momBox.className = 'bg-orange-100 p-2.5 rounded-xl border-2 border-orange-600 flex items-center justify-between';
+      } else if (tr.studySkipDays >= 2) {
+        momIcon.textContent = '😐';
+        momLabel.textContent = 'ふつう（そろそろ勉強しよう）';
+        momLabel.className = 'text-sm font-black text-slate-700';
+        momBox.className = 'bg-amber-50 p-2.5 rounded-xl border-2 border-slate-800 flex items-center justify-between';
+      } else {
+        momIcon.textContent = '😊';
+        momLabel.textContent = 'ニコニコ笑顔（応援OK！）';
+        momLabel.className = 'text-sm font-black text-pink-700';
+        momBox.className = 'bg-pink-50 p-2.5 rounded-xl border-2 border-slate-800 flex items-center justify-between';
+      }
+
+      // プレイヤーミニステータス
+      document.getElementById('train-player-name').textContent = `${pl.name}（${pl.grade}年）`;
+      drawCharacterPortrait(document.getElementById('train-char-canvas'), pl);
+
+      const miniStatsEl = document.getElementById('train-stats-mini');
+      miniStatsEl.innerHTML = STAT_DEFS.map(st => `
+        <div class="flex items-center justify-between bg-white px-1.5 py-0.5 rounded border border-slate-300">
+          <span>${st.icon}${st.name.slice(0, 3)}</span>
+          <span class="${st.color} font-black">${pl.stats[st.key]}</span>
+        </div>
+      `).join('');
+
+      // 7コマンドボタン描画
+      const grid = document.getElementById('command-buttons-grid');
+      grid.innerHTML = TRAIN_COMMANDS.map(cmd => {
+        const isDanger = fat >= 80 && (cmd.fatigue > 10);
+        return `
+          <button onclick="executeTrainingCommand('${cmd.id}')"
+            class="comic-btn bg-gradient-to-br ${cmd.color} p-3 text-left flex items-start gap-2.5 relative">
+            <span class="text-2xl sm:text-3xl shrink-0 mt-0.5">${cmd.icon}</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-black text-sm sm:text-base text-slate-900">${cmd.name}</span>
+                ${isDanger ? '<span class="bg-rose-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded">ケガ注意</span>' : ''}
+              </div>
+              <div class="text-[11px] font-bold text-slate-700 mt-0.5">${cmd.desc}</div>
+              <div class="text-[11px] font-black text-slate-900 bg-white/80 px-2 py-0.5 rounded-md mt-1 inline-block">
+                ${cmd.effectText}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // ログ描画
+      const logList = document.getElementById('training-log-list');
+      logList.innerHTML = tr.logs.slice().reverse().map(line => `
+        <div class="border-b border-slate-100 pb-1 text-slate-700 font-bold leading-snug">• ${line}</div>
+      `).join('');
+    }
+
+    function applyStatDelta(deltaObj) {
+      const stats = gameState.player.stats;
+      Object.keys(deltaObj).forEach(k => {
+        stats[k] = Math.max(1, Math.min(100, (stats[k] || 0) + deltaObj[k]));
+      });
+    }
+
+    function addTrainingLog(text) {
+      gameState.training.logs.push(`${gameState.training.day}日目：${text}`);
+    }
+
+    function executeTrainingCommand(cmdId) {
+      const cmd = TRAIN_COMMANDS.find(c => c.id === cmdId);
+      if (!cmd) return;
+      const tr = gameState.training;
+      const pl = gameState.player;
+
+      SoundManager.playClick();
+
+      // 1. コマンド基本効果適用
+      const actualDelta = { ...cmd.delta };
+      let extraText = '';
+
+      if (cmd.id === 'study') {
+        tr.studySkipDays = 0;
+        tr.studyCount++;
+        extraText = '\n📚 しっかり勉強して、お母さんもご機嫌だ！';
+      } else {
+        tr.studySkipDays++;
+        if (cmd.id === 'play') {
+          tr.playCount++;
+          // サボり癖判定（35%確率）
+          if (Math.random() < 0.35) {
+            actualDelta.guts -= 2;
+            extraText = '\n😅 楽しすぎてサボり癖がついた！根性がさらにダウン…';
+          }
+        }
+      }
+
+      applyStatDelta(actualDelta);
+      tr.fatigue = Math.max(0, Math.min(100, tr.fatigue + cmd.fatigue));
+      addTrainingLog(`${cmd.name}を実行！`);
+
+      // 2. ケガ判定（疲労100到達で練習・遊びをした場合、またはインターバル高疲労）
+      const injured = (tr.fatigue >= 100 && cmd.id !== 'rest' && cmd.id !== 'study');
+      if (injured) {
+        SoundManager.playWarning();
+        tr.injuryCount++;
+        tr.fatigue = 30;
+        applyStatDelta({ speed: -2, stamina: -2, body: -2 });
+        const skipDays = Math.min(3, 31 - tr.day);
+        tr.day += skipDays;
+        addTrainingLog(`💥 疲労の限界で足を捻挫した！${skipDays}日間の強制休養…`);
+
+        openEventDialog({
+          avatar: '🤕',
+          tag: 'アクシデント発生！',
+          title: '足を捻挫（ねんざ）してしまった！！',
+          body: `疲労がMAXの状態で無理をしたため、足をくじいてしまった！\n病院の先生に「${skipDays}日間は絶対安静！」と言われ、練習を休むことになった…。`,
+          diff: { speed: -2, stamina: -2, body: -2 },
+          choices: [{ label: 'しっかり治そう…（次へ）', style: 'bg-rose-500 text-white', action: () => finishDayStep(0) }]
+        });
+        return;
+      }
+
+      // 3. 勉強5日以上連続サボりでお母さん激怒イベント
+      if (tr.studySkipDays >= 5 && !tr.momAngry) {
+        SoundManager.playWarning();
+        tr.momAngry = true;
+        applyStatDelta({ body: -5 });
+        addTrainingLog('😡 勉強を5日連続でサボりお母さん激怒！ご飯抜きで体力-5！');
+
+        openEventDialog({
+          avatar: '😡',
+          tag: 'お母さん激怒イベント！',
+          title: '「勉強もしないで！今日はご飯抜き！！」',
+          body: `${cmd.name}を終えて帰ると、お母さんがカンカンに怒っている！\n「5日も連続で勉強をサボるなんて許しません！大会の応援にも行きませんからね！」\nショックと空腹で体力が下がってしまった…。`,
+          diff: { ...actualDelta, body: (actualDelta.body || 0) - 5 },
+          choices: [{ label: 'ごめんなさい…（次へ）', style: 'bg-rose-600 text-white', action: () => finishDayStep(1) }]
+        });
+        return;
+      }
+
+      // 4. ランダムイベント判定（約42%の確率で発生）
+      const roll = Math.random();
+      if (roll < 0.42 && tr.day < 30) {
+        triggerRandomEvent(cmd, actualDelta, extraText);
+      } else {
+        // 通常完了ダイアログ
+        SoundManager.playTrainSuccess();
+        openEventDialog({
+          avatar: cmd.icon,
+          tag: `${tr.day}日目の行動完了`,
+          title: `${cmd.name}を行った！`,
+          body: `${cmd.desc}${extraText}`,
+          diff: actualDelta,
+          fatigueDiff: cmd.fatigue,
+          choices: [{ label: 'OK！次の日へ', style: 'bg-emerald-500 text-white', action: () => finishDayStep(1) }]
+        });
+      }
+    }
+
+    function triggerRandomEvent(cmd, baseDelta, extraText) {
+      const tr = gameState.training;
+      const pl = gameState.player;
+      const eventTypes = ['coach_real', 'coach_fake', 'rival', 'parents_warn'];
+      // 疲労70以上なら両親の心配イベント優先度UP
+      let chosen = eventTypes[Math.floor(Math.random() * eventTypes.length)];
+      if (tr.fatigue >= 70 && Math.random() < 0.55) {
+        chosen = 'parents_warn';
+      }
+
+      if (chosen === 'coach_real') {
+        // 最強コーチ登場：一番低いパラメータを見抜いて+2してくれる
+        SoundManager.playTrainSuccess();
+        let lowest = STAT_DEFS[0];
+        STAT_DEFS.forEach(st => {
+          if (pl.stats[st.key] < pl.stats[lowest.key]) lowest = st;
+        });
+        const bonus = { [lowest.key]: 2 };
+        applyStatDelta(bonus);
+        addTrainingLog(`🔥 最強コーチの特別指導で「${lowest.name}」が+2アップ！`);
+
+        openEventDialog({
+          avatar: '🔥',
+          tag: 'ランダムイベント：最強コーチ登場！',
+          title: '熱血の最強コーチが現れた！',
+          body: `${cmd.name}のあと、伝説のマラソンコーチが声をかけてくれた！\n「いい走りだ！だがラスボス『するが君』に勝つには、今の君に足りない『${lowest.name}』を鍛えるんだ！」\n特別レッスンで${lowest.name}がさらに伸びた！`,
+          diff: mergeDeltas(baseDelta, bonus),
+          fatigueDiff: cmd.fatigue,
+          choices: [{ label: 'ありがとうございますコーチ！', style: 'bg-amber-400 text-slate-900', action: () => finishDayStep(1) }]
+        });
+
+      } else if (chosen === 'coach_fake') {
+        // 偽コーチ登場：状況判断が高いと見破れる
+        SoundManager.playWarning();
+        const lies = [
+          { text: '「マラソンに一番大事なのは『遊び』だ！今すぐ練習をやめてゲームしようぜ！」', bad: { guts: -3, stamina: -2 } },
+          { text: '「疲れてる時こそダッシュ100本だ！休養なんて甘えだぞ！」', bad: { body: -3 }, fat: 25 },
+          { text: '「勉強なんかしても足は速くならない！宿題は捨てちゃえ！」', bad: { iq: -4 } }
+        ];
+        const lie = lies[Math.floor(Math.random() * lies.length)];
+        const canSeeThrough = pl.stats.iq >= 26;
+        const hintText = canSeeThrough
+          ? `\n\n🧠【状況判断スキル発動！】\nサングラスの奥の目が泳いでいる…こいつは大会を妨害する「偽コーチ」だ！`
+          : `\n\n（なんだか怪しいサングラスの男だけど、本当なのかな…？）`;
+
+        openEventDialog({
+          avatar: '🕶️',
+          tag: 'ランダムイベント：謎のコーチ登場！？',
+          title: 'サングラスの怪しい男が近づいてきた！',
+          body: `「ヘイボーイ！オレは世界一のコーチだ。\n${lie.text}」${hintText}`,
+          diff: baseDelta,
+          fatigueDiff: cmd.fatigue,
+          choices: [
+            {
+              label: '🙇 言うことを信じる',
+              style: 'bg-slate-200 text-slate-900',
+              action: () => {
+                SoundManager.playWarning();
+                applyStatDelta(lie.bad);
+                if (lie.fat) tr.fatigue = Math.min(100, tr.fatigue + lie.fat);
+                addTrainingLog('🕶️ 偽コーチのウソを信じてしまい能力ダウン…');
+                finishDayStep(1);
+              }
+            },
+            {
+              label: '🙅 きっぱり断る！（信じない）',
+              style: 'bg-sky-500 text-white',
+              action: () => {
+                SoundManager.playTrainSuccess();
+                applyStatDelta({ iq: 2 });
+                addTrainingLog('🧠 偽コーチの誘惑を見破った！状況判断+2！');
+                finishDayStep(1);
+              }
+            }
+          ]
+        });
+
+      } else if (chosen === 'rival') {
+        // 他校のライバルのちょっかい
+        SoundManager.playClick();
+        const rivalSchool = SUGINAMI_SCHOOLS.find(s => s !== pl.school) || '桃井第一小学校';
+        openEventDialog({
+          avatar: '😤',
+          tag: 'ランダムイベント：ライバルのちょっかい！',
+          title: `${rivalSchool}のライバルが現れた！`,
+          body: `「おい、${pl.school}の${pl.name}！お前の走り方、なんだか変なフォームだぞ！本番じゃオレの背中も見えないな、ハハハ！」\nどうする？`,
+          diff: baseDelta,
+          fatigueDiff: cmd.fatigue,
+          choices: [
+            {
+              label: '🔥 悔しさをバネに自主練する！（根性+3 / 疲労+8）',
+              style: 'bg-rose-500 text-white',
+              action: () => {
+                SoundManager.playTrainSuccess();
+                applyStatDelta({ guts: 3 });
+                tr.fatigue = Math.min(100, tr.fatigue + 8);
+                addTrainingLog('🔥 ライバルへの悔しさをバネに根性+3！');
+                finishDayStep(1);
+              }
+            },
+            {
+              label: '😌 気にせずマイペースを守る（状況判断+2）',
+              style: 'bg-emerald-500 text-white',
+              action: () => {
+                SoundManager.playTrainSuccess();
+                applyStatDelta({ iq: 2 });
+                addTrainingLog('😌 挑発に乗らず冷静に対処！状況判断+2！');
+                finishDayStep(1);
+              }
+            }
+          ]
+        });
+
+      } else {
+        // 両親の心配・サポート
+        SoundManager.playClick();
+        const isTired = tr.fatigue >= 65;
+        const msg = isTired
+          ? '「最近すごく頑張ってるわね。でも顔色が少し疲れてるみたい…無理してケガをする前に『休養』も大切にしなさいね。」'
+          : '「毎日コツコツ頑張っていて偉いわね！特製の栄養たっぷりおにぎりを作ったから食べなさい！」';
+
+        if (!isTired) {
+          tr.fatigue = Math.max(0, tr.fatigue - 10);
+          applyStatDelta({ body: 1 });
+          addTrainingLog('🍙 お母さんの特製おにぎりで体力+1＆疲労回復！');
+        } else {
+          addTrainingLog('👪 両親が疲労のたまりすぎを心配してくれた。');
+        }
+
+        openEventDialog({
+          avatar: '👪',
+          tag: 'ランダムイベント：お父さん・お母さんのサポート',
+          title: 'お父さんとお母さんが声をかけてくれた！',
+          body: `${cmd.name}のあと、家族が応援してくれた！\n${msg}`,
+          diff: isTired ? baseDelta : mergeDeltas(baseDelta, { body: 1 }),
+          fatigueDiff: isTired ? cmd.fatigue : cmd.fatigue - 10,
+          choices: [{ label: 'ありがとう！がんばるよ！', style: 'bg-pink-500 text-white', action: () => finishDayStep(1) }]
+        });
+      }
+    }
+
+    function mergeDeltas(a, b) {
+      const res = { ...a };
+      Object.keys(b).forEach(k => {
+        res[k] = (res[k] || 0) + b[k];
+      });
+      return res;
+    }
+
+    function openEventDialog({ avatar, tag, title, body, diff, fatigueDiff = 0, choices }) {
+      document.getElementById('event-modal-avatar').textContent = avatar;
+      document.getElementById('event-modal-tag').textContent = tag;
+      document.getElementById('event-modal-title').textContent = title;
+      document.getElementById('event-modal-body').textContent = body;
+
+      const diffEl = document.getElementById('event-modal-diff');
+      const badges = [];
+      if (diff) {
+        STAT_DEFS.forEach(st => {
+          const v = diff[st.key] || 0;
+          if (v !== 0) {
+            const cls = v > 0 ? 'bg-emerald-100 text-emerald-800 border-emerald-500' : 'bg-rose-100 text-rose-800 border-rose-500';
+            badges.push(`<span class="px-2.5 py-1 rounded-full border-2 text-xs font-black ${cls}">${st.icon}${st.name} ${v > 0 ? '+' + v : v}</span>`);
+          }
+        });
+      }
+      if (fatigueDiff !== 0) {
+        const cls = fatigueDiff < 0 ? 'bg-sky-100 text-sky-800 border-sky-500' : 'bg-amber-100 text-amber-800 border-amber-500';
+        badges.push(`<span class="px-2.5 py-1 rounded-full border-2 text-xs font-black ${cls}">💦疲労 ${fatigueDiff > 0 ? '+' + fatigueDiff : fatigueDiff}</span>`);
+      }
+      diffEl.innerHTML = badges.join('');
+
+      const choicesEl = document.getElementById('event-modal-choices');
+      choicesEl.innerHTML = '';
+      choices.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.className = `comic-btn w-full py-3 px-4 text-sm sm:text-base font-black ${ch.style}`;
+        btn.textContent = ch.label;
+        btn.onclick = () => {
+          document.getElementById('modal-event').classList.add('hidden');
+          ch.action();
+        };
+        choicesEl.appendChild(btn);
+      });
+
+      document.getElementById('modal-event').classList.remove('hidden');
+    }
+
+    function finishDayStep(dayIncrement) {
+      const tr = gameState.training;
+      tr.day += dayIncrement;
+
+      if (tr.day > 30) {
+        // 30日終了！本番レースへ
+        startRacePhase();
+      } else {
+        updateTrainingUI();
+      }
+    }
+
+    /**
+     * ==========================================================
+     * 7. 本番パート（3km 2.5Dランアクション）ロジック
+     * ==========================================================
+     */
+    let raceAnimId = null;
+    let dashInputHeld = false;
+    let touchStartX = null;
+
+    function setDashInput(active) {
+      dashInputHeld = active;
+      if (active && gameState.race && gameState.race.started && !gameState.race.finished) {
+        SoundManager.playDash();
+      }
+    }
+
+    function nudgeLane(dir) {
+      if (!gameState.race || !gameState.race.started || gameState.race.finished) return;
+      gameState.race.targetLane = Math.max(-1, Math.min(1, gameState.race.targetLane + dir * 0.45));
+    }
+
+    function startRacePhase() {
+      SoundManager.playFanfare();
+      showScreen('race');
+
+      const pl = gameState.player;
+      const tr = gameState.training;
+      const bodyInfo = getBodyTypeInfo(pl.height, pl.weight);
+
+      // コンディション判定（体力＆疲労度）
+      let condTitle = '😊 ふつう';
+      let condDesc = 'いつもの実力を発揮して3km走り切ろう！';
+      let condMult = 1.0;
+      let condBadgeClass = 'bg-sky-500 text-white';
+
+      const effectiveBody = pl.stats.body * bodyInfo.bodyBonus - tr.fatigue * 0.12;
+      if (effectiveBody >= 28) {
+        condTitle = '✨ 絶好調！！ ✨';
+        condDesc = 'バッチリ鍛えた体力で体が羽のように軽い！全能力+15%ボーナス！';
+        condMult = 1.15;
+        condBadgeClass = 'bg-emerald-500 text-white';
+      } else if (effectiveBody >= 20) {
+        condTitle = '😄 好調！';
+        condDesc = 'いい仕上がりだ！全能力+6%ボーナス！';
+        condMult = 1.06;
+        condBadgeClass = 'bg-teal-500 text-white';
+      } else if (effectiveBody < 12) {
+        condTitle = '😓 少し疲れ気味…';
+        condDesc = '疲労が少し残っているかも。ペース配分に気をつけよう！';
+        condMult = 0.94;
+        condBadgeClass = 'bg-amber-500 text-slate-900';
+      }
+
+      document.getElementById('race-condition-badge').textContent = condTitle.replace(/✨/g, '').trim();
+      document.getElementById('race-condition-badge').className = `font-extrabold text-xs px-2.5 py-0.5 rounded-full ${condBadgeClass}`;
+      document.getElementById('countdown-condition-title').textContent = condTitle;
+      document.getElementById('countdown-condition-desc').textContent = condDesc;
+
+      const momStatusEl = document.getElementById('countdown-mom-status');
+      if (!tr.momAngry) {
+        momStatusEl.textContent = '📣 1.5km地点でお父さん・お母さんが応援に来ているよ！';
+        momStatusEl.className = 'mt-2 text-xs font-extrabold px-3 py-1 rounded-full bg-pink-100 text-pink-800 inline-block';
+      } else {
+        momStatusEl.textContent = '😢 勉強をサボったのでお母さんは応援に来ていないみたい…';
+        momStatusEl.className = 'mt-2 text-xs font-extrabold px-3 py-1 rounded-full bg-slate-200 text-slate-700 inline-block';
+      }
+
+      // 学年別の基準走力（1年生はゆっくり、6年生＆するが君は速い）
+      const gradeSpeedFactor = 0.78 + (pl.grade - 1) * 0.055; // 1年:0.78 〜 6年:1.055
+
+      // 300人のライバル生成（1位がラスボス「するが君」）
+      const rivals = [];
+      for (let i = 0; i < 299; i++) {
+        const isSuruga = (i === 0);
+        const rName = isSuruga
+          ? 'するが君（ラスボス）'
+          : RIVAL_FIRST_NAMES[i % RIVAL_FIRST_NAMES.length] + (i >= 40 ? `・${(i % 9) + 1}` : '');
+        const rSchool = isSuruga ? '和田堀学園小' : SUGINAMI_SCHOOLS[i % SUGINAMI_SCHOOLS.length];
+
+        // 0番(するが君)が最速、番号が大きいほど後ろの集団
+        const rankRatio = 1 - (i / 299); // 1.0(最速) -> 0.0(最遅)
+        const baseMps = (3.1 + Math.pow(rankRatio, 1.35) * 1.95) * gradeSpeedFactor;
+        const finalMps = isSuruga ? 5.22 * gradeSpeedFactor : baseMps;
+
+        rivals.push({
+          id: i + 1,
+          name: rName,
+          school: rSchool,
+          isSuruga,
+          dist: 15 + rankRatio * 35, // スタート時の隊列差（前方に並んでいる）
+          lane: ((i * 37) % 100) / 50 - 1, // -1.0 〜 +1.0
+          baseSpeed: finalMps,
+          shirtColor: isSuruga ? '#dc2626' : ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'][i % 5],
+          finishTime: null
+        });
+      }
+
+      // プレイヤー実効ステータス計算
+      const effSpeed = pl.stats.speed * condMult * bodyInfo.speedBonus;
+      const effStamina = pl.stats.stamina * condMult;
+      const effGuts = pl.stats.guts * condMult;
+      const effIq = pl.stats.iq * condMult;
+
+      const maxStamina = 100 + effStamina * 2.8;
+      // 3km(3000m)を走るときの基準秒速 (約3.8〜5.4 m/s -> 9分〜13分台)
+      const normalMps = (3.45 + (effSpeed / 100) * 1.65) * gradeSpeedFactor;
+      const dashMps = normalMps * 1.32;
+
+      gameState.race = {
+        started: false,
+        finished: false,
+        elapsed: 0,
+        dist: 0, // 0 〜 3000m
+        lane: 0, // -1.0(左端) 〜 +1.0(右端)
+        targetLane: 0,
+        bumpCooldown: 0,
+        stamina: maxStamina,
+        maxStamina: maxStamina,
+        normalMps,
+        dashMps,
+        effGuts,
+        effIq,
+        gutsActive: false,
+        surugaDuelShown: false,
+        water1Taken: false,
+        water2Taken: false,
+        momCheerTriggered: false,
+        naviTimer: 0,
+        eventBannerTimer: 0,
+        rank: 260,
+        rivals,
+        playerFinishTime: null
+      };
+
+      setupRaceControls();
+      startRaceLoop();
+
+      // 3・2・1・GO! カウントダウン
+      const cdEl = document.getElementById('race-countdown-overlay');
+      const cdNum = document.getElementById('countdown-number');
+      cdEl.classList.remove('hidden');
+      cdNum.textContent = '位置について…';
+
+      setTimeout(() => { cdNum.textContent = '3'; SoundManager.playCountdown(false); }, 900);
+      setTimeout(() => { cdNum.textContent = '2'; SoundManager.playCountdown(false); }, 1700);
+      setTimeout(() => { cdNum.textContent = '1'; SoundManager.playCountdown(false); }, 2500);
+      setTimeout(() => {
+        cdNum.textContent = 'スタート！！';
+        SoundManager.playCountdown(true);
+        if (gameState.race) gameState.race.started = true;
+      }, 3300);
+      setTimeout(() => {
+        cdEl.classList.add('hidden');
+      }, 3900);
+    }
+
+    function setupRaceControls() {
+      const wrapper = document.getElementById('race-canvas-wrapper');
+      // タッチスワイプ操作
+      wrapper.ontouchstart = (e) => {
+        if (e.touches && e.touches.length > 0) {
+          touchStartX = e.touches[0].clientX;
+        }
+      };
+      wrapper.ontouchmove = (e) => {
+        if (touchStartX === null || !gameState.race) return;
+        const dx = e.touches[0].clientX - touchStartX;
+        const rect = wrapper.getBoundingClientRect();
+        const deltaLane = (dx / (rect.width * 0.42));
+        gameState.race.targetLane = Math.max(-1, Math.min(1, gameState.race.lane + deltaLane));
+        touchStartX = e.touches[0].clientX;
+      };
+      wrapper.ontouchend = () => {
+        touchStartX = null;
+      };
+
+      // マウスドラッグ操作
+      let mouseDown = false;
+      wrapper.onmousedown = (e) => {
+        mouseDown = true;
+        touchStartX = e.clientX;
+      };
+      wrapper.onmousemove = (e) => {
+        if (!mouseDown || touchStartX === null || !gameState.race) return;
+        const dx = e.clientX - touchStartX;
+        const rect = wrapper.getBoundingClientRect();
+        gameState.race.targetLane = Math.max(-1, Math.min(1, gameState.race.targetLane + (dx / (rect.width * 0.45))));
+        touchStartX = e.clientX;
+      };
+      window.onmouseup = () => {
+        mouseDown = false;
+        touchStartX = null;
+      };
+    }
+
+    // キーボード入力
+    const keysPressed = {};
+    window.addEventListener('keydown', (e) => {
+      keysPressed[e.code] = true;
+      if (e.code === 'Space' && gameState.screen === 'race') {
+        e.preventDefault();
+        setDashInput(true);
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      keysPressed[e.code] = false;
+      if (e.code === 'Space' && gameState.screen === 'race') {
+        setDashInput(false);
+      }
+    });
+
+    function showRaceEventBanner(title, sub, duration = 3.2) {
+      if (!gameState.race) return;
+      document.getElementById('race-event-title').textContent = title;
+      document.getElementById('race-event-sub').textContent = sub;
+      document.getElementById('race-event-banner').classList.remove('hidden');
+      gameState.race.eventBannerTimer = duration;
+    }
+
+    function showNaviBubble(text) {
+      document.getElementById('race-navi-text').textContent = text;
+      document.getElementById('race-navi-bubble').classList.remove('hidden');
+    }
+
+    function startRaceLoop() {
+      if (raceAnimId) cancelAnimationFrame(raceAnimId);
+      let lastTime = performance.now();
+
+      function frame(now) {
+        if (gameState.screen !== 'race') return;
+        const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        // レース進行（約45〜65秒で3km決着する爽快ゲームテンポ倍率 x12.5）
+        const simDt = rawDt * 12.5;
+
+        updateRaceSimulation(rawDt, simDt);
+        renderRaceCanvas();
+        renderMiniMap();
+
+        raceAnimId = requestAnimationFrame(frame);
+      }
+      raceAnimId = requestAnimationFrame(frame);
+    }
+
+    function updateRaceSimulation(rawDt, simDt) {
+      const r = gameState.race;
+      if (!r || !r.started || r.finished) return;
+
+      r.elapsed += simDt;
+
+      // 左右キーボード入力反映
+      if (keysPressed['ArrowLeft'] || keysPressed['KeyA']) {
+        r.targetLane = Math.max(-1, r.targetLane - rawDt * 2.2);
+      }
+      if (keysPressed['ArrowRight'] || keysPressed['KeyD']) {
+        r.targetLane = Math.min(1, r.targetLane + rawDt * 2.2);
+      }
+      r.lane += (r.targetLane - r.lane) * Math.min(1, rawDt * 12);
+
+      // 残り距離
+      const remain = Math.max(0, 3000 - r.dist);
+
+      // 根性のラストスパート判定（残り500mでスタミナが尽きている＆根性22以上）
+      if (remain <= 500 && r.stamina <= 10 && r.effGuts >= 22 && !r.gutsActive) {
+        r.gutsActive = true;
+        SoundManager.playHeal();
+        showRaceEventBanner('🔥 根性のラストスパート発動！！', 'スタミナ切れを気合いで突破！全力全開だ！！', 4.0);
+        document.getElementById('race-canvas-wrapper').classList.add('guts-fire');
+      }
+
+      // 現在の移動速度計算
+      const isDashing = dashInputHeld && (r.stamina > 0 || r.gutsActive);
+      let currentMps = r.normalMps;
+
+      if (r.gutsActive) {
+        currentMps = r.dashMps * (1.03 + (r.effGuts / 250));
+      } else if (isDashing) {
+        currentMps = r.dashMps;
+        r.stamina = Math.max(0, r.stamina - simDt * 5.2);
+      } else if (r.stamina <= 0) {
+        // スタミナ切れバテ状態
+        currentMps = r.normalMps * 0.68;
+      } else {
+        // 通常走行時は少しずつスタミナ消費（温存走行）
+        r.stamina = Math.max(0, r.stamina - simDt * 0.85);
+      }
+
+      // 接触減速処理
+      if (r.bumpCooldown > 0) {
+        r.bumpCooldown -= rawDt;
+        currentMps *= 0.72;
+      }
+
+      r.dist += currentMps * simDt;
+
+      // ライバル300人の更新＆接触チェック
+      let aheadCount = 0;
+      let surugaDist = 3000;
+
+      r.rivals.forEach(rv => {
+        if (rv.isSuruga) {
+          // ラスボス「するが君」は終盤にさらにギアを上げる
+          const surugaBoost = rv.dist > 2200 ? 1.045 : 1.0;
+          rv.dist += rv.baseSpeed * surugaBoost * simDt;
+          surugaDist = rv.dist;
+        } else {
+          rv.dist += rv.baseSpeed * simDt;
+        }
+
+        if (rv.finishTime === null && rv.dist >= 3000) {
+          rv.finishTime = r.elapsed - ((rv.dist - 3000) / rv.baseSpeed);
+        }
+
+        if (rv.dist > r.dist) {
+          aheadCount++;
+        }
+
+        // ニアミス・接触判定（前方の近いランナーとレーンが重なると減速）
+        const dz = rv.dist - r.dist;
+        if (dz > 0.2 && dz < 2.2 && Math.abs(rv.lane - r.lane) < 0.22 && r.bumpCooldown <= 0) {
+          r.bumpCooldown = 0.45;
+          SoundManager.playBump();
+        }
+      });
+
+      r.rank = aheadCount + 1;
+
+      // 給水所ギミック（1000m地点：右レーン / 2000m地点：左レーン）
+      if (!r.water1Taken && Math.abs(r.dist - 1000) < 28 && r.lane > 0.45) {
+        r.water1Taken = true;
+        r.stamina = Math.min(r.maxStamina, r.stamina + r.maxStamina * 0.28);
+        SoundManager.playHeal();
+        showRaceEventBanner('💧 1km給水ポイント成功！', '冷たいお水でスタミナが大きく回復した！', 2.6);
+      }
+      if (!r.water2Taken && Math.abs(r.dist - 2000) < 28 && r.lane < -0.45) {
+        r.water2Taken = true;
+        r.stamina = Math.min(r.maxStamina, r.stamina + r.maxStamina * 0.28);
+        SoundManager.playHeal();
+        showRaceEventBanner('💧 2km給水ポイント成功！', 'ラスト1kmに向けてスタミナ回復！！', 2.6);
+      }
+
+      // 沿道の応援ギミック（1500m地点）
+      if (!r.momCheerTriggered && r.dist >= 1500) {
+        r.momCheerTriggered = true;
+        if (!gameState.training.momAngry) {
+          r.stamina = Math.min(r.maxStamina, r.stamina + r.maxStamina * 0.35);
+          SoundManager.playHeal();
+          showRaceEventBanner('📣 お父さん＆お母さんの大声援！！', '「がんばれー！！」愛の応援でスタミナ大回復！！', 3.4);
+        } else {
+          showRaceEventBanner('🍃 1.5km地点を通過…', '沿道にお母さんの姿は見当たらない…自力で走り抜け！', 2.8);
+        }
+      }
+
+      // ラスボス「するが君」デッドヒート演出（残り800m以内＆差が60m以内）
+      if (!r.surugaDuelShown && remain <= 800 && Math.abs(surugaDist - r.dist) < 65) {
+        r.surugaDuelShown = true;
+        SoundManager.playWarning();
+        showRaceEventBanner('⚡ ラスボス「するが君」とデッドヒート！！', '赤いハチマキの最強ランナーが目の前だ！負けるな！！', 3.6);
+      }
+
+      // 状況判断ナビゲーション吹き出し更新
+      r.naviTimer -= rawDt;
+      if (r.naviTimer <= 0) {
+        // 状況判断が高いほど頻繁にアドバイス（1.8秒〜4.5秒間隔）
+        r.naviTimer = Math.max(1.8, 4.6 - (r.effIq / 25));
+        updateSmartNavigation(r, remain);
+      }
+
+      // イベントバナータイマー
+      if (r.eventBannerTimer > 0) {
+        r.eventBannerTimer -= rawDt;
+        if (r.eventBannerTimer <= 0) {
+          document.getElementById('race-event-banner').classList.add('hidden');
+        }
+      }
+
+      // HUD数値更新
+      document.getElementById('race-timer').textContent = formatRaceTimeShort(r.elapsed);
+      document.getElementById('race-rank-top').textContent = r.rank;
+      const stamPct = Math.round((r.stamina / r.maxStamina) * 100);
+      document.getElementById('race-stamina-val').textContent = r.gutsActive ? '🔥根性MAX!' : `${stamPct}%`;
+      const stamBar = document.getElementById('race-stamina-bar');
+      stamBar.style.width = `${r.gutsActive ? 100 : stamPct}%`;
+      stamBar.className = 'h-full transition-all duration-100 ' +
+        (r.gutsActive ? 'bg-gradient-to-r from-rose-500 to-yellow-400' :
+         stamPct < 25 ? 'bg-rose-500' : stamPct < 55 ? 'bg-amber-400' : 'bg-gradient-to-r from-emerald-400 to-lime-400');
+
+      const kmh = (currentMps * 3.6).toFixed(1);
+      document.getElementById('race-speed-kmh').textContent = kmh;
+
+      // 3000m ゴール判定！
+      if (r.dist >= 3000) {
+        r.finished = true;
+        r.playerFinishTime = r.elapsed;
+        finishRaceAndShowResult();
+      }
+    }
+
+    function updateSmartNavigation(r, remain) {
+      const stamPct = (r.stamina / r.maxStamina) * 100;
+      if (remain < 450) {
+        showNaviBubble('🔥 ゴールは目の前だ！残りの力を全部出し切ってダッシュ！！');
+      } else if (!r.water1Taken && r.dist > 820 && r.dist < 1000) {
+        showNaviBubble('💧 まもなく1km給水所！右端（➡️）に寄って水を取ろう！');
+      } else if (!r.water2Taken && r.dist > 1820 && r.dist < 2000) {
+        showNaviBubble('💧 まもなく2km給水所！左端（⬅️）に寄って水を取ろう！');
+      } else if (stamPct < 25 && !r.gutsActive) {
+        showNaviBubble('🔋 スタミナが少ないぞ！ダッシュを離して温存しよう！');
+      } else if (r.bumpCooldown > 0) {
+        showNaviBubble('⚠️ 前が混んでる！左右にスワイプして空きコースへ！');
+      } else if (stamPct > 70 && r.effIq >= 18) {
+        showNaviBubble('⚡ スタミナ十分！直線で少しダッシュして順位を上げよう！');
+      } else {
+        showNaviBubble('🏃 いいリズムだ！インコースを狙って無駄なく走ろう！');
+      }
+    }
+
+    /**
+     * 2.5D斜め後ろ視点の3kmマラソン描画
+     */
+    function renderRaceCanvas() {
+      const canvas = document.getElementById('race-canvas');
+      if (!canvas || !gameState.race) return;
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+        canvas.width = Math.max(300, Math.floor(rect.width));
+        canvas.height = Math.max(200, Math.floor(rect.height));
+      }
+
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const r = gameState.race;
+
+      const horizonY = h * 0.34;
+      const roadBottomW = w * 0.86;
+      const roadTopW = w * 0.14;
+
+      // 1. 空グラデーション
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, '#38bdf8');
+      skyGrad.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, horizonY);
+
+      // 遠くの緑（和田堀公園の森シルエット）
+      ctx.fillStyle = '#22c55e';
+      for (let i = 0; i < 16; i++) {
+        const mx = (i / 15) * w;
+        ctx.beginPath();
+        ctx.arc(mx, horizonY + 4, 28 + (i % 3) * 10, Math.PI, 0);
+        ctx.fill();
+      }
+
+      // 2. 芝生（善福寺川緑地）
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(0, horizonY, w, h - horizonY);
+
+      // 3. 擬似3Dパース道路
+      ctx.fillStyle = '#fef3c7'; // 明るい土・舗装ランニングコース
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - roadTopW / 2, horizonY);
+      ctx.lineTo(w / 2 + roadTopW / 2, horizonY);
+      ctx.lineTo(w / 2 + roadBottomW / 2, h);
+      ctx.lineTo(w / 2 - roadBottomW / 2, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // 道路の白線縁取り
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - roadTopW / 2, horizonY);
+      ctx.lineTo(w / 2 - roadBottomW / 2, h);
+      ctx.moveTo(w / 2 + roadTopW / 2, horizonY);
+      ctx.lineTo(w / 2 + roadBottomW / 2, h);
+      ctx.stroke();
+
+      // 奥行き表現用の横ストライプ＆木々＆距離標識（奥→手前へ描画）
+      const viewRange = 90; // 視界90m先まで
+      const startMeter = Math.floor(r.dist);
+      const endMeter = startMeter + viewRange;
+
+      // 奥から手前へオブジェクト収集
+      const drawables = [];
+
+      // 木々と距離看板（10mごと）
+      for (let m = Math.ceil(startMeter / 10) * 10; m <= endMeter; m += 10) {
+        const relZ = m - r.dist; // 0(手前) 〜 90(奥)
+        if (relZ < 0) continue;
+        drawables.push({ type: 'scenery', z: relZ, meter: m });
+      }
+
+      // 給水所テーブル（1000m右、2000m左）
+      [1000, 2000].forEach(wm => {
+        const relZ = wm - r.dist;
+        if (relZ >= -2 && relZ <= viewRange) {
+          drawables.push({ type: 'water', z: Math.max(0, relZ), lane: wm === 1000 ? 0.78 : -0.78 });
+        }
+      });
+
+      // 1.5km 沿道の両親応援
+      if (!gameState.training.momAngry) {
+        const relZ = 1500 - r.dist;
+        if (relZ >= -2 && relZ <= viewRange) {
+          drawables.push({ type: 'parents', z: Math.max(0, relZ) });
+        }
+      }
+
+      // 3000m ゴールゲート
+      if (3000 - r.dist <= viewRange && 3000 - r.dist >= -2) {
+        drawables.push({ type: 'goal', z: Math.max(0, 3000 - r.dist) });
+      }
+
+      // 視界内のライバルたち
+      r.rivals.forEach(rv => {
+        const relZ = rv.dist - r.dist;
+        if (relZ > 0.5 && relZ <= viewRange) {
+          drawables.push({ type: 'rival', z: relZ, rival: rv });
+        }
+      });
+
+      // Zが大きい（奥）順にソートしてペインターズアルゴリズム描画
+      drawables.sort((a, b) => b.z - a.z);
+
+      drawables.forEach(obj => {
+        // パース投影関数 (t: 1.0=手前, 0.0=地平線)
+        const normZ = obj.z / viewRange;
+        const persp = Math.pow(1 - normZ, 1.85);
+        const screenY = horizonY + persp * (h - horizonY);
+        const currentRoadW = roadTopW + persp * (roadBottomW - roadTopW);
+        const scale = 0.16 + persp * 0.95;
+
+        if (obj.type === 'scenery') {
+          // 道路の横縞（スピード感）
+          if (obj.meter % 20 === 0) {
+            ctx.fillStyle = 'rgba(217, 119, 6, 0.14)';
+            const stripeH = Math.max(2, 6 * scale);
+            ctx.fillRect(w / 2 - currentRoadW / 2, screenY - stripeH / 2, currentRoadW, stripeH);
+          }
+
+          // 左右の桜＆緑樹
+          const leftTreeX = w / 2 - currentRoadW / 2 - 26 * scale;
+          const rightTreeX = w / 2 + currentRoadW / 2 + 26 * scale;
+          drawParkTree(ctx, leftTreeX, screenY, scale, obj.meter % 40 === 0);
+          drawParkTree(ctx, rightTreeX, screenY, scale, obj.meter % 30 === 0);
+
+          // 500mごとの距離標識看板
+          if (obj.meter > 0 && obj.meter % 500 === 0 && obj.meter < 3000) {
+            const signX = w / 2 - currentRoadW / 2 - 10 * scale;
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(signX - 2 * scale, screenY - 34 * scale, 4 * scale, 34 * scale);
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 2 * scale;
+            ctx.fillRect(signX - 24 * scale, screenY - 46 * scale, 48 * scale, 20 * scale);
+            ctx.strokeRect(signX - 24 * scale, screenY - 46 * scale, 48 * scale, 20 * scale);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `bold ${Math.max(7, Math.floor(11 * scale))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(`${obj.meter}m`, signX, screenY - 32 * scale);
+          }
+        } else if (obj.type === 'water') {
+          const wx = w / 2 + obj.lane * (currentRoadW * 0.42);
+          ctx.fillStyle = '#0284c7';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2 * scale;
+          ctx.fillRect(wx - 22 * scale, screenY - 18 * scale, 44 * scale, 18 * scale);
+          ctx.strokeRect(wx - 22 * scale, screenY - 18 * scale, 44 * scale, 18 * scale);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `bold ${Math.max(7, Math.floor(10 * scale))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('💧給水', wx, screenY - 5 * scale);
+        } else if (obj.type === 'parents') {
+          const px = w / 2 - currentRoadW / 2 - 14 * scale;
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(px - 28 * scale, screenY - 44 * scale, 56 * scale, 22 * scale);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `bold ${Math.max(7, Math.floor(10 * scale))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('📣ファイト！', px, screenY - 29 * scale);
+        } else if (obj.type === 'goal') {
+          // ゴールアーチ＆テープ
+          const gxLeft = w / 2 - currentRoadW / 2;
+          const gxRight = w / 2 + currentRoadW / 2;
+          const archH = 75 * scale;
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(gxLeft - 6 * scale, screenY - archH, 12 * scale, archH);
+          ctx.fillRect(gxRight - 6 * scale, screenY - archH, 12 * scale, archH);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(gxLeft - 6 * scale, screenY - archH, currentRoadW + 12 * scale, 20 * scale);
+          ctx.fillStyle = '#1e293b';
+          ctx.font = `900 ${Math.max(9, Math.floor(14 * scale))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('🏁 GOAL 3km 🏁', w / 2, screenY - archH + 15 * scale);
+        } else if (obj.type === 'rival') {
+          const rv = obj.rival;
+          const rx = w / 2 + rv.lane * (currentRoadW * 0.42);
+          drawBackRunner(ctx, rx, screenY, scale, r.elapsed * 0.9 + rv.id, {
+            shirt: rv.shirtColor,
+            isSuruga: rv.isSuruga,
+            isPlayer: false
+          });
+        }
+      });
+
+      // 4. 主人公（画面手前・斜め後ろ視点）
+      const playerScreenY = h - 18;
+      const playerX = w / 2 + r.lane * (roadBottomW * 0.42);
+      const pl = gameState.player;
+      const bodyInfo = getBodyTypeInfo(pl.height, pl.weight);
+
+      drawBackRunner(ctx, playerX, playerScreenY, 1.15, r.elapsed * 1.1, {
+        shirt: pl.gender === 'girl' ? '#fb7185' : '#0ea5e9',
+        isSuruga: false,
+        isPlayer: true,
+        gutsFire: r.gutsActive,
+        widthScale: bodyInfo.widthScale
+      });
+    }
+
+    function drawParkTree(ctx, x, y, scale, isSakura) {
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(x - 4 * scale, y - 24 * scale, 8 * scale, 24 * scale);
+      ctx.fillStyle = isSakura ? '#f9a8d4' : '#16a34a';
+      ctx.beginPath();
+      ctx.arc(x, y - 32 * scale, 20 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawBackRunner(ctx, x, y, scale, animPhase, opts) {
+      ctx.save();
+      ctx.translate(x, y);
+      const wScale = opts.widthScale || 1;
+      ctx.scale(scale * wScale, scale);
+
+      const bounce = Math.abs(Math.sin(animPhase)) * 5;
+      // 影
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 16, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(0, -bounce);
+
+      // 根性炎オーラ or するが君オーラ
+      if (opts.gutsFire || opts.isSuruga) {
+        ctx.fillStyle = opts.gutsFire ? 'rgba(255, 87, 34, 0.35)' : 'rgba(220, 38, 38, 0.3)';
+        ctx.beginPath();
+        ctx.arc(0, -28, 28 + Math.sin(animPhase * 2) * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 脚（交互に蹴り上げ）
+      const leftLift = Math.max(0, Math.sin(animPhase)) * 10;
+      const rightLift = Math.max(0, -Math.sin(animPhase)) * 10;
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+
+      ctx.fillRect(-10, -18 - leftLift, 7, 16);
+      ctx.strokeRect(-10, -18 - leftLift, 7, 16);
+      ctx.fillRect(3, -18 - rightLift, 7, 16);
+      ctx.strokeRect(3, -18 - rightLift, 7, 16);
+
+      // シューズ裏
+      ctx.fillStyle = opts.isPlayer ? '#facc15' : '#ffffff';
+      ctx.fillRect(-11, -6 - leftLift, 9, 6);
+      ctx.fillRect(2, -6 - rightLift, 9, 6);
+
+      // 短パン
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(-13, -24, 26, 10, 4);
+      ctx.fill();
+
+      // 背中（ユニフォーム）
+      ctx.fillStyle = opts.shirt;
+      ctx.beginPath();
+      ctx.roundRect(-14, -46, 28, 24, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // 背中ゼッケン
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-9, -41, 18, 12);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(opts.isPlayer ? '128' : (opts.isSuruga ? '001' : 'RUN'), 0, -32);
+
+      // 頭（後ろ姿）
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(0, -56, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ハチマキの結び目
+      ctx.fillStyle = opts.isSuruga ? '#ef4444' : '#ffffff';
+      ctx.fillRect(-13, -58, 26, 4);
+      ctx.beginPath();
+      ctx.moveTo(0, -56);
+      ctx.lineTo(-6, -47 + Math.sin(animPhase) * 3);
+      ctx.moveTo(0, -56);
+      ctx.lineTo(6, -47 - Math.sin(animPhase) * 3);
+      ctx.strokeStyle = opts.isSuruga ? '#ef4444' : '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // するが君ネームタグ
+      if (opts.isSuruga) {
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-34, -84, 68, 14);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.fillText('👑するが君', 0, -74);
+      }
+
+      ctx.restore();
+    }
+
+    function renderMiniMap() {
+      const canvas = document.getElementById('race-minimap-canvas');
+      if (!canvas || !gameState.race) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const r = gameState.race;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 周回トラック風ライン（善福寺川緑地3kmコース）
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.roundRect(14, 10, w - 28, h - 20, 10);
+      ctx.stroke();
+
+      // スタート＆ゴール旗
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(12, 4, 4, 12);
+
+      // ライバル代表点（先頭するが君＆集団）
+      r.rivals.forEach((rv, idx) => {
+        if (idx % 12 !== 0 && !rv.isSuruga) return;
+        const pos = getTrackCoord(Math.min(3000, rv.dist) / 3000, w, h);
+        ctx.fillStyle = rv.isSuruga ? '#dc2626' : '#64748b';
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, rv.isSuruga ? 4 : 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // プレイヤー点
+      const pPos = getTrackCoord(Math.min(3000, r.dist) / 3000, w, h);
+      ctx.fillStyle = '#0284c7';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(pPos.x, pPos.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      document.getElementById('minimap-rank').textContent = `${r.rank}位`;
+      document.getElementById('minimap-remain').textContent = Math.max(0, Math.ceil(3000 - r.dist));
+    }
+
+    function getTrackCoord(ratio, w, h) {
+      // 長方形トラックの外周を0.0〜1.0でマッピング
+      const left = 14, right = w - 14, top = 10, bottom = h - 10;
+      const tw = right - left, th = bottom - top;
+      const perim = (tw + th) * 2;
+      let d = ratio * perim;
+      if (d <= tw) return { x: left + d, y: top };
+      d -= tw;
+      if (d <= th) return { x: right, y: top + d };
+      d -= th;
+      if (d <= tw) return { x: right - d, y: bottom };
+      d -= tw;
+      return { x: left, y: bottom - d };
+    }
+
+    function formatRaceTimeShort(sec) {
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${s}`;
+    }
+
+    function formatRaceTimeJapanese(sec) {
+      const totalSec = Math.round(sec);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m}分${String(s).padStart(2, '0')}秒`;
+    }
+
+    /**
+     * ==========================================================
+     * 8. ゴール＆エンディング（結果発表・表彰式・ローカル保存）
+     * ==========================================================
+     */
+    function finishRaceAndShowResult() {
+      SoundManager.playFanfare();
+      document.getElementById('race-canvas-wrapper').classList.remove('guts-fire');
+
+      const r = gameState.race;
+      const pl = gameState.player;
+      const tr = gameState.training;
+
+      // 未ゴールライバルの推定フィニッシュタイムを算出して全300人ランキング作成
+      const allRunners = r.rivals.map(rv => {
+        const estTime = rv.finishTime !== null
+          ? rv.finishTime
+          : r.playerFinishTime + ((3000 - rv.dist) / rv.baseSpeed);
+        return {
+          name: rv.name,
+          school: rv.school,
+          time: estTime,
+          isPlayer: false,
+          isSuruga: rv.isSuruga
+        };
+      });
+
+      allRunners.push({
+        name: pl.name,
+        school: pl.school,
+        time: r.playerFinishTime,
+        isPlayer: true,
+        isSuruga: false
+      });
+
+      allRunners.sort((a, b) => a.time - b.time);
+
+      const finalRank = allRunners.findIndex(x => x.isPlayer) + 1;
+      const finalTimeStr = formatRaceTimeJapanese(r.playerFinishTime);
+
+      // 結果画面UI更新
+      document.getElementById('result-player-header').textContent = `${pl.school} ${pl.grade}年 ${pl.name}`;
+      document.getElementById('result-rank').textContent = finalRank;
+      document.getElementById('result-time').textContent = finalTimeStr;
+
+      // 1位〜3位入賞時は表彰台特別演出を表示
+      const podiumSec = document.getElementById('podium-section');
+      if (finalRank <= 3) {
+        podiumSec.classList.remove('hidden');
+        const medalNames = ['🥇 優勝（金メダル）', '🥈 準優勝（銀メダル）', '🥉 第3位（銅メダル）'];
+        document.getElementById('podium-title').textContent = `${medalNames[finalRank - 1]} おめでとう！！`;
+        drawPodiumScene(finalRank, pl);
+      } else {
+        podiumSec.classList.add('hidden');
+      }
+
+      // 関係者フィードバック生成
+      renderFeedbackComments(finalRank, pl, tr);
+
+      // 上位20人テーブル生成
+      const tbody = document.getElementById('top20-table-body');
+      tbody.innerHTML = allRunners.slice(0, 20).map((runner, idx) => {
+        const rank = idx + 1;
+        const rowCls = runner.isPlayer
+          ? 'bg-amber-200 font-black text-slate-900'
+          : (runner.isSuruga ? 'bg-rose-50 text-rose-900 font-extrabold' : 'bg-white text-slate-800');
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}位`;
+        return `
+          <tr class="${rowCls}">
+            <td class="py-2 px-3">${medal}</td>
+            <td class="py-2 px-3">${runner.name} ${runner.isPlayer ? '⭐(あなた)' : ''}</td>
+            <td class="py-2 px-3">${runner.school}</td>
+            <td class="py-2 px-3 text-right font-mono">${formatRaceTimeJapanese(runner.time)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // ローカルランキングに自動保存（NPC除外）
+      savePlayerRecordToLocal({
+        name: pl.name,
+        grade: pl.grade,
+        school: pl.school,
+        rank: finalRank,
+        timeSec: r.playerFinishTime,
+        timeStr: finalTimeStr,
+        date: new Date().toLocaleDateString('ja-JP')
+      });
+
+      showScreen('result');
+    }
+
+    function drawPodiumScene(playerRank, player) {
+      const canvas = document.getElementById('podium-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // 紙吹雪背景
+      const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899'];
+      for (let i = 0; i < 45; i++) {
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fillRect((i * 73) % w, (i * 41) % (h - 50), 8, 5);
+      }
+
+      // 表彰台（2位・1位・3位）
+      const boxes = [
+        { rank: 2, x: w * 0.25, y: h - 55, bw: 95, bh: 55, label: '2位', color: '#cbd5e1' },
+        { rank: 1, x: w * 0.50, y: h - 75, bw: 105, bh: 75, label: '1位', color: '#fde047' },
+        { rank: 3, x: w * 0.75, y: h - 42, bw: 95, bh: 42, label: '3位', color: '#fdba74' }
+      ];
+
+      boxes.forEach(b => {
+        ctx.fillStyle = b.color;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 3;
+        ctx.fillRect(b.x - b.bw / 2, b.y, b.bw, b.bh);
+        ctx.strokeRect(b.x - b.bw / 2, b.y, b.bw, b.bh);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '900 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(b.label, b.x, b.y + b.bh / 2 + 6);
+
+        // 立ち姿＆メダル
+        const isMe = (b.rank === playerRank);
+        const shirt = isMe ? (player.gender === 'girl' ? '#fb7185' : '#0ea5e9') : (b.rank === 1 ? '#dc2626' : '#22c55e');
+        drawMiniSideRunner(ctx, b.x, b.y, 0, shirt, '#1e293b', isMe ? 1.15 : 1.0);
+
+        // メダル
+        ctx.fillStyle = b.rank === 1 ? '#facc15' : (b.rank === 2 ? '#e2e8f0' : '#d97706');
+        ctx.beginPath();
+        ctx.arc(b.x, b.y - 24, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isMe) {
+          ctx.fillStyle = '#e11d48';
+          ctx.font = '900 12px sans-serif';
+          ctx.fillText(`★${player.name}★`, b.x, b.y - 68);
+        }
+      });
+    }
+
+    function renderFeedbackComments(rank, pl, tr) {
+      const container = document.getElementById('feedback-cards-grid');
+
+      // 1. 最強コーチ
+      let coachComment = '';
+      if (rank <= 3) {
+        coachComment = `「見事な走りだったぞ${pl.name}！30日間の努力が杉並の空に輝いたな。次の目標は全国大会だ！」`;
+      } else if (tr.injuryCount >= 2) {
+        coachComment = `「ケガばかりして練習不足だったな。次は疲労度を見ながら『休養』も大事にしろよ！」`;
+      } else if (rank <= 30) {
+        coachComment = `「300人中${rank}位は立派な成績だ！スピードとスタミナのバランスをさらに磨けば表彰台も夢じゃないぞ！」`;
+      } else {
+        coachComment = `「まずは3km完走おめでとう！次は一番低い能力を意識して練習メニューを組み立ててみよう！」`;
+      }
+
+      // 2. お父さん＆お母さん
+      let parentComment = '';
+      if (!tr.momAngry && rank <= 10) {
+        parentComment = `「さすがだ！勉強も練習も両立した成果だな！今夜はとびきりのごちそうでお祝いしよう！」`;
+      } else if (!tr.momAngry) {
+        parentComment = `「最後まで諦めずに走る姿に感動したよ！勉強もちゃんと頑張って偉かったね！」`;
+      } else {
+        parentComment = `「完走はおめでとう。でも次は練習だけじゃなく、毎日の勉強もしっかり約束しようね！」`;
+      }
+
+      // 3. ライバル
+      let rivalComment = '';
+      if (rank <= 5) {
+        rivalComment = `「くそっ、まさかお前に負けるなんて…！来年の杉並区民マラソンでは絶対にリベンジしてやるからな！」`;
+      } else if (tr.studyCount >= 18) {
+        rivalComment = `「勉強ばっかりで体力がなかったんじゃないか？ハハハ！次はグラウンドで勝負しようぜ！」`;
+      } else {
+        rivalComment = `「まだまだオレの背中が遠かったようだな！もっと練習して強くなってこいよ！」`;
+      }
+
+      // 4. ラスボス「するが君」
+      let surugaComment = '';
+      if (rank === 1) {
+        surugaComment = `「ぼくに勝つランナーが現れるなんて…君こそ杉並区ナンバーワンだ！最高の勝負をありがとう！」`;
+      } else if (rank <= 5) {
+        surugaComment = `「終盤の追い上げにはヒヤッとしたよ。次はもっと熱いデッドヒートができそうだ！」`;
+      } else {
+        surugaComment = `「ぼくはいつでもトップで待っている。練習を積み重ねて、また挑戦してこい！」`;
+      }
+
+      const cards = [
+        { icon: '🔥', role: '最強コーチ', bg: 'bg-amber-100', text: coachComment },
+        { icon: '👪', role: 'お父さん・お母さん', bg: 'bg-pink-100', text: parentComment },
+        { icon: '😤', role: '他校のライバル', bg: 'bg-sky-100', text: rivalComment },
+        { icon: '👑', role: 'ラスボス「するが君」', bg: 'bg-rose-100', text: surugaComment }
+      ];
+
+      container.innerHTML = cards.map(c => `
+        <div class="bg-white rounded-2xl border-2 border-slate-800 p-3 flex items-start gap-3">
+          <div class="w-12 h-12 rounded-xl ${c.bg} border-2 border-slate-800 flex items-center justify-center text-2xl shrink-0">
+            ${c.icon}
+          </div>
+          <div>
+            <div class="text-xs font-black text-slate-500">${c.role}</div>
+            <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 leading-snug">${c.text}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * ==========================================================
+     * 9. ローカルランキング（LocalStorage保存・閲覧・クリア）
+     * ==========================================================
+     */
+    function loadLocalRecords() {
+      try {
+        const raw = localStorage.getItem(LOCAL_RANKING_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function savePlayerRecordToLocal(record) {
+      try {
+        const list = loadLocalRecords();
+        list.push(record);
+        // タイムが速い順にソートして上位50件保持
+        list.sort((a, b) => a.timeSec - b.timeSec);
+        localStorage.setItem(LOCAL_RANKING_KEY, JSON.stringify(list.slice(0, 50)));
+      } catch (e) {
+        // Storage利用不可時はスキップ
+      }
+    }
+
+    function openRankingModal() {
+      SoundManager.playClick();
+      const list = loadLocalRecords();
+      const tbody = document.getElementById('local-ranking-tbody');
+
+      // クリア確認UIを初期状態に戻す
+      document.getElementById('clear-confirm-area').innerHTML = `
+        <button onclick="requestClearRanking()" class="text-xs font-extrabold text-rose-600 hover:underline px-2 py-1">
+          🗑️ 記録をすべて消去する
+        </button>
+      `;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 px-4 text-center text-slate-500 font-bold">
+              まだプレイヤーの記録がありません。<br>レースを完走するとここに記録が残るよ！
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = list.map((rec, idx) => {
+          const pos = idx + 1;
+          const badge = pos === 1 ? '🥇1位' : pos === 2 ? '🥈2位' : pos === 3 ? '🥉3位' : `${pos}位`;
+          return `
+            <tr class="${pos <= 3 ? 'bg-amber-50' : 'bg-white'}">
+              <td class="py-2 px-2.5 font-black">${badge}</td>
+              <td class="py-2 px-2.5 font-black text-slate-900">${escapeHtml(rec.name)}（${rec.grade}年）</td>
+              <td class="py-2 px-2.5 text-slate-700">${escapeHtml(rec.school)}</td>
+              <td class="py-2 px-2.5 text-rose-600 font-extrabold">${rec.rank}位/300人</td>
+              <td class="py-2 px-2.5 text-right font-mono font-black text-sky-700">${rec.timeStr}</td>
+              <td class="py-2 px-2.5 text-right text-xs text-slate-500 hidden sm:table-cell">${rec.date}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('modal-ranking').classList.remove('hidden');
+    }
+
+    function closeRankingModal() {
+      SoundManager.playClick();
+      document.getElementById('modal-ranking').classList.add('hidden');
+    }
+
+    function requestClearRanking() {
+      SoundManager.playWarning();
+      document.getElementById('clear-confirm-area').innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-black text-rose-700">本当に消去しますか？</span>
+          <button onclick="executeClearRanking()" class="bg-rose-600 text-white text-xs font-black px-2.5 py-1 rounded-lg">はい、消去</button>
+          <button onclick="openRankingModal()" class="bg-slate-200 text-slate-800 text-xs font-black px-2 py-1 rounded-lg">やめる</button>
+        </div>
+      `;
+    }
+
+    function executeClearRanking() {
+      try {
+        localStorage.removeItem(LOCAL_RANKING_KEY);
+      } catch (e) {}
+      openRankingModal();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * ==========================================================
+     * 10. 初期化エントリーポイント
+     * ==========================================================
+     */
+    window.onload = function () {
+      showScreen('title');
+      startTitleAnimation();
+    };
+  </script>
+</body>
+</html>
