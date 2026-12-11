@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>キラキラ☆おぎくぼ ぷにぷにブロック</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 丸みのある可愛いフォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-grad-1: #ffe4f2;
+      --bg-grad-2: #e6f7ff;
+      --bg-grad-3: #f3e8ff;
+      --board-bg: rgba(255, 255, 255, 0.78);
+      --cell-bg: rgba(255, 228, 242, 0.55);
+      --accent-pink: #ff6eb4;
+      --accent-purple: #b57bff;
+      --accent-yellow: #ffd24d;
+    }
+
+    /* テーマ別カラー変数 */
+    body.theme-pastel {
+      --bg-grad-1: #ffe4f2;
+      --bg-grad-2: #e0f7fa;
+      --bg-grad-3: #f3e5f5;
+      --board-bg: rgba(255, 255, 255, 0.82);
+      --cell-bg: rgba(255, 224, 240, 0.55);
+    }
+    body.theme-live {
+      --bg-grad-1: #e0c3fc;
+      --bg-grad-2: #8ec5fc;
+      --bg-grad-3: #ffccf9;
+      --board-bg: rgba(255, 255, 255, 0.85);
+      --cell-bg: rgba(224, 210, 255, 0.55);
+    }
+    body.theme-magic {
+      --bg-grad-1: #ffd1dc;
+      --bg-grad-2: #fff0b3;
+      --bg-grad-3: #ffc4e1;
+      --board-bg: rgba(255, 255, 255, 0.85);
+      --cell-bg: rgba(255, 218, 232, 0.55);
+    }
+    body.theme-ogikubo {
+      --bg-grad-1: #ffecd2;
+      --bg-grad-2: #d4fc79;
+      --bg-grad-3: #c2e9fb;
+      --board-bg: rgba(255, 255, 255, 0.84);
+      --cell-bg: rgba(255, 236, 210, 0.58);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif;
+      color: #5c3a5e;
+      background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%);
+      transition: background 0.6s ease;
+    }
+
+    /* ライブタイム（フィーバー）中の虹色アニメーション背景 */
+    body.fever-mode {
+      background: linear-gradient(270deg, #ff9ce3, #ffe57f, #9be7ff, #d4a5ff, #ff9ce3);
+      background-size: 400% 400%;
+      animation: rainbowFlow 4s ease infinite;
+    }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* 背景のふわふわ浮かぶ飾り */
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .float-item {
+      position: absolute;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) rotate(0deg) scale(0.8); opacity: 0; }
+      15% { opacity: 0.5; }
+      85% { opacity: 0.5; }
+      100% { transform: translateY(-15vh) rotate(360deg) scale(1.1); opacity: 0; }
+    }
+
+    /* 可愛い立体ボタン */
+    .kawaii-btn {
+      position: relative;
+      border: 3px solid #ffffff;
+      border-radius: 9999px;
+      font-weight: 800;
+      box-shadow: 0 5px 0 rgba(196, 122, 168, 0.45), 0 8px 16px rgba(255, 110, 180, 0.25);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      cursor: pointer;
+    }
+    .kawaii-btn:active {
+      transform: translateY(4px) scale(0.96);
+      box-shadow: 0 1px 0 rgba(196, 122, 168, 0.45), 0 2px 6px rgba(255, 110, 180, 0.2);
+    }
+
+    /* 3Dスクイーズ風ブロックセル */
+    .squishy-block {
+      position: relative;
+      border-radius: 26%;
+      box-shadow:
+        inset 0 4px 5px rgba(255, 255, 255, 0.75),
+        inset 0 -4px 5px rgba(0, 0, 0, 0.14),
+        0 3px 5px rgba(130, 70, 110, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    /* ツヤツヤのハイライト */
+    .squishy-block::before {
+      content: '';
+      position: absolute;
+      top: 10%;
+      left: 14%;
+      width: 45%;
+      height: 24%;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 9999px;
+      transform: rotate(-12deg);
+      pointer-events: none;
+    }
+
+    /* ブロックのカラーパレット（パステル＆キャンディ） */
+    .blk-pink   { background: linear-gradient(145deg, #ff99cc, #ff5ca8); border: 2px solid #ffcce6; }
+    .blk-mint   { background: linear-gradient(145deg, #8ef5d4, #3cd6ad); border: 2px solid #c9ffed; }
+    .blk-purple { background: linear-gradient(145deg, #cfa3ff, #9b66ff); border: 2px solid #ebd9ff; }
+    .blk-yellow { background: linear-gradient(145deg, #ffe680, #ffbe33); border: 2px solid #fff5cc; }
+    .blk-sky    { background: linear-gradient(145deg, #8ce0ff, #42baff); border: 2px solid #ccf2ff; }
+    .blk-peach  { background: linear-gradient(145deg, #ffb699, #ff7e5f); border: 2px solid #ffdfd1; }
+
+    /* ぷにゅっと弾むアニメーション */
+    @keyframes squishPop {
+      0%   { transform: scale(0.5); }
+      40%  { transform: scale(1.22, 0.82); }
+      70%  { transform: scale(0.9, 1.12); }
+      100% { transform: scale(1, 1); }
+    }
+    .anim-squish-pop {
+      animation: squishPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 列が消えるときのキラキラアニメーション */
+    @keyframes clearBurst {
+      0%   { transform: scale(1); opacity: 1; filter: brightness(1.5); }
+      45%  { transform: scale(1.25) rotate(8deg); opacity: 1; filter: brightness(2); }
+      100% { transform: scale(0) rotate(25deg); opacity: 0; }
+    }
+    .anim-clear-burst {
+      animation: clearBurst 0.38s ease-out forwards;
+    }
+
+    /* 消える予告のキラキラ光る枠 */
+    .preview-clear-glow {
+      animation: glowPulse 0.6s ease-in-out infinite alternate;
+      box-shadow: 0 0 12px 3px rgba(255, 224, 102, 0.95), inset 0 0 8px rgba(255, 255, 255, 0.9) !important;
+      z-index: 5;
+    }
+    @keyframes glowPulse {
+      from { filter: brightness(1.1); transform: scale(0.96); }
+      to   { filter: brightness(1.35); transform: scale(1.04); }
+    }
+
+    /* スクイーズ図鑑の「むにゅ〜っ」潰れ効果 */
+    .squeeze-toy {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .squeeze-toy.squishing {
+      transform: scale(1.24, 0.72) translateY(8px);
+      filter: drop-shadow(0 4px 8px rgba(255, 110, 180, 0.45));
+    }
+
+    /* ポップアップテキスト（ダブル！コンボ！など） */
+    @keyframes popFloat {
+      0%   { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+      25%  { transform: translate(-50%, -18px) scale(1.2); opacity: 1; }
+      80%  { transform: translate(-50%, -44px) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -68px) scale(0.9); opacity: 0; }
+    }
+    .popup-text {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow:
+        0 3px 0 #ff4fa3,
+        0 -2px 0 #ff4fa3,
+        2px 0 0 #ff4fa3,
+        -2px 0 0 #ff4fa3,
+        0 6px 12px rgba(255, 79, 163, 0.5);
+      animation: popFloat 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      white-space: nowrap;
+    }
+
+    /* パーティクル */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 95;
+      transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s ease-out;
+    }
+
+    /* マスコットのふわふわ揺れ */
+    @keyframes mascotBob {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50%      { transform: translateY(-6px) rotate(2deg); }
+    }
+    .mascot-bob {
+      animation: mascotBob 2.6s ease-in-out infinite;
+    }
+
+    /* ドラッグ中のゴーストピース */
+    #drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 80;
+      display: none;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 12px 16px rgba(180, 80, 140, 0.35));
+    }
+
+    /* ゲームボードは誤スクロール完全防止 */
+    #screen-game {
+      touch-action: none;
+    }
+
+    @media (max-width: 359px) { .hide-narrow { display: none; } }
+
+    /* スクロール可能領域（コレクション・きせかえ） */
+    .custom-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 130, 190, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="theme-pastel">
+  <!-- 背景のふわふわ飾りコンテナ -->
+  <div class="floating-bg" id="floating-bg"></div>
+
+  <!-- メインアプリコンテナ（1画面 100dvh に収める） -->
+  <div id="app" class="relative z-10 w-full h-[100dvh] flex flex-col items-center justify-center overflow-hidden">
+
+    <!-- ==========================================
+         1. トップ画面（タイトル画面）
+    ========================================== -->
+    <section id="screen-title" class="w-full h-full max-w-md mx-auto flex flex-col items-center justify-between py-5 px-4">
+      <!-- 上部バー：おとON/OFF & ベストスコア -->
+      <div class="w-full flex items-center justify-between gap-2">
+        <a href="index.html" class="kawaii-btn bg-white/90 text-purple-600 px-3 py-1.5 text-xs flex items-center gap-1 no-underline">🏠 メニュー</a>
+        <div class="bg-white/80 backdrop-blur-sm border-2 border-pink-200 rounded-full px-3.5 py-1.5 shadow-sm flex items-center gap-1.5">
+          <span class="text-base">👑</span>
+          <span class="text-xs font-bold text-pink-500">ベスト</span>
+          <span id="title-best-score" class="text-sm font-black text-purple-600">0</span>
+        </div>
+        <button id="btn-sound-title" onclick="toggleSound()" class="kawaii-btn bg-white/90 text-pink-500 px-3.5 py-1.5 text-xs flex items-center gap-1">
+          <span class="sound-icon">🔊</span>
+          <span class="sound-label">おと オン</span>
+        </button>
+      </div>
+
+      <!-- タイトルロゴ＆マスコット -->
+      <div class="flex flex-col items-center text-center my-auto">
+        <div class="inline-block bg-gradient-to-r from-pink-400 via-purple-400 to-sky-400 text-white text-xs font-extrabold px-4 py-1 rounded-full shadow mb-2 tracking-wider">
+          ✨ ゆめかわパズル ✨
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black leading-tight tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-pink-500 via-fuchsia-500 to-purple-500 drop-shadow-[0_3px_0_rgba(255,255,255,0.95)]">
+          キラキラ☆おぎくぼ<br>ぷにぷにブロック
+        </h1>
+
+        <!-- ゆめかわウサギのマスコットSVG -->
+        <div class="relative mt-4 mb-2 mascot-bob cursor-pointer" onclick="petTitleMascot()">
+          <div id="title-mascot-svg" class="w-36 h-36 sm:w-44 sm:h-44 drop-shadow-lg"></div>
+          <div id="title-speech" class="absolute -top-3 -right-8 bg-white border-2 border-pink-300 rounded-2xl px-3 py-1 text-xs font-extrabold text-pink-500 shadow-md whitespace-nowrap">
+            いっしょに あそぼっ♪
+          </div>
+        </div>
+      </div>
+
+      <!-- メインボタン群 -->
+      <div class="w-full flex flex-col gap-3 pb-2">
+        <button onclick="startGame()" class="kawaii-btn w-full py-4 text-xl text-white bg-gradient-to-r from-pink-400 via-rose-400 to-fuchsia-400 flex items-center justify-center gap-2">
+          <span>💖</span>
+          <span>あそぶ！</span>
+          <span>✨</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openCollection()" class="kawaii-btn py-3 px-2 text-sm text-purple-700 bg-gradient-to-b from-yellow-100 to-amber-200 flex flex-col items-center justify-center leading-tight">
+            <span class="text-xl mb-0.5">🍓</span>
+            <span>ぷにぷに</span>
+            <span class="text-xs">コレクション</span>
+          </button>
+          <button onclick="openTheme()" class="kawaii-btn py-3 px-2 text-sm text-sky-700 bg-gradient-to-b from-cyan-100 to-sky-200 flex flex-col items-center justify-center leading-tight">
+            <span class="text-xl mb-0.5">🎀</span>
+            <span>きせかえ</span>
+            <span class="text-xs">テーマチェンジ</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         2. ゲーム画面（8×8 ブロックブラスト）
+    ========================================== -->
+    <section id="screen-game" class="hidden w-full h-full max-w-md mx-auto flex flex-col justify-between py-2 px-2.5 sm:px-4">
+      <!-- 上部ヘッダー：トップにもどる・スコア・おと -->
+      <div class="w-full flex items-center justify-between gap-1.5 shrink-0">
+        <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-3 py-1.5 text-xs flex items-center gap-1 shrink-0">
+          <span>🏠</span>
+          <span class="hide-narrow">トップにもどる</span>
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <div class="bg-white/85 border-2 border-pink-200 rounded-2xl px-2.5 py-1 text-center shadow-sm min-w-[68px]">
+            <div class="text-[10px] font-bold text-pink-400 leading-none">スコア</div>
+            <div id="game-score" class="text-base font-black text-pink-600 leading-tight">0</div>
+          </div>
+          <div class="bg-white/85 border-2 border-purple-200 rounded-2xl px-2.5 py-1 text-center shadow-sm min-w-[62px]">
+            <div class="text-[10px] font-bold text-purple-400 leading-none">ベスト</div>
+            <div id="game-best" class="text-base font-black text-purple-600 leading-tight">0</div>
+          </div>
+        </div>
+
+        <button onclick="toggleSound()" class="kawaii-btn bg-white/95 text-pink-500 w-9 h-9 flex items-center justify-center text-base shrink-0" aria-label="おとのきりかえ">
+          <span class="sound-icon">🔊</span>
+        </button>
+      </div>
+
+      <!-- 応援マスコット＆キラキラゲージバー -->
+      <div class="w-full bg-white/80 backdrop-blur-sm border-2 border-pink-200 rounded-3xl px-2.5 py-1.5 shadow-sm flex items-center gap-2 shrink-0 my-1">
+        <div id="game-mascot-mini" class="w-11 h-11 shrink-0 mascot-bob"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between mb-1">
+            <span id="mascot-talk" class="text-xs font-extrabold text-pink-600 truncate">ブロックを おいてね！</span>
+            <span id="fever-badge" class="hidden text-[10px] font-black text-white bg-gradient-to-r from-pink-500 via-amber-400 to-purple-500 px-2 py-0.5 rounded-full animate-pulse shrink-0 ml-1">
+              ✨ ライブちゅう 2ばい！
+            </span>
+          </div>
+          <!-- キラキラゲージ -->
+          <div class="w-full h-3.5 bg-pink-100 rounded-full overflow-hidden border border-pink-200 relative">
+            <div id="kira-gauge-fill" class="h-full w-0 bg-gradient-to-r from-pink-400 via-yellow-300 to-sky-400 rounded-full transition-all duration-300"></div>
+            <div class="absolute inset-0 flex items-center justify-center text-[9px] font-black text-purple-700/80 pointer-events-none">
+              <span id="kira-gauge-text">キラキラゲージ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中央：8×8 パズルボード -->
+      <div class="w-full flex-1 min-h-0 flex items-center justify-center my-0.5">
+        <div id="board-frame" class="relative p-2 rounded-3xl border-4 border-white shadow-xl transition-all" style="background: var(--board-bg);">
+          <div id="board-grid" class="grid grid-cols-8 gap-1"></div>
+        </div>
+      </div>
+
+      <!-- 下部：3つのピース置き場（トレイ） -->
+      <div class="w-full bg-white/75 backdrop-blur-sm border-2 border-white rounded-3xl p-2 shadow-md shrink-0 mb-0.5">
+        <div id="piece-tray" class="grid grid-cols-3 gap-2 items-center justify-items-center h-24 sm:h-28">
+          <div id="tray-slot-0" class="w-full h-full flex items-center justify-center cursor-grab"></div>
+          <div id="tray-slot-1" class="w-full h-full flex items-center justify-center cursor-grab"></div>
+          <div id="tray-slot-2" class="w-full h-full flex items-center justify-center cursor-grab"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         3. ぷにぷにコレクション画面（図鑑＆スクイーズ遊び）
+    ========================================== -->
+    <section id="screen-collection" class="hidden w-full h-full max-w-md mx-auto flex flex-col py-3 px-4">
+      <div class="w-full flex items-center justify-between mb-3 shrink-0">
+        <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-3.5 py-1.5 text-xs flex items-center gap-1">
+          <span>🏠</span>
+          <span>トップにもどる</span>
+        </button>
+        <div class="bg-white/85 border-2 border-pink-200 rounded-full px-3 py-1 text-xs font-extrabold text-purple-600">
+          あつめたかず：<span id="collection-count">2</span> / 12
+        </div>
+      </div>
+
+      <div class="text-center mb-2 shrink-0">
+        <h2 class="text-xl font-black text-pink-600">🍓 ぷにぷに コレクション 🍓</h2>
+        <p class="text-xs font-bold text-purple-500">ゲットした スクイーズを おして ぷにぷに あそぼう！</p>
+      </div>
+
+      <!-- スクイーズ遊びステージ（選択中のスクイーズ） -->
+      <div id="squeeze-stage" class="w-full bg-white/85 border-4 border-pink-200 rounded-3xl p-3 mb-3 flex items-center gap-3 shadow-md shrink-0">
+        <div id="stage-toy-wrap" class="w-24 h-24 shrink-0 flex items-center justify-center bg-pink-50 rounded-2xl border-2 border-pink-100 squeeze-toy"
+             onpointerdown="startSqueeze(this)" onpointerup="endSqueeze(this)" onpointerleave="endSqueeze(this)" onpointercancel="endSqueeze(this)">
+          <!-- SVGが入る -->
+        </div>
+        <div class="flex-1 min-w-0">
+          <div id="stage-toy-name" class="text-base font-black text-pink-600 leading-tight mb-1">いちごリボン</div>
+          <div id="stage-toy-desc" class="text-xs font-bold text-purple-600/90 leading-snug mb-1.5">あまくて ゆめかわな いちごの リボンだよ♪</div>
+          <div id="stage-toy-voice" class="inline-block bg-pink-100 text-pink-600 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+            おしてみてね！「ぷにゅ〜♪」
+          </div>
+        </div>
+      </div>
+
+      <!-- 12種のグリッド -->
+      <div id="collection-grid" class="flex-1 custom-scroll grid grid-cols-3 gap-2.5 pb-4 pr-1"></div>
+    </section>
+
+    <!-- ==========================================
+         4. きせかえ画面（4つのテーマ）
+    ========================================== -->
+    <section id="screen-theme" class="hidden w-full h-full max-w-md mx-auto flex flex-col py-3 px-4">
+      <div class="w-full flex items-center justify-between mb-3 shrink-0">
+        <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-3.5 py-1.5 text-xs flex items-center gap-1">
+          <span>🏠</span>
+          <span>トップにもどる</span>
+        </button>
+        <div class="text-sm font-black text-pink-500">🎀 きせかえ</div>
+      </div>
+
+      <div class="text-center mb-3 shrink-0">
+        <h2 class="text-xl font-black text-pink-600">すきな テーマを えらんでね！</h2>
+        <p class="text-xs font-bold text-purple-500">はいけいの いろが かわるよ✨</p>
+      </div>
+
+      <div id="theme-list" class="flex-1 custom-scroll flex flex-col gap-3 pb-4"></div>
+    </section>
+
+  </div>
+
+  <!-- ドラッグ中のブロック表示レイヤー -->
+  <div id="drag-ghost"></div>
+
+  <!-- ==========================================
+       5. ゲームオーバー（リザルト）モーダル
+  ========================================== -->
+  <div id="modal-gameover" class="hidden fixed inset-0 z-50 bg-purple-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white border-4 border-pink-300 rounded-[2rem] p-5 text-center shadow-2xl anim-squish-pop">
+      <div class="text-4xl mb-1">🌟🎀🌟</div>
+      <h2 class="text-2xl font-black text-pink-500 mb-1">よくがんばったね！</h2>
+      <p class="text-xs font-bold text-purple-500 mb-4">とっても キラキラ だったよ〜♪</p>
+
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-2.5">
+          <div class="text-xs font-bold text-pink-400">こんかいの スコア</div>
+          <div id="result-score" class="text-2xl font-black text-pink-600">0</div>
+        </div>
+        <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-2.5">
+          <div class="text-xs font-bold text-purple-400">ベスト スコア</div>
+          <div id="result-best" class="text-2xl font-black text-purple-600">0</div>
+        </div>
+      </div>
+
+      <!-- 今回新しくゲットしたスクイーズ表示 -->
+      <div id="result-new-box" class="hidden bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-3 mb-4">
+        <div class="text-xs font-black text-amber-600 mb-1">🎉 あたらしい スクイーズを ゲット！</div>
+        <div id="result-new-list" class="flex items-center justify-center gap-2 flex-wrap"></div>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button onclick="startGame()" class="kawaii-btn w-full py-3.5 text-lg text-white bg-gradient-to-r from-pink-400 to-fuchsia-400">
+          💖 もういちど あそぶ！
+        </button>
+        <button onclick="goToTitle()" class="kawaii-btn w-full py-3 text-base text-pink-500 bg-pink-50">
+          🏠 トップにもどる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新スクイーズ獲得トースト通知（ゲーム中） -->
+  <div id="unlock-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-white/95 border-3 border-yellow-400 rounded-full px-4 py-2 shadow-xl flex items-center gap-2">
+    <span class="text-xl">🎁</span>
+    <span id="unlock-toast-text" class="text-xs font-black text-pink-600 whitespace-nowrap">あたらしい スクイーズを ゲット！</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. サウンドエンジン (Web Audio API - 外部ファイル不要)
+    ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === 'pickup') {
+          // ぷにっ（つかむ音）
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } else if (type === 'place') {
+          // ぽんっ（置く音）
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.07);
+          osc.frequency.exponentialRampToValueAtTime(480, now + 0.13);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === 'clear') {
+          // キラキラ〜ン♪（列消し）
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            const t = now + idx * 0.055;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.16, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.3);
+          });
+        } else if (type === 'fever') {
+          // キラキラライブたいむ発動ファンファーレ
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            const t = now + idx * 0.07;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.18, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.36);
+          });
+        } else if (type === 'squeeze') {
+          // むにゅ〜っ（スクイーズを押す音）
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(480, now + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.25);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } else if (type === 'gameover') {
+          // やさしい終了音
+          const notes = [659.25, 587.33, 523.25, 392.0];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            const t = now + idx * 0.12;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.14, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.26);
+          });
+        } else if (type === 'click') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.06);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {
+        // 音声再生エラーは無視
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.querySelectorAll('.sound-icon').forEach(el => {
+        el.textContent = soundEnabled ? '🔊' : '🔇';
+      });
+      document.querySelectorAll('.sound-label').forEach(el => {
+        el.textContent = soundEnabled ? 'おと オン' : 'おと オフ';
+      });
+      if (soundEnabled) playSound('click');
+    }
+
+    /* =========================================================================
+       2. オリジナルSVGイラスト（マスコット・ブロックアイコン・全12種スクイーズ）
+    ========================================================================= */
+    function getMascotSVG(happy = false) {
+      return `
+      <svg viewBox="0 0 120 120" class="w-full h-full">
+        <!-- うさぎのみみ -->
+        <ellipse cx="42" cy="30" rx="11" ry="26" fill="#fff5fa" stroke="#ff99cc" stroke-width="3.5" transform="rotate(-10 42 30)"/>
+        <ellipse cx="42" cy="31" rx="5.5" ry="17" fill="#ffcce6" transform="rotate(-10 42 31)"/>
+        <ellipse cx="78" cy="30" rx="11" ry="26" fill="#fff5fa" stroke="#ff99cc" stroke-width="3.5" transform="rotate(10 78 30)"/>
+        <ellipse cx="78" cy="31" rx="5.5" ry="17" fill="#ffcce6" transform="rotate(10 78 31)"/>
+        <!-- かお -->
+        <ellipse cx="60" cy="72" rx="38" ry="33" fill="#ffffff" stroke="#ff99cc" stroke-width="3.5"/>
+        <!-- ほっぺ -->
+        <ellipse cx="36" cy="78" rx="7" ry="4.5" fill="#ffb3d9" opacity="0.8"/>
+        <ellipse cx="84" cy="78" rx="7" ry="4.5" fill="#ffb3d9" opacity="0.8"/>
+        <!-- め -->
+        ${happy
+          ? `<path d="M40 68 Q45 61 50 68" fill="none" stroke="#5c3a5e" stroke-width="3.5" stroke-linecap="round"/>
+             <path d="M70 68 Q75 61 80 68" fill="none" stroke="#5c3a5e" stroke-width="3.5" stroke-linecap="round"/>`
+          : `<circle cx="45" cy="68" r="5" fill="#5c3a5e"/>
+             <circle cx="43.5" cy="66" r="1.8" fill="#ffffff"/>
+             <circle cx="75" cy="68" r="5" fill="#5c3a5e"/>
+             <circle cx="73.5" cy="66" r="1.8" fill="#ffffff"/>`
+        }
+        <!-- おはな＆おくち -->
+        <ellipse cx="60" cy="74" rx="3" ry="2" fill="#ff7ab8"/>
+        <path d="M54 79 Q60 85 66 79" fill="none" stroke="#5c3a5e" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- あたまのキラキラリボン -->
+        <g transform="translate(60, 42)">
+          <path d="M0 0 L-16 -9 Q-20 0 -16 9 Z" fill="#ff6eb4" stroke="#ffffff" stroke-width="2"/>
+          <path d="M0 0 L16 -9 Q20 0 16 9 Z" fill="#ff6eb4" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="0" cy="0" r="6" fill="#ffd24d" stroke="#ffffff" stroke-width="2"/>
+        </g>
+        <!-- キラキラほし -->
+        <path d="M18 46 L20 51 L25 53 L20 55 L18 60 L16 55 L11 53 L16 51 Z" fill="#ffd24d"/>
+        <path d="M102 48 L104 52 L108 54 L104 56 L102 60 L100 56 L96 54 L100 52 Z" fill="#8ce0ff"/>
+      </svg>`;
+    }
+
+    // ブロックの中に入る可愛いミニアイコンSVG
+    const BLOCK_ICONS = {
+      'blk-pink': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 21s-7-4.5-9-9c-1.5-3.5 1-7 4.5-7 2 0 3.5 1.2 4.5 2.7C13 6.2 14.5 5 16.5 5 20 5 22.5 8.5 21 12c-2 4.5-9 9-9 9z" fill="#fff"/></svg>`,
+      'blk-mint': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 2l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.3 6.2 19.8l1.6-6.6-5.1-4.4 6.7-.6z" fill="#fff"/></svg>`,
+      'blk-purple': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 10 L4 5 Q2 12 4 19 L12 14 L20 19 Q22 12 20 5 Z" fill="#fff"/><circle cx="12" cy="12" r="3" fill="#ffe680"/></svg>`,
+      'blk-yellow': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4z" fill="#fff"/></svg>`,
+      'blk-sky': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M9 18V5l12-2v13" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="18" cy="16" r="3" fill="#fff"/></svg>`,
+      'blk-peach': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 21c-4.5 0-7-4-7-8.5C5 8.5 8 7 12 7s7 1.5 7 5.5C19 17 16.5 21 12 21z" fill="#fff"/><path d="M8 7c1-2.5 3-3 4-1 1-2 3-1.5 4 1" fill="none" stroke="#8ef5d4" stroke-width="2.5" stroke-linecap="round"/></svg>`
+    };
+
+    // 全12種類のオリジナルスクイーズデータ
+    const COLLECTIONS = [
+      {
+        id: 'ichigo_ribbon',
+        name: 'いちごリボン',
+        desc: 'あまくて ゆめかわな いちごの リボンだよ♪',
+        voice: 'ぷにゅ〜♪ あまくて かわいいでしょ！',
+        unlockScore: 0,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M50 45 L18 24 Q10 45 18 66 Z" fill="#ff7eb9" stroke="#fff" stroke-width="3"/>
+          <path d="M50 45 L82 24 Q90 45 82 66 Z" fill="#ff7eb9" stroke="#fff" stroke-width="3"/>
+          <path d="M50 78 C32 78 28 54 34 40 C38 30 62 30 66 40 C72 54 68 78 50 78 Z" fill="#ff4d79" stroke="#fff" stroke-width="3"/>
+          <path d="M36 36 Q50 22 64 36 Q56 42 50 38 Q44 42 36 36 Z" fill="#6ee7b7"/>
+          <circle cx="43" cy="52" r="2.2" fill="#ffe680"/><circle cx="57" cy="52" r="2.2" fill="#ffe680"/>
+          <circle cx="50" cy="64" r="2.2" fill="#ffe680"/><circle cx="42" cy="66" r="2" fill="#ffe680"/>
+          <circle cx="58" cy="66" r="2" fill="#ffe680"/>
+        </svg>`
+      },
+      {
+        id: 'idol_mic',
+        name: 'ほしの アイドルマイク',
+        desc: 'キラキラ ステージで うたう アイドルの マイク！',
+        voice: 'キラキラ〜ン♪ ライブ はじまるよ！',
+        unlockScore: 0,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="43" y="48" width="14" height="38" rx="7" fill="#ff85c0" stroke="#fff" stroke-width="3"/>
+          <circle cx="50" cy="34" r="20" fill="#a8e6ff" stroke="#fff" stroke-width="3"/>
+          <path d="M32 34 L68 34" stroke="#fff" stroke-width="3"/>
+          <path d="M50 20 L53 28 L61 29 L55 34 L57 42 L50 38 L43 42 L45 34 L39 29 L47 28 Z" fill="#ffd24d"/>
+          <path d="M43 56 L30 50 L32 62 Z" fill="#ffd24d"/>
+          <path d="M57 56 L70 50 L68 62 Z" fill="#ffd24d"/>
+        </svg>`
+      },
+      {
+        id: 'magic_stick',
+        name: 'まほうの ハートステッキ',
+        desc: 'プリキュアみたいに へんしん できちゃう ステッキ！',
+        voice: 'まほうの パワー！ ぷにぷに チャージ！',
+        unlockScore: 150,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="45" y="48" width="10" height="42" rx="5" fill="#ffd24d" stroke="#fff" stroke-width="2.5"/>
+          <path d="M50 56 C30 44 20 26 32 16 C40 10 48 16 50 22 C52 16 60 10 68 16 C80 26 70 44 50 56 Z" fill="#ff5ca8" stroke="#fff" stroke-width="3"/>
+          <path d="M50 44 C40 37 35 28 41 23 C45 20 49 23 50 26 C51 23 55 20 59 23 C65 28 60 37 50 44 Z" fill="#ffd6eb"/>
+          <path d="M22 46 Q32 36 42 46" fill="none" stroke="#8ce0ff" stroke-width="5" stroke-linecap="round"/>
+          <path d="M78 46 Q68 36 58 46" fill="none" stroke="#8ce0ff" stroke-width="5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'usagi_pan',
+        name: 'ゆめかわ うさぎパン',
+        desc: 'ふわふわ やきたて！ いいにおいの スクイーズパン♪',
+        voice: 'ふわっふわ〜♪ ずっと さわっていたいね！',
+        unlockScore: 300,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <ellipse cx="36" cy="28" rx="9" ry="20" fill="#ffdfa8" stroke="#e6a85c" stroke-width="3" transform="rotate(-10 36 28)"/>
+          <ellipse cx="64" cy="28" rx="9" ry="20" fill="#ffdfa8" stroke="#e6a85c" stroke-width="3" transform="rotate(10 64 28)"/>
+          <ellipse cx="50" cy="60" rx="32" ry="26" fill="#ffe8c2" stroke="#e6a85c" stroke-width="3"/>
+          <circle cx="38" cy="58" r="3.5" fill="#5c3a5e"/><circle cx="62" cy="58" r="3.5" fill="#5c3a5e"/>
+          <ellipse cx="31" cy="64" rx="5" ry="3" fill="#ff99cc"/><ellipse cx="69" cy="64" rx="5" ry="3" fill="#ff99cc"/>
+          <path d="M46 65 Q50 69 54 65" fill="none" stroke="#5c3a5e" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'ogikubo_ramen',
+        name: 'おぎくぼラーメン ぷにぷに',
+        desc: 'おぎくぼの めいぶつ！ スマイルなると いりだよ♪',
+        voice: 'おぎくぼ ラーメン！ ぷにぷに おいしいよ〜！',
+        unlockScore: 500,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M16 48 Q16 84 50 84 Q84 84 84 48 Z" fill="#ff85a2" stroke="#fff" stroke-width="3"/>
+          <ellipse cx="50" cy="48" rx="34" ry="12" fill="#ffe28a" stroke="#fff" stroke-width="2.5"/>
+          <!-- なると -->
+          <circle cx="36" cy="45" r="10" fill="#fff" stroke="#ff99cc" stroke-width="2"/>
+          <path d="M36 45 m-4 0 a4 4 0 1 0 8 0 a3 3 0 1 0 -6 0" fill="none" stroke="#ff6eb4" stroke-width="2"/>
+          <!-- たまご -->
+          <ellipse cx="62" cy="44" rx="10" ry="8" fill="#fff"/>
+          <circle cx="62" cy="44" r="4.5" fill="#ffb833"/>
+          <!-- どんぶりのかわいいかお -->
+          <circle cx="42" cy="64" r="2.5" fill="#fff"/><circle cx="58" cy="64" r="2.5" fill="#fff"/>
+          <path d="M46 69 Q50 73 54 69" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'orange_macaron',
+        name: 'オレンジでんしゃ マカロン',
+        desc: 'おぎくぼを はしる オレンジいろの でんしゃマカロン！',
+        voice: 'ガタンゴトン♪ つぎは おぎくぼ〜！',
+        unlockScore: 750,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="18" y="28" width="64" height="22" rx="11" fill="#ff9248" stroke="#fff" stroke-width="3"/>
+          <rect x="20" y="48" width="60" height="10" rx="5" fill="#fff5cc"/>
+          <rect x="18" y="56" width="64" height="20" rx="10" fill="#ff9248" stroke="#fff" stroke-width="3"/>
+          <!-- でんしゃのまど -->
+          <rect x="28" y="34" width="12" height="10" rx="3" fill="#ccf2ff"/>
+          <rect x="44" y="34" width="12" height="10" rx="3" fill="#ccf2ff"/>
+          <rect x="60" y="34" width="12" height="10" rx="3" fill="#ccf2ff"/>
+          <circle cx="42" cy="66" r="2.2" fill="#fff"/><circle cx="58" cy="66" r="2.2" fill="#fff"/>
+        </svg>`
+      },
+      {
+        id: 'otaguro_momiji',
+        name: 'おおたぐろこうえん きらきらもみじ',
+        desc: 'おぎくぼの きれいな こうえんの きらきら もみじ！',
+        voice: 'ひらひら〜♪ こうえん おさんぽ たのしいね！',
+        unlockScore: 1000,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M50 14 L58 38 L82 32 L66 52 L84 68 L58 66 L50 86 L42 66 L16 68 L34 52 L18 32 L42 38 Z" fill="#ff7070" stroke="#fff" stroke-width="3"/>
+          <circle cx="44" cy="52" r="2.5" fill="#fff"/><circle cx="56" cy="52" r="2.5" fill="#fff"/>
+          <path d="M47 57 Q50 60 53 57" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M76 20 L78 24 L82 26 L78 28 L76 32 L74 28 L70 26 L74 24 Z" fill="#ffe680"/>
+        </svg>`
+      },
+      {
+        id: 'yume_pudding',
+        name: 'ゆめいろ プリンアラモード',
+        desc: 'おぎくぼの おやつタイム♪ ぷるんぷるんの プリン！',
+        voice: 'ぷるる〜ん♪ あまくて とろけちゃうよ！',
+        unlockScore: 1300,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <ellipse cx="50" cy="78" rx="34" ry="9" fill="#e0f7fa" stroke="#fff" stroke-width="2.5"/>
+          <path d="M26 75 L34 38 Q50 32 66 38 L74 75 Z" fill="#ffe680" stroke="#fff" stroke-width="3"/>
+          <path d="M33 42 Q40 48 46 42 Q50 48 56 42 Q62 48 67 42 L66 37 Q50 31 34 37 Z" fill="#b5651d"/>
+          <circle cx="50" cy="28" r="8" fill="#ff4d79" stroke="#fff" stroke-width="2"/>
+          <circle cx="43" cy="58" r="2.5" fill="#5c3a5e"/><circle cx="57" cy="58" r="2.5" fill="#5c3a5e"/>
+        </svg>`
+      },
+      {
+        id: 'suginami_star',
+        name: 'すぎなみ アニメの ほし',
+        desc: 'すぎなみくの アニメみたいに キラキラ かがやく ほし！',
+        voice: 'きら〜ん☆ ゆめを えがこう！',
+        unlockScore: 1650,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M50 12 L61 36 L88 40 L68 58 L73 85 L50 72 L27 85 L32 58 L12 40 L39 36 Z" fill="#ffe066" stroke="#fff" stroke-width="3.5"/>
+          <circle cx="42" cy="52" r="3" fill="#5c3a5e"/><circle cx="58" cy="52" r="3" fill="#5c3a5e"/>
+          <ellipse cx="35" cy="57" rx="4" ry="2.5" fill="#ff99cc"/><ellipse cx="65" cy="57" rx="4" ry="2.5" fill="#ff99cc"/>
+          <path d="M46 58 Q50 62 54 58" fill="none" stroke="#5c3a5e" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'ogikubo_ticket',
+        name: 'おぎくぼえき ゆめきっぷ',
+        desc: 'ゆめの くにへ いけちゃう キラキラの きっぷだよ！',
+        voice: 'しゅっぱつ しんこう！ ゆめの せかいへ！',
+        unlockScore: 2000,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="14" y="30" width="72" height="40" rx="8" fill="#a8e6ff" stroke="#fff" stroke-width="3"/>
+          <circle cx="14" cy="50" r="6" fill="#fff"/><circle cx="86" cy="50" r="6" fill="#fff"/>
+          <line x1="34" y1="32" x2="34" y2="68" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="58" y="49" text-anchor="middle" font-size="11" font-weight="900" fill="#ff5ca8">おぎくぼ</text>
+          <text x="58" y="62" text-anchor="middle" font-size="9" font-weight="800" fill="#7c4dff">★ゆめきっぷ★</text>
+        </svg>`
+      },
+      {
+        id: 'unicorn_cake',
+        name: 'にじいろ ユニコーンケーキ',
+        desc: 'にじいろ クリーム たっぷりの ゆめかわ ケーキ！',
+        voice: 'ハッピー♪ ふわふわ にじいろ クリーム！',
+        unlockScore: 2500,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M50 12 L43 34 L57 34 Z" fill="#ffd24d" stroke="#fff" stroke-width="2"/>
+          <rect x="24" y="48" width="52" height="32" rx="8" fill="#ffcce6" stroke="#fff" stroke-width="3"/>
+          <rect x="24" y="58" width="52" height="8" fill="#a8e6ff"/>
+          <rect x="24" y="66" width="52" height="8" fill="#e0c3fc"/>
+          <path d="M22 48 Q35 34 50 42 Q65 34 78 48 Z" fill="#fff"/>
+          <circle cx="42" cy="54" r="2.5" fill="#5c3a5e"/><circle cx="58" cy="54" r="2.5" fill="#5c3a5e"/>
+        </svg>`
+      },
+      {
+        id: 'nekomimi_band',
+        name: 'ぷにぷに ねこみみカチューシャ',
+        desc: 'アイドルみたいな キラキラ ねこみみ カチューシャ！',
+        voice: 'にゃん♪ とびっきり かわいいね！',
+        unlockScore: 3000,
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M22 76 A30 34 0 0 1 78 76" fill="none" stroke="#ff7eb9" stroke-width="8" stroke-linecap="round"/>
+          <polygon points="24,48 30,22 46,38" fill="#ff99cc" stroke="#fff" stroke-width="3"/>
+          <polygon points="76,48 70,22 54,38" fill="#ff99cc" stroke="#fff" stroke-width="3"/>
+          <polygon points="29,43 32,30 41,38" fill="#ffe6f2"/>
+          <polygon points="71,43 68,30 59,38" fill="#ffe6f2"/>
+          <circle cx="50" cy="38" r="6" fill="#ffd24d" stroke="#fff" stroke-width="2"/>
+        </svg>`
+      }
+    ];
+
+    // 4つのきせかえテーマ
+    const THEMES = [
+      { id: 'theme-pastel',  name: 'ゆめかわパステル', desc: 'ピンクと みずいろの ふわふわ パステル♪', colors: ['#ffe4f2', '#e0f7fa', '#f3e5f5'], icon: '🎀' },
+      { id: 'theme-live',    name: 'キラキラライブ',   desc: 'アイプリみたいな キラキラ ステージ！',     colors: ['#e0c3fc', '#8ec5fc', '#ffccf9'], icon: '🎤' },
+      { id: 'theme-magic',   name: 'まほうのハート',   desc: 'プリキュアみたいな まほうの せかい！',     colors: ['#ffd1dc', '#fff0b3', '#ffc4e1'], icon: '💖' },
+      { id: 'theme-ogikubo', name: 'おぎくぼさんぽ',   desc: 'おぎくぼの こうえんと オレンジでんしゃ！', colors: ['#ffecd2', '#d4fc79', '#c2e9fb'], icon: '🚃' }
+    ];
+
+    /* =========================================================================
+       3. ゲーム状態 & ローカルストレージ管理
+    ========================================================================= */
+    const STORAGE_KEY = 'ogikubo_punipuni_block_v1';
+    let saveData = {
+      bestScore: 0,
+      unlocked: ['ichigo_ribbon', 'idol_mic'],
+      theme: 'theme-pastel'
+    };
+
+    function loadSaveData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          saveData.bestScore = parsed.bestScore || 0;
+          saveData.unlocked = Array.isArray(parsed.unlocked) ? parsed.unlocked : ['ichigo_ribbon', 'idol_mic'];
+          if (!saveData.unlocked.includes('ichigo_ribbon')) saveData.unlocked.push('ichigo_ribbon');
+          if (!saveData.unlocked.includes('idol_mic')) saveData.unlocked.push('idol_mic');
+          saveData.theme = parsed.theme || 'theme-pastel';
+        }
+      } catch (e) {}
+      applyTheme(saveData.theme);
+      updateBestScoreUI();
+    }
+
+    function persistSaveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+      } catch (e) {}
+    }
+
+    function updateBestScoreUI() {
+      document.getElementById('title-best-score').textContent = saveData.bestScore;
+      document.getElementById('game-best').textContent = saveData.bestScore;
+    }
+
+    /* =========================================================================
+       4. 画面遷移（トップ / ゲーム / コレクション / きせかえ）
+    ========================================================================= */
+    function showScreen(id) {
+      ['screen-title', 'screen-game', 'screen-collection', 'screen-theme'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById('modal-gameover').classList.add('hidden');
+      document.getElementById(id).classList.remove('hidden');
+      if (id !== 'screen-game') {
+        document.body.classList.remove('fever-mode');
+      }
+    }
+
+    function goToTitle() {
+      playSound('click');
+      updateBestScoreUI();
+      showScreen('screen-title');
+    }
+
+    function openCollection() {
+      playSound('click');
+      renderCollection();
+      showScreen('screen-collection');
+    }
+
+    function openTheme() {
+      playSound('click');
+      renderThemes();
+      showScreen('screen-theme');
+    }
+
+    function applyTheme(themeId) {
+      THEMES.forEach(t => document.body.classList.remove(t.id));
+      document.body.classList.add(themeId);
+      saveData.theme = themeId;
+      persistSaveData();
+    }
+
+    /* =========================================================================
+       5. ブロックパズル（8×8 ブロックブラスト）コアロジック
+    ========================================================================= */
+    const BOARD_SIZE = 8;
+    const COLORS = ['blk-pink', 'blk-mint', 'blk-purple', 'blk-yellow', 'blk-sky', 'blk-peach'];
+
+    // 小1でも楽しく遊べるバランスの良いピース定義（重み付き）
+    const PIECE_SHAPES = [
+      { cells: [[0,0]], weight: 10 }, // 1x1
+      { cells: [[0,0],[0,1]], weight: 12 }, // 1x2
+      { cells: [[0,0],[1,0]], weight: 12 }, // 2x1
+      { cells: [[0,0],[0,1],[0,2]], weight: 10 }, // 1x3
+      { cells: [[0,0],[1,0],[2,0]], weight: 10 }, // 3x1
+      { cells: [[0,0],[0,1],[1,0],[1,1]], weight: 12 }, // 2x2
+      { cells: [[0,0],[1,0],[1,1]], weight: 9 }, // 小L字
+      { cells: [[0,1],[1,0],[1,1]], weight: 9 }, // 小L字2
+      { cells: [[0,0],[0,1],[1,0]], weight: 9 }, // 小L字3
+      { cells: [[0,0],[0,1],[1,1]], weight: 9 }, // 小L字4
+      { cells: [[0,0],[0,1],[0,2],[1,1]], weight: 6 }, // T字
+      { cells: [[0,0],[1,0],[2,0],[2,1]], weight: 6 }, // 大L字
+      { cells: [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]], weight: 3 } // 3x3
+    ];
+
+    let board = [];
+    let trayPieces = [null, null, null];
+    let score = 0;
+    let combo = 0;
+    let kiraGauge = 0; // 0〜100
+    let feverTurns = 0; // 0より大きいとライブタイム中
+    let newlyUnlockedInRun = [];
+    let cellSizePx = 36;
+
+    // ドラッグ状態
+    let dragState = {
+      active: false,
+      slotIndex: -1,
+      piece: null,
+      pointerId: null,
+      isTouch: false,
+      hoverRow: -1,
+      hoverCol: -1
+    };
+
+    function startGame() {
+      playSound('click');
+      showScreen('screen-game');
+      board = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
+      score = 0;
+      combo = 0;
+      kiraGauge = 0;
+      feverTurns = 0;
+      newlyUnlockedInRun = [];
+      document.body.classList.remove('fever-mode');
+
+      updateGameUI();
+      setMascotTalk('ブロックを おいてね！', false);
+      initBoardDOM();
+      resizeBoard();
+      refillTray();
+    }
+
+    function initBoardDOM() {
+      const grid = document.getElementById('board-grid');
+      grid.innerHTML = '';
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          const cell = document.createElement('div');
+          cell.id = `cell-${r}-${c}`;
+          cell.className = 'rounded-lg transition-colors duration-100 flex items-center justify-center relative';
+          cell.style.backgroundColor = 'var(--cell-bg)';
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function resizeBoard() {
+      const screenGame = document.getElementById('screen-game');
+      if (screenGame.classList.contains('hidden')) return;
+      const vw = Math.min(window.innerWidth, 440) - 36;
+      const vh = window.innerHeight - 285;
+      const maxBoardPx = Math.max(220, Math.min(vw, vh, 360));
+      const gap = 4;
+      cellSizePx = Math.floor((maxBoardPx - gap * (BOARD_SIZE - 1) - 16) / BOARD_SIZE);
+
+      const grid = document.getElementById('board-grid');
+      grid.style.gridTemplateColumns = `repeat(${BOARD_SIZE}, ${cellSizePx}px)`;
+      grid.style.gridTemplateRows = `repeat(${BOARD_SIZE}, ${cellSizePx}px)`;
+    }
+
+    function randomPiece() {
+      const totalW = PIECE_SHAPES.reduce((s, p) => s + p.weight, 0);
+      let r = Math.random() * totalW;
+      let chosen = PIECE_SHAPES[0];
+      for (const p of PIECE_SHAPES) {
+        r -= p.weight;
+        if (r <= 0) { chosen = p; break; }
+      }
+      const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      const maxR = Math.max(...chosen.cells.map(c => c[0])) + 1;
+      const maxC = Math.max(...chosen.cells.map(c => c[1])) + 1;
+      return { cells: chosen.cells, color, rows: maxR, cols: maxC };
+    }
+
+    function refillTray() {
+      for (let i = 0; i < 3; i++) {
+        trayPieces[i] = randomPiece();
+      }
+      renderTray(true);
+      checkGameOver();
+    }
+
+    function renderTray(animate = false) {
+      for (let i = 0; i < 3; i++) {
+        const slot = document.getElementById(`tray-slot-${i}`);
+        slot.innerHTML = '';
+        const p = trayPieces[i];
+        if (!p) continue;
+
+        const miniSize = Math.min(24, Math.floor(72 / Math.max(p.rows, p.cols, 2)));
+        const wrap = document.createElement('div');
+        wrap.className = `grid gap-0.5 ${animate ? 'anim-squish-pop' : ''}`;
+        wrap.style.gridTemplateColumns = `repeat(${p.cols}, ${miniSize}px)`;
+        wrap.style.gridTemplateRows = `repeat(${p.rows}, ${miniSize}px)`;
+
+        for (let r = 0; r < p.rows; r++) {
+          for (let c = 0; c < p.cols; c++) {
+            const has = p.cells.some(([cr, cc]) => cr === r && cc === c);
+            const div = document.createElement('div');
+            if (has) {
+              div.className = `squishy-block ${p.color}`;
+              div.innerHTML = BLOCK_ICONS[p.color];
+            }
+            wrap.appendChild(div);
+          }
+        }
+        slot.appendChild(wrap);
+      }
+    }
+
+    function renderBoard() {
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          const cell = document.getElementById(`cell-${r}-${c}`);
+          if (!cell) continue;
+          cell.classList.remove('preview-clear-glow');
+          const val = board[r][c];
+          if (val) {
+            if (!cell.dataset.filled || cell.dataset.color !== val) {
+              cell.innerHTML = `<div class="w-full h-full squishy-block ${val}">${BLOCK_ICONS[val]}</div>`;
+              cell.dataset.filled = '1';
+              cell.dataset.color = val;
+            }
+          } else {
+            cell.innerHTML = '';
+            delete cell.dataset.filled;
+            delete cell.dataset.color;
+          }
+        }
+      }
+    }
+
+    /* =========================================================================
+       6. ドラッグ＆ドロップ操作（Pointer Events：スマホ・PC両対応）
+    ========================================================================= */
+    function setupTrayPointerEvents() {
+      for (let i = 0; i < 3; i++) {
+        const slot = document.getElementById(`tray-slot-${i}`);
+        slot.addEventListener('pointerdown', (e) => {
+          if (!trayPieces[i]) return;
+          e.preventDefault();
+          initAudio();
+          playSound('pickup');
+
+          dragState.active = true;
+          dragState.slotIndex = i;
+          dragState.piece = trayPieces[i];
+          dragState.pointerId = e.pointerId;
+          dragState.isTouch = (e.pointerType === 'touch');
+
+          slot.style.opacity = '0.25';
+          buildDragGhost(dragState.piece);
+          updateDragPosition(e.clientX, e.clientY);
+        });
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+        e.preventDefault();
+        updateDragPosition(e.clientX, e.clientY);
+      }, { passive: false });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+        finishDrag();
+      });
+
+      window.addEventListener('pointercancel', (e) => {
+        if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+        cancelDrag();
+      });
+    }
+
+    function buildDragGhost(piece) {
+      const ghost = document.getElementById('drag-ghost');
+      ghost.innerHTML = '';
+      const grid = document.createElement('div');
+      grid.className = 'grid gap-1';
+      grid.style.gridTemplateColumns = `repeat(${piece.cols}, ${cellSizePx}px)`;
+      grid.style.gridTemplateRows = `repeat(${piece.rows}, ${cellSizePx}px)`;
+
+      for (let r = 0; r < piece.rows; r++) {
+        for (let c = 0; c < piece.cols; c++) {
+          const has = piece.cells.some(([cr, cc]) => cr === r && cc === c);
+          const div = document.createElement('div');
+          if (has) {
+            div.className = `squishy-block ${piece.color}`;
+            div.innerHTML = BLOCK_ICONS[piece.color];
+          }
+          grid.appendChild(div);
+        }
+      }
+      ghost.appendChild(grid);
+      ghost.style.display = 'block';
+    }
+
+    function updateDragPosition(clientX, clientY) {
+      // タッチ時は指で隠れないよう上にオフセット表示
+      const offsetY = dragState.isTouch ? -78 : -16;
+      const ghostX = clientX;
+      const ghostY = clientY + offsetY;
+
+      const ghost = document.getElementById('drag-ghost');
+      ghost.style.left = `${ghostX}px`;
+      ghost.style.top = `${ghostY}px`;
+
+      // ボード上のどのマスに対応するか計算
+      const boardEl = document.getElementById('board-grid');
+      const rect = boardEl.getBoundingClientRect();
+      const piece = dragState.piece;
+      const step = cellSizePx + 4;
+
+      const pieceWidth = piece.cols * step - 4;
+      const pieceHeight = piece.rows * step - 4;
+      const topLeftX = ghostX - pieceWidth / 2;
+      const topLeftY = ghostY - pieceHeight / 2;
+
+      const col = Math.round((topLeftX - rect.left) / step);
+      const row = Math.round((topLeftY - rect.top) / step);
+
+      clearPreview();
+      if (canPlace(piece, row, col)) {
+        dragState.hoverRow = row;
+        dragState.hoverCol = col;
+        showPreview(piece, row, col);
+      } else {
+        dragState.hoverRow = -1;
+        dragState.hoverCol = -1;
+      }
+    }
+
+    function canPlace(piece, startR, startC) {
+      for (const [dr, dc] of piece.cells) {
+        const r = startR + dr;
+        const c = startC + dc;
+        if (r < 0 || r >= BOARD_SIZE || c < 0 || c >= BOARD_SIZE) return false;
+        if (board[r][c] !== null) return false;
+      }
+      return true;
+    }
+
+    function clearPreview() {
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          const cell = document.getElementById(`cell-${r}-${c}`);
+          if (!cell) continue;
+          cell.classList.remove('preview-clear-glow');
+          if (!board[r][c]) {
+            cell.innerHTML = '';
+          }
+        }
+      }
+    }
+
+    function showPreview(piece, startR, startC) {
+      // 半透明プレビューを表示
+      for (const [dr, dc] of piece.cells) {
+        const r = startR + dr;
+        const c = startC + dc;
+        const cell = document.getElementById(`cell-${r}-${c}`);
+        if (cell) {
+          cell.innerHTML = `<div class="w-full h-full squishy-block ${piece.color} opacity-50">${BLOCK_ICONS[piece.color]}</div>`;
+        }
+      }
+
+      // もし置いたときに消える列があればキラキラ予告！
+      const { fullRows, fullCols } = findPotentialClears(piece, startR, startC);
+      fullRows.forEach(r => {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          document.getElementById(`cell-${r}-${c}`)?.classList.add('preview-clear-glow');
+        }
+      });
+      fullCols.forEach(c => {
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          document.getElementById(`cell-${r}-${c}`)?.classList.add('preview-clear-glow');
+        }
+      });
+    }
+
+    function findPotentialClears(piece, startR, startC) {
+      const tempSet = new Set(piece.cells.map(([dr, dc]) => `${startR + dr},${startC + dc}`));
+      const fullRows = [];
+      const fullCols = [];
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        let ok = true;
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          if (!board[r][c] && !tempSet.has(`${r},${c}`)) { ok = false; break; }
+        }
+        if (ok) fullRows.push(r);
+      }
+      for (let c = 0; c < BOARD_SIZE; c++) {
+        let ok = true;
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          if (!board[r][c] && !tempSet.has(`${r},${c}`)) { ok = false; break; }
+        }
+        if (ok) fullCols.push(c);
+      }
+      return { fullRows, fullCols };
+    }
+
+    function finishDrag() {
+      const ghost = document.getElementById('drag-ghost');
+      ghost.style.display = 'none';
+      const slot = document.getElementById(`tray-slot-${dragState.slotIndex}`);
+      if (slot) slot.style.opacity = '1';
+
+      if (dragState.hoverRow !== -1 && dragState.hoverCol !== -1) {
+        placePiece(dragState.piece, dragState.hoverRow, dragState.hoverCol, dragState.slotIndex);
+      } else {
+        clearPreview();
+      }
+
+      dragState.active = false;
+      dragState.slotIndex = -1;
+      dragState.piece = null;
+    }
+
+    function cancelDrag() {
+      const ghost = document.getElementById('drag-ghost');
+      ghost.style.display = 'none';
+      const slot = document.getElementById(`tray-slot-${dragState.slotIndex}`);
+      if (slot) slot.style.opacity = '1';
+      clearPreview();
+      dragState.active = false;
+    }
+
+    /* =========================================================================
+       7. 配置・列消し・コンボ・キラキラライブたいむ
+    ========================================================================= */
+    function placePiece(piece, startR, startC, slotIndex) {
+      playSound('place');
+      for (const [dr, dc] of piece.cells) {
+        board[startR + dr][startC + dc] = piece.color;
+      }
+
+      // 配置スコア加算
+      const mult = feverTurns > 0 ? 2 : 1;
+      addScore(piece.cells.length * 10 * mult);
+
+      trayPieces[slotIndex] = null;
+      renderBoard();
+
+      // 置いたマスをぷにゅっと弾ませる
+      for (const [dr, dc] of piece.cells) {
+        const cell = document.getElementById(`cell-${startR + dr}-${startC + dc}`);
+        if (cell && cell.firstChild) {
+          cell.firstChild.classList.add('anim-squish-pop');
+        }
+      }
+
+      // 列がそろったかチェック
+      const cleared = checkAndClearLines();
+
+      // ライブタイムのターン消費
+      if (feverTurns > 0) {
+        feverTurns--;
+        if (feverTurns === 0) {
+          document.body.classList.remove('fever-mode');
+          setMascotTalk('ライブ たのしかったね！', false);
+        }
+      }
+
+      if (!cleared) {
+        combo = 0;
+      }
+
+      updateGameUI();
+      renderTray(false);
+
+      // 3つすべて置いたら補充
+      if (trayPieces.every(p => p === null)) {
+        setTimeout(() => refillTray(), 220);
+      } else {
+        setTimeout(() => checkGameOver(), 260);
+      }
+    }
+
+    function checkAndClearLines() {
+      const fullRows = [];
+      const fullCols = [];
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        if (board[r].every(v => v !== null)) fullRows.push(r);
+      }
+      for (let c = 0; c < BOARD_SIZE; c++) {
+        let ok = true;
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          if (board[r][c] === null) { ok = false; break; }
+        }
+        if (ok) fullCols.push(c);
+      }
+
+      const totalLines = fullRows.length + fullCols.length;
+      if (totalLines === 0) return false;
+
+      combo++;
+      playSound('clear');
+
+      const toClear = new Set();
+      fullRows.forEach(r => { for (let c = 0; c < BOARD_SIZE; c++) toClear.add(`${r},${c}`); });
+      fullCols.forEach(c => { for (let r = 0; r < BOARD_SIZE; r++) toClear.add(`${r},${c}`); });
+
+      // 消えるアニメーション＆パーティクル
+      let sumX = 0, sumY = 0, cnt = 0;
+      toClear.forEach(key => {
+        const [r, c] = key.split(',').map(Number);
+        const cell = document.getElementById(`cell-${r}-${c}`);
+        if (cell) {
+          const rect = cell.getBoundingClientRect();
+          sumX += rect.left + rect.width / 2;
+          sumY += rect.top + rect.height / 2;
+          cnt++;
+          if (cell.firstChild) cell.firstChild.classList.add('anim-clear-burst');
+          if (Math.random() < 0.45) spawnParticle(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+        board[r][c] = null;
+      });
+
+      const cx = cnt > 0 ? sumX / cnt : window.innerWidth / 2;
+      const cy = cnt > 0 ? sumY / cnt : window.innerHeight / 2;
+
+      // スコア計算
+      const mult = feverTurns > 0 ? 2 : 1;
+      const lineBonus = totalLines * 100 + (totalLines > 1 ? totalLines * 60 : 0) + (combo > 1 ? combo * 40 : 0);
+      addScore(lineBonus * mult);
+
+      // 可愛いポップアップメッセージ
+      let msg = 'キラキラ〜！✨';
+      if (totalLines === 2) msg = 'ダブル！💖';
+      else if (totalLines === 3) msg = 'トリプル！🌟';
+      else if (totalLines >= 4) msg = 'ミラクル！👑';
+      else if (combo >= 2) msg = `ぷにぷに ${combo}コンボ！🍓`;
+
+      showPopupText(cx, cy, msg);
+      setMascotTalk(combo >= 2 ? `すごい！ ${combo}コンボだよ〜！` : 'やったね！ キラキラ〜♪', true);
+
+      // キラキラゲージ増加（ライブ中でないとき）
+      if (feverTurns === 0) {
+        kiraGauge = Math.min(100, kiraGauge + totalLines * 34);
+        if (kiraGauge >= 100) {
+          triggerFeverMode();
+        }
+      }
+
+      setTimeout(() => renderBoard(), 340);
+      return true;
+    }
+
+    function triggerFeverMode() {
+      kiraGauge = 0;
+      feverTurns = 5;
+      document.body.classList.add('fever-mode');
+      playSound('fever');
+      setMascotTalk('ライブスタート！キラキラ〜！', true);
+      showPopupText(window.innerWidth / 2, window.innerHeight * 0.38, '✨キラキラ☆ライブたいむ！✨');
+      for (let i = 0; i < 18; i++) {
+        spawnParticle(window.innerWidth * (0.2 + Math.random() * 0.6), window.innerHeight * (0.25 + Math.random() * 0.4));
+      }
+    }
+
+    function addScore(pts) {
+      score += pts;
+      if (score > saveData.bestScore) {
+        saveData.bestScore = score;
+        persistSaveData();
+      }
+      checkUnlocks();
+    }
+
+    function checkUnlocks() {
+      COLLECTIONS.forEach(item => {
+        if (!saveData.unlocked.includes(item.id) && score >= item.unlockScore) {
+          saveData.unlocked.push(item.id);
+          newlyUnlockedInRun.push(item);
+          persistSaveData();
+          showUnlockToast(item.name);
+        }
+      });
+    }
+
+    function showUnlockToast(name) {
+      const toast = document.getElementById('unlock-toast');
+      document.getElementById('unlock-toast-text').textContent = `「${name}」を ゲットしたよ！`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function updateGameUI() {
+      document.getElementById('game-score').textContent = score;
+      document.getElementById('game-best').textContent = saveData.bestScore;
+
+      const fill = document.getElementById('kira-gauge-fill');
+      const gText = document.getElementById('kira-gauge-text');
+      const badge = document.getElementById('fever-badge');
+
+      if (feverTurns > 0) {
+        fill.style.width = `${(feverTurns / 5) * 100}%`;
+        gText.textContent = `ライブちゅう！ のこり ${feverTurns}かい`;
+        badge.classList.remove('hidden');
+      } else {
+        fill.style.width = `${kiraGauge}%`;
+        gText.textContent = `キラキラゲージ ${kiraGauge}%`;
+        badge.classList.add('hidden');
+      }
+    }
+
+    function setMascotTalk(text, happy = false) {
+      document.getElementById('mascot-talk').textContent = text;
+      document.getElementById('game-mascot-mini').innerHTML = getMascotSVG(happy);
+    }
+
+    function checkGameOver() {
+      const remaining = trayPieces.filter(p => p !== null);
+      if (remaining.length === 0) return;
+
+      for (const p of remaining) {
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          for (let c = 0; c < BOARD_SIZE; c++) {
+            if (canPlace(p, r, c)) return; // まだ置ける
+          }
+        }
+      }
+
+      // 置ける場所がなくなった -> ゲーム終了
+      playSound('gameover');
+      document.body.classList.remove('fever-mode');
+      document.getElementById('result-score').textContent = score;
+      document.getElementById('result-best').textContent = saveData.bestScore;
+
+      const newBox = document.getElementById('result-new-box');
+      const newList = document.getElementById('result-new-list');
+      if (newlyUnlockedInRun.length > 0) {
+        newBox.classList.remove('hidden');
+        newList.innerHTML = newlyUnlockedInRun.map(item => `
+          <div class="flex flex-col items-center bg-white rounded-xl p-1.5 border border-yellow-200 w-20">
+            <div class="w-10 h-10">${item.svg}</div>
+            <div class="text-[10px] font-bold text-pink-600 truncate w-full text-center">${item.name}</div>
+          </div>
+        `).join('');
+      } else {
+        newBox.classList.add('hidden');
+      }
+
+      document.getElementById('modal-gameover').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       8. エフェクト（ポップアップ＆パーティクル）
+    ========================================================================= */
+    function showPopupText(x, y, text) {
+      const el = document.createElement('div');
+      el.className = 'popup-text text-xl sm:text-2xl';
+      el.textContent = text;
+      el.style.left = `${Math.max(80, Math.min(window.innerWidth - 80, x))}px`;
+      el.style.top = `${Math.max(80, y)}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    function spawnParticle(x, y) {
+      const icons = ['⭐', '💖', '✨', '🎵', '🎀'];
+      const el = document.createElement('div');
+      el.className = 'particle text-lg';
+      el.textContent = icons[Math.floor(Math.random() * icons.length)];
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      document.body.appendChild(el);
+
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 40 + Math.random() * 65;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 20;
+
+      requestAnimationFrame(() => {
+        el.style.transform = `translate(${dx}px, ${dy}px) scale(1.3) rotate(${Math.random() * 180}deg)`;
+        el.style.opacity = '0';
+      });
+      setTimeout(() => el.remove(), 800);
+    }
+
+    /* =========================================================================
+       9. ぷにぷにコレクション（図鑑＆スクイーズ遊び）
+    ========================================================================= */
+    let selectedToy = COLLECTIONS[0];
+
+    function renderCollection() {
+      document.getElementById('collection-count').textContent = saveData.unlocked.length;
+      selectToy(selectedToy);
+
+      const grid = document.getElementById('collection-grid');
+      grid.innerHTML = '';
+      COLLECTIONS.forEach(item => {
+        const isUnlocked = saveData.unlocked.includes(item.id);
+        const card = document.createElement('button');
+        card.className = `rounded-2xl p-2 flex flex-col items-center justify-center border-2 transition-transform active:scale-95 ${
+          isUnlocked
+            ? 'bg-white/90 border-pink-200 shadow-sm'
+            : 'bg-white/40 border-dashed border-purple-200 opacity-70'
+        }`;
+        if (isUnlocked) {
+          card.onclick = () => {
+            playSound('click');
+            selectToy(item);
+          };
+          card.innerHTML = `
+            <div class="w-14 h-14 mb-1">${item.svg}</div>
+            <div class="text-[11px] font-extrabold text-pink-600 leading-tight text-center">${item.name}</div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="w-14 h-14 mb-1 flex items-center justify-center text-2xl text-purple-300">❓</div>
+            <div class="text-[10px] font-bold text-purple-400 leading-tight text-center">${item.unlockScore}てんで<br>ゲット！</div>
+          `;
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function selectToy(item) {
+      selectedToy = item;
+      document.getElementById('stage-toy-wrap').innerHTML = item.svg;
+      document.getElementById('stage-toy-name').textContent = item.name;
+      document.getElementById('stage-toy-desc').textContent = item.desc;
+      document.getElementById('stage-toy-voice').textContent = 'おしてみてね！「ぷにゅ〜♪」';
+    }
+
+    function startSqueeze(el) {
+      el.classList.add('squishing');
+      playSound('squeeze');
+      document.getElementById('stage-toy-voice').textContent = selectedToy.voice;
+      const rect = el.getBoundingClientRect();
+      for (let i = 0; i < 4; i++) {
+        spawnParticle(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+    }
+
+    function endSqueeze(el) {
+      el.classList.remove('squishing');
+    }
+
+    /* =========================================================================
+       10. きせかえ画面 & タイトルマスコット演出
+    ========================================================================= */
+    function renderThemes() {
+      const list = document.getElementById('theme-list');
+      list.innerHTML = '';
+      THEMES.forEach(t => {
+        const active = saveData.theme === t.id;
+        const btn = document.createElement('button');
+        btn.className = `w-full rounded-3xl p-3.5 border-4 flex items-center gap-3 text-left transition-transform active:scale-98 ${
+          active ? 'border-pink-400 bg-white shadow-lg' : 'border-white bg-white/80 shadow-sm'
+        }`;
+        btn.onclick = () => {
+          playSound('clear');
+          applyTheme(t.id);
+          renderThemes();
+        };
+        btn.innerHTML = `
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border-2 border-white shadow-inner shrink-0"
+               style="background: linear-gradient(135deg, ${t.colors[0]}, ${t.colors[1]}, ${t.colors[2]});">
+            ${t.icon}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-base font-black text-pink-600 flex items-center gap-1.5">
+              <span>${t.name}</span>
+              ${active ? '<span class="text-[10px] bg-pink-500 text-white px-2 py-0.5 rounded-full">えらんでるよ</span>' : ''}
+            </div>
+            <div class="text-xs font-bold text-purple-500 mt-0.5">${t.desc}</div>
+          </div>
+        `;
+        list.appendChild(btn);
+      });
+    }
+
+    const TITLE_SPEECHES = [
+      'いっしょに あそぼっ♪',
+      'ぷにぷに たのしいよ〜！',
+      'おぎくぼ だいすきっ💖',
+      'キラキラ ライブしよう✨'
+    ];
+    let speechIdx = 0;
+    function petTitleMascot() {
+      playSound('squeeze');
+      speechIdx = (speechIdx + 1) % TITLE_SPEECHES.length;
+      document.getElementById('title-speech').textContent = TITLE_SPEECHES[speechIdx];
+      document.getElementById('title-mascot-svg').innerHTML = getMascotSVG(true);
+      setTimeout(() => {
+        document.getElementById('title-mascot-svg').innerHTML = getMascotSVG(false);
+      }, 900);
+    }
+
+    /* =========================================================================
+       11. 初期化（背景のふわふわ飾り＆イベント設定）
+    ========================================================================= */
+    function initFloatingBg() {
+      const container = document.getElementById('floating-bg');
+      const items = ['🎀', '⭐', '💖', '✨', '🍓', '🎵'];
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement('div');
+        el.className = 'float-item';
+        el.textContent = items[i % items.length];
+        el.style.left = `${Math.random() * 96}%`;
+        el.style.fontSize = `${16 + Math.random() * 18}px`;
+        el.style.animationDuration = `${8 + Math.random() * 9}s`;
+        el.style.animationDelay = `${-Math.random() * 12}s`;
+        container.appendChild(el);
+      }
+    }
+
+    window.onload = function () {
+      loadSaveData();
+      initFloatingBg();
+      document.getElementById('title-mascot-svg').innerHTML = getMascotSVG(false);
+      setupTrayPointerEvents();
+      window.addEventListener('resize', resizeBoard);
+    };
+  </script>
+</body>
+</html>
