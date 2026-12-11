@@ -62,6 +62,7 @@
     .animate-pulse-glow {
       animation: pulseGlow 2s infinite;
     }
+    @media (max-width: 359px) { .hide-xs { display: none; } }
     .hero-bg {
       background: linear-gradient(135deg, #0c4a6e 0%, #0f172a 55%, #1e293b 100%);
     }
@@ -71,30 +72,44 @@
 
   <!-- 常設ヘッダー -->
   <header id="global-header" class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700/80 shadow-md">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-13 py-2 flex items-center justify-between gap-2">
+      <!-- 通常時タイトル表示 -->
+      <div id="header-brand-area" class="flex items-center gap-2 min-w-0">
         <div id="header-sash-icon" class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-inner shrink-0 border border-white/20">
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
           </svg>
         </div>
-        <div class="truncate">
-          <div class="text-sm sm:text-base font-black tracking-tight truncate">俺たちの丹後大学駅伝</div>
-          <div id="header-subtext" class="text-[10px] sm:text-xs text-sky-300 font-medium truncate hidden sm:block">関西大学一を懸けた8区間74.7kmの戦い</div>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-black tracking-tight whitespace-nowrap">俺たちの丹後大学駅伝</div>
+          <div id="header-subtext" class="text-[10px] sm:text-xs text-sky-300 font-medium truncate hidden sm:block">関西一を懸けた8区間74.7kmの戦い</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <div id="header-team-pill" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold">
-          <span id="header-team-dot" class="w-3 h-3 rounded-full border border-white/40"></span>
-          <span id="header-team-name" class="max-w-[100px] sm:max-w-[150px] truncate"></span>
+      <!-- レース中コンパクトヘッダー（タイトル非表示の代わりに区間・時計・速度） -->
+      <div id="header-race-area" class="hidden items-center gap-2 min-w-0 flex-1">
+        <span id="race-leg-badge" class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-black text-xs shrink-0">1区</span>
+        <span id="race-clock" class="font-sport font-bold text-base sm:text-lg text-white tabular-nums shrink-0">0:00</span>
+        <div class="flex items-center gap-1 ml-1">
+          <button id="spd-1" onclick="setRaceSpeed(1)" class="px-2 py-1 rounded text-[11px] font-bold bg-sky-600 text-white">x1</button>
+          <button id="spd-2" onclick="setRaceSpeed(2)" class="px-2 py-1 rounded text-[11px] font-bold bg-slate-700 text-slate-300">x2</button>
+          <button id="spd-4" onclick="setRaceSpeed(4)" class="px-2 py-1 rounded text-[11px] font-bold bg-slate-700 text-slate-300">x4</button>
+          <button id="btn-pause" onclick="toggleRacePause()" class="px-2 py-1 rounded text-[11px] font-bold bg-slate-700 text-amber-300">⏸</button>
         </div>
-        <a href="index.html" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-bold border border-slate-600 flex items-center gap-1 shadow-sm" title="ゲーム一覧へ">🏠<span class="hidden sm:inline">メニュー</span></a>
-        <button id="btn-back-to-top" onclick="handleBackToTopClick()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-100 text-xs sm:text-sm font-bold border border-slate-600 transition flex items-center gap-1.5 shadow-sm">
-          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div id="header-team-pill" class="hidden items-center gap-1 px-2 py-1 rounded-full bg-slate-800 border border-slate-700 text-[11px] sm:text-xs font-bold">
+          <span id="header-team-dot" class="w-2.5 h-2.5 rounded-full border border-white/40 shrink-0"></span>
+          <span id="header-team-name" class="whitespace-nowrap"></span>
+        </div>
+        <a href="index.html" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] sm:text-sm font-bold border border-slate-600 flex items-center gap-1 shadow-sm whitespace-nowrap" title="ゲーム一覧へ">🏠<span class="hidden sm:inline">メニュー</span></a>
+        <button id="btn-back-to-top" onclick="handleBackToTopClick()" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-100 text-[11px] sm:text-sm font-bold border border-slate-600 transition flex items-center gap-1 shadow-sm whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
           </svg>
-          <span>タイトルへ</span>
+          <span class="hidden sm:inline">タイトルへ</span>
+          <span class="sm:hidden hide-xs">タイトル</span>
         </button>
       </div>
     </div>
@@ -129,70 +144,70 @@
         primary: '#2D1B4E', secondary: '#C4B5FD', textOnPrimary: '#FFFFFF',
         trait: '2連覇中の絶対王者・大会新記録保持',
         desc: '紫紺のタスキを繋ぐ関西の絶対王者。エース区間から終盤まで隙がない圧倒的な総合力を誇る。',
-        baseStat: 82, growthMult: 0.90
+        baseStat: 72, growthMult: 0.88
       },
       {
         id: 'kwangaku', name: '関西学院大学', short: '関学大', rank: 'S', lastRank: '2026年 2位（大会新）',
         primary: '#002D72', secondary: '#F2A900', textOnPrimary: '#FFFFFF',
         trait: '2年連続2位・スピードと安定感',
         desc: '新月のブルーのタスキで王座奪還を狙う強豪。ハイスピードな展開と安定感が最大の武器。',
-        baseStat: 79, growthMult: 0.94
+        baseStat: 70, growthMult: 0.92
       },
       {
         id: 'kyosan', name: '京都産業大学', short: '京産大', rank: 'S-', lastRank: '2026年 3位（大会新）',
         primary: '#8B0029', secondary: '#FFFFFF', textOnPrimary: '#FFFFFF',
         trait: '1区・5区に強い伝統の駅伝巧者',
         desc: '伝統の臙脂のタスキ。丹後の厳しいアップダウンを知り尽くす粘りと登坂力が光る。',
-        baseStat: 77, growthMult: 0.97
+        baseStat: 68, growthMult: 0.96
       },
       {
         id: 'daikei', name: '大阪経済大学', short: '大経大', rank: 'A+', lastRank: '2026年 4位',
         primary: '#007A33', secondary: '#A7F3D0', textOnPrimary: '#FFFFFF',
         trait: '粘り強い走りとつなぎ区間の強さ',
         desc: '若草・グリーンのタスキ。大崩れしない粘り強さとつなぎ区間の層の厚さで上位を窺う。',
-        baseStat: 74, growthMult: 1.03
+        baseStat: 66, growthMult: 1.02
       },
       {
         id: 'ritsumei', name: '立命館大学', short: '立命大', rank: 'A', lastRank: '2026年 5位',
         primary: '#9E002B', secondary: '#FFFFFF', textOnPrimary: '#FFFFFF',
         trait: '名門復活へ向けた爆発力',
         desc: '伝統の臙脂＆白のタスキ。ポテンシャルの高い選手が多く、流れに乗った時の爆発力は随一。',
-        baseStat: 72, growthMult: 1.07
+        baseStat: 64, growthMult: 1.06
       },
       {
         id: 'ryukoku', name: '龍谷大学', short: '龍谷大', rank: 'B+', lastRank: '2026年 6位',
         primary: '#7F1D1D', secondary: '#1E3A8A', textOnPrimary: '#FFFFFF',
         trait: '着実に力を伸ばす中堅の雄',
         desc: 'エンジ＆紺のタスキ。堅実なレース運びとタフなスタミナで上位校の牙城に迫る。',
-        baseStat: 69, growthMult: 1.14
+        baseStat: 62, growthMult: 1.12
       },
       {
         id: 'kobe', name: '神戸大学', short: '神大', rank: 'B', lastRank: '2026年 7位',
         primary: '#C8102E', secondary: '#1E293B', textOnPrimary: '#FFFFFF',
         trait: '国公立勢トップ・知性と堅実なペース配分',
         desc: '国公立勢のトップクラス。冷静なメンタルと緻密なペース配分で強豪私学に挑む。',
-        baseStat: 66, growthMult: 1.20
+        baseStat: 60, growthMult: 1.18
       },
       {
         id: 'doshisha', name: '同志社大学', short: '同志社', rank: 'B', lastRank: '2026年 8位',
         primary: '#4B0082', secondary: '#E9D5FF', textOnPrimary: '#FFFFFF',
         trait: '潜在能力が高く育成次第で大化け',
         desc: 'ロイヤルパープルのタスキ。スピードの潜在能力が高く、6週間の育成次第で優勝争いへ。',
-        baseStat: 66, growthMult: 1.22
+        baseStat: 60, growthMult: 1.20
       },
       {
         id: 'setsunan', name: '摂南大学', short: '摂南大', rank: 'B-', lastRank: '2026年 9位',
         primary: '#EA580C', secondary: '#0284C7', textOnPrimary: '#FFFFFF',
         trait: '勢いのあるダークホース',
         desc: 'オレンジ＆ブルーのタスキ。勢いに乗った時の攻めの走りでレースをかき回す台風の目。',
-        baseStat: 63, growthMult: 1.28
+        baseStat: 57, growthMult: 1.26
       },
       {
         id: 'omu', name: '大阪公立大学', short: '阪公大', rank: 'C+', lastRank: '2026年 10位（シード）',
         primary: '#005BAC', secondary: '#38BDF8', textOnPrimary: '#FFFFFF',
         trait: '育成の伸びしろ特大のチャレンジャー',
         desc: 'シード圏から下克上を狙う挑戦者。全10校中最大の育成伸びしろを活かし奇跡を起こせ！',
-        baseStat: 60, growthMult: 1.38
+        baseStat: 54, growthMult: 1.35
       }
     ];
 
@@ -259,31 +274,31 @@
       {
         id: 'interval', name: 'インターバル走', icon: '⚡', color: 'from-amber-500 to-orange-600',
         desc: 'トラックでの高強度スピード練習。スピードが大きく伸びる。',
-        effects: { speed: 6, stamina: 1, hill: 0, mental: 1, fatigue: 22, cond: 0 },
-        tag: 'スピード大UP / 疲労中'
+        effects: { speed: 4, stamina: 0.5, hill: 0, mental: 0.5, fatigue: 24, cond: 0 },
+        tag: 'スピードUP / 疲労中'
       },
       {
         id: 'longrun', name: '30kmロング走', icon: '🏃', color: 'from-blue-500 to-indigo-600',
         desc: '丹後の長距離区間を見据えた持久走。スタミナが大幅向上。',
-        effects: { speed: 0, stamina: 7, hill: 1, mental: 1, fatigue: 30, cond: 0 },
-        tag: 'スタミナ大UP / 疲労大'
+        effects: { speed: 0, stamina: 4.5, hill: 0.5, mental: 0.5, fatigue: 32, cond: 0 },
+        tag: 'スタミナUP / 疲労大'
       },
       {
         id: 'hill', name: '丹後峠走', icon: '⛰️', color: 'from-emerald-500 to-teal-600',
         desc: '急勾配の坂道を攻める過酷な練習。5区対策に最適。',
-        effects: { speed: 0, stamina: 3, hill: 7, mental: 1, fatigue: 30, cond: 0 },
-        tag: '登坂大UP・スタミナ小UP / 疲労大'
+        effects: { speed: 0, stamina: 1.5, hill: 4.5, mental: 0.5, fatigue: 32, cond: 0 },
+        tag: '登坂UP・スタミナ小UP / 疲労大'
       },
       {
         id: 'pace', name: '実践ペース走＆ミーティング', icon: '📋', color: 'from-purple-500 to-violet-600',
         desc: '集団走と戦術確認。メンタルが大きく伸び、バランスよく成長。',
-        effects: { speed: 2, stamina: 2, hill: 2, mental: 6, fatigue: 13, cond: 0.3 },
-        tag: 'メンタル大UP・バランス成長 / 疲労小'
+        effects: { speed: 1, stamina: 1, hill: 1, mental: 3.5, fatigue: 15, cond: 0.3 },
+        tag: 'メンタルUP・バランス成長 / 疲労小'
       },
       {
         id: 'rest', name: '積極的休養・ケア', icon: '💆', color: 'from-sky-400 to-cyan-500',
         desc: 'ジョグと入念なボディケア。疲労を大幅回復し調子を整える。',
-        effects: { speed: 0, stamina: 0, hill: 0, mental: 1, fatigue: -42, cond: 1.0 },
+        effects: { speed: 0, stamina: 0, hill: 0, mental: 0.5, fatigue: -42, cond: 1.0 },
         tag: '疲労大幅回復・調子UP'
       }
     ];
@@ -295,17 +310,17 @@
         choices: [
           {
             label: '5区の激坂を徹底攻略する',
-            hint: '全員の登坂+4・メンタル+2 / 疲労+10',
+            hint: '全員の登坂+3・メンタル+1 / 疲労+10',
             apply: (team) => {
-              team.runners.forEach(r => { r.hill = clamp(r.hill + 4, 1, 99); r.mental = clamp(r.mental + 2, 1, 99); r.fatigue = clamp(r.fatigue + 10, 0, 100); });
+              team.runners.forEach(r => { r.hill = clamp(r.hill + 3, 1, 95); r.mental = clamp(r.mental + 1, 1, 95); r.fatigue = clamp(r.fatigue + 10, 0, 100); });
               return '峠の感覚を掴み、全員の登坂力と自信がアップした！';
             }
           },
           {
             label: '地元食材で英気を養う',
-            hint: '全員の疲労-15・調子UP',
+            hint: '全員の疲労-18・調子UP',
             apply: (team) => {
-              team.runners.forEach(r => { r.fatigue = clamp(r.fatigue - 15, 0, 100); r.condition = clamp(r.condition + 1, 1, 5); });
+              team.runners.forEach(r => { r.fatigue = clamp(r.fatigue - 18, 0, 100); r.condition = clamp(r.condition + 1, 1, 5); });
               return '丹後の美味しい食事でリフレッシュ！チームの調子が上がった！';
             }
           }
@@ -317,17 +332,17 @@
         choices: [
           {
             label: '向かい風の中で集団走を敢行',
-            hint: '全員のメンタル+5・スタミナ+2 / 疲労+8',
+            hint: '全員のメンタル+3・スタミナ+1 / 疲労+8',
             apply: (team) => {
-              team.runners.forEach(r => { r.mental = clamp(r.mental + 5, 1, 99); r.stamina = clamp(r.stamina + 2, 1, 99); r.fatigue = clamp(r.fatigue + 8, 0, 100); });
+              team.runners.forEach(r => { r.mental = clamp(r.mental + 3, 1, 95); r.stamina = clamp(r.stamina + 1, 1, 95); r.fatigue = clamp(r.fatigue + 8, 0, 100); });
               return '強風をものともしないタフな精神力が身についた！';
             }
           },
           {
             label: '室内でフォーム改善に専念',
-            hint: '全員のスピード+3 / 疲労-5',
+            hint: '全員のスピード+2 / 疲労-5',
             apply: (team) => {
-              team.runners.forEach(r => { r.speed = clamp(r.speed + 3, 1, 99); r.fatigue = clamp(r.fatigue - 5, 0, 100); });
+              team.runners.forEach(r => { r.speed = clamp(r.speed + 2, 1, 95); r.fatigue = clamp(r.fatigue - 5, 0, 100); });
               return '無駄のないフォームを習得し、スピードが向上した！';
             }
           }
@@ -339,9 +354,9 @@
         choices: [
           {
             label: '駅伝の極意を語ってもらう',
-            hint: '全員のメンタル+4・調子UP',
+            hint: '全員のメンタル+3・調子UP',
             apply: (team) => {
-              team.runners.forEach(r => { r.mental = clamp(r.mental + 4, 1, 99); r.condition = clamp(r.condition + 1, 1, 5); });
+              team.runners.forEach(r => { r.mental = clamp(r.mental + 3, 1, 95); r.condition = clamp(r.condition + 1, 1, 5); });
               return '先輩たちの熱い言葉に、選手たちの闘志に火がついた！';
             }
           },
@@ -361,26 +376,26 @@
         choices: [
           {
             label: 'エースにさらなる負荷をかける',
-            hint: 'エースの全能力+5 / 疲労+10',
+            hint: 'エースの全能力+3 / 疲労+10',
             apply: (team) => {
               const ace = [...team.runners].sort((a,b) => getRunnerOverall(b) - getRunnerOverall(a))[0];
-              ace.speed = clamp(ace.speed + 5, 1, 99);
-              ace.stamina = clamp(ace.stamina + 5, 1, 99);
-              ace.hill = clamp(ace.hill + 5, 1, 99);
-              ace.mental = clamp(ace.mental + 5, 1, 99);
+              ace.speed = clamp(ace.speed + 3, 1, 95);
+              ace.stamina = clamp(ace.stamina + 3, 1, 95);
+              ace.hill = clamp(ace.hill + 3, 1, 95);
+              ace.mental = clamp(ace.mental + 3, 1, 95);
               ace.fatigue = clamp(ace.fatigue + 10, 0, 100);
               return `${ace.name}が一皮むけ、絶対的エースへと覚醒した！`;
             }
           },
           {
             label: 'チーム全体で成功体験を共有する',
-            hint: '全員の全能力+2',
+            hint: '全員の全能力+1',
             apply: (team) => {
               team.runners.forEach(r => {
-                r.speed = clamp(r.speed + 2, 1, 99);
-                r.stamina = clamp(r.stamina + 2, 1, 99);
-                r.hill = clamp(r.hill + 2, 1, 99);
-                r.mental = clamp(r.mental + 2, 1, 99);
+                r.speed = clamp(r.speed + 1, 1, 95);
+                r.stamina = clamp(r.stamina + 1, 1, 95);
+                r.hill = clamp(r.hill + 1, 1, 95);
+                r.mental = clamp(r.mental + 1, 1, 95);
               });
               return 'チーム全体のレベルが一段階引き上がった！';
             }
@@ -398,7 +413,7 @@
        ========================================================================= */
 
     let gameState = {
-      screen: 'title', // 'title' | 'select' | 'training' | 'order' | 'opening' | 'race' | 'result'
+      screen: 'title', // 'title' | 'select' | 'training' | 'order' | 'opening' | 'race' | 'ending' | 'result'
       selectedUnivId: null,
       teams: [], // 全10校のデータ（runners含む）
       week: 1,
@@ -477,12 +492,20 @@
 
     function getCompatibilityBadge(runner, leg) {
       const w = leg.weights;
-      // その選手の強みが区間の重視項目に合致しているか
+      // その選手の強みが区間の重視項目にどれだけ特化しているかで厳密に判定（全員◎にならないように）
       const avg = getRunnerOverall(runner);
       const weighted = runner.speed * w.speed + runner.stamina * w.stamina + runner.hill * w.hill + runner.mental * w.mental;
       const diff = weighted - avg;
-      if (diff >= 2.5 || weighted >= 78) return { mark: '◎', cls: 'bg-rose-500 text-white' };
-      if (diff >= -1.5 && weighted >= 62) return { mark: '○', cls: 'bg-emerald-500 text-white' };
+      // 区間の最重視項目を取得
+      const primaryKey = Object.keys(w).reduce((a, b) => w[a] > w[b] ? a : b);
+      const primaryDiff = runner[primaryKey] - avg;
+
+      if (diff >= 2.2 || (diff >= 1.4 && primaryDiff >= 4)) {
+        return { mark: '◎', cls: 'bg-rose-500 text-white' };
+      }
+      if (diff >= -1.4) {
+        return { mark: '○', cls: 'bg-emerald-500 text-white' };
+      }
       return { mark: '△', cls: 'bg-slate-400 text-white' };
     }
 
@@ -499,13 +522,13 @@
           usedNames.add(name);
           const grade = [4, 4, 4, 3, 3, 2, 2, 1][i];
           // エース枠（i===0,1）はやや高め
-          const roleBonus = i === 0 ? 6 : (i === 1 ? 4 : (i < 6 ? 1 : -2));
-          // 個性タイプ（スピード型、スタミナ型、登坂型、バランス型）
+          const roleBonus = i === 0 ? 5 : (i === 1 ? 3 : (i < 6 ? 0 : -3));
+          // 個性タイプを明確化（スピード型、スタミナ型、登坂型、メンタル型）
           const archetypes = [
-            { sp: 6, st: 0, hi: -2, me: 2 },
-            { sp: -1, st: 6, hi: 2, me: 1 },
-            { sp: -2, st: 2, hi: 8, me: 1 },
-            { sp: 2, st: 2, hi: 1, me: 5 }
+            { sp: 8, st: -2, hi: -5, me: 1 },
+            { sp: -3, st: 8, hi: 1, me: -1 },
+            { sp: -4, st: 1, hi: 10, me: -2 },
+            { sp: 1, st: -1, hi: -3, me: 9 }
           ];
           const arch = archetypes[i % 4];
           const base = u.baseStat + roleBonus;
@@ -513,10 +536,10 @@
             id: `${u.id}_r${i}`,
             name,
             grade,
-            speed: clamp(base + arch.sp + randInt(-3, 3), 42, 95),
-            stamina: clamp(base + arch.st + randInt(-3, 3), 42, 95),
-            hill: clamp(base + arch.hi + randInt(-3, 3), 42, 95),
-            mental: clamp(base + arch.me + randInt(-3, 3), 42, 95),
+            speed: clamp(base + arch.sp + randInt(-2, 2), 40, 88),
+            stamina: clamp(base + arch.st + randInt(-2, 2), 40, 88),
+            hill: clamp(base + arch.hi + randInt(-2, 2), 40, 88),
+            mental: clamp(base + arch.me + randInt(-2, 2), 40, 88),
             condition: randInt(3, 4),
             fatigue: randInt(10, 20),
             lastDelta: null
@@ -557,6 +580,8 @@
        ========================================================================= */
 
     function updateHeader() {
+      const brandArea = document.getElementById('header-brand-area');
+      const raceArea = document.getElementById('header-race-area');
       const pill = document.getElementById('header-team-pill');
       const dot = document.getElementById('header-team-dot');
       const nameEl = document.getElementById('header-team-name');
@@ -564,19 +589,33 @@
       const backBtn = document.getElementById('btn-back-to-top');
 
       const team = getPlayerTeam();
-      if (team && gameState.screen !== 'title' && gameState.screen !== 'select') {
+      const isRace = gameState.screen === 'race';
+
+      // レース中はタイトルを非表示にし、コンパクトなレース情報＆速度バーを表示
+      if (brandArea && raceArea) {
+        if (isRace) {
+          brandArea.classList.add('hidden');
+          raceArea.classList.remove('hidden');
+          raceArea.classList.add('flex');
+        } else {
+          brandArea.classList.remove('hidden');
+          raceArea.classList.add('hidden');
+          raceArea.classList.remove('flex');
+        }
+      }
+
+      if (team && !isRace && gameState.screen !== 'title' && gameState.screen !== 'select') {
         pill.classList.remove('hidden');
         pill.classList.add('flex');
         dot.style.background = `linear-gradient(135deg, ${team.primary} 55%, ${team.secondary} 55%)`;
-        nameEl.textContent = team.name;
+        nameEl.textContent = team.short; // スマホでタイトルを圧迫しないよう略称表示
         iconBox.style.background = `linear-gradient(135deg, ${team.primary} 50%, ${team.secondary} 50%)`;
       } else {
         pill.classList.add('hidden');
         pill.classList.remove('flex');
-        iconBox.style.background = '';
+        if (iconBox) iconBox.style.background = '';
       }
 
-      // タイトル画面では「トップに戻る」ボタンを控えめにするか非表示にせず押してもOKにする
       if (gameState.screen === 'title') {
         backBtn.classList.add('opacity-50');
       } else {
@@ -633,6 +672,7 @@
     function confirmBackToTop() {
       stopOpeningMovie();
       stopRaceLoop();
+      stopEndingMovie();
       stopConfetti();
       closeModal();
       gameState.screen = 'title';
@@ -700,6 +740,7 @@
         case 'order': renderOrderScreen(main); break;
         case 'opening': renderOpeningScreen(main); break;
         case 'race': renderRaceScreen(main); break;
+        case 'ending': renderEndingScreen(main); break;
         case 'result': renderResultScreen(main); break;
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -718,31 +759,32 @@
             <path d="M0,260 Q150,220 300,255 T600,250 T900,260 T1200,240 L1200,300 L0,300 Z" fill="#0284c7"/>
           </svg>
 
-          <div class="relative z-10 px-6 py-12 sm:py-20 text-center max-w-3xl mx-auto">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs sm:text-sm font-bold mb-6">
+          <div class="relative z-10 px-5 py-10 sm:py-18 text-center max-w-3xl mx-auto">
+            <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold mb-5 whitespace-nowrap">
               <span>🎽</span> 関西学生対校駅伝 監督シミュレーション
             </div>
 
-            <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-tight mb-4 drop-shadow-lg">
-              俺たちの<span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-white to-amber-300">丹後大学駅伝</span>
+            <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-tight mb-3 drop-shadow-lg">
+              <span class="block text-2xl sm:text-4xl text-slate-200 mb-1">俺たちの</span>
+              <span class="block text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-white to-amber-300">丹後大学駅伝</span>
             </h1>
-            <p class="text-sm sm:text-lg text-slate-300 font-medium mb-8">
-              〜関西大学一を懸けた 8区間 74.7km の戦い〜
+            <p class="text-xs sm:text-base text-slate-300 font-medium mb-7 whitespace-nowrap">
+              〜関西一を懸けた 8区間 74.7km〜
             </p>
 
             <!-- 10大学のタスキカラーバー -->
-            <div class="flex justify-center gap-1.5 mb-10 flex-wrap">
+            <div class="flex justify-center gap-1.5 mb-8 flex-wrap">
               ${UNIVERSITIES.map(u => `
-                <div title="${u.name}" class="w-7 h-3 rounded-full border border-white/30 shadow-sm" style="background: linear-gradient(120deg, ${u.primary} 55%, ${u.secondary} 55%);"></div>
+                <div title="${u.name}" class="w-6 sm:w-7 h-3 rounded-full border border-white/30 shadow-sm" style="background: linear-gradient(120deg, ${u.primary} 55%, ${u.secondary} 55%);"></div>
               `).join('')}
             </div>
 
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <button onclick="startUniversitySelect()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-95 text-slate-950 font-black text-base sm:text-lg shadow-xl animate-pulse-glow transition flex items-center justify-center gap-2">
-                <span>ゲームスタート（大学選択へ）</span>
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+              <button onclick="startUniversitySelect()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-95 text-slate-950 font-black text-base sm:text-lg shadow-xl animate-pulse-glow transition flex items-center justify-center gap-2 whitespace-nowrap">
+                <span>大学を選んでスタート</span>
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
               </button>
-              <button onclick="openHowToPlayModal()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-base border border-white/20 transition">
+              <button onclick="openHowToPlayModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-sm sm:text-base border border-white/20 transition whitespace-nowrap">
                 📖 遊び方を見る
               </button>
             </div>
@@ -753,8 +795,8 @@
             <div class="flex items-start gap-3">
               <span class="text-2xl">🏛️</span>
               <div>
-                <div class="font-bold text-sm text-white">関西の実在10大学が登場</div>
-                <div class="text-xs text-slate-400 mt-0.5">固有のタスキカラーと直近の勢力図を再現。</div>
+                <div class="font-bold text-sm text-white">実在する関西の10大学</div>
+                <div class="text-xs text-slate-400 mt-0.5">2026年シード上位10校を固有のタスキと戦力ランク付きで収録。</div>
               </div>
             </div>
             <div class="flex items-start gap-3">
@@ -888,10 +930,10 @@
             </div>
           </div>
 
-          <!-- 最新ログ -->
-          <div class="bg-slate-900 text-slate-100 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center gap-2.5 shadow-sm">
-            <span class="text-amber-400 shrink-0">📢</span>
-            <span class="truncate">${gameState.trainingLog[gameState.trainingLog.length - 1]}</span>
+          <!-- 最新ログ（全文表示） -->
+          <div class="bg-slate-900 text-slate-100 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-start gap-2.5 shadow-sm">
+            <span class="text-amber-400 shrink-0 mt-0.5">📢</span>
+            <div class="leading-relaxed break-words">${gameState.trainingLog[gameState.trainingLog.length - 1]}</div>
           </div>
 
           <!-- 練習メニュー選択 -->
@@ -980,15 +1022,15 @@
       let injuryMsg = '';
 
       team.runners.forEach(r => {
-        const sp = Math.round(menu.effects.speed * mult * (0.85 + Math.random() * 0.35));
-        const st = Math.round(menu.effects.stamina * mult * (0.85 + Math.random() * 0.35));
-        const hi = Math.round(menu.effects.hill * mult * (0.85 + Math.random() * 0.35));
-        const me = Math.round(menu.effects.mental * mult * (0.85 + Math.random() * 0.35));
+        const sp = Math.round(menu.effects.speed * mult * (0.85 + Math.random() * 0.3));
+        const st = Math.round(menu.effects.stamina * mult * (0.85 + Math.random() * 0.3));
+        const hi = Math.round(menu.effects.hill * mult * (0.85 + Math.random() * 0.3));
+        const me = Math.round(menu.effects.mental * mult * (0.85 + Math.random() * 0.3));
 
-        r.speed = clamp(r.speed + sp, 1, 99);
-        r.stamina = clamp(r.stamina + st, 1, 99);
-        r.hill = clamp(r.hill + hi, 1, 99);
-        r.mental = clamp(r.mental + me, 1, 99);
+        r.speed = clamp(r.speed + sp, 1, 95);
+        r.stamina = clamp(r.stamina + st, 1, 95);
+        r.hill = clamp(r.hill + hi, 1, 95);
+        r.mental = clamp(r.mental + me, 1, 95);
         r.fatigue = clamp(r.fatigue + menu.effects.fatigue + randInt(-3, 3), 0, 100);
         r.lastDelta = { speed: sp, stamina: st, hill: hi, mental: me };
 
@@ -1003,14 +1045,14 @@
         }
       });
 
-      // CPU校も軽く成長させる
+      // CPU校もバランスよく成長させる
       gameState.teams.forEach(t => {
         if (t.id === team.id) return;
         t.runners.forEach(r => {
-          r.speed = clamp(r.speed + randInt(0, 2), 1, 99);
-          r.stamina = clamp(r.stamina + randInt(0, 2), 1, 99);
-          r.hill = clamp(r.hill + randInt(0, 2), 1, 99);
-          r.mental = clamp(r.mental + randInt(0, 2), 1, 99);
+          r.speed = clamp(r.speed + randInt(0, 1), 1, 95);
+          r.stamina = clamp(r.stamina + randInt(0, 1), 1, 95);
+          r.hill = clamp(r.hill + randInt(0, 1), 1, 95);
+          r.mental = clamp(r.mental + randInt(0, 1), 1, 95);
         });
       });
 
@@ -1238,27 +1280,27 @@
 
     function renderOpeningScreen(container) {
       container.innerHTML = `
-        <div class="animate-fade-in max-w-4xl mx-auto space-y-4">
-          <div class="bg-slate-950 rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-800 relative">
-            <!-- TV中継風上部バー -->
-            <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
-              <div class="flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-                <span class="text-[11px] sm:text-xs font-black text-white tracking-wider">TANGO EKIDEN SPECIAL OPENING</span>
+        <div class="animate-fade-in max-w-4xl mx-auto">
+          <div class="bg-slate-950 rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-800">
+            <!-- 映像の上部に独立配置（キャンバスに被らない） -->
+            <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+                <span class="text-[11px] sm:text-xs font-black text-white tracking-wider truncate">丹後大学駅伝 オープニング映像</span>
               </div>
-              <div id="opening-scene-badge" class="bg-amber-500/90 text-slate-950 px-3 py-1 rounded-full text-[11px] font-black shadow">
+              <div id="opening-scene-badge" class="bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black shrink-0">
                 SCENE 1 / 4
               </div>
             </div>
 
-            <!-- 16:9 動画キャンバス -->
+            <!-- 16:9 動画キャンバス（文字被りゼロでイラストをフル表示） -->
             <div class="w-full aspect-video relative bg-slate-900 overflow-hidden">
               <canvas id="opening-canvas" class="w-full h-full block"></canvas>
+            </div>
 
-              <!-- 字幕・テロップオーバーレイ -->
-              <div id="opening-caption-box" class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/85 to-transparent pt-12 pb-5 px-5 sm:px-8 text-white z-10">
-                <!-- 動的更新 -->
-              </div>
+            <!-- 字幕・テロップエリア（キャンバスの下に独立配置） -->
+            <div id="opening-caption-box" class="bg-slate-950 px-4 sm:px-6 py-4 text-white border-t border-slate-800 min-h-[112px]">
+              <!-- 動的更新 -->
             </div>
 
             <!-- 進行バー＆操作ボタン -->
@@ -1274,8 +1316,8 @@
                 <button onclick="nextOpeningScene()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 transition">
                   次へ ▶
                 </button>
-                <button onclick="skipOpeningToRace()" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shadow transition">
-                  スキップして号砲へ ▶▶
+                <button onclick="skipOpeningToRace()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shadow transition">
+                  スキップ ▶▶
                 </button>
               </div>
             </div>
@@ -1385,204 +1427,299 @@
       const team = openingState.playerTeam;
 
       if (sceneIdx === 0) {
-        // Scene 1: 朝日昇る京丹後の海と山、コースプロファイル＆走るシルエット
-        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+        // Scene 1: 朝日昇る天橋立・日本海・5区の激坂と駅伝ランナー集団のイラスト
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
         sky.addColorStop(0, '#0c4a6e');
-        sky.addColorStop(0.6, '#0284c7');
+        sky.addColorStop(0.55, '#0284c7');
         sky.addColorStop(1, '#fb923c');
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
 
-        // 朝日
-        const sunY = h * (0.48 - p * 0.12);
+        // 朝日＋光の筋
+        const sunX = w * 0.75;
+        const sunY = h * (0.44 - p * 0.14);
+        const sunR = Math.min(w, h) * 0.13;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 2.4);
+        sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+        sunGlow.addColorStop(0.5, 'rgba(251, 146, 60, 0.35)');
+        sunGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = sunGlow;
         ctx.beginPath();
-        ctx.arc(w * 0.72, sunY, Math.min(w, h) * 0.11, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+        ctx.arc(sunX, sunY, sunR * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef08a';
         ctx.fill();
 
-        // 丹後の山並み（ゆっくりパン）
-        const pan = p * 90;
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.65);
-        ctx.lineTo(w * 0.18 - pan * 0.3, h * 0.42);
-        ctx.lineTo(w * 0.38 - pan * 0.3, h * 0.54);
-        ctx.lineTo(w * 0.56 - pan * 0.3, h * 0.28); // 5区の激坂山
-        ctx.lineTo(w * 0.78 - pan * 0.3, h * 0.48);
-        ctx.lineTo(w + 60, h * 0.38);
-        ctx.lineTo(w + 60, h * 0.68);
-        ctx.closePath();
-        ctx.fill();
-
-        // 日本海＆きらめく波
-        const sea = ctx.createLinearGradient(0, h * 0.58, 0, h);
-        sea.addColorStop(0, '#0369a1');
-        sea.addColorStop(1, '#082f49');
-        ctx.fillStyle = sea;
-        ctx.fillRect(0, h * 0.58, w, h * 0.42);
-
-        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        // 飛ぶカモメのシルエット
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
         ctx.lineWidth = 2;
-        for (let i = 0; i < 12; i++) {
-          const wx = ((i * 110 - now * 0.04) % (w + 100) + (w + 100)) % (w + 100) - 50;
-          const wy = h * 0.62 + (i % 4) * 18;
+        for (let i = 0; i < 4; i++) {
+          const bx = ((w * 0.15 + i * w * 0.18 + now * 0.03) % (w + 40)) - 20;
+          const by = h * (0.16 + (i % 2) * 0.09) + Math.sin(now * 0.008 + i) * 5;
+          const flap = Math.sin(now * 0.015 + i) * 5;
           ctx.beginPath();
-          ctx.moveTo(wx, wy);
-          ctx.lineTo(wx + 38, wy);
+          ctx.moveTo(bx - 8, by + flap);
+          ctx.quadraticCurveTo(bx - 3, by - 4, bx, by);
+          ctx.quadraticCurveTo(bx + 3, by - 4, bx + 8, by + flap);
           ctx.stroke();
         }
 
-        // 海沿いの道路と疾走するランナーシルエット
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(0, h * 0.68, w, h * 0.14);
-        drawAnimatedRunner(ctx, w * (0.2 + p * 0.55), h * 0.72, Math.max(0.85, w / 650), '#38bdf8', '#f59e0b', now * 0.015, true, 0.15);
-
-        // 上部に8区間コースミニライン
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-        ctx.lineWidth = 2;
+        // 丹後の山並み（5区の激坂＆山頂の赤い鳥居イラスト）
+        const pan = p * 50;
+        ctx.fillStyle = '#0f172a';
         ctx.beginPath();
-        ctx.moveTo(w * 0.08, h * 0.22);
-        ctx.lineTo(w * 0.92, h * 0.22);
-        ctx.stroke();
-        for (let i = 0; i < 8; i++) {
-          const lx = w * 0.08 + (i / 7) * (w * 0.84);
-          const active = i / 7 <= p;
+        ctx.moveTo(0, h * 0.62);
+        ctx.lineTo(w * 0.16 - pan * 0.3, h * 0.42);
+        ctx.lineTo(w * 0.35 - pan * 0.3, h * 0.52);
+        ctx.lineTo(w * 0.54 - pan * 0.3, h * 0.25);
+        ctx.lineTo(w * 0.78 - pan * 0.3, h * 0.48);
+        ctx.lineTo(w + 60, h * 0.36);
+        ctx.lineTo(w + 60, h * 0.65);
+        ctx.closePath();
+        ctx.fill();
+
+        // 山頂の鳥居シルエット
+        const tx = w * 0.54 - pan * 0.3;
+        const ty = h * 0.25;
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(tx - 10, ty - 14, 20, 3);
+        ctx.fillRect(tx - 6, ty - 12, 2.5, 13);
+        ctx.fillRect(tx + 3.5, ty - 12, 2.5, 13);
+
+        // 日本海＆天橋立の松並木イラスト
+        const sea = ctx.createLinearGradient(0, h * 0.56, 0, h);
+        sea.addColorStop(0, '#0369a1');
+        sea.addColorStop(1, '#082f49');
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, h * 0.56, w, h * 0.44);
+
+        // 天橋立の砂州＋松の木
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.64);
+        ctx.quadraticCurveTo(w * 0.45, h * 0.60, w * 0.72, h * 0.66);
+        ctx.lineTo(w * 0.72, h * 0.69);
+        ctx.quadraticCurveTo(w * 0.45, h * 0.65, 0, h * 0.69);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#15803d';
+        for (let i = 0; i < 14; i++) {
+          const mx = w * (0.04 + i * 0.048);
+          const my = h * 0.63 + Math.sin(i * 0.5) * 3;
           ctx.beginPath();
-          ctx.arc(lx, h * 0.22, active ? 5 : 3, 0, Math.PI * 2);
-          ctx.fillStyle = active ? '#fbbf24' : 'rgba(255,255,255,0.4)';
+          ctx.arc(mx, my, 6, 0, Math.PI * 2);
           ctx.fill();
         }
+
+        // 海沿いの道路と疾走する3人の駅伝ランナー
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(0, h * 0.74, w, h * 0.26);
+        ctx.fillStyle = '#e2e8f0';
+        for (let i = 0; i < 8; i++) {
+          const dx = w - ((now * 0.18 + i * 95) % (w + 80));
+          ctx.fillRect(dx, h * 0.87, 34, 3);
+        }
+        const runScale = Math.max(0.75, w / 520);
+        drawAnimatedRunner(ctx, w * (0.14 + p * 0.45), h * 0.89, runScale * 0.9, '#8B0029', '#ffffff', now * 0.015 + 1.2, false, 0.16);
+        drawAnimatedRunner(ctx, w * (0.24 + p * 0.48), h * 0.91, runScale * 0.95, '#002D72', '#F2A900', now * 0.015 + 2.4, false, 0.16);
+        drawAnimatedRunner(ctx, w * (0.35 + p * 0.50), h * 0.93, runScale * 1.05, team.primary, team.secondary, now * 0.015, true, 0.18);
+
       } else if (sceneIdx === 1) {
-        // Scene 2: 各大学の仕上がり具合（戦力比較スタジオボード）
+        // Scene 2: 各大学の仕上がり具合（タスキ＆ミニランナー付き戦力ボード）
         const bg = ctx.createLinearGradient(0, 0, w, h);
         bg.addColorStop(0, '#0f172a');
         bg.addColorStop(1, '#1e293b');
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        // 上位6校＋自校をバーグラフでアニメーション表示
+        // スタジオ風の背景グリッド線
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 32) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+
         const list = openingState.teamPowers.slice(0, 5);
         const playerItem = openingState.teamPowers.find(t => t.isPlayer);
         if (!list.some(t => t.isPlayer) && playerItem) {
           list[4] = playerItem;
         }
-        const barAreaTop = h * 0.17;
-        const rowH = (h * 0.54) / list.length;
+        const barAreaTop = h * 0.08;
+        const rowH = (h * 0.84) / list.length;
 
         list.forEach((t, idx) => {
           const y = barAreaTop + idx * rowH;
           const animRatio = clamp((p - idx * 0.08) * 2.2, 0, 1);
-          const barMaxW = w * 0.48;
-          const barW = ((t.avgOvr - 45) / 55) * barMaxW * animRatio;
+          const barMaxW = w * 0.44;
+          const barW = clamp(((t.avgOvr - 45) / 48), 0.12, 1) * barMaxW * animRatio;
 
-          // 行ハイライト
           if (t.isPlayer) {
-            ctx.fillStyle = 'rgba(14, 165, 233, 0.22)';
-            ctx.fillRect(w * 0.06, y - 4, w * 0.88, rowH - 6);
+            ctx.fillStyle = 'rgba(14, 165, 233, 0.25)';
+            ctx.beginPath();
+            ctx.roundRect(w * 0.04, y + 2, w * 0.92, rowH - 6, 8);
+            ctx.fill();
           }
 
-          // タスキ色アイコン
+          // 斜めタスキイラスト
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(w * 0.06, y + rowH * 0.2, 16, rowH * 0.56, 4);
           ctx.fillStyle = t.primary;
-          ctx.fillRect(w * 0.08, y + 4, 14, rowH - 18);
-          ctx.fillStyle = t.secondary;
-          ctx.fillRect(w * 0.08 + 8, y + 4, 6, rowH - 18);
+          ctx.fill();
+          ctx.strokeStyle = t.secondary;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.06 + 2, y + rowH * 0.25);
+          ctx.lineTo(w * 0.06 + 14, y + rowH * 0.72);
+          ctx.stroke();
+          ctx.restore();
 
-          // 大学名
+          // 大学名（スマホでも見やすい略称）
           ctx.fillStyle = t.isPlayer ? '#38bdf8' : '#f8fafc';
-          ctx.font = `bold ${Math.max(12, Math.floor(w * 0.022))}px "Noto Sans JP", sans-serif`;
+          ctx.font = `900 ${Math.max(11, Math.floor(w * 0.032))}px "Noto Sans JP", sans-serif`;
           ctx.textAlign = 'left';
-          ctx.fillText(t.name, w * 0.115, y + rowH * 0.52);
+          ctx.fillText(t.short, w * 0.12, y + rowH * 0.58);
 
           // 戦力バー
           ctx.fillStyle = 'rgba(255,255,255,0.1)';
-          ctx.fillRect(w * 0.34, y + rowH * 0.22, barMaxW, rowH * 0.42);
+          ctx.beginPath();
+          ctx.roundRect(w * 0.30, y + rowH * 0.28, barMaxW, rowH * 0.42, 6);
+          ctx.fill();
           ctx.fillStyle = t.isPlayer ? '#f59e0b' : t.primary;
-          ctx.fillRect(w * 0.34, y + rowH * 0.22, Math.max(8, barW), rowH * 0.42);
+          ctx.beginPath();
+          ctx.roundRect(w * 0.30, y + rowH * 0.28, Math.max(10, barW), rowH * 0.42, 6);
+          ctx.fill();
 
           // 数値＆状態
           ctx.fillStyle = '#fde68a';
-          ctx.font = `bold ${Math.max(11, Math.floor(w * 0.02))}px "Oswald", sans-serif`;
-          ctx.fillText(`${t.avgOvr}  [${t.formLabel}]`, w * 0.35 + Math.max(8, barW), y + rowH * 0.52);
+          ctx.font = `bold ${Math.max(10, Math.floor(w * 0.028))}px "Noto Sans JP", sans-serif`;
+          ctx.fillText(`${t.avgOvr} ${t.formLabel}`, w * 0.76, y + rowH * 0.58);
         });
+
       } else if (sceneIdx === 2) {
-        // Scene 3: 自校の意気込み（チームカラーのフラッシュ背景＆3人の選手疾走）
+        // Scene 3: 自校の意気込み（はためく大学旗＋集中線＋3人の力走ランナー）
         const bg = ctx.createLinearGradient(0, 0, w, h);
         bg.addColorStop(0, team.primary);
         bg.addColorStop(1, '#0f172a');
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        // スピード線
-        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        // 集中線（放射状）
+        ctx.strokeStyle = 'rgba(255,255,255,0.15)';
         ctx.lineWidth = 2;
-        for (let i = 0; i < 18; i++) {
-          const lx = ((w - ((now * 0.6 + i * 97) % (w + 200))) );
-          const ly = (i * 37) % (h * 0.72);
+        for (let i = 0; i < 20; i++) {
+          const ang = (i / 20) * Math.PI * 2 + now * 0.0005;
           ctx.beginPath();
-          ctx.moveTo(lx, ly);
-          ctx.lineTo(lx + 90, ly);
+          ctx.moveTo(w * 0.5 + Math.cos(ang) * (w * 0.18), h * 0.52 + Math.sin(ang) * (h * 0.2));
+          ctx.lineTo(w * 0.5 + Math.cos(ang) * (w * 0.7), h * 0.52 + Math.sin(ang) * (h * 0.7));
           ctx.stroke();
         }
 
-        // チーム名の巨大透かし文字
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        ctx.font = `900 ${Math.floor(w * 0.12)}px "Noto Sans JP", sans-serif`;
+        // 左上にはためく大きな大学応援旗イラスト
+        const wave = Math.sin(now * 0.008) * 8;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.10, h * 0.92);
+        ctx.lineTo(w * 0.14, h * 0.10);
+        ctx.stroke();
+        ctx.fillStyle = team.secondary;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.14, h * 0.12);
+        ctx.quadraticCurveTo(w * 0.28, h * 0.08 + wave, w * 0.42, h * 0.15 - wave);
+        ctx.lineTo(w * 0.40, h * 0.40 - wave);
+        ctx.quadraticCurveTo(w * 0.26, h * 0.34 + wave, w * 0.13, h * 0.38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = team.primary;
+        ctx.font = `900 ${Math.max(12, Math.floor(w * 0.042))}px "Noto Sans JP", sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillText(team.name, w * 0.5, h * 0.42);
+        ctx.fillText(team.short, w * 0.27, h * 0.29);
 
-        // 3人の主力ランナーが並走するシルエット
-        const baseScale = Math.max(1.0, w / 460);
-        drawAnimatedRunner(ctx, w * 0.32, h * 0.56, baseScale * 0.9, team.primary, team.secondary, now * 0.017 + 1.1, false, 0.18);
-        drawAnimatedRunner(ctx, w * 0.68, h * 0.56, baseScale * 0.9, team.primary, team.secondary, now * 0.017 + 2.3, false, 0.18);
-        drawAnimatedRunner(ctx, w * 0.50, h * 0.60, baseScale * 1.25, team.primary, team.secondary, now * 0.017, true, 0.22);
+        // 3人の主力ランナーが並走する迫力イラスト
+        const baseScale = Math.max(0.95, w / 410);
+        drawAnimatedRunner(ctx, w * 0.34, h * 0.80, baseScale * 0.92, team.primary, team.secondary, now * 0.017 + 1.1, false, 0.18);
+        drawAnimatedRunner(ctx, w * 0.72, h * 0.80, baseScale * 0.92, team.primary, team.secondary, now * 0.017 + 2.3, false, 0.18);
+        drawAnimatedRunner(ctx, w * 0.53, h * 0.86, baseScale * 1.25, team.primary, team.secondary, now * 0.017, true, 0.22);
+
       } else {
-        // Scene 4: スタートライン＆カウントダウン
+        // Scene 4: スタートライン（宮津市民体育館・スタートアーチ・沿道観衆・ピストル号砲！）
         const bg = ctx.createLinearGradient(0, 0, 0, h);
         bg.addColorStop(0, '#0284c7');
-        bg.addColorStop(0.5, '#bae6fd');
-        bg.addColorStop(0.5, '#475569');
+        bg.addColorStop(0.52, '#bae6fd');
+        bg.addColorStop(0.52, '#475569');
         bg.addColorStop(1, '#1e293b');
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        // スタートゲート
+        // 沿道の観衆シルエット
+        for (let i = 0; i < 16; i++) {
+          const cx = w * (0.04 + i * 0.062);
+          const cy = h * 0.53;
+          ctx.fillStyle = i % 3 === 0 ? '#f59e0b' : (i % 2 === 0 ? '#ef4444' : '#38bdf8');
+          ctx.fillRect(cx - 5, cy - 12, 10, 12);
+          ctx.beginPath();
+          ctx.arc(cx, cy - 16, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fde68a';
+          ctx.fill();
+        }
+
+        // スタートゲートアーチ（支柱付き）
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(w * 0.08, h * 0.14, w * 0.04, h * 0.44);
+        ctx.fillRect(w * 0.88, h * 0.14, w * 0.04, h * 0.44);
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(w * 0.12, h * 0.14, w * 0.76, h * 0.12);
+        ctx.fillRect(w * 0.08, h * 0.12, w * 0.84, h * 0.16);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(w * 0.08, h * 0.12, w * 0.84, h * 0.16);
         ctx.fillStyle = '#f8fafc';
-        ctx.font = `900 ${Math.max(13, Math.floor(w * 0.028))}px "Noto Sans JP", sans-serif`;
+        ctx.font = `900 ${Math.max(12, Math.floor(w * 0.036))}px "Noto Sans JP", sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillText('START  丹後大学駅伝  宮津市民体育館前', w * 0.5, h * 0.22);
+        ctx.fillText('START  丹後大学駅伝  宮津市民体育館', w * 0.5, h * 0.23);
 
         // 白線スタートライン
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.moveTo(w * 0.1, h * 0.64);
-        ctx.lineTo(w * 0.9, h * 0.64);
+        ctx.moveTo(w * 0.06, h * 0.82);
+        ctx.lineTo(w * 0.94, h * 0.82);
         ctx.stroke();
 
         // 各校1区ランナーが待機（最後の0.5秒で一斉に飛び出す）
-        const launched = p > 0.82;
-        const dashOffset = launched ? (p - 0.82) * w * 1.4 : 0;
+        const launched = p > 0.80;
+        const dashOffset = launched ? (p - 0.80) * w * 1.6 : 0;
         gameState.teams.slice(0, 7).forEach((t, i) => {
-          const rx = w * (0.18 + i * 0.105) + dashOffset;
-          const ry = h * 0.61;
+          const rx = w * (0.16 + i * 0.11) + dashOffset;
+          const ry = h * 0.80;
           const phase = launched ? now * 0.022 + i : 0.2;
-          drawAnimatedRunner(ctx, rx, ry, Math.max(0.75, w / 640), t.primary, t.secondary, phase, t.id === team.id, launched ? 0.25 : 0.08);
+          drawAnimatedRunner(ctx, rx, ry, Math.max(0.75, w / 540), t.primary, t.secondary, phase, t.id === team.id, launched ? 0.25 : 0.08);
         });
+
+        // 号砲ピストルの煙エフェクト
+        if (launched) {
+          const smokeR = (p - 0.80) * 180;
+          ctx.fillStyle = `rgba(255,255,255,${Math.max(0, 0.8 - (p - 0.80) * 3.5)})`;
+          ctx.beginPath();
+          ctx.arc(w * 0.14, h * 0.42, smokeR * 0.4, 0, Math.PI * 2);
+          ctx.arc(w * 0.18, h * 0.36, smokeR * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         // カウントダウン表示
         let cdText = '3';
-        if (p > 0.82) cdText = 'GO!!';
-        else if (p > 0.55) cdText = '1';
-        else if (p > 0.28) cdText = '2';
+        if (launched) cdText = 'GO!!';
+        else if (p > 0.54) cdText = '1';
+        else if (p > 0.27) cdText = '2';
 
-        ctx.fillStyle = p > 0.82 ? '#fbbf24' : '#ffffff';
-        ctx.font = `900 ${Math.floor(w * 0.13)}px "Oswald", sans-serif`;
+        ctx.fillStyle = launched ? '#fbbf24' : '#ffffff';
+        ctx.font = `900 ${Math.floor(w * 0.16)}px "Oswald", sans-serif`;
         ctx.textAlign = 'center';
         ctx.shadowColor = 'rgba(0,0,0,0.6)';
         ctx.shadowBlur = 12;
-        ctx.fillText(cdText, w * 0.5, h * 0.48);
+        ctx.fillText(cdText, w * 0.5, h * 0.55);
         ctx.shadowBlur = 0;
       }
     }
@@ -1720,11 +1857,11 @@
           legTimes: Array(8).fill(0),
           legStartTime: 0,
           stamina: 100, // 0..100
-          mentalState: '安定',
+          mentalState: '標準ペース',
           currentPaceSec: 185, // sec/km
           finished: false,
-          activeBuff: null, // { type, timer }
-          cmdCooldown: 0
+          tactic: 'normal', // 持続する作戦モード: 'save' | 'normal' | 'push' | 'spurt'
+          spurtUsedInLeg: false
         };
       });
 
@@ -1738,6 +1875,7 @@
         commentary: ['🏁 丹後大学駅伝、全10校が一斉にスタートしました！'],
         legAwards: Array(8).fill(null), // 各区間の区間賞記録
         lastTickTime: performance.now(),
+        viewTab: 'live', // スマホ向け映像タブ: 'live' | 'map'
         camScene: {
           type: 'run',
           timer: 0,
@@ -1746,7 +1884,7 @@
           caption: '丹後路を駆け抜けるランナーたち！',
           subCaption: ''
         },
-        nextAutoCutinDist: 1.8 // ちょいちょい応援・選手動画が入る距離トリガー
+        nextAutoCutinDist: 2.0 // ちょいちょい応援・選手動画が入る距離トリガー
       };
 
       gameState.screen = 'race';
@@ -1835,68 +1973,68 @@
         const leg = LEGS[e.currentLeg];
         const runner = e.legRunners[e.currentLeg];
 
-        // バフ・クールダウン更新
-        if (e.cmdCooldown > 0) e.cmdCooldown = Math.max(0, e.cmdCooldown - dtSim);
-        if (e.activeBuff) {
-          e.activeBuff.timer -= dtSim;
-          if (e.activeBuff.timer <= 0) e.activeBuff = null;
-        }
-
-        // 基本ペース計算（秒/km）：能力が高いほど速い（大会記録3:42:47 ≒ 178.9秒/km 前後で決着するバランス）
+        // 基本ペース計算（秒/km）：能力が高いほど速い（大会記録3:42:47 ≒ 178.9秒/km 前後で決着）
         const score = calcLegScore(runner, leg);
-        let paceSec = 207 - (score * 0.36);
+        let paceSec = 204 - (score * 0.36);
         // 天候・風・坂の影響
         const progressRatio = clamp(e.legDistDone / leg.dist, 0, 1);
         const profIdx = Math.min(leg.profile.length - 1, Math.floor(progressRatio * leg.profile.length));
         const slope = leg.profile[profIdx] - (leg.profile[Math.max(0, profIdx - 1)] || leg.profile[0]);
         if (slope > 5) {
-          // 登り坂：登坂力が低いとペースが落ちる
-          paceSec += (slope * 0.30) * (1.25 - runner.hill / 130);
+          paceSec += (slope * 0.30) * (1.28 - runner.hill / 120);
         } else if (slope < -5) {
           paceSec -= Math.abs(slope) * 0.14;
         }
         paceSec *= leg.windFactor;
+        paceSec += (Math.random() - 0.5) * 2.8;
 
-        // ランダム揺らぎ
-        paceSec += (Math.random() - 0.5) * 3.0;
-
-        // 監督指示（またはCPUの簡易AI）による補正
-        let staminaDrainRate = (0.044 - runner.stamina * 0.00021) * (slope > 5 ? 1.22 : 1.0);
-        if (e.activeBuff) {
-          if (e.activeBuff.type === 'save') {
-            paceSec *= 1.03;
-            staminaDrainRate *= 0.45;
-          } else if (e.activeBuff.type === 'normal') {
-            paceSec *= 0.99;
-            staminaDrainRate *= 0.90;
-          } else if (e.activeBuff.type === 'push') {
-            paceSec *= 0.92;
-            staminaDrainRate *= 1.75;
-          } else if (e.activeBuff.type === 'spurt') {
-            const spurtBonus = (leg.dist - e.legDistDone) <= 2.5 ? 0.85 : 0.91;
-            paceSec *= spurtBonus;
-            staminaDrainRate *= 2.35;
-          }
-        } else if (!e.isPlayer) {
-          // CPUは残り1.5kmでスタミナがあればスパート
-          if ((leg.dist - e.legDistDone) < 1.5 && e.stamina > 28) {
-            paceSec *= 0.92;
-            staminaDrainRate *= 1.7;
-          }
+        // CPUの簡易作戦判断
+        if (!e.isPlayer) {
+          const remKm = leg.dist - e.legDistDone;
+          if (remKm <= 1.8 && e.stamina > 24) e.tactic = 'spurt';
+          else if (e.stamina < 25 && remKm > 2.0) e.tactic = 'save';
+          else if (slope > 8 && e.stamina > 55) e.tactic = 'normal';
+          else e.tactic = 'normal';
         }
 
-        // スタミナ消費 & ブレーキ判定
-        e.stamina = clamp(e.stamina - staminaDrainRate * dtSim, 0, 100);
+        // 作戦モードごとのペース＆スタミナ消費倍率（シビアなスタミナ管理！）
+        let tacticDrainMult = 1.0;
+        let tacticLabel = '標準ペース⚖️';
+        if (e.tactic === 'save') {
+          paceSec *= 1.045;
+          tacticDrainMult = 0.55;
+          tacticLabel = '温存ペース🎵';
+        } else if (e.tactic === 'normal') {
+          paceSec *= 1.00;
+          tacticDrainMult = 1.00;
+          tacticLabel = '標準ペース⚖️';
+        } else if (e.tactic === 'push') {
+          paceSec *= 0.935;
+          tacticDrainMult = 1.58;
+          tacticLabel = '攻めのペース🔥';
+        } else if (e.tactic === 'spurt') {
+          const remKm = leg.dist - e.legDistDone;
+          paceSec *= (remKm <= 2.5 ? 0.85 : 0.89);
+          tacticDrainMult = 2.65; // 序盤から使うと確実にスタミナ枯渇する！
+          tacticLabel = '魂のスパート⚡';
+        }
+
+        // 距離ベースのスタミナ消費（10kmを標準で走るとスタミナ75の選手で約85%消費する設計）
+        const distAdvanceRaw = dtSim / paceSec; // km
+        const staminaFactor = 1.38 - (runner.stamina * 0.0068); // st50->1.04, st75->0.87, st90->0.77
+        const slopeDrainMult = slope > 5 ? 1.32 : (slope < -5 ? 0.85 : 1.0);
+        const drainPerKm = 9.8 * staminaFactor * slopeDrainMult * tacticDrainMult;
+        e.stamina = clamp(e.stamina - drainPerKm * distAdvanceRaw, 0, 100);
+
+        // スタミナ切れ（ブレーキ）判定
         if (e.stamina <= 0) {
-          paceSec *= 1.24; // 大失速（ブレーキ）
-          e.mentalState = '限界（ブレーキ）';
-        } else if (e.stamina < 20) {
-          paceSec *= 1.08;
-          e.mentalState = '苦しい';
-        } else if (e.activeBuff) {
-          e.mentalState = e.activeBuff.label;
+          paceSec *= 1.28; // 大ブレーキ！
+          e.mentalState = '限界（大失速！）';
+        } else if (e.stamina < 18) {
+          paceSec *= 1.10;
+          e.mentalState = '苦しい（残少）';
         } else {
-          e.mentalState = '集中';
+          e.mentalState = tacticLabel;
         }
 
         e.currentPaceSec = paceSec;
@@ -1927,9 +2065,9 @@
             e.legDistDone = overflow;
             e.legStartTime = race.elapsed;
             e.stamina = 100;
-            e.activeBuff = null;
-            e.cmdCooldown = 0;
-            e.mentalState = '集中';
+            e.tactic = 'normal'; // 次区間は標準ペースからスタート
+            e.spurtUsedInLeg = false;
+            e.mentalState = '標準ペース⚖️';
 
             if (e.isPlayer) {
               race.focusLeg = e.currentLeg;
@@ -2055,31 +2193,30 @@
       const race = gameState.race;
       if (!race || race.paused || race.finished) return;
       const pe = race.entries.find(e => e.isPlayer);
-      if (!pe || pe.finished || pe.cmdCooldown > 0) return;
+      if (!pe || pe.finished || pe.tactic === type) return;
 
+      pe.tactic = type;
       const runner = pe.legRunners[pe.currentLeg];
       if (type === 'save') {
-        pe.activeBuff = { type: 'save', label: '落ち着いて温存🎵', timer: 130 };
-        pe.cmdCooldown = 110;
-        addCommentary(`📣 監督指示「落ち着いて温存！」${runner.name}が呼吸を整えてスタミナを温存。`);
-        triggerLiveCutin('coach', '🚐 運営管理車・監督カメラ', `監督「焦るな${runner.name.split(' ')[0]}！呼吸を整えて力を溜めろ！」`, 'メガホンで的確なペース配分を指示', 3200);
+        addCommentary(`📣 作戦変更「温存ペース」：${runner.name}が呼吸を整えてスタミナを温存。`);
+        triggerLiveCutin('coach', '🚐 運営管理車・監督カメラ', `監督「焦るな${runner.name.split(' ')[0]}！呼吸を整えて力を溜めろ！」`, 'メガホンで的確なペース配分を指示', 3000);
       } else if (type === 'normal') {
-        pe.stamina = clamp(pe.stamina + 6, 0, 100);
-        pe.activeBuff = { type: 'normal', label: '標準ペース⚖️', timer: 110 };
-        pe.cmdCooldown = 100;
-        addCommentary(`📣 監督指示「標準ペースで行け！」${runner.name}が安定したリズムを刻む。`);
-        triggerLiveCutin('coach', '🚐 運営管理車・監督カメラ', `監督「いいリズムだ！そのまま自分の走りを貫け！」`, '運営管理車から落ち着いた声掛け', 3200);
+        addCommentary(`📣 作戦変更「標準ペース」：${runner.name}が安定したリズムを刻む。`);
+        triggerLiveCutin('coach', '🚐 運営管理車・監督カメラ', `監督「いいリズムだ！そのまま自分の走りを貫け！」`, '運営管理車から落ち着いた声掛け', 2800);
       } else if (type === 'push') {
-        pe.activeBuff = { type: 'push', label: '攻めのペースUP🔥', timer: 110 };
-        pe.cmdCooldown = 140;
-        addCommentary(`📣 監督指示「攻めのペースアップ！」${runner.name}がギアを上げて前を追う！`);
-        triggerLiveCutin('coach', '🚐 運営管理車・監督カメラ', `監督「ここが勝負所だ！ギアを上げて前を喰え！！」`, '監督の熱い激にランナーが呼応する！', 3400);
+        addCommentary(`📣 作戦変更「攻めのペース」：${runner.name}がギアを上げて前を追う！`);
+        triggerLiveCutin('coach', '🚐 運営管理車・監督カメラ', `監督「ここが勝負所だ！ギアを上げて前を喰え！！」`, '監督の熱い激にランナーが呼応する！', 3200);
       } else if (type === 'spurt') {
-        pe.activeBuff = { type: 'spurt', label: '魂のスパート⚡', timer: 100 };
-        pe.cmdCooldown = 180;
-        addCommentary(`📣 監督指示「魂のスパートだ！」${runner.name}が渾身のラストスパート！`);
-        triggerLiveCutin('coach', '🚐 運営管理車・監督カメラ', `監督「出し切れ！！俺たちの丹後駅伝を見せてやれ！！」`, '魂の激を受け、全力スパート発動！', 3600);
+        pe.spurtUsedInLeg = true;
+        addCommentary(`📣 切り札発動「魂のスパート！」${runner.name}がスタミナを燃やし尽くす全力疾走！`);
+        triggerLiveCutin('coach', '🚐 運営管理車・監督カメラ', `監督「出し切れ！！俺たちの丹後駅伝を見せてやれ！！」`, '魂の激を受け、全力スパート発動！', 3400);
       }
+      updateRaceDOM();
+    }
+
+    function setRaceViewTab(tab) {
+      if (!gameState.race) return;
+      gameState.race.viewTab = tab;
       updateRaceDOM();
     }
 
@@ -2096,89 +2233,97 @@
     }
 
     function renderRaceScreen(container) {
-      const race = gameState.race;
-      const leg = LEGS[race.focusLeg];
-
       container.innerHTML = `
-        <div class="animate-fade-in space-y-4 relative">
+        <div class="animate-fade-in space-y-3 relative">
           <!-- タスキリレー通知 -->
-          <!-- コース高低差＆ランナー位置マップ ＋ LIVE中継カメラ（動画演出） -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <!-- LIVE中継カメラ（走行・監督・マネージャー・観客カットイン動画） -->
-            <div class="lg:col-span-6 bg-slate-950 rounded-2xl p-2.5 sm:p-3 border border-slate-800 shadow-lg relative overflow-hidden">
-              <div class="flex items-center justify-between text-[11px] font-bold mb-1.5 px-1">
-                <span class="flex items-center gap-1.5 text-white">
-                  <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                  <span id="live-cam-badge">LIVE 移動中継車</span>
-                </span>
-                <span class="text-sky-300 text-[10px]">丹後大学駅伝 ライブ映像</span>
-              </div>
-              <div class="w-full h-40 sm:h-44 relative rounded-xl overflow-hidden bg-slate-900 border border-slate-700/80">
-                <canvas id="live-cam-canvas" class="w-full h-full block"></canvas>
-                <!-- 映像下部テロップ -->
-                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent px-3 py-2 pointer-events-none">
-                  <div id="live-cam-caption" class="text-xs sm:text-sm font-black text-white truncate">丹後路を駆け抜けるランナーたち！</div>
-                  <div id="live-cam-sub" class="text-[10px] text-amber-300 font-bold truncate"></div>
-                </div>
-              </div>
+          <div id="relay-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md pointer-events-none"></div>
+
+          <!-- 上部：映像エリア（スマホはタブ切替で縦幅を節約し、監督指示を1画面に収める！PCは2列並列） -->
+          <div>
+            <div class="flex lg:hidden items-center gap-1.5 mb-2">
+              <button id="tab-btn-live" onclick="setRaceViewTab('live')" class="flex-1 py-1.5 rounded-xl text-xs font-black bg-slate-900 text-white shadow-sm">📺 LIVE中継映像</button>
+              <button id="tab-btn-map" onclick="setRaceViewTab('map')" class="flex-1 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">⛰️ コース高低差マップ</button>
             </div>
 
-            <!-- コース高低差＆ランナー位置マップ（Canvas） -->
-            <div class="lg:col-span-6 bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200 shadow-sm">
-              <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold mb-1.5 px-1">
-                <span>📍 現在区間コース＆ランナー位置</span>
-                <span id="race-map-dist">START ───────▶ GOAL</span>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+              <!-- LIVE中継カメラ -->
+              <div id="panel-live-cam" class="lg:col-span-6 bg-slate-950 rounded-2xl p-2 sm:p-3 border border-slate-800 shadow-md relative overflow-hidden">
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold mb-1.5 px-1">
+                  <span class="flex items-center gap-1.5 text-white truncate">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+                    <span id="live-cam-badge" class="truncate">LIVE 移動中継車</span>
+                  </span>
+                  <span id="race-leg-sub" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-sky-200 font-sport text-[11px] sm:text-xs font-bold tabular-nums whitespace-nowrap shrink-0">0.0km / 1区 9.9km</span>
+                </div>
+                <div class="w-full h-36 sm:h-44 relative rounded-xl overflow-hidden bg-slate-900 border border-slate-700/80">
+                  <canvas id="live-cam-canvas" class="w-full h-full block"></canvas>
+                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent px-2.5 py-1.5 pointer-events-none">
+                    <div id="live-cam-caption" class="text-xs font-black text-white truncate">丹後路を駆け抜けるランナーたち！</div>
+                    <div id="live-cam-sub" class="text-[10px] text-amber-300 font-bold truncate"></div>
+                  </div>
+                </div>
               </div>
-              <div class="w-full h-40 sm:h-44 relative rounded-xl overflow-hidden bg-gradient-to-b from-sky-50 to-slate-100 border border-slate-200">
-                <canvas id="race-canvas" class="w-full h-full block"></canvas>
+
+              <!-- コース高低差＆ランナー位置マップ -->
+              <div id="panel-course-map" class="hidden lg:block lg:col-span-6 bg-white rounded-2xl p-2 sm:p-3 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 font-bold mb-1.5 px-1">
+                  <span class="truncate">📍 コース高低差＆位置</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="race-map-dist" class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-sport font-bold tabular-nums whitespace-nowrap">0.0km / 1区 9.9km</span>
+                    <span id="race-leg-weather" class="text-sky-700 hidden sm:inline"></span>
+                  </div>
+                </div>
+                <div class="w-full h-36 sm:h-44 relative rounded-xl overflow-hidden bg-gradient-to-b from-sky-50 to-slate-100 border border-slate-200">
+                  <canvas id="race-canvas" class="w-full h-full block"></canvas>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- メイン2カラム：自校ダッシュボード＆指示 / リアルタイム順位表 -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <!-- 左：自校ランナー＆監督指示（7カラム） -->
-            <div class="lg:col-span-7 space-y-4">
-              <div id="player-dashboard" class="bg-white rounded-2xl p-4 border-2 border-sky-500/40 shadow-sm space-y-3">
+          <!-- 映像のすぐ下に「コンパクト自校ステータス＋監督指示ボタン」を配置（スマホ1画面内で見ながら押せる！） -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div class="lg:col-span-7 space-y-3">
+              <!-- 自校ダッシュボード（コンパクト設計） -->
+              <div id="player-dashboard" class="bg-white rounded-2xl p-3 border-2 border-sky-500/40 shadow-sm space-y-2">
                 <!-- 動的更新 -->
               </div>
 
-              <!-- 監督指示コマンド -->
-              <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                <div class="flex items-center justify-between mb-2.5">
-                  <h3 class="text-xs sm:text-sm font-black text-slate-800">📣 監督指示コマンド</h3>
-                  <span id="cmd-cooldown-text" class="text-xs font-bold text-emerald-600">指示可能！</span>
+              <!-- 監督指示（作戦切替式：一度選べば維持！連打不要） -->
+              <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-xs font-black text-slate-800">📣 作戦指示（タップで切替・維持）</h3>
+                  <span id="cmd-active-label" class="text-[11px] font-black text-sky-700">現在：標準ペース</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <button id="cmd-save" onclick="issueCommand('save')" class="p-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 active:scale-95 text-white text-left shadow-sm transition disabled:opacity-40">
-                    <div class="font-black text-xs sm:text-sm">🎵 落ち着いて温存</div>
-                    <div class="text-[10px] text-sky-100">スタミナ消費を大幅軽減</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button id="cmd-save" onclick="issueCommand('save')" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-900 border-2 border-sky-200 text-left transition">
+                    <div class="font-black text-xs">🎵 温存</div>
+                    <div class="text-[10px] opacity-80">消費大幅減</div>
                   </button>
-                  <button id="cmd-normal" onclick="issueCommand('normal')" class="p-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 active:scale-95 text-white text-left shadow-sm transition disabled:opacity-40">
-                    <div class="font-black text-xs sm:text-sm">⚖️ 標準ペース</div>
-                    <div class="text-[10px] text-emerald-100">安定した走りで小回復</div>
+                  <button id="cmd-normal" onclick="issueCommand('normal')" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-900 border-2 border-emerald-200 text-left transition">
+                    <div class="font-black text-xs">⚖️ 標準</div>
+                    <div class="text-[10px] opacity-80">安定ペース</div>
                   </button>
-                  <button id="cmd-push" onclick="issueCommand('push')" class="p-3 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 active:scale-95 text-white text-left shadow-sm transition disabled:opacity-40">
-                    <div class="font-black text-xs sm:text-sm">🔥 攻めのペースアップ</div>
-                    <div class="text-[10px] text-rose-100">速度大UP・スタミナ消費増</div>
+                  <button id="cmd-push" onclick="issueCommand('push')" class="p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-900 border-2 border-rose-200 text-left transition">
+                    <div class="font-black text-xs">🔥 攻め</div>
+                    <div class="text-[10px] opacity-80">速度UP/消費増</div>
                   </button>
-                  <button id="cmd-spurt" onclick="issueCommand('spurt')" class="p-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 active:scale-95 text-slate-950 text-left shadow-sm transition disabled:opacity-40">
-                    <div class="font-black text-xs sm:text-sm">⚡ 魂のスパート</div>
-                    <div class="text-[10px] text-amber-950">終盤に爆発的な加速！</div>
+                  <button id="cmd-spurt" onclick="issueCommand('spurt')" class="p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-950 border-2 border-amber-300 text-left transition">
+                    <div class="font-black text-xs">⚡ スパート</div>
+                    <div class="text-[10px] opacity-80">終盤勝負/消費特大</div>
                   </button>
                 </div>
               </div>
 
               <!-- 実況テロップ -->
-              <div class="bg-slate-900 text-slate-100 rounded-2xl p-3.5 shadow-sm">
-                <div class="text-[11px] font-bold text-amber-400 mb-1.5">🎙️ リアルタイム実況</div>
-                <div id="race-commentary" class="space-y-1 text-xs max-h-24 overflow-y-auto"></div>
+              <div class="bg-slate-900 text-slate-100 rounded-2xl p-3 shadow-sm">
+                <div class="text-[11px] font-bold text-amber-400 mb-1">🎙️ リアルタイム実況</div>
+                <div id="race-commentary" class="space-y-1 text-xs max-h-20 overflow-y-auto"></div>
               </div>
             </div>
 
-            <!-- 右：リアルタイム順位表（5カラム） -->
+            <!-- 右（スマホでは下）：リアルタイム順位表 -->
             <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                 <h3 class="text-xs sm:text-sm font-black text-slate-800">🏆 リアルタイム順位表</h3>
                 <span class="text-[10px] text-slate-500 font-bold">全10大学</span>
               </div>
@@ -2203,29 +2348,54 @@
       const leg = LEGS[pe.currentLeg];
       const runner = pe.legRunners[pe.currentLeg];
 
-      // ヘッダー更新
+      // ヘッダー内レース情報更新
       const legBadge = document.getElementById('race-leg-badge');
       if (legBadge) legBadge.textContent = leg.name;
+      const doneDistStr = Math.min(leg.dist, pe.legDistDone).toFixed(1);
+      const distLabel = `${doneDistStr}km / ${leg.name} ${leg.dist}km`;
       const legSub = document.getElementById('race-leg-sub');
-      if (legSub) legSub.textContent = `${leg.dist}km・${leg.subtitle}`;
+      if (legSub) legSub.textContent = distLabel;
+      const mapDist = document.getElementById('race-map-dist');
+      if (mapDist) mapDist.textContent = distLabel;
       const legWeather = document.getElementById('race-leg-weather');
-      if (legWeather) legWeather.textContent = `天候：${leg.weather}`;
+      if (legWeather) legWeather.textContent = `${leg.weather}`;
       const clock = document.getElementById('race-clock');
       if (clock) clock.textContent = formatTime(race.elapsed);
+
+      // スマホタブ切替反映
+      const livePanel = document.getElementById('panel-live-cam');
+      const mapPanel = document.getElementById('panel-course-map');
+      const tabLive = document.getElementById('tab-btn-live');
+      const tabMap = document.getElementById('tab-btn-map');
+      if (livePanel && mapPanel && tabLive && tabMap) {
+        if (race.viewTab === 'live') {
+          livePanel.classList.remove('hidden');
+          mapPanel.classList.add('hidden');
+          mapPanel.classList.add('lg:block');
+          tabLive.className = 'flex-1 py-1.5 rounded-xl text-xs font-black bg-slate-900 text-white shadow-sm';
+          tabMap.className = 'flex-1 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200';
+        } else {
+          livePanel.classList.add('hidden');
+          livePanel.classList.add('lg:block');
+          mapPanel.classList.remove('hidden');
+          tabLive.className = 'flex-1 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200';
+          tabMap.className = 'flex-1 py-1.5 rounded-xl text-xs font-black bg-slate-900 text-white shadow-sm';
+        }
+      }
 
       // 速度ボタン
       [1, 2, 4].forEach(s => {
         const b = document.getElementById(`spd-${s}`);
         if (b) {
           b.className = race.speedMult === s
-            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white'
-            : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300';
+            ? 'px-2 py-1 rounded text-[11px] font-bold bg-sky-600 text-white'
+            : 'px-2 py-1 rounded text-[11px] font-bold bg-slate-700 text-slate-300';
         }
       });
       const pauseBtn = document.getElementById('btn-pause');
-      if (pauseBtn) pauseBtn.textContent = race.paused ? '▶ 再開' : '⏸ 一時停止';
+      if (pauseBtn) pauseBtn.textContent = race.paused ? '▶' : '⏸';
 
-      // 自校ダッシュボード
+      // 自校ダッシュボード（コンパクト1画面設計）
       const dash = document.getElementById('player-dashboard');
       if (dash) {
         const remDist = Math.max(0, leg.dist - pe.legDistDone);
@@ -2233,56 +2403,52 @@
         const pRank = sorted.findIndex(e => e.isPlayer) + 1;
         dash.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl border border-slate-200 shadow-inner shrink-0" style="background: linear-gradient(135deg, ${pe.primary} 52%, ${pe.secondary} 52%);"></div>
-              <div>
-                <div class="text-[11px] font-bold text-slate-500">${pe.name}・${leg.name}走者</div>
-                <div class="text-base sm:text-lg font-black text-slate-900">${runner.name} <span class="text-xs font-medium text-slate-500">(${runner.grade}年)</span></div>
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-lg border border-slate-200 shadow-inner shrink-0" style="background: linear-gradient(135deg, ${pe.primary} 52%, ${pe.secondary} 52%);"></div>
+              <div class="min-w-0">
+                <div class="text-sm font-black text-slate-900 truncate">${runner.name} <span class="text-[11px] font-medium text-slate-500">(${leg.name} / 残${remDist.toFixed(1)}km)</span></div>
               </div>
             </div>
-            <div class="text-right">
-              <div class="text-[10px] font-bold text-slate-500">現在順位</div>
-              <div class="font-sport text-2xl font-bold text-sky-700 leading-none">${pRank}<span class="text-xs font-sans">位</span></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-            <div>
-              <div class="text-[10px] text-slate-500 font-bold">区間残り距離</div>
-              <div class="font-sport text-base sm:text-lg font-bold text-slate-900">${remDist.toFixed(2)}<span class="text-[10px] font-sans ml-0.5">km</span></div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-500 font-bold">現在ペース</div>
-              <div class="font-sport text-base sm:text-lg font-bold text-slate-900">${formatPace(pe.currentPaceSec)}</div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-500 font-bold">状態</div>
-              <div class="text-xs font-black mt-1 ${pe.stamina <= 0 ? 'text-rose-600' : 'text-sky-700'}">${pe.mentalState}</div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="text-right">
+                <div class="text-[10px] font-bold text-slate-400 leading-none">ペース</div>
+                <div class="font-sport text-xs font-bold text-slate-800">${formatPace(pe.currentPaceSec)}</div>
+              </div>
+              <div class="px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-center">
+                <span class="font-sport text-lg font-bold text-sky-700 leading-none">${pRank}</span><span class="text-[10px] font-bold text-sky-700">位</span>
+              </div>
             </div>
           </div>
 
           <div>
-            <div class="flex justify-between text-xs font-bold mb-1">
-              <span class="text-slate-600">スタミナ残量</span>
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="${pe.stamina <= 0 ? 'text-rose-600 animate-pulse' : 'text-slate-600'}">スタミナ残量（${pe.mentalState}）</span>
               <span class="${pe.stamina < 20 ? 'text-rose-600' : 'text-slate-800'}">${Math.round(pe.stamina)}%</span>
             </div>
-            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
               <div class="h-full ${stColor} transition-all duration-150" style="width:${pe.stamina}%"></div>
             </div>
           </div>
         `;
       }
 
-      // コマンドボタン状態
-      const cdText = document.getElementById('cmd-cooldown-text');
-      const disabled = pe.cmdCooldown > 0 || race.paused;
-      if (cdText) {
-        cdText.textContent = pe.cmdCooldown > 0 ? `クールダウン中...` : '指示可能！';
-        cdText.className = pe.cmdCooldown > 0 ? 'text-xs font-bold text-slate-400' : 'text-xs font-bold text-emerald-600';
-      }
+      // 作戦ボタンのアクティブ状態更新
+      const activeLabel = document.getElementById('cmd-active-label');
+      const tacticNames = { save: '温存ペース', normal: '標準ペース', push: '攻めのペース', spurt: '魂のスパート' };
+      if (activeLabel) activeLabel.textContent = `現在：${tacticNames[pe.tactic]}`;
+
+      const btnStyles = {
+        save: { active: 'bg-sky-600 text-white border-sky-700 ring-2 ring-sky-300 shadow', idle: 'bg-sky-50 text-sky-900 border-sky-200' },
+        normal: { active: 'bg-emerald-600 text-white border-emerald-700 ring-2 ring-emerald-300 shadow', idle: 'bg-emerald-50 text-emerald-900 border-emerald-200' },
+        push: { active: 'bg-rose-600 text-white border-rose-700 ring-2 ring-rose-300 shadow', idle: 'bg-rose-50 text-rose-900 border-rose-200' },
+        spurt: { active: 'bg-amber-500 text-slate-950 border-amber-600 ring-2 ring-amber-300 shadow', idle: 'bg-amber-50 text-amber-950 border-amber-300' }
+      };
       ['save', 'normal', 'push', 'spurt'].forEach(c => {
         const btn = document.getElementById(`cmd-${c}`);
-        if (btn) btn.disabled = disabled;
+        if (!btn) return;
+        const isAct = pe.tactic === c;
+        btn.className = `p-2.5 rounded-xl border-2 text-left transition active:scale-95 ${isAct ? btnStyles[c].active : btnStyles[c].idle}`;
+        btn.disabled = race.paused;
       });
 
       // 実況
@@ -2421,7 +2587,7 @@
       if (sEl && sEl.textContent !== cam.subCaption) sEl.textContent = cam.subCaption;
 
       const tSec = race.paused ? 0 : now * 0.001;
-      const runPhase = race.paused ? 0.5 : now * 0.016 * (pe.activeBuff && (pe.activeBuff.type === 'spurt' || pe.activeBuff.type === 'push') ? 1.35 : 1.0);
+      const runPhase = race.paused ? 0.5 : now * 0.016 * ((pe.tactic === 'spurt' || pe.tactic === 'push') ? 1.35 : 1.0);
 
       if (cam.type === 'run') {
         // 通常LIVE映像：丹後の海・山・道路がスクロールし、自校ランナー＆前後ライバルが走る
@@ -2739,8 +2905,899 @@
     function finishRace() {
       stopRaceLoop();
       gameState.race.finished = true;
+      startEndingMovie();
+    }
+
+    /* =========================================================================
+       10.5. ゴール＆エンディング動画（フィニッシュ演出・優勝表彰式・エピローグ）
+       ========================================================================= */
+
+    let endingAnim = null;
+    let endingState = null;
+
+    function startEndingMovie() {
+      const race = gameState.race;
+      if (!race) return;
+
+      const sorted = [...race.entries].sort((a, b) => a.totalTime - b.totalTime);
+      const pe = race.entries.find(e => e.isPlayer);
+      const playerRank = sorted.findIndex(e => e.isPlayer) + 1;
+      const isWinner = playerRank === 1;
+      const isPodium = playerRank <= 3;
+      const isCourseRecord = pe.totalTime < COURSE_RECORD_SEC;
+      const anchor = pe.legRunners[7];
+
+      // 紙吹雪用パーティクル（表彰式＆優勝フィニッシュ用）
+      const particles = Array.from({ length: 90 }, () => ({
+        x: Math.random(),
+        y: Math.random() * -1.2,
+        vx: (Math.random() - 0.5) * 0.0025,
+        vy: 0.003 + Math.random() * 0.005,
+        size: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.14,
+        color: isWinner
+          ? ['#fbbf24', '#fef08a', '#f59e0b', '#ffffff', pe.primary, pe.secondary][randInt(0, 5)]
+          : ['#38bdf8', '#e2e8f0', '#fbbf24', pe.primary][randInt(0, 3)]
+      }));
+
+      // カメラフラッシュ用
+      const flashes = Array.from({ length: 18 }, () => ({
+        x: Math.random(),
+        y: 0.14 + Math.random() * 0.24,
+        phase: Math.random() * Math.PI * 2,
+        speed: 3 + Math.random() * 5
+      }));
+
+      endingState = {
+        sceneIdx: 0,
+        sceneDurations: isWinner ? [5800, 6800, 6200] : [5400, 5600, 5800],
+        sceneStart: performance.now(),
+        playerEntry: pe,
+        sorted,
+        playerRank,
+        isWinner,
+        isPodium,
+        isCourseRecord,
+        anchor,
+        particles,
+        flashes
+      };
+
+      gameState.screen = 'ending';
+      render();
+      runEndingLoop();
+    }
+
+    function stopEndingMovie() {
+      if (endingAnim) {
+        cancelAnimationFrame(endingAnim);
+        endingAnim = null;
+      }
+      endingState = null;
+    }
+
+    function skipEndingToResult() {
+      stopEndingMovie();
       gameState.screen = 'result';
       render();
+    }
+
+    function nextEndingScene() {
+      if (!endingState) return;
+      if (endingState.sceneIdx < endingState.sceneDurations.length - 1) {
+        endingState.sceneIdx++;
+        endingState.sceneStart = performance.now();
+        updateEndingOverlay();
+      } else {
+        skipEndingToResult();
+      }
+    }
+
+    function renderEndingScreen(container) {
+      if (!endingState) return;
+      const isWinner = endingState.isWinner;
+
+      container.innerHTML = `
+        <div class="animate-fade-in max-w-4xl mx-auto">
+          <div class="bg-slate-950 rounded-3xl overflow-hidden shadow-2xl border-2 ${isWinner ? 'border-amber-400/70' : 'border-slate-800'}">
+            <!-- 上部ヘッダー（キャンバスに被らない独立配置） -->
+            <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full ${isWinner ? 'bg-amber-400' : 'bg-sky-400'} animate-pulse shrink-0"></span>
+                <span class="text-[11px] sm:text-xs font-black text-white tracking-wider truncate">
+                  ${isWinner ? '🏆 丹後大学駅伝 優勝フィナーレ＆表彰式' : '🏁 丹後大学駅伝 ゴール＆エンディング'}
+                </span>
+              </div>
+              <div id="ending-scene-badge" class="bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black shrink-0">
+                SCENE 1 / 3
+              </div>
+            </div>
+
+            <!-- 16:9 ハイクオリティ動画キャンバス -->
+            <div class="w-full aspect-video relative bg-slate-900 overflow-hidden">
+              <canvas id="ending-canvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- 字幕・テロップエリア -->
+            <div id="ending-caption-box" class="bg-slate-950 px-4 sm:px-6 py-4 text-white border-t border-slate-800 min-h-[112px]">
+              <!-- 動的更新 -->
+            </div>
+
+            <!-- 進行バー＆操作ボタン -->
+            <div class="bg-slate-900 px-4 py-3 flex items-center justify-between gap-3 border-t border-slate-800">
+              <div class="flex-1 flex items-center gap-1.5">
+                ${[0, 1, 2].map(i => `
+                  <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                    <div id="ed-prog-${i}" class="h-full ${isWinner ? 'bg-amber-400' : 'bg-sky-400'} transition-all duration-100" style="width:0%"></div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="nextEndingScene()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 transition">
+                  次へ ▶
+                </button>
+                <button onclick="skipEndingToResult()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shadow transition">
+                  結果を見る ▶▶
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      updateEndingOverlay();
+    }
+
+    function updateEndingOverlay() {
+      if (!endingState) return;
+      const box = document.getElementById('ending-caption-box');
+      const badge = document.getElementById('ending-scene-badge');
+      const s = endingState.sceneIdx;
+      const pe = endingState.playerEntry;
+      const anchor = endingState.anchor;
+      const rk = endingState.playerRank;
+      const timeStr = formatTime(pe.totalTime);
+
+      if (badge) badge.textContent = `SCENE ${s + 1} / 3`;
+      if (!box) return;
+
+      if (s === 0) {
+        if (endingState.isWinner) {
+          box.innerHTML = `
+            <div class="animate-fade-in">
+              <div class="text-xs font-bold text-amber-400 tracking-widest mb-1">FINISH / 京丹後はごろも陸上競技場</div>
+              <h2 class="text-xl sm:text-3xl font-black tracking-tight mb-1 text-amber-300">「${pe.name}、一番でゴールテープを切った！！」</h2>
+              <p class="text-xs sm:text-sm text-slate-200">
+                8区アンカー <b>${anchor.name}</b> が両手を突き上げて歓喜のフィニッシュ！（総合記録 <b>${timeStr}</b>${endingState.isCourseRecord ? '・🎉大会新記録！' : ''}）待ち構えた仲間たちが一斉に駆け寄る！
+              </p>
+            </div>
+          `;
+        } else if (endingState.isPodium) {
+          box.innerHTML = `
+            <div class="animate-fade-in">
+              <div class="text-xs font-bold text-sky-300 tracking-widest mb-1">FINISH / 京丹後はごろも陸上競技場</div>
+              <h2 class="text-xl sm:text-3xl font-black tracking-tight mb-1">「${pe.name}、堂々の総合第${rk}位フィニッシュ！」</h2>
+              <p class="text-xs sm:text-sm text-slate-300">
+                8区アンカー <b>${anchor.name}</b> が最後の力を振り絞り、笑顔と涙でフィニッシュラインを駆け抜けた！（総合記録 <b>${timeStr}</b>）
+              </p>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div class="animate-fade-in">
+              <div class="text-xs font-bold text-sky-300 tracking-widest mb-1">FINISH / 京丹後はごろも陸上競技場</div>
+              <h2 class="text-xl sm:text-3xl font-black tracking-tight mb-1">「74.7kmのタスキが今、ゴールへ届いた！」</h2>
+              <p class="text-xs sm:text-sm text-slate-300">
+                ${pe.name}・8区 <b>${anchor.name}</b>、総合第${rk}位（<b>${timeStr}</b>）で完走！全力を出し切った背中にスタンドから温かい拍手が降り注ぐ。
+              </p>
+            </div>
+          `;
+        }
+      } else if (s === 1) {
+        if (endingState.isWinner) {
+          box.innerHTML = `
+            <div class="animate-fade-in">
+              <div class="text-xs font-bold text-amber-300 tracking-widest mb-1">AWARD CEREMONY / 関西大学一・特別表彰式</div>
+              <h2 class="text-xl sm:text-3xl font-black mb-1 text-white">🏆 優勝杯＆優勝旗授与！歓喜の監督胴上げ！</h2>
+              <p class="text-xs sm:text-sm text-amber-100">
+                表彰台の頂点に立った<b>${pe.name}</b>！光り輝く優勝杯を掲げ、選手たちの手で監督が丹後の空へ舞い上がる！
+              </p>
+            </div>
+          `;
+        } else if (endingState.isPodium) {
+          box.innerHTML = `
+            <div class="animate-fade-in">
+              <div class="text-xs font-bold text-sky-300 tracking-widest mb-1">PODIUM / 表彰式・健闘の第${rk}位</div>
+              <h2 class="text-lg sm:text-2xl font-black mb-1">「誇れる${rk}位。だが、俺たちの目指す場所はまだ上にある！」</h2>
+              <p class="text-xs sm:text-sm text-slate-300">
+                表彰台から見上げた優勝校（${endingState.sorted[0].short}）の背中。選手たちは賞状を握りしめ、来年の王座奪還を強く誓った。
+              </p>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div class="animate-fade-in">
+              <div class="text-xs font-bold text-emerald-300 tracking-widest mb-1">AFTER THE RACE / 仲間との絆</div>
+              <h2 class="text-lg sm:text-2xl font-black mb-1">「胸を張れ！この8人で繋いだタスキは本物だ！」</h2>
+              <p class="text-xs sm:text-sm text-slate-300">
+                競技場トラックで肩を組み合う8人の走者と監督・マネージャー。悔し涙の先に、確かな手応えと次への一歩が芽生えていた。
+              </p>
+            </div>
+          `;
+        }
+      } else {
+        const namesList = pe.legRunners.map((r, i) => `${i + 1}区 ${r.name.split(' ')[0]}`).join(' ・ ');
+        box.innerHTML = `
+          <div class="animate-fade-in">
+            <div class="text-xs font-bold ${endingState.isWinner ? 'text-amber-300' : 'text-orange-300'} tracking-widest mb-1">EPILOGUE / 夕暮れの丹後路</div>
+            <h2 class="text-lg sm:text-2xl font-black mb-1">
+              ${endingState.isWinner
+                ? `「ありがとう丹後路！俺たちが関西一だ！！」`
+                : `「また来年、必ずこの丹後路でリベンジしよう！」`}
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+              🎽 タスキを繋いだ8人：${namesList}
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    function runEndingLoop() {
+      if (!endingState || gameState.screen !== 'ending') return;
+      const now = performance.now();
+      const dur = endingState.sceneDurations[endingState.sceneIdx];
+      const elapsed = now - endingState.sceneStart;
+      const progress = clamp(elapsed / dur, 0, 1);
+
+      for (let i = 0; i < 3; i++) {
+        const bar = document.getElementById(`ed-prog-${i}`);
+        if (!bar) continue;
+        if (i < endingState.sceneIdx) bar.style.width = '100%';
+        else if (i === endingState.sceneIdx) bar.style.width = `${progress * 100}%`;
+        else bar.style.width = '0%';
+      }
+
+      drawEndingCanvas(endingState.sceneIdx, progress, now);
+
+      if (elapsed >= dur) {
+        if (endingState.sceneIdx < endingState.sceneDurations.length - 1) {
+          endingState.sceneIdx++;
+          endingState.sceneStart = now;
+          updateEndingOverlay();
+        } else {
+          skipEndingToResult();
+          return;
+        }
+      }
+
+      endingAnim = requestAnimationFrame(runEndingLoop);
+    }
+
+    // ゴール・表彰式・エンディング用ハイクオリティCanvas描画
+    function drawEndingCanvas(sceneIdx, p, now) {
+      const canvas = document.getElementById('ending-canvas');
+      if (!canvas || !endingState) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+        canvas.width = Math.floor(rect.width);
+        canvas.height = Math.floor(rect.height);
+      }
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pe = endingState.playerEntry;
+      const isWinner = endingState.isWinner;
+
+      if (sceneIdx === 0) {
+        /* ---------- SCENE 1: 京丹後はごろも陸上競技場 感動のフィニッシュ ---------- */
+        // 青空＆スタジアム照明
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.45);
+        sky.addColorStop(0, isWinner ? '#0284c7' : '#0369a1');
+        sky.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h * 0.45);
+
+        // スタジアムの大観客席（満員の応援団）
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(0, h * 0.24, w, h * 0.26);
+        // スタンドの段差＆揺れる観客ドット
+        for (let row = 0; row < 4; row++) {
+          const ry = h * (0.28 + row * 0.055);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.fillRect(0, ry + 5, w, 2);
+          for (let col = 0; col < 32; col++) {
+            const cx = (col + 0.5) * (w / 32);
+            const jump = p > 0.46 ? Math.abs(Math.sin(now * 0.015 + col + row)) * 4 : Math.sin(now * 0.008 + col) * 1.5;
+            ctx.fillStyle = (col + row) % 5 === 0 ? pe.primary : ((col + row) % 3 === 0 ? '#f59e0b' : ((col + row) % 2 === 0 ? '#e2e8f0' : '#38bdf8'));
+            ctx.beginPath();
+            ctx.arc(cx, ry - jump, Math.max(2.5, w * 0.006), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // カメラフラッシュの瞬き
+        endingState.flashes.forEach(f => {
+          const val = Math.sin(now * 0.008 * f.speed + f.phase);
+          if (val > 0.92) {
+            const fx = f.x * w;
+            const fy = f.y * h;
+            const grd = ctx.createRadialGradient(fx, fy, 1, fx, fy, 14);
+            grd.addColorStop(0, 'rgba(255,255,255,0.95)');
+            grd.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = grd;
+            ctx.beginPath();
+            ctx.arc(fx, fy, 14, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // 緑のインフィールド芝生
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(0, h * 0.48, w, h * 0.14);
+
+        // 陸上競技場の赤茶色オールウェザートラック
+        const trackGrad = ctx.createLinearGradient(0, h * 0.58, 0, h);
+        trackGrad.addColorStop(0, '#c2410c');
+        trackGrad.addColorStop(1, '#9a3412');
+        ctx.fillStyle = trackGrad;
+        ctx.fillRect(0, h * 0.58, w, h * 0.42);
+
+        // トラックの白レーン線
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          const ly = h * (0.64 + i * 0.10);
+          ctx.beginPath();
+          ctx.moveTo(0, ly);
+          ctx.lineTo(w, ly);
+          ctx.stroke();
+        }
+
+        // フィニッシュゲートアーチ＆白線
+        const finishX = w * 0.64;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(finishX - 4, h * 0.58, 8, h * 0.42);
+        // ゲート支柱
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(finishX - 10, h * 0.16, 12, h * 0.44);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(finishX - w * 0.22, h * 0.14, w * 0.44, h * 0.12);
+        ctx.strokeStyle = isWinner ? '#fbbf24' : '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(finishX - w * 0.22, h * 0.14, w * 0.44, h * 0.12);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 ${Math.max(11, Math.floor(w * 0.032))}px "Oswald", "Noto Sans JP", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('FINISH  京丹後はごろも陸上競技場', finishX, h * 0.22);
+
+        // アンカーの走行位置（0〜0.48で駆け抜け、0.48でテープ切断＆一瞬スローモーション演出）
+        const tapeCut = p >= 0.48;
+        let runnerX;
+        if (!tapeCut) {
+          runnerX = w * (0.08 + (p / 0.48) * 0.56);
+        } else {
+          // ゴール後はゆっくり減速しつつ歓喜のポーズへ
+          const postP = (p - 0.48) / 0.52;
+          runnerX = finishX + Math.sin(Math.min(1, postP * 1.4) * Math.PI * 0.5) * (w * 0.14);
+        }
+        const runnerY = h * 0.84;
+        const scale = Math.max(1.05, w / 390);
+
+        // ゴールテープ描画（切断前 vs 切断後になびく演出）
+        ctx.strokeStyle = isWinner ? '#fef08a' : '#ffffff';
+        ctx.lineWidth = 4;
+        if (!tapeCut) {
+          ctx.beginPath();
+          ctx.moveTo(finishX, h * 0.62);
+          ctx.lineTo(finishX, h * 0.88);
+          ctx.stroke();
+        } else {
+          const cutP = clamp((p - 0.48) * 4, 0, 1);
+          const flutter = Math.sin(now * 0.025) * 8;
+          // 上側がちぎれてなびく
+          ctx.beginPath();
+          ctx.moveTo(finishX, h * 0.62);
+          ctx.quadraticCurveTo(finishX + 26 * cutP, h * 0.68 + flutter, finishX + 46 * cutP, h * 0.64 - flutter);
+          ctx.stroke();
+          // 下側がちぎれてなびく
+          ctx.beginPath();
+          ctx.moveTo(finishX, h * 0.88);
+          ctx.quadraticCurveTo(finishX + 24 * cutP, h * 0.82 - flutter, finishX + 42 * cutP, h * 0.86 + flutter);
+          ctx.stroke();
+        }
+
+        // アンカー本体描画（ゴール後はガッツポーズ！）
+        if (!tapeCut || p < 0.60) {
+          const phase = tapeCut ? now * 0.008 : now * 0.022;
+          drawAnimatedRunner(ctx, runnerX, runnerY, scale, pe.primary, pe.secondary, phase, true, tapeCut ? 0.05 : 0.24);
+        } else {
+          // 両手を突き上げる歓喜のポーズ（優勝時は大きくジャンプ！）
+          const cheerJump = isWinner ? Math.abs(Math.sin(now * 0.012)) * 10 : 0;
+          drawCheeringRunner(ctx, runnerX, runnerY - cheerJump, scale, pe.primary, pe.secondary, isWinner);
+        }
+
+        // ゴール後に駆け寄るチームメイト2人
+        if (p > 0.56) {
+          const mateP = clamp((p - 0.56) / 0.35, 0, 1);
+          const m1x = w * 0.96 - mateP * (w * 0.96 - (runnerX + 44));
+          const m2x = w * 0.99 - mateP * (w * 0.99 - (runnerX + 76));
+          drawAnimatedRunner(ctx, m1x, h * 0.80, scale * 0.88, pe.primary, pe.secondary, now * 0.018 + 1, false, -0.15);
+          drawAnimatedRunner(ctx, m2x, h * 0.87, scale * 0.88, pe.primary, pe.secondary, now * 0.018 + 2.5, false, -0.15);
+        }
+
+        // テープ切断瞬間のホワイトフラッシュ＆特大テロップ
+        if (p >= 0.48 && p < 0.62) {
+          const flashAlpha = Math.max(0, 0.75 * (1 - (p - 0.48) / 0.14));
+          ctx.fillStyle = `rgba(255,255,255,${flashAlpha})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        if (tapeCut) {
+          // 紙吹雪（優勝時は華やかに舞う）
+          if (isWinner) drawEndingConfetti(ctx, w, h, endingState.particles);
+
+          const popScale = clamp((p - 0.48) * 6, 0, 1);
+          ctx.save();
+          ctx.translate(w * 0.34, h * 0.44);
+          ctx.scale(0.8 + popScale * 0.2, 0.8 + popScale * 0.2);
+          ctx.font = `900 ${Math.floor(w * 0.09)}px "Oswald", "Noto Sans JP", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.shadowColor = 'rgba(0,0,0,0.65)';
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = isWinner ? '#fde047' : '#ffffff';
+          ctx.fillText(isWinner ? 'CHAMPION!!' : `FINISH! #${endingState.playerRank}`, 0, 0);
+          ctx.restore();
+        }
+
+      } else if (sceneIdx === 1) {
+        /* ---------- SCENE 2: 優勝時は特別表彰式＆胴上げ / それ以外は表彰台 or 仲間の円陣 ---------- */
+        if (isWinner) {
+          // 豪華ナイト／スポットライト風の特別表彰式
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#0f172a');
+          bg.addColorStop(0.55, pe.primary);
+          bg.addColorStop(1, '#020617');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          // 揺れるゴールデン・スポットライトの光の柱
+          for (let i = 0; i < 3; i++) {
+            const sway = Math.sin(now * 0.002 + i * 2.1) * w * 0.12;
+            const bx = w * (0.2 + i * 0.3);
+            const beam = ctx.createLinearGradient(bx, 0, bx + sway, h);
+            beam.addColorStop(0, 'rgba(254, 240, 138, 0.32)');
+            beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = beam;
+            ctx.beginPath();
+            ctx.moveTo(bx - 16, 0);
+            ctx.lineTo(bx + 16, 0);
+            ctx.lineTo(bx + sway + w * 0.14, h);
+            ctx.lineTo(bx + sway - w * 0.14, h);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // 背面の豪華優勝ボード
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.beginPath();
+          ctx.roundRect(w * 0.12, h * 0.07, w * 0.76, h * 0.21, 12);
+          ctx.fill();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#fde047';
+          ctx.font = `900 ${Math.max(12, Math.floor(w * 0.036))}px "Noto Sans JP", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(`🏆 丹後大学駅伝 総合優勝  ${pe.name}`, w * 0.5, h * 0.18);
+          if (endingState.isCourseRecord) {
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = `900 ${Math.max(10, Math.floor(w * 0.024))}px "Noto Sans JP", sans-serif`;
+            ctx.fillText('★ 大会新記録樹立 ★', w * 0.5, h * 0.25);
+          }
+
+          if (p < 0.58) {
+            // 前半：表彰台1位で優勝杯＆優勝旗を高々と掲げる！
+            drawPodium(ctx, w, h, endingState.sorted, pe);
+            const scale = Math.max(1.0, w / 430);
+            const cx = w * 0.5;
+            const cy = h * 0.62;
+            drawCheeringRunner(ctx, cx, cy, scale * 1.15, pe.primary, pe.secondary, true);
+            // 輝く黄金の優勝杯を頭上に掲げる
+            drawGoldTrophy(ctx, cx, cy - 58 * scale + Math.sin(now * 0.01) * 3, scale * 1.1, now);
+            // 横に並ぶ仲間
+            drawCheeringRunner(ctx, cx - 38 * scale, cy + 4, scale * 0.9, pe.primary, pe.secondary, true);
+            drawCheeringRunner(ctx, cx + 38 * scale, cy + 4, scale * 0.9, pe.primary, pe.secondary, true);
+          } else {
+            // 後半：歓喜の「監督胴上げ」アニメーション！
+            const tossPhase = ((p - 0.58) / 0.42) * Math.PI * 3; // 3回宙に舞う！
+            const tossHeight = Math.abs(Math.sin(tossPhase)) * (h * 0.24);
+            const scale = Math.max(0.95, w / 440);
+
+            // 下で両手を上げて胴上げする選手たち（5人）
+            for (let i = 0; i < 5; i++) {
+              const px = w * (0.28 + i * 0.11);
+              drawCheeringRunner(ctx, px, h * 0.88, scale * 0.95, pe.primary, pe.secondary, true);
+            }
+
+            // 宙に舞う監督（横向きでバンザイ！）
+            ctx.save();
+            ctx.translate(w * 0.5, h * 0.56 - tossHeight);
+            ctx.rotate(Math.sin(tossPhase * 2) * 0.12);
+            // ジャージ胴体
+            ctx.fillStyle = pe.primary;
+            ctx.beginPath();
+            ctx.roundRect(-24 * scale, -8 * scale, 48 * scale, 16 * scale, 6);
+            ctx.fill();
+            // 頭＆監督キャップ
+            ctx.beginPath();
+            ctx.arc(-32 * scale, -2 * scale, 9 * scale, 0, Math.PI * 2);
+            ctx.fillStyle = '#fde68a';
+            ctx.fill();
+            ctx.fillStyle = pe.secondary;
+            ctx.fillRect(-38 * scale, -10 * scale, 12 * scale, 5 * scale);
+            // バンザイの腕＆脚
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 4 * scale;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-14 * scale, -6 * scale);
+            ctx.lineTo(-22 * scale, -20 * scale);
+            ctx.moveTo(22 * scale, 0);
+            ctx.lineTo(38 * scale, -6 * scale);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.font = `900 ${Math.max(13, Math.floor(w * 0.045))}px "Noto Sans JP", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('わっしょい！！ 監督、ありがとう！！', w * 0.5, h * 0.96);
+          }
+
+          // 大量の金銀紙吹雪
+          drawEndingConfetti(ctx, w, h, endingState.particles);
+
+        } else if (endingState.isPodium) {
+          // 2位・3位：表彰台で健闘を称えられる演出
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#0c4a6e');
+          bg.addColorStop(1, '#1e293b');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+          ctx.beginPath();
+          ctx.roundRect(w * 0.14, h * 0.08, w * 0.72, h * 0.18, 10);
+          ctx.fill();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.font = `900 ${Math.max(12, Math.floor(w * 0.034))}px "Noto Sans JP", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(`丹後大学駅伝 表彰式  堂々の第${endingState.playerRank}位！`, w * 0.5, h * 0.20);
+
+          drawPodium(ctx, w, h, endingState.sorted, pe);
+          const scale = Math.max(0.95, w / 440);
+          // 1位・2位・3位それぞれのチーム代表を描画
+          const t1 = endingState.sorted[0];
+          const t2 = endingState.sorted[1];
+          const t3 = endingState.sorted[2];
+          drawCheeringRunner(ctx, w * 0.50, h * 0.62, scale, t1.primary, t1.secondary, true);
+          drawCheeringRunner(ctx, w * 0.27, h * 0.70, scale * 0.95, t2.primary, t2.secondary, t2.isPlayer);
+          drawCheeringRunner(ctx, w * 0.73, h * 0.74, scale * 0.95, t3.primary, t3.secondary, t3.isPlayer);
+
+          drawEndingConfetti(ctx, w, h, endingState.particles);
+
+        } else {
+          // 4位以下：競技場のトラックで仲間・監督・マネージャーがタスキを囲んで称え合う感動シーン
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#0284c7');
+          bg.addColorStop(0.55, '#fdba74');
+          bg.addColorStop(0.55, '#15803d');
+          bg.addColorStop(1, '#14532d');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          // 温かい光の差し込み
+          const sunGlow = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.45, w * 0.48);
+          sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
+          sunGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = sunGlow;
+          ctx.fillRect(0, 0, w, h);
+
+          // 横に並んで肩を組み合うチームメンバー（6人＋監督）
+          const scale = Math.max(0.9, w / 450);
+          for (let i = 0; i < 6; i++) {
+            const mx = w * (0.20 + i * 0.12);
+            const sway = Math.sin(now * 0.005 + i * 0.6) * 2;
+            drawStandingMember(ctx, mx, h * 0.80 + sway, scale, pe.primary, pe.secondary, i === 2 || i === 3);
+          }
+
+          // 中央に大きく掲げられた「8人で繋いだタスキ」バッジ
+          ctx.save();
+          ctx.translate(w * 0.5, h * 0.30);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          ctx.beginPath();
+          ctx.roundRect(-w * 0.34, -26, w * 0.68, 52, 12);
+          ctx.fill();
+          ctx.strokeStyle = pe.secondary;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `900 ${Math.max(12, Math.floor(w * 0.034))}px "Noto Sans JP", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(`総合 第${endingState.playerRank}位 完走！ ${pe.name}`, 0, 6);
+          ctx.restore();
+        }
+
+      } else {
+        /* ---------- SCENE 3: 夕暮れの日本海・天橋立 栄光と青春のエピローグ ---------- */
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+        sky.addColorStop(0, '#1e1b4b');
+        sky.addColorStop(0.45, '#9d174d');
+        sky.addColorStop(0.82, '#ea580c');
+        sky.addColorStop(1, '#fde047');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h * 0.62);
+
+        // 水平線に沈みゆく大きな夕日
+        const sunX = w * 0.5;
+        const sunY = h * (0.52 + p * 0.06);
+        const sunR = Math.min(w, h) * 0.14;
+        const glow = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 2.5);
+        glow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+        glow.addColorStop(0.5, 'rgba(251, 146, 60, 0.35)');
+        glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef08a';
+        ctx.fill();
+
+        // 夕暮れの日本海＋海面に揺らめく夕日の光の道（サンロード）
+        const sea = ctx.createLinearGradient(0, h * 0.58, 0, h);
+        sea.addColorStop(0, '#7c2d12');
+        sea.addColorStop(1, '#0f172a');
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, h * 0.58, w, h * 0.42);
+
+        for (let i = 0; i < 12; i++) {
+          const wy = h * (0.60 + i * 0.028);
+          const rw = (w * 0.18) * (1 - i * 0.04) + Math.sin(now * 0.005 + i) * 14;
+          ctx.fillStyle = `rgba(253, 224, 71, ${0.55 - i * 0.035})`;
+          ctx.fillRect(sunX - rw / 2, wy, rw, 3);
+        }
+
+        // 手前の丹後の砂浜シルエットと8人の選手シルエット
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.80);
+        ctx.quadraticCurveTo(w * 0.5, h * 0.76, w, h * 0.82);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // 夕日を眺める8人のランナーシルエット
+        for (let i = 0; i < 8; i++) {
+          const sx = w * (0.15 + i * 0.10);
+          const sy = h * 0.81 + Math.abs(i - 3.5) * 1.2;
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.roundRect(sx - 5, sy - 22, 10, 22, 3);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(sx, sy - 27, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          // 優勝時は手を突き上げている
+          if (isWinner && i % 2 === 0) {
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(sx + 4, sy - 18);
+            ctx.lineTo(sx + 10, sy - 32);
+            ctx.stroke();
+          }
+        }
+
+        // エンドロール風タイトル＆記録表示
+        const fadeIn = clamp(p * 2.5, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = fadeIn;
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = isWinner ? '#fde047' : '#ffffff';
+        ctx.font = `900 ${Math.max(16, Math.floor(w * 0.055))}px "Noto Sans JP", sans-serif`;
+        ctx.fillText(isWinner ? `栄光の関西制覇  ${pe.name}` : `俺たちの丹後大学駅伝  ${pe.name}`, w * 0.5, h * 0.24);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = `bold ${Math.max(12, Math.floor(w * 0.032))}px "Oswald", "Noto Sans JP", sans-serif`;
+        ctx.fillText(`FINAL RANK #${endingState.playerRank}   TIME ${formatTime(pe.totalTime)}`, w * 0.5, h * 0.34);
+        ctx.restore();
+      }
+    }
+
+    // 歓喜のバンザイランナー描画ヘルパー
+    function drawCheeringRunner(ctx, x, y, scale, primary, secondary, raisedBoth) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // 影
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 10, 3, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fill();
+
+      // 脚
+      ctx.strokeStyle = '#f5d0a9';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-3, -13); ctx.lineTo(-5, 0);
+      ctx.moveTo(3, -13); ctx.lineTo(5, 0);
+      ctx.stroke();
+
+      // 胴体＆斜めタスキ
+      ctx.fillStyle = primary;
+      ctx.beginPath();
+      ctx.roundRect(-6, -28, 12, 16, 3);
+      ctx.fill();
+      ctx.strokeStyle = secondary;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-5, -27); ctx.lineTo(5, -13);
+      ctx.stroke();
+
+      // 腕（バンザイ！）
+      ctx.strokeStyle = '#f5d0a9';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-6, -24);
+      ctx.lineTo(-14, raisedBoth ? -40 : -32);
+      ctx.moveTo(6, -24);
+      ctx.lineTo(14, raisedBoth ? -40 : -32);
+      ctx.stroke();
+
+      // 頭＆髪
+      ctx.beginPath();
+      ctx.arc(0, -34, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde68a';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -36, 5.4, Math.PI, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 肩を組むメンバー描画ヘルパー
+    function drawStandingMember(ctx, x, y, scale, primary, secondary, withSash) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(-3, -14); ctx.lineTo(-4, 0);
+      ctx.moveTo(3, -14); ctx.lineTo(4, 0);
+      ctx.stroke();
+      ctx.fillStyle = primary;
+      ctx.beginPath();
+      ctx.roundRect(-7, -29, 14, 17, 3);
+      ctx.fill();
+      if (withSash) {
+        ctx.strokeStyle = secondary;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-6, -28); ctx.lineTo(6, -13);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, -35, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde68a';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -37, 5.4, Math.PI, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 3段表彰台描画ヘルパー
+    function drawPodium(ctx, w, h, sorted, pe) {
+      const blocks = [
+        { rank: 2, x: w * 0.16, y: h * 0.70, bw: w * 0.22, bh: h * 0.30, col: '#94a3b8', label: sorted[1]?.short || '2位' },
+        { rank: 1, x: w * 0.38, y: h * 0.62, bw: w * 0.24, bh: h * 0.38, col: '#f59e0b', label: sorted[0]?.short || '1位' },
+        { rank: 3, x: w * 0.62, y: h * 0.74, bw: w * 0.22, bh: h * 0.26, col: '#b45309', label: sorted[2]?.short || '3位' }
+      ];
+      blocks.forEach(b => {
+        ctx.fillStyle = b.col;
+        ctx.fillRect(b.x, b.y, b.bw, b.bh);
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(b.x, b.y, b.bw, b.bh);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 ${Math.max(14, Math.floor(w * 0.042))}px "Oswald", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(String(b.rank), b.x + b.bw / 2, b.y + 30);
+        ctx.font = `bold ${Math.max(10, Math.floor(w * 0.025))}px "Noto Sans JP", sans-serif`;
+        ctx.fillText(b.label, b.x + b.bw / 2, b.y + 50);
+      });
+    }
+
+    // 輝く黄金の優勝杯描画ヘルパー
+    function drawGoldTrophy(ctx, x, y, scale, now) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // きらめき後光
+      const pulse = 0.7 + Math.sin(now * 0.01) * 0.3;
+      const g = ctx.createRadialGradient(0, -4, 2, 0, -4, 28 * pulse);
+      g.addColorStop(0, 'rgba(254, 240, 138, 0.9)');
+      g.addColorStop(1, 'rgba(254, 240, 138, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, -4, 28 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      // カップ本体
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-11, -14);
+      ctx.lineTo(11, -14);
+      ctx.quadraticCurveTo(9, 2, 0, 4);
+      ctx.quadraticCurveTo(-9, 2, -11, -14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 取っ手
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-11, -8, 4, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(11, -8, 4, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.stroke();
+
+      // 脚＆台座
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(-2.5, 4, 5, 7);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(-8, 10, 16, 4);
+      ctx.restore();
+    }
+
+    // エンディングCanvas内紙吹雪描画ヘルパー
+    function drawEndingConfetti(ctx, w, h, particles) {
+      particles.forEach(pt => {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.rot += pt.vRot;
+        if (pt.y > 1.1) {
+          pt.y = -0.1;
+          pt.x = Math.random();
+        }
+        ctx.save();
+        ctx.translate(pt.x * w, pt.y * h);
+        ctx.rotate(pt.rot);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(-pt.size / 2, -pt.size / 3, pt.size, pt.size * 0.65);
+        ctx.restore();
+      });
     }
 
     /* =========================================================================
@@ -2851,6 +3908,9 @@
 
           <!-- アクションボタン -->
           <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2 pb-8">
+            <button onclick="startEndingMovie()" class="px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-black text-sm sm:text-base shadow-lg border border-slate-700 transition">
+              🎬 エンディングをもう一度見る
+            </button>
             <button onclick="retrySameUniversity()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition">
               🔥 もう一度挑戦（${pe.short}）
             </button>

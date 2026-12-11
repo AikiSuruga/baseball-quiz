@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>キラキラ☆おぎくぼ ぷにぷにブロック</title>
+  <title>キラキラ☆ぷにぷにブロック</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 丸みのある可愛いフォント -->
@@ -301,7 +301,7 @@
           ✨ ゆめかわパズル ✨
         </div>
         <h1 class="text-3xl sm:text-4xl font-black leading-tight tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-pink-500 via-fuchsia-500 to-purple-500 drop-shadow-[0_3px_0_rgba(255,255,255,0.95)]">
-          キラキラ☆おぎくぼ<br>ぷにぷにブロック
+          キラキラ☆<br>ぷにぷにブロック
         </h1>
 
         <!-- ゆめかわウサギのマスコットSVG -->
@@ -702,8 +702,8 @@
     const COLLECTIONS = [
       {
         id: 'ichigo_ribbon',
-        name: 'いちごリボン',
-        desc: 'あまくて ゆめかわな いちごの リボンだよ♪',
+        name: 'いちごショート ぷにぷに',
+        desc: 'あまくて ゆめかわな いちごの ケーキだよ♪',
         voice: 'ぷにゅ〜♪ あまくて かわいいでしょ！',
         unlockScore: 0,
         svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
@@ -718,8 +718,8 @@
       },
       {
         id: 'idol_mic',
-        name: 'ほしの アイドルマイク',
-        desc: 'キラキラ ステージで うたう アイドルの マイク！',
+        name: 'ほしぞらユニコーン ぷにぷに',
+        desc: 'キラキラ ほしぞらを とぶ ゆめかわ ユニコーン！',
         voice: 'キラキラ〜ン♪ ライブ はじまるよ！',
         unlockScore: 0,
         svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
@@ -747,7 +747,7 @@
       },
       {
         id: 'usagi_pan',
-        name: 'ゆめかわ うさぎパン',
+        name: 'おぎくぼパンやさんの メロンパン',
         desc: 'ふわふわ やきたて！ いいにおいの スクイーズパン♪',
         voice: 'ふわっふわ〜♪ ずっと さわっていたいね！',
         unlockScore: 300,
@@ -812,8 +812,8 @@
       },
       {
         id: 'yume_pudding',
-        name: 'ゆめいろ プリンアラモード',
-        desc: 'おぎくぼの おやつタイム♪ ぷるんぷるんの プリン！',
+        name: 'ルミネの ゆめかわクレープ',
+        desc: 'おぎくぼの おやつタイム♪ ぷるんぷるんの スイーツ！',
         voice: 'ぷるる〜ん♪ あまくて とろけちゃうよ！',
         unlockScore: 1300,
         svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
@@ -826,9 +826,9 @@
       },
       {
         id: 'suginami_star',
-        name: 'すぎなみ アニメの ほし',
-        desc: 'すぎなみくの アニメみたいに キラキラ かがやく ほし！',
-        voice: 'きら〜ん☆ ゆめを えがこう！',
+        name: 'なみすけふう みどりぷにぷに',
+        desc: 'すぎなみくの ようせいみたいな かわいい ぷにぷに！',
+        voice: 'きら〜ん☆ ぷにぷに だいすき！',
         unlockScore: 1650,
         svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
           <path d="M50 12 L61 36 L88 40 L68 58 L73 85 L50 72 L27 85 L32 58 L12 40 L39 36 Z" fill="#ffe066" stroke="#fff" stroke-width="3.5"/>
@@ -839,9 +839,9 @@
       },
       {
         id: 'ogikubo_ticket',
-        name: 'おぎくぼえき ゆめきっぷ',
-        desc: 'ゆめの くにへ いけちゃう キラキラの きっぷだよ！',
-        voice: 'しゅっぱつ しんこう！ ゆめの せかいへ！',
+        name: 'ぜんぷくじがわの さくらもち',
+        desc: 'はるの ぜんぷくじがわみたいに ピンクいろの おもち！',
+        voice: 'ぷにゅっ♪ はるの かぜが きもちいいね！',
         unlockScore: 2000,
         svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
           <rect x="14" y="30" width="72" height="40" rx="8" fill="#a8e6ff" stroke="#fff" stroke-width="3"/>
@@ -885,10 +885,10 @@
 
     // 4つのきせかえテーマ
     const THEMES = [
-      { id: 'theme-pastel',  name: 'ゆめかわパステル', desc: 'ピンクと みずいろの ふわふわ パステル♪', colors: ['#ffe4f2', '#e0f7fa', '#f3e5f5'], icon: '🎀' },
-      { id: 'theme-live',    name: 'キラキラライブ',   desc: 'アイプリみたいな キラキラ ステージ！',     colors: ['#e0c3fc', '#8ec5fc', '#ffccf9'], icon: '🎤' },
-      { id: 'theme-magic',   name: 'まほうのハート',   desc: 'プリキュアみたいな まほうの せかい！',     colors: ['#ffd1dc', '#fff0b3', '#ffc4e1'], icon: '💖' },
-      { id: 'theme-ogikubo', name: 'おぎくぼさんぽ',   desc: 'おぎくぼの こうえんと オレンジでんしゃ！', colors: ['#ffecd2', '#d4fc79', '#c2e9fb'], icon: '🚃' }
+      { id: 'theme-pastel',  name: 'ゆめかわピンク',     desc: 'ピンクと みずいろの ふわふわ パステル♪', colors: ['#ffe4f2', '#e0f7fa', '#f3e5f5'], icon: '🎀' },
+      { id: 'theme-live',    name: 'ネオンライブ',       desc: 'アイプリみたいな キラキラ ステージ！',     colors: ['#e0c3fc', '#8ec5fc', '#ffccf9'], icon: '🎤' },
+      { id: 'theme-magic',   name: 'スターライト',       desc: 'プリキュアみたいな まほうの せかい！',     colors: ['#ffd1dc', '#fff0b3', '#ffc4e1'], icon: '💖' },
+      { id: 'theme-ogikubo', name: 'ミントクリーム',     desc: 'さわやかで ふわふわな ミント＆クリーム！', colors: ['#ffecd2', '#d4fc79', '#c2e9fb'], icon: '🌿' }
     ];
 
     /* =========================================================================
@@ -1672,8 +1672,8 @@
     const TITLE_SPEECHES = [
       'いっしょに あそぼっ♪',
       'ぷにぷに たのしいよ〜！',
-      'おぎくぼ だいすきっ💖',
-      'キラキラ ライブしよう✨'
+      'キラキラ だいすきっ💖',
+      'ライブ はじめるよ✨'
     ];
     let speechIdx = 0;
     function petTitleMascot() {
