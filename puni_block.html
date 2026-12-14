@@ -32,11 +32,25 @@
       --cell-bg: rgba(255, 224, 240, 0.55);
     }
     body.theme-live {
-      --bg-grad-1: #e0c3fc;
-      --bg-grad-2: #8ec5fc;
-      --bg-grad-3: #ffccf9;
+      --bg-grad-1: #d4fc79;
+      --bg-grad-2: #96e6a1;
+      --bg-grad-3: #c2e9fb;
       --board-bg: rgba(255, 255, 255, 0.85);
-      --cell-bg: rgba(224, 210, 255, 0.55);
+      --cell-bg: rgba(200, 248, 230, 0.55);
+    }
+    body.theme-magic {
+      --bg-grad-1: #ffd1dc;
+      --bg-grad-2: #fff0b3;
+      --bg-grad-3: #e0c3fc;
+      --board-bg: rgba(255, 255, 255, 0.85);
+      --cell-bg: rgba(255, 218, 232, 0.55);
+    }
+    body.theme-ogikubo {
+      --bg-grad-1: #ffecd2;
+      --bg-grad-2: #fcb69f;
+      --bg-grad-3: #ffdde1;
+      --board-bg: rgba(255, 255, 255, 0.84);
+      --cell-bg: rgba(255, 226, 200, 0.58);
     }
     body.theme-magic {
       --bg-grad-1: #ffd1dc;
@@ -199,6 +213,33 @@
       filter: drop-shadow(0 4px 8px rgba(255, 110, 180, 0.45));
     }
 
+    /* ベストこうしんバナーのアニメーション */
+    @keyframes bestBannerAnim {
+      0%   { transform: translate(-50%, -40px) scale(0.5); opacity: 0; }
+      14%  { transform: translate(-50%, 0) scale(1.12); opacity: 1; }
+      22%  { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      82%  { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -24px) scale(0.92); opacity: 0; }
+    }
+    .best-banner-show {
+      animation: bestBannerAnim 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ベストカードがピカッと光る演出 */
+    @keyframes bestCardFlash {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 77, 0); transform: scale(1); }
+      30%      { box-shadow: 0 0 18px 6px rgba(255, 210, 77, 0.95); transform: scale(1.06); }
+      60%      { box-shadow: 0 0 12px 4px rgba(255, 110, 180, 0.8); transform: scale(1.02); }
+    }
+    .best-card-flash {
+      animation: bestCardFlash 1.2s ease-out;
+    }
+
+    /* 未解放スクイーズのシルエット */
+    .silhouette-emoji {
+      filter: brightness(0) opacity(0.22);
+    }
+
     /* ポップアップテキスト（ダブル！コンボ！など） */
     @keyframes popFloat {
       0%   { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
@@ -254,8 +295,6 @@
       touch-action: none;
     }
 
-    @media (max-width: 359px) { .hide-narrow { display: none; } }
-
     /* スクロール可能領域（コレクション・きせかえ） */
     .custom-scroll {
       overflow-y: auto;
@@ -283,13 +322,12 @@
     <section id="screen-title" class="w-full h-full max-w-md mx-auto flex flex-col items-center justify-between py-5 px-4">
       <!-- 上部バー：おとON/OFF & ベストスコア -->
       <div class="w-full flex items-center justify-between gap-2">
-        <a href="index.html" class="kawaii-btn bg-white/90 text-purple-600 px-3 py-1.5 text-xs flex items-center gap-1 no-underline">🏠 メニュー</a>
-        <div class="bg-white/80 backdrop-blur-sm border-2 border-pink-200 rounded-full px-3.5 py-1.5 shadow-sm flex items-center gap-1.5">
-          <span class="text-base">👑</span>
-          <span class="text-xs font-bold text-pink-500">ベスト</span>
-          <span id="title-best-score" class="text-sm font-black text-purple-600">0</span>
+        <div class="bg-white/80 backdrop-blur-sm border-2 border-pink-200 rounded-full px-3 py-1.5 shadow-sm flex items-center gap-1.5 min-w-0 max-w-[65%]">
+          <span class="text-base shrink-0">👑</span>
+          <span id="title-best-label" class="text-xs font-bold text-pink-500 truncate">ベスト</span>
+          <span id="title-best-score" class="text-sm font-black text-purple-600 tabular-nums whitespace-nowrap shrink-0">0</span>
         </div>
-        <button id="btn-sound-title" onclick="toggleSound()" class="kawaii-btn bg-white/90 text-pink-500 px-3.5 py-1.5 text-xs flex items-center gap-1">
+        <button id="btn-sound-title" onclick="toggleSound()" class="kawaii-btn bg-white/90 text-pink-500 px-3 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap shrink-0">
           <span class="sound-icon">🔊</span>
           <span class="sound-label">おと オン</span>
         </button>
@@ -340,27 +378,39 @@
          2. ゲーム画面（8×8 ブロックブラスト）
     ========================================== -->
     <section id="screen-game" class="hidden w-full h-full max-w-md mx-auto flex flex-col justify-between py-2 px-2.5 sm:px-4">
-      <!-- 上部ヘッダー：トップにもどる・スコア・おと -->
-      <div class="w-full flex items-center justify-between gap-1.5 shrink-0">
-        <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-3 py-1.5 text-xs flex items-center gap-1 shrink-0">
-          <span>🏠</span>
-          <span class="hide-narrow">トップにもどる</span>
-        </button>
+      <!-- 上部ヘッダー（2段構成で6桁スコアでも段落ち完全防止） -->
+      <div class="w-full flex flex-col gap-1.5 shrink-0">
+        <!-- 1段目：操作ボタン（絶対に改行しない） -->
+        <div class="w-full flex items-center justify-between gap-1.5">
+          <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-2.5 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap shrink-0">
+            <span>🏠</span>
+            <span>トップ</span>
+          </button>
 
-        <div class="flex items-center gap-1.5">
-          <div class="bg-white/85 border-2 border-pink-200 rounded-2xl px-2.5 py-1 text-center shadow-sm min-w-[68px]">
-            <div class="text-[10px] font-bold text-pink-400 leading-none">スコア</div>
-            <div id="game-score" class="text-base font-black text-pink-600 leading-tight">0</div>
-          </div>
-          <div class="bg-white/85 border-2 border-purple-200 rounded-2xl px-2.5 py-1 text-center shadow-sm min-w-[62px]">
-            <div class="text-[10px] font-bold text-purple-400 leading-none">ベスト</div>
-            <div id="game-best" class="text-base font-black text-purple-600 leading-tight">0</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="startGame()" class="kawaii-btn bg-white/95 text-purple-500 px-2.5 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap shrink-0">
+              <span>🔄</span>
+              <span>やりなおし</span>
+            </button>
+            <button onclick="toggleSound()" class="kawaii-btn bg-white/95 text-pink-500 px-2.5 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap shrink-0" aria-label="おとのきりかえ">
+              <span class="sound-icon">🔊</span>
+              <span class="sound-label">おと オン</span>
+            </button>
           </div>
         </div>
 
-        <button onclick="toggleSound()" class="kawaii-btn bg-white/95 text-pink-500 w-9 h-9 flex items-center justify-center text-base shrink-0" aria-label="おとのきりかえ">
-          <span class="sound-icon">🔊</span>
-        </button>
+        <!-- 2段目：スコア＆ベスト（2カラム均等幅・6桁〜7桁対応） -->
+        <div class="w-full grid grid-cols-2 gap-2">
+          <div class="bg-white/85 border-2 border-pink-200 rounded-2xl px-3 py-1 text-center shadow-sm min-w-0 flex flex-col justify-center">
+            <div class="text-[10px] font-bold text-pink-400 leading-tight whitespace-nowrap">💖 スコア</div>
+            <div id="game-score" class="text-lg sm:text-xl font-black text-pink-600 leading-tight tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">0</div>
+          </div>
+          <div id="game-best-card" class="relative bg-white/85 border-2 border-purple-200 rounded-2xl px-3 py-1 text-center shadow-sm min-w-0 flex flex-col justify-center transition-all">
+            <span id="game-best-new-badge" class="hidden absolute -top-2 -right-1 bg-gradient-to-r from-amber-400 to-pink-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow animate-bounce">NEW!</span>
+            <div id="game-best-label" class="text-[10px] font-bold text-purple-400 leading-tight truncate">👑 ベスト</div>
+            <div id="game-best" class="text-lg sm:text-xl font-black text-purple-600 leading-tight tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">0</div>
+          </div>
+        </div>
       </div>
 
       <!-- 応援マスコット＆キラキラゲージバー -->
@@ -401,53 +451,52 @@
     </section>
 
     <!-- ==========================================
-         3. ぷにぷにコレクション画面（図鑑＆スクイーズ遊び）
+         3. ぷにぷにコレクション画面（全100種図鑑）
     ========================================== -->
-    <section id="screen-collection" class="hidden w-full h-full max-w-md mx-auto flex flex-col py-3 px-4">
-      <div class="w-full flex items-center justify-between mb-3 shrink-0">
-        <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-3.5 py-1.5 text-xs flex items-center gap-1">
+    <section id="screen-collection" class="hidden w-full h-full max-w-md mx-auto flex flex-col py-3 px-3.5">
+      <div class="w-full flex items-center justify-between gap-2 mb-2 shrink-0">
+        <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-3 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap shrink-0">
           <span>🏠</span>
           <span>トップにもどる</span>
         </button>
-        <div class="bg-white/85 border-2 border-pink-200 rounded-full px-3 py-1 text-xs font-extrabold text-purple-600">
-          あつめたかず：<span id="collection-count">2</span> / 12
+        <div class="bg-white/85 border-2 border-pink-200 rounded-full px-3 py-1 text-xs font-extrabold text-purple-600 whitespace-nowrap shrink-0">
+          るいけい：<span id="collection-total-score" class="tabular-nums text-pink-500">0</span>てん
         </div>
       </div>
 
       <div class="text-center mb-2 shrink-0">
-        <h2 class="text-xl font-black text-pink-600">🍓 ぷにぷに コレクション 🍓</h2>
-        <p class="text-xs font-bold text-purple-500">ゲットした スクイーズを おして ぷにぷに あそぼう！</p>
-      </div>
-
-      <!-- スクイーズ遊びステージ（選択中のスクイーズ） -->
-      <div id="squeeze-stage" class="w-full bg-white/85 border-4 border-pink-200 rounded-3xl p-3 mb-3 flex items-center gap-3 shadow-md shrink-0">
-        <div id="stage-toy-wrap" class="w-24 h-24 shrink-0 flex items-center justify-center bg-pink-50 rounded-2xl border-2 border-pink-100 squeeze-toy"
-             onpointerdown="startSqueeze(this)" onpointerup="endSqueeze(this)" onpointerleave="endSqueeze(this)" onpointercancel="endSqueeze(this)">
-          <!-- SVGが入る -->
-        </div>
-        <div class="flex-1 min-w-0">
-          <div id="stage-toy-name" class="text-base font-black text-pink-600 leading-tight mb-1">いちごリボン</div>
-          <div id="stage-toy-desc" class="text-xs font-bold text-purple-600/90 leading-snug mb-1.5">あまくて ゆめかわな いちごの リボンだよ♪</div>
-          <div id="stage-toy-voice" class="inline-block bg-pink-100 text-pink-600 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
-            おしてみてね！「ぷにゅ〜♪」
+        <h2 class="text-lg sm:text-xl font-black text-pink-600">🍓 ぷにぷに コレクション 🍓</h2>
+        <!-- プログレスバー -->
+        <div class="mt-1.5 bg-white/85 border-2 border-pink-200 rounded-2xl px-3 py-1.5 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-extrabold text-purple-600 mb-1">
+            <span>あつめたかず</span>
+            <span><span id="collection-count" class="text-pink-600 font-black">2</span> / 100 こ</span>
+          </div>
+          <div class="w-full h-3 bg-pink-100 rounded-full overflow-hidden border border-pink-200">
+            <div id="collection-progress-fill" class="h-full bg-gradient-to-r from-pink-400 via-amber-300 to-purple-400 rounded-full transition-all duration-500" style="width: 2%"></div>
           </div>
         </div>
       </div>
 
-      <!-- 12種のグリッド -->
-      <div id="collection-grid" class="flex-1 custom-scroll grid grid-cols-3 gap-2.5 pb-4 pr-1"></div>
+      <!-- カテゴリ絞り込みタブ -->
+      <div id="collection-tabs" class="w-full flex items-center gap-1.5 overflow-x-auto pb-1.5 mb-2 shrink-0" style="scrollbar-width: none;">
+        <!-- JSで生成 -->
+      </div>
+
+      <!-- 100種のグリッド -->
+      <div id="collection-grid" class="flex-1 custom-scroll grid grid-cols-3 gap-2 pb-4 pr-0.5 content-start"></div>
     </section>
 
     <!-- ==========================================
          4. きせかえ画面（4つのテーマ）
     ========================================== -->
     <section id="screen-theme" class="hidden w-full h-full max-w-md mx-auto flex flex-col py-3 px-4">
-      <div class="w-full flex items-center justify-between mb-3 shrink-0">
-        <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-3.5 py-1.5 text-xs flex items-center gap-1">
+      <div class="w-full flex items-center justify-between gap-2 mb-3 shrink-0">
+        <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-3 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap shrink-0">
           <span>🏠</span>
           <span>トップにもどる</span>
         </button>
-        <div class="text-sm font-black text-pink-500">🎀 きせかえ</div>
+        <div class="text-sm font-black text-pink-500 whitespace-nowrap shrink-0">🎀 きせかえ</div>
       </div>
 
       <div class="text-center mb-3 shrink-0">
@@ -467,33 +516,47 @@
        5. ゲームオーバー（リザルト）モーダル
   ========================================== -->
   <div id="modal-gameover" class="hidden fixed inset-0 z-50 bg-purple-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white border-4 border-pink-300 rounded-[2rem] p-5 text-center shadow-2xl anim-squish-pop">
+    <div class="w-full max-w-sm bg-white border-4 border-pink-300 rounded-[2rem] p-5 text-center shadow-2xl anim-squish-pop max-h-[92dvh] overflow-y-auto">
       <div class="text-4xl mb-1">🌟🎀🌟</div>
-      <h2 class="text-2xl font-black text-pink-500 mb-1">よくがんばったね！</h2>
-      <p class="text-xs font-bold text-purple-500 mb-4">とっても キラキラ だったよ〜♪</p>
+      <h2 id="result-title" class="text-2xl font-black text-pink-500 mb-1">よくがんばったね！</h2>
+      <p id="result-subtitle" class="text-xs font-bold text-purple-500 mb-3">とっても キラキラ だったよ〜♪</p>
 
-      <div class="grid grid-cols-2 gap-3 mb-4">
-        <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-2.5">
-          <div class="text-xs font-bold text-pink-400">こんかいの スコア</div>
-          <div id="result-score" class="text-2xl font-black text-pink-600">0</div>
+      <!-- 新記録（ベスト更新）時の名前入力フォーム -->
+      <div id="result-record-box" class="hidden bg-gradient-to-b from-pink-50 to-yellow-50 border-2 border-pink-300 rounded-2xl p-3 mb-3 shadow-inner">
+        <div class="text-sm font-black text-pink-500 mb-1 animate-bounce">🎉 しんきろく！ベストこうしん！ 🎉</div>
+        <label for="best-name-input" class="block text-xs font-bold text-purple-600 mb-1.5">おなまえを いれてね！（10もじまで）</label>
+        <div class="flex items-center gap-1.5">
+          <input id="best-name-input" type="text" maxlength="10" placeholder="ななしちゃん"
+                 class="flex-1 min-w-0 bg-white border-2 border-pink-200 rounded-xl px-2.5 py-2 text-sm font-bold text-purple-700 focus:outline-none focus:border-pink-400" />
+          <button id="btn-save-name" onclick="saveBestName()" class="kawaii-btn bg-gradient-to-r from-amber-400 to-pink-400 text-white px-3 py-2 text-xs whitespace-nowrap shrink-0">
+            ✨ ほぞんする
+          </button>
         </div>
-        <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-2.5">
-          <div class="text-xs font-bold text-purple-400">ベスト スコア</div>
-          <div id="result-best" class="text-2xl font-black text-purple-600">0</div>
+        <div id="save-name-msg" class="hidden text-xs font-extrabold text-emerald-500 mt-1.5">💖 おなまえを ほぞんしたよ！</div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+        <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-2 min-w-0">
+          <div class="text-[11px] font-bold text-pink-400 whitespace-nowrap">こんかいの スコア</div>
+          <div id="result-score" class="text-xl font-black text-pink-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">0</div>
+        </div>
+        <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-2 min-w-0">
+          <div id="result-best-label" class="text-[11px] font-bold text-purple-400 truncate">ベスト スコア</div>
+          <div id="result-best" class="text-xl font-black text-purple-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">0</div>
         </div>
       </div>
 
       <!-- 今回新しくゲットしたスクイーズ表示 -->
-      <div id="result-new-box" class="hidden bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-3 mb-4">
-        <div class="text-xs font-black text-amber-600 mb-1">🎉 あたらしい スクイーズを ゲット！</div>
+      <div id="result-new-box" class="hidden bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-3 mb-3.5">
+        <div class="text-xs font-black text-amber-600 mb-1.5">🎁 あたらしい ぷにぷにを ゲット！</div>
         <div id="result-new-list" class="flex items-center justify-center gap-2 flex-wrap"></div>
       </div>
 
       <div class="flex flex-col gap-2.5">
-        <button onclick="startGame()" class="kawaii-btn w-full py-3.5 text-lg text-white bg-gradient-to-r from-pink-400 to-fuchsia-400">
+        <button onclick="startGame()" class="kawaii-btn w-full py-3 text-lg text-white bg-gradient-to-r from-pink-400 to-fuchsia-400 whitespace-nowrap">
           💖 もういちど あそぶ！
         </button>
-        <button onclick="goToTitle()" class="kawaii-btn w-full py-3 text-base text-pink-500 bg-pink-50">
+        <button onclick="goToTitle()" class="kawaii-btn w-full py-2.5 text-base text-pink-500 bg-pink-50 whitespace-nowrap">
           🏠 トップにもどる
         </button>
       </div>
@@ -501,9 +564,47 @@
   </div>
 
   <!-- 新スクイーズ獲得トースト通知（ゲーム中） -->
-  <div id="unlock-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-white/95 border-3 border-yellow-400 rounded-full px-4 py-2 shadow-xl flex items-center gap-2">
+  <div id="unlock-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-white/95 border-3 border-yellow-400 rounded-full px-4 py-2 shadow-xl flex items-center gap-2 pointer-events-none">
     <span class="text-xl">🎁</span>
     <span id="unlock-toast-text" class="text-xs font-black text-pink-600 whitespace-nowrap">あたらしい スクイーズを ゲット！</span>
+  </div>
+
+  <!-- ゲーム途中の「ベストこうしん!!」お祝いバナー（操作を妨げない） -->
+  <div id="best-record-banner" class="hidden fixed top-24 left-1/2 z-[90] pointer-events-none w-[90%] max-w-xs">
+    <div class="bg-gradient-to-r from-pink-400 via-amber-300 to-sky-400 p-1 rounded-full shadow-2xl">
+      <div class="bg-white/95 rounded-full py-2.5 px-5 text-center border-2 border-white">
+        <div class="text-lg sm:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-amber-500 to-purple-500 tracking-wide whitespace-nowrap">
+          👑 ベストこうしん!! ✨
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ぷにぷにルームモーダル（スクイーズを押して遊べる画面） -->
+  <div id="modal-squeeze-room" class="hidden fixed inset-0 z-50 bg-purple-900/45 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeSqueezeRoom()">
+    <div class="w-full max-w-xs bg-white border-4 border-pink-300 rounded-[2rem] p-5 text-center shadow-2xl anim-squish-pop relative">
+      <button onclick="closeSqueezeRoom()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-pink-100 text-pink-500 font-black text-sm flex items-center justify-center border-2 border-white shadow">✕</button>
+      <div class="text-xs font-black text-purple-400 mb-0.5" id="room-toy-cat">🍰 スイーツ＆パン</div>
+      <div id="room-toy-rarity" class="text-sm text-amber-400 tracking-widest mb-1">★★★</div>
+      <h3 id="room-toy-name" class="text-lg font-black text-pink-600 mb-3 leading-tight">いちごショート</h3>
+
+      <!-- 大きなスクイーズ本体 -->
+      <div class="flex justify-center mb-3">
+        <div id="room-toy-body" class="w-36 h-36 rounded-[2rem] border-4 border-white shadow-xl flex items-center justify-center text-7xl squeeze-toy select-none"
+             onpointerdown="startRoomSqueeze(this)" onpointerup="endRoomSqueeze(this)" onpointerleave="endRoomSqueeze(this)" onpointercancel="endRoomSqueeze(this)">
+          🍰
+        </div>
+      </div>
+
+      <!-- ひとことセリフ吹き出し -->
+      <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-2.5 mb-3 min-h-[3.2rem] flex items-center justify-center">
+        <p id="room-toy-voice" class="text-xs font-extrabold text-pink-600 leading-snug">おしてみてね！「ぷにゅ〜♪」</p>
+      </div>
+
+      <button onclick="closeSqueezeRoom()" class="kawaii-btn w-full py-2.5 text-sm text-white bg-gradient-to-r from-pink-400 to-purple-400">
+        💖 とじる
+      </button>
+    </div>
   </div>
 
   <script>
@@ -588,6 +689,23 @@
             gain.connect(audioCtx.destination);
             osc.start(t);
             osc.stop(t + 0.36);
+          });
+        } else if (type === 'best') {
+          // ベスト更新お祝いファンファーレ（キラキラ和音）
+          const melody = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5];
+          const times  = [0, 0.07, 0.14, 0.22, 0.34, 0.42, 0.52];
+          melody.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            const t = now + times[idx];
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.2, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.4);
           });
         } else if (type === 'squeeze') {
           // むにゅ〜っ（スクイーズを押す音）
@@ -693,228 +811,216 @@
       'blk-pink': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 21s-7-4.5-9-9c-1.5-3.5 1-7 4.5-7 2 0 3.5 1.2 4.5 2.7C13 6.2 14.5 5 16.5 5 20 5 22.5 8.5 21 12c-2 4.5-9 9-9 9z" fill="#fff"/></svg>`,
       'blk-mint': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 2l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.3 6.2 19.8l1.6-6.6-5.1-4.4 6.7-.6z" fill="#fff"/></svg>`,
       'blk-purple': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 10 L4 5 Q2 12 4 19 L12 14 L20 19 Q22 12 20 5 Z" fill="#fff"/><circle cx="12" cy="12" r="3" fill="#ffe680"/></svg>`,
-      'blk-yellow': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4z" fill="#fff"/></svg>`,
-      'blk-sky': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M9 18V5l12-2v13" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="18" cy="16" r="3" fill="#fff"/></svg>`,
-      'blk-peach': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 21c-4.5 0-7-4-7-8.5C5 8.5 8 7 12 7s7 1.5 7 5.5C19 17 16.5 21 12 21z" fill="#fff"/><path d="M8 7c1-2.5 3-3 4-1 1-2 3-1.5 4 1" fill="none" stroke="#8ef5d4" stroke-width="2.5" stroke-linecap="round"/></svg>`
+    // カテゴリ定義
+    const CATEGORIES = [
+      { id: 'all',     label: 'ぜんぶ' },
+      { id: 'sweets',  label: '🍰スイーツ' },
+      { id: 'animals', label: '🐰どうぶつ' },
+      { id: 'magic',   label: '🎀まほう' },
+      { id: 'ogikubo', label: '🚃おぎくぼ' },
+      { id: 'wonder',  label: '✨ふしぎ' }
+    ];
+
+    const CAT_FULL_NAMES = {
+      sweets:  '🍰 スイーツ＆パン',
+      animals: '🐰 ゆめかわどうぶつ',
+      magic:   '🎀 まほう＆アイドル',
+      ogikubo: '🚃 おぎくぼ＆まち',
+      wonder:  '✨ きらきら＆ふしぎ'
     };
 
-    // 全12種類のオリジナルスクイーズデータ
-    const COLLECTIONS = [
-      {
-        id: 'ichigo_ribbon',
-        name: 'いちごショート ぷにぷに',
-        desc: 'あまくて ゆめかわな いちごの ケーキだよ♪',
-        voice: 'ぷにゅ〜♪ あまくて かわいいでしょ！',
-        unlockScore: 0,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <path d="M50 45 L18 24 Q10 45 18 66 Z" fill="#ff7eb9" stroke="#fff" stroke-width="3"/>
-          <path d="M50 45 L82 24 Q90 45 82 66 Z" fill="#ff7eb9" stroke="#fff" stroke-width="3"/>
-          <path d="M50 78 C32 78 28 54 34 40 C38 30 62 30 66 40 C72 54 68 78 50 78 Z" fill="#ff4d79" stroke="#fff" stroke-width="3"/>
-          <path d="M36 36 Q50 22 64 36 Q56 42 50 38 Q44 42 36 36 Z" fill="#6ee7b7"/>
-          <circle cx="43" cy="52" r="2.2" fill="#ffe680"/><circle cx="57" cy="52" r="2.2" fill="#ffe680"/>
-          <circle cx="50" cy="64" r="2.2" fill="#ffe680"/><circle cx="42" cy="66" r="2" fill="#ffe680"/>
-          <circle cx="58" cy="66" r="2" fill="#ffe680"/>
-        </svg>`
-      },
-      {
-        id: 'idol_mic',
-        name: 'ほしぞらユニコーン ぷにぷに',
-        desc: 'キラキラ ほしぞらを とぶ ゆめかわ ユニコーン！',
-        voice: 'キラキラ〜ン♪ ライブ はじまるよ！',
-        unlockScore: 0,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <rect x="43" y="48" width="14" height="38" rx="7" fill="#ff85c0" stroke="#fff" stroke-width="3"/>
-          <circle cx="50" cy="34" r="20" fill="#a8e6ff" stroke="#fff" stroke-width="3"/>
-          <path d="M32 34 L68 34" stroke="#fff" stroke-width="3"/>
-          <path d="M50 20 L53 28 L61 29 L55 34 L57 42 L50 38 L43 42 L45 34 L39 29 L47 28 Z" fill="#ffd24d"/>
-          <path d="M43 56 L30 50 L32 62 Z" fill="#ffd24d"/>
-          <path d="M57 56 L70 50 L68 62 Z" fill="#ffd24d"/>
-        </svg>`
-      },
-      {
-        id: 'magic_stick',
-        name: 'まほうの ハートステッキ',
-        desc: 'プリキュアみたいに へんしん できちゃう ステッキ！',
-        voice: 'まほうの パワー！ ぷにぷに チャージ！',
-        unlockScore: 150,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <rect x="45" y="48" width="10" height="42" rx="5" fill="#ffd24d" stroke="#fff" stroke-width="2.5"/>
-          <path d="M50 56 C30 44 20 26 32 16 C40 10 48 16 50 22 C52 16 60 10 68 16 C80 26 70 44 50 56 Z" fill="#ff5ca8" stroke="#fff" stroke-width="3"/>
-          <path d="M50 44 C40 37 35 28 41 23 C45 20 49 23 50 26 C51 23 55 20 59 23 C65 28 60 37 50 44 Z" fill="#ffd6eb"/>
-          <path d="M22 46 Q32 36 42 46" fill="none" stroke="#8ce0ff" stroke-width="5" stroke-linecap="round"/>
-          <path d="M78 46 Q68 36 58 46" fill="none" stroke="#8ce0ff" stroke-width="5" stroke-linecap="round"/>
-        </svg>`
-      },
-      {
-        id: 'usagi_pan',
-        name: 'おぎくぼパンやさんの メロンパン',
-        desc: 'ふわふわ やきたて！ いいにおいの スクイーズパン♪',
-        voice: 'ふわっふわ〜♪ ずっと さわっていたいね！',
-        unlockScore: 300,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <ellipse cx="36" cy="28" rx="9" ry="20" fill="#ffdfa8" stroke="#e6a85c" stroke-width="3" transform="rotate(-10 36 28)"/>
-          <ellipse cx="64" cy="28" rx="9" ry="20" fill="#ffdfa8" stroke="#e6a85c" stroke-width="3" transform="rotate(10 64 28)"/>
-          <ellipse cx="50" cy="60" rx="32" ry="26" fill="#ffe8c2" stroke="#e6a85c" stroke-width="3"/>
-          <circle cx="38" cy="58" r="3.5" fill="#5c3a5e"/><circle cx="62" cy="58" r="3.5" fill="#5c3a5e"/>
-          <ellipse cx="31" cy="64" rx="5" ry="3" fill="#ff99cc"/><ellipse cx="69" cy="64" rx="5" ry="3" fill="#ff99cc"/>
-          <path d="M46 65 Q50 69 54 65" fill="none" stroke="#5c3a5e" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`
-      },
-      {
-        id: 'ogikubo_ramen',
-        name: 'おぎくぼラーメン ぷにぷに',
-        desc: 'おぎくぼの めいぶつ！ スマイルなると いりだよ♪',
-        voice: 'おぎくぼ ラーメン！ ぷにぷに おいしいよ〜！',
-        unlockScore: 500,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <path d="M16 48 Q16 84 50 84 Q84 84 84 48 Z" fill="#ff85a2" stroke="#fff" stroke-width="3"/>
-          <ellipse cx="50" cy="48" rx="34" ry="12" fill="#ffe28a" stroke="#fff" stroke-width="2.5"/>
-          <!-- なると -->
-          <circle cx="36" cy="45" r="10" fill="#fff" stroke="#ff99cc" stroke-width="2"/>
-          <path d="M36 45 m-4 0 a4 4 0 1 0 8 0 a3 3 0 1 0 -6 0" fill="none" stroke="#ff6eb4" stroke-width="2"/>
-          <!-- たまご -->
-          <ellipse cx="62" cy="44" rx="10" ry="8" fill="#fff"/>
-          <circle cx="62" cy="44" r="4.5" fill="#ffb833"/>
-          <!-- どんぶりのかわいいかお -->
-          <circle cx="42" cy="64" r="2.5" fill="#fff"/><circle cx="58" cy="64" r="2.5" fill="#fff"/>
-          <path d="M46 69 Q50 73 54 69" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`
-      },
-      {
-        id: 'orange_macaron',
-        name: 'オレンジでんしゃ マカロン',
-        desc: 'おぎくぼを はしる オレンジいろの でんしゃマカロン！',
-        voice: 'ガタンゴトン♪ つぎは おぎくぼ〜！',
-        unlockScore: 750,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <rect x="18" y="28" width="64" height="22" rx="11" fill="#ff9248" stroke="#fff" stroke-width="3"/>
-          <rect x="20" y="48" width="60" height="10" rx="5" fill="#fff5cc"/>
-          <rect x="18" y="56" width="64" height="20" rx="10" fill="#ff9248" stroke="#fff" stroke-width="3"/>
-          <!-- でんしゃのまど -->
-          <rect x="28" y="34" width="12" height="10" rx="3" fill="#ccf2ff"/>
-          <rect x="44" y="34" width="12" height="10" rx="3" fill="#ccf2ff"/>
-          <rect x="60" y="34" width="12" height="10" rx="3" fill="#ccf2ff"/>
-          <circle cx="42" cy="66" r="2.2" fill="#fff"/><circle cx="58" cy="66" r="2.2" fill="#fff"/>
-        </svg>`
-      },
-      {
-        id: 'otaguro_momiji',
-        name: 'おおたぐろこうえん きらきらもみじ',
-        desc: 'おぎくぼの きれいな こうえんの きらきら もみじ！',
-        voice: 'ひらひら〜♪ こうえん おさんぽ たのしいね！',
-        unlockScore: 1000,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <path d="M50 14 L58 38 L82 32 L66 52 L84 68 L58 66 L50 86 L42 66 L16 68 L34 52 L18 32 L42 38 Z" fill="#ff7070" stroke="#fff" stroke-width="3"/>
-          <circle cx="44" cy="52" r="2.5" fill="#fff"/><circle cx="56" cy="52" r="2.5" fill="#fff"/>
-          <path d="M47 57 Q50 60 53 57" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-          <path d="M76 20 L78 24 L82 26 L78 28 L76 32 L74 28 L70 26 L74 24 Z" fill="#ffe680"/>
-        </svg>`
-      },
-      {
-        id: 'yume_pudding',
-        name: 'ルミネの ゆめかわクレープ',
-        desc: 'おぎくぼの おやつタイム♪ ぷるんぷるんの スイーツ！',
-        voice: 'ぷるる〜ん♪ あまくて とろけちゃうよ！',
-        unlockScore: 1300,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <ellipse cx="50" cy="78" rx="34" ry="9" fill="#e0f7fa" stroke="#fff" stroke-width="2.5"/>
-          <path d="M26 75 L34 38 Q50 32 66 38 L74 75 Z" fill="#ffe680" stroke="#fff" stroke-width="3"/>
-          <path d="M33 42 Q40 48 46 42 Q50 48 56 42 Q62 48 67 42 L66 37 Q50 31 34 37 Z" fill="#b5651d"/>
-          <circle cx="50" cy="28" r="8" fill="#ff4d79" stroke="#fff" stroke-width="2"/>
-          <circle cx="43" cy="58" r="2.5" fill="#5c3a5e"/><circle cx="57" cy="58" r="2.5" fill="#5c3a5e"/>
-        </svg>`
-      },
-      {
-        id: 'suginami_star',
-        name: 'なみすけふう みどりぷにぷに',
-        desc: 'すぎなみくの ようせいみたいな かわいい ぷにぷに！',
-        voice: 'きら〜ん☆ ぷにぷに だいすき！',
-        unlockScore: 1650,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <path d="M50 12 L61 36 L88 40 L68 58 L73 85 L50 72 L27 85 L32 58 L12 40 L39 36 Z" fill="#ffe066" stroke="#fff" stroke-width="3.5"/>
-          <circle cx="42" cy="52" r="3" fill="#5c3a5e"/><circle cx="58" cy="52" r="3" fill="#5c3a5e"/>
-          <ellipse cx="35" cy="57" rx="4" ry="2.5" fill="#ff99cc"/><ellipse cx="65" cy="57" rx="4" ry="2.5" fill="#ff99cc"/>
-          <path d="M46 58 Q50 62 54 58" fill="none" stroke="#5c3a5e" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`
-      },
-      {
-        id: 'ogikubo_ticket',
-        name: 'ぜんぷくじがわの さくらもち',
-        desc: 'はるの ぜんぷくじがわみたいに ピンクいろの おもち！',
-        voice: 'ぷにゅっ♪ はるの かぜが きもちいいね！',
-        unlockScore: 2000,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <rect x="14" y="30" width="72" height="40" rx="8" fill="#a8e6ff" stroke="#fff" stroke-width="3"/>
-          <circle cx="14" cy="50" r="6" fill="#fff"/><circle cx="86" cy="50" r="6" fill="#fff"/>
-          <line x1="34" y1="32" x2="34" y2="68" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
-          <text x="58" y="49" text-anchor="middle" font-size="11" font-weight="900" fill="#ff5ca8">おぎくぼ</text>
-          <text x="58" y="62" text-anchor="middle" font-size="9" font-weight="800" fill="#7c4dff">★ゆめきっぷ★</text>
-        </svg>`
-      },
-      {
-        id: 'unicorn_cake',
-        name: 'にじいろ ユニコーンケーキ',
-        desc: 'にじいろ クリーム たっぷりの ゆめかわ ケーキ！',
-        voice: 'ハッピー♪ ふわふわ にじいろ クリーム！',
-        unlockScore: 2500,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <path d="M50 12 L43 34 L57 34 Z" fill="#ffd24d" stroke="#fff" stroke-width="2"/>
-          <rect x="24" y="48" width="52" height="32" rx="8" fill="#ffcce6" stroke="#fff" stroke-width="3"/>
-          <rect x="24" y="58" width="52" height="8" fill="#a8e6ff"/>
-          <rect x="24" y="66" width="52" height="8" fill="#e0c3fc"/>
-          <path d="M22 48 Q35 34 50 42 Q65 34 78 48 Z" fill="#fff"/>
-          <circle cx="42" cy="54" r="2.5" fill="#5c3a5e"/><circle cx="58" cy="54" r="2.5" fill="#5c3a5e"/>
-        </svg>`
-      },
-      {
-        id: 'nekomimi_band',
-        name: 'ぷにぷに ねこみみカチューシャ',
-        desc: 'アイドルみたいな キラキラ ねこみみ カチューシャ！',
-        voice: 'にゃん♪ とびっきり かわいいね！',
-        unlockScore: 3000,
-        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <path d="M22 76 A30 34 0 0 1 78 76" fill="none" stroke="#ff7eb9" stroke-width="8" stroke-linecap="round"/>
-          <polygon points="24,48 30,22 46,38" fill="#ff99cc" stroke="#fff" stroke-width="3"/>
-          <polygon points="76,48 70,22 54,38" fill="#ff99cc" stroke="#fff" stroke-width="3"/>
-          <polygon points="29,43 32,30 41,38" fill="#ffe6f2"/>
-          <polygon points="71,43 68,30 59,38" fill="#ffe6f2"/>
-          <circle cx="50" cy="38" r="6" fill="#ffd24d" stroke="#fff" stroke-width="2"/>
-        </svg>`
-      }
+    const PASTEL_BGS = [
+      'linear-gradient(135deg, #ffd1dc, #ffeef4)',
+      'linear-gradient(135deg, #c2f0fc, #e6f9ff)',
+      'linear-gradient(135deg, #e5d1ff, #f5ecff)',
+      'linear-gradient(135deg, #fff0b3, #fff9db)',
+      'linear-gradient(135deg, #c8f7dc, #ebfff3)',
+      'linear-gradient(135deg, #ffd8be, #fff1e6)'
     ];
+
+    // 全100種類のオリジナルスクイーズ元データ [name, cat, emoji, rarity, voice]
+    const RAW_COLLECTIONS = [
+      // 1. スイーツ＆パン（25種類）
+      ['いちごショート', 'sweets', '🍰', 1, 'ぷにゅ〜♪ あまくて ふわふわだよ！'],
+      ['レインボーマカロン', 'sweets', '🧁', 1, 'にじいろ クリーム たっぷりだよ♪'],
+      ['ぷにぷにメロンパン', 'sweets', '🍈', 1, 'やきたて ふわっふわ〜♪'],
+      ['ユニコーンソフト', 'sweets', '🍦', 2, 'ゆめかわ あじの ソフトクリーム！'],
+      ['タピオカミルクティー', 'sweets', '🧋', 1, 'もちもち タピオカ だいすきっ♪'],
+      ['ふわふわパンケーキ', 'sweets', '🥞', 1, 'はちみつ とろ〜り おいしいよ！'],
+      ['いちごドーナツ', 'sweets', '🍩', 1, 'ピンクの チョコが キラキラ☆'],
+      ['さくらんぼパフェ', 'sweets', '🍨', 2, 'てんこもり スイーツ さいこう！'],
+      ['ぷるぷるプリン', 'sweets', '🍮', 1, 'ぷるる〜ん♪ やさしい あまさ！'],
+      ['ハートチョコ', 'sweets', '🍫', 1, 'だいすきな きみに プレゼント💖'],
+      ['キャンディポップ', 'sweets', '🍭', 1, 'くるくる カラフル キャンディ♪'],
+      ['いちごだいふく', 'sweets', '🍓', 2, 'もっちもち〜♪ おもち ぷにぷに！'],
+      ['くまさんクッキー', 'sweets', '🍪', 1, 'さくさく ぷにぷに ふしぎなクッキー！'],
+      ['クロワッサン', 'sweets', '🥐', 1, 'バターの いいにおいが するよ♪'],
+      ['ももタルト', 'sweets', '🍑', 2, 'ジューシーな ももが いっぱい！'],
+      ['わたあめクラウド', 'sweets', '☁️', 2, 'お口で とけちゃう ふわふわ〜♪'],
+      ['バナナクレープ', 'sweets', '🍌', 1, 'くるくる まいたよ たべてね！'],
+      ['ブルーベリーマフィン', 'sweets', '🫐', 1, 'あまずっぱくて かわいいでしょ？'],
+      ['おほしさまグミ', 'sweets', '⭐', 2, 'ぷにぷに 弾力 ばつぐんだよ！'],
+      ['メロンソーダフロート', 'sweets', '🥤', 2, 'しゅわしゅわ キラキラ ソーダ♪'],
+      ['いちごミルフィーユ', 'sweets', '🍰', 3, 'キラキラ 3だんかさねの ごほうび！'],
+      ['クリームあんみつ', 'sweets', '🍧', 2, 'わふうスイーツも かわいいね♪'],
+      ['アップルパイ', 'sweets', '🥧', 1, 'あつあつ りんごの おやつだよ！'],
+      ['リボンロリポップ', 'sweets', '🍬', 2, 'リボンつきで とくべつなの🎀'],
+      ['ゆめかわウェディングケーキ', 'sweets', '🎂', 3, 'おひめさま みたいな ケーキだよ👑'],
+
+      // 2. ゆめかわどうぶつ（25種類）
+      ['リボンうさぎ', 'animals', '🐰', 1, 'ぴょんぴょん♪ いっしょに あそぼ！'],
+      ['シナモンふうこいぬ', 'animals', '🐶', 2, 'おおきな おみみで そらを とぶよ♪'],
+      ['ほしぞらねこ', 'animals', '🐱', 2, 'にゃ〜ん♪ ほしを あつめてるよ☆'],
+      ['ふわふわユニコーン', 'animals', '🦄', 3, 'ゆめの せかいへ つれていくよ✨'],
+      ['もこもこひつじ', 'animals', '🐑', 1, 'もこもこ あったか〜い♪'],
+      ['いちごくま', 'animals', '🧸', 1, 'ぎゅ〜って してくれて ありがとう！'],
+      ['ぱんだロール', 'animals', '🐼', 1, 'ころころ ころがる パンダだよ♪'],
+      ['ぷにぷにハムスター', 'animals', '🐹', 1, 'ほっぺが ぷっくり かわいいでしょ？'],
+      ['きらきらぺんぎん', 'animals', '🐧', 1, 'よちよち あるくよ ぷにぷに！'],
+      ['ひよこマシュマロ', 'animals', '🐥', 1, 'ぴよぴよ♪ やわらかいよ〜！'],
+      ['さくらリス', 'animals', '🐿️', 2, 'どんぐり じゃなくて キャンディ♪'],
+      ['イルカのぷにちゃん', 'animals', '🐬', 2, 'うみを キラキラ ジャンプするよ！'],
+      ['しろくまアイス', 'animals', '🐻‍❄️', 2, 'ひんやり ぷにぷに きもちいい♪'],
+      ['こじかのバンビ', 'animals', '🦌', 2, 'おはなばたけが だいすきだよ🌸'],
+      ['あざらしもち', 'animals', '🦭', 1, 'むにゅ〜っと のびる おもちだよ！'],
+      ['フラミンゴリボン', 'animals', '🦩', 2, 'ピンクいろで おしゃれでしょ？'],
+      ['コアラのゆめちゃん', 'animals', '🐨', 1, 'ぎゅーっと つかまっちゃうよ♪'],
+      ['きつねのこんちゃん', 'animals', '🦊', 2, 'しっぽが ふわふわ なんだよ〜！'],
+      ['うさぎのあかちゃん', 'animals', '🐇', 2, 'ちっちゃくて ぷにぷにだよ💖'],
+      ['ペガサスプリンセス', 'animals', '🪽', 3, 'にじの はしを かけぬけるよ🌈'],
+      ['ちょうちょフェアリー', 'animals', '🦋', 2, 'ひらひら おはなに あそびにきたよ♪'],
+      ['みずいろクラゲ', 'animals', '🪼', 2, 'ぷかぷか ゆらゆら いやされるね！'],
+      ['ハートのてんとうむし', 'animals', '🐞', 1, 'しあわせを はこんでくるよ🍀'],
+      ['くじゃくのプリンセス', 'animals', '🦚', 3, 'キラキラ はねが じまんなの✨'],
+      ['にじいろドラゴン', 'animals', '🐉', 3, 'やさしい ゆめかわ ドラゴンだよ！'],
+
+      // 3. まほう＆アイドル（20種類）
+      ['きらきらマイク', 'magic', '🎤', 1, 'キラキラ〜ン♪ ライブ はじまるよ！'],
+      ['ハートコンパクト', 'magic', '💖', 2, 'へんしん！ プリキュアみたいに✨'],
+      ['まほうのステッキ', 'magic', '🪄', 2, 'まほうの パワー！ ぷにぷにチャージ！'],
+      ['プリズムリボン', 'magic', '🎀', 1, 'アイドルみたいに かわいいでしょ？'],
+      ['アイドルティアラ', 'magic', '👑', 3, 'きらめく ステージの センターだよ！'],
+      ['スターブレスレット', 'magic', '💫', 2, 'おほしさまの かがやきが いっぱい！'],
+      ['ゆめかわヘッドホン', 'magic', '🎧', 1, 'だいすきな うたを きこうね♪'],
+      ['きらめきペンライト', 'magic', '🔦', 1, 'みんなで ふって おうえんしよう！'],
+      ['ハートのミラー', 'magic', '🪞', 2, 'きょうも とびっきり かわいいよ💖'],
+      ['まほうのパフューム', 'magic', '🧴', 2, 'いちごの いいかおりが するよ🍓'],
+      ['アイドルドレス', 'magic', '👗', 3, 'フリルたっぷり ゆめの ドレス！'],
+      ['ガラスのくつ', 'magic', '👠', 3, 'キラキラ おひめさまの くつだよ✨'],
+      ['おんぷのブローチ', 'magic', '🎵', 1, 'たのしい メロディが きこえるよ♪'],
+      ['ラブリーリップ', 'magic', '💄', 2, 'おしゃれして おでかけしようね！'],
+      ['まほうのじゅもんほん', 'magic', '📖', 2, 'ひみつの まほうが かいてあるよ！'],
+      ['スターサングラス', 'magic', '🕶️', 1, 'ちょっぴり おとなっぽい でしょ？'],
+      ['キラキラネイル', 'magic', '💅', 2, 'ゆびさきまで ゆめかわに しよう♪'],
+      ['アイドルチェキ', 'magic', '📸', 2, 'はいチーズ！ キラキラ えがお✨'],
+      ['エンジェルウィング', 'magic', '👼', 3, 'てんしみたいに ふわふわ とべるよ！'],
+      ['ミラクルハートジュエル', 'magic', '💎', 3, 'でんせつの キラキラ ジュエルだよ！'],
+
+      // 4. おぎくぼ＆まち（15種類）
+      ['おぎくぼラーメンぷにぷに', 'ogikubo', '🍜', 2, 'おぎくぼの めいぶつ！ スマイルなると いり♪'],
+      ['オレンジでんしゃマカロン', 'ogikubo', '🚃', 2, 'ガタンゴトン♪ つぎは おぎくぼ〜！'],
+      ['おおたぐろこうえんもみじ', 'ogikubo', '🍁', 2, 'ひらひら〜♪ こうえん おさんぽ たのしいね！'],
+      ['まるのうちせんあかゼリー', 'ogikubo', '🚇', 2, 'あかい でんしゃの ぷるぷる ゼリーだよ！'],
+      ['ぜんぷくじがわあひる', 'ogikubo', '🦆', 1, 'かわべを ぷかぷか およいでるよ♪'],
+      ['ルミネリボンケーキ', 'ogikubo', '🎁', 2, 'おかいものの ごほうび ケーキだよ🎀'],
+      ['タウンセブンドーナツ', 'ogikubo', '🍩', 1, 'みんなで わけて たべようね♪'],
+      ['すぎなみさくらもち', 'ogikubo', '🌸', 2, 'はるの かぜが きもちいいね〜！'],
+      ['おぎくぼカレーパン', 'ogikubo', '🍛', 1, 'ちょっぴり あまくち ふわふわだよ！'],
+      ['みなみぐちクレープ', 'ogikubo', '🍓', 2, 'おさんぽしながら たべたいね♪'],
+      ['すぎなみアニメうさぎ', 'ogikubo', '🎬', 3, 'アニメの まちの キラキラ うさぎ！'],
+      ['おぎくぼあんぱん', 'ogikubo', '🥯', 1, 'あんこ たっぷり ぷにぷにパン！'],
+      ['こうえんブランコくも', 'ogikubo', '🛝', 1, 'そらまで とどきそう！ たのしいね♪'],
+      ['おぎくぼソフトクリーム', 'ogikubo', '🍦', 2, 'あまくて とろけちゃう おやつだよ！'],
+      ['おぎくぼほしぞらキャンディ', 'ogikubo', '🍬', 3, 'おぎくぼの よぞらみたいに キラキラ☆'],
+
+      // 5. きらきら＆ふしぎ（15種類）
+      ['にじいろくも', 'wonder', '🌈', 2, 'あめあがりの そらに でるよ♪'],
+      ['ながれぼしクッション', 'wonder', '🌠', 2, 'おねがいごとを かなえてあげる☆'],
+      ['つきのマシュマロ', 'wonder', '🌙', 2, 'よぞらに うかぶ ふわふわ つき！'],
+      ['クリスタルハート', 'wonder', '💗', 3, 'とうめいで キラキラ ひかるよ✨'],
+      ['オーロラジュエル', 'wonder', '🔮', 3, 'みる かくどで いろが かわるの！'],
+      ['ゆめかわおしろ', 'wonder', '🏰', 3, 'くもの うえに ある おしろだよ👑'],
+      ['しゃぼんだまぷにぷに', 'wonder', '🫧', 1, 'ふわふわ われても すぐ もどるよ♪'],
+      ['ほしぞらスノードーム', 'wonder', '❄️', 2, 'ふると キラキラ ゆきが ふるよ！'],
+      ['たいようのニコちゃん', 'wonder', '☀️', 1, 'ぽかぽか えがおに なるよ〜！'],
+      ['ひみつのカギ', 'wonder', '🗝️', 2, 'ゆめの とびらを あける カギだよ！'],
+      ['きらきら砂時計', 'wonder', '⏳', 2, 'ピンクの すなが さらさら〜♪'],
+      ['ユニコーンのなみだ', 'wonder', '💧', 3, 'とっても レアな きらきら しずく！'],
+      ['ほしのオルゴール', 'wonder', '🎶', 2, 'やさしい ねいろで ねむくなっちゃう♪'],
+      ['にじのしずく', 'wonder', '✨', 2, 'あつめると いいことが あるよ！'],
+      ['ミラクルぎんが', 'wonder', '🌌', 3, '100ばんめの でんせつの ぷにぷに!!']
+    ];
+
+    // 100種類の解放スコアカーブを計算（最初2つは0点、序盤は200点刻み、後半に向けて少しずつ増加）
+    const COLLECTIONS = RAW_COLLECTIONS.map((item, idx) => {
+      let unlockScore = 0;
+      if (idx >= 2) {
+        const n = idx - 1; // 1 〜 98
+        if (n <= 15) {
+          unlockScore = n * 200; // 200 〜 3,000
+        } else if (n <= 40) {
+          unlockScore = 3000 + (n - 15) * 350; // 3,350 〜 11,750
+        } else if (n <= 70) {
+          unlockScore = 11750 + (n - 40) * 500; // 12,250 〜 26,750
+        } else {
+          unlockScore = 26750 + (n - 70) * 800; // 27,550 〜 49,150
+        }
+      }
+      return {
+        id: `toy_${idx}`,
+        name: item[0],
+        cat: item[1],
+        emoji: item[2],
+        rarity: item[3],
+        voice: item[4],
+        bg: PASTEL_BGS[idx % PASTEL_BGS.length],
+        unlockScore
+      };
+    });
 
     // 4つのきせかえテーマ
     const THEMES = [
       { id: 'theme-pastel',  name: 'ゆめかわピンク',     desc: 'ピンクと みずいろの ふわふわ パステル♪', colors: ['#ffe4f2', '#e0f7fa', '#f3e5f5'], icon: '🎀' },
-      { id: 'theme-live',    name: 'ネオンライブ',       desc: 'アイプリみたいな キラキラ ステージ！',     colors: ['#e0c3fc', '#8ec5fc', '#ffccf9'], icon: '🎤' },
-      { id: 'theme-magic',   name: 'スターライト',       desc: 'プリキュアみたいな まほうの せかい！',     colors: ['#ffd1dc', '#fff0b3', '#ffc4e1'], icon: '💖' },
-      { id: 'theme-ogikubo', name: 'ミントクリーム',     desc: 'さわやかで ふわふわな ミント＆クリーム！', colors: ['#ffecd2', '#d4fc79', '#c2e9fb'], icon: '🌿' }
+      { id: 'theme-live',    name: 'アイプリミント',     desc: 'さわやか キラキラ アイドル ステージ！',   colors: ['#d4fc79', '#96e6a1', '#c2e9fb'], icon: '🎤' },
+      { id: 'theme-magic',   name: 'プリキュアレインボー', desc: 'まほうしょうじょ みたいな ゆめの せかい！', colors: ['#ffd1dc', '#fff0b3', '#e0c3fc'], icon: '💖' },
+      { id: 'theme-ogikubo', name: 'おぎくぼサンセット', desc: 'ゆうやけみたいに あたたかい オレンジ♪',   colors: ['#ffecd2', '#fcb69f', '#ffdde1'], icon: '🌇' }
     ];
 
     /* =========================================================================
        3. ゲーム状態 & ローカルストレージ管理
     ========================================================================= */
-    const STORAGE_KEY = 'ogikubo_punipuni_block_v1';
+    const STORAGE_KEY = 'ogikubo_punipuni_block_v2';
     let saveData = {
       bestScore: 0,
-      unlocked: ['ichigo_ribbon', 'idol_mic'],
+      bestName: '',
+      totalScore: 0,
+      unlocked: ['toy_0', 'toy_1'],
       theme: 'theme-pastel'
     };
 
     function loadSaveData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ogikubo_punipuni_block_v1');
         if (raw) {
           const parsed = JSON.parse(raw);
           saveData.bestScore = parsed.bestScore || 0;
-          saveData.unlocked = Array.isArray(parsed.unlocked) ? parsed.unlocked : ['ichigo_ribbon', 'idol_mic'];
-          if (!saveData.unlocked.includes('ichigo_ribbon')) saveData.unlocked.push('ichigo_ribbon');
-          if (!saveData.unlocked.includes('idol_mic')) saveData.unlocked.push('idol_mic');
+          saveData.bestName = typeof parsed.bestName === 'string' ? parsed.bestName : '';
+          saveData.totalScore = parsed.totalScore || parsed.bestScore || 0;
           saveData.theme = parsed.theme || 'theme-pastel';
         }
       } catch (e) {}
+      // 累計スコアに応じて解放済みを同期
+      syncUnlocksFromTotal();
       applyTheme(saveData.theme);
       updateBestScoreUI();
+    }
+
+    function syncUnlocksFromTotal() {
+      COLLECTIONS.forEach(item => {
+        if (saveData.totalScore >= item.unlockScore && !saveData.unlocked.includes(item.id)) {
+          saveData.unlocked.push(item.id);
+        }
+      });
     }
 
     function persistSaveData() {
@@ -924,20 +1030,31 @@
     }
 
     function updateBestScoreUI() {
-      document.getElementById('title-best-score').textContent = saveData.bestScore;
-      document.getElementById('game-best').textContent = saveData.bestScore;
+      const formattedBest = saveData.bestScore.toLocaleString();
+      const namePart = saveData.bestName ? `（${saveData.bestName}）` : '';
+
+      document.getElementById('title-best-label').textContent = `ベスト${namePart}`;
+      document.getElementById('title-best-score').textContent = formattedBest;
+
+      document.getElementById('game-best-label').textContent = `👑 ベスト${namePart}`;
+      document.getElementById('game-best').textContent = formattedBest;
+
+      const resBestLabel = document.getElementById('result-best-label');
+      if (resBestLabel) {
+        resBestLabel.textContent = `ベスト${namePart}`;
+      }
     }
 
-    /* =========================================================================
-       4. 画面遷移（トップ / ゲーム / コレクション / きせかえ）
-    ========================================================================= */
     function showScreen(id) {
       ['screen-title', 'screen-game', 'screen-collection', 'screen-theme'].forEach(s => {
         document.getElementById(s).classList.add('hidden');
       });
       document.getElementById('modal-gameover').classList.add('hidden');
+      document.getElementById('modal-squeeze-room').classList.add('hidden');
       document.getElementById(id).classList.remove('hidden');
-      if (id !== 'screen-game') {
+      if (id === 'screen-game') {
+        requestAnimationFrame(() => resizeBoard());
+      } else {
         document.body.classList.remove('fever-mode');
       }
     }
@@ -993,6 +1110,8 @@
     let board = [];
     let trayPieces = [null, null, null];
     let score = 0;
+    let startBestScore = 0;
+    let bestCelebratedInRun = false;
     let combo = 0;
     let kiraGauge = 0; // 0〜100
     let feverTurns = 0; // 0より大きいとライブタイム中
@@ -1015,11 +1134,15 @@
       showScreen('screen-game');
       board = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
       score = 0;
+      startBestScore = saveData.bestScore;
+      bestCelebratedInRun = false;
       combo = 0;
       kiraGauge = 0;
       feverTurns = 0;
       newlyUnlockedInRun = [];
       document.body.classList.remove('fever-mode');
+      document.getElementById('game-best-new-badge').classList.add('hidden');
+      document.getElementById('game-best-card').classList.remove('best-card-flash');
 
       updateGameUI();
       setMascotTalk('ブロックを おいてね！', false);
@@ -1046,8 +1169,8 @@
       const screenGame = document.getElementById('screen-game');
       if (screenGame.classList.contains('hidden')) return;
       const vw = Math.min(window.innerWidth, 440) - 36;
-      const vh = window.innerHeight - 285;
-      const maxBoardPx = Math.max(220, Math.min(vw, vh, 360));
+      const vh = window.innerHeight - 315;
+      const maxBoardPx = Math.max(210, Math.min(vw, vh, 360));
       const gap = 4;
       cellSizePx = Math.floor((maxBoardPx - gap * (BOARD_SIZE - 1) - 16) / BOARD_SIZE);
 
@@ -1457,16 +1580,56 @@
 
     function addScore(pts) {
       score += pts;
+      saveData.totalScore += pts;
+
       if (score > saveData.bestScore) {
         saveData.bestScore = score;
-        persistSaveData();
+        // プレイ開始時のベスト(0より大きい)を途中で超えたら1回だけ華やかにお祝い！
+        if (startBestScore > 0 && !bestCelebratedInRun) {
+          bestCelebratedInRun = true;
+          triggerBestRecordCelebration();
+        }
       }
+      persistSaveData();
       checkUnlocks();
+    }
+
+    function triggerBestRecordCelebration() {
+      playSound('best');
+      setMascotTalk('すごいっ！ ベストこうしん!! 👑', true);
+
+      // 上部ベストカードをピカッと光らせて NEW! バッジを表示
+      const card = document.getElementById('game-best-card');
+      const badge = document.getElementById('game-best-new-badge');
+      badge.classList.remove('hidden');
+      card.classList.remove('best-card-flash');
+      void card.offsetWidth;
+      card.classList.add('best-card-flash');
+
+      // 虹色お祝いバナーを表示（約2.5秒で自動でふわっと消える）
+      const banner = document.getElementById('best-record-banner');
+      banner.classList.remove('hidden', 'best-banner-show');
+      void banner.offsetWidth;
+      banner.classList.add('best-banner-show');
+      setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('best-banner-show');
+      }, 2550);
+
+      // 画面いっぱいに星・ハート・紙吹雪パーティクルを舞わせる
+      const celebIcons = ['👑', '⭐', '💖', '✨', '🎉', '🎀', '🌸'];
+      for (let i = 0; i < 26; i++) {
+        setTimeout(() => {
+          const x = window.innerWidth * (0.1 + Math.random() * 0.8);
+          const y = window.innerHeight * (0.15 + Math.random() * 0.45);
+          spawnParticle(x, y, celebIcons[Math.floor(Math.random() * celebIcons.length)]);
+        }, i * 35);
+      }
     }
 
     function checkUnlocks() {
       COLLECTIONS.forEach(item => {
-        if (!saveData.unlocked.includes(item.id) && score >= item.unlockScore) {
+        if (!saveData.unlocked.includes(item.id) && saveData.totalScore >= item.unlockScore) {
           saveData.unlocked.push(item.id);
           newlyUnlockedInRun.push(item);
           persistSaveData();
@@ -1483,8 +1646,8 @@
     }
 
     function updateGameUI() {
-      document.getElementById('game-score').textContent = score;
-      document.getElementById('game-best').textContent = saveData.bestScore;
+      document.getElementById('game-score').textContent = score.toLocaleString();
+      updateBestScoreUI();
 
       const fill = document.getElementById('kira-gauge-fill');
       const gText = document.getElementById('kira-gauge-text');
@@ -1519,18 +1682,37 @@
       }
 
       // 置ける場所がなくなった -> ゲーム終了
-      playSound('gameover');
+      const isNewRecord = (score > 0 && score > startBestScore);
+      playSound(isNewRecord ? 'fever' : 'gameover');
       document.body.classList.remove('fever-mode');
-      document.getElementById('result-score').textContent = score;
-      document.getElementById('result-best').textContent = saveData.bestScore;
+
+      document.getElementById('result-score').textContent = score.toLocaleString();
+      document.getElementById('result-best').textContent = saveData.bestScore.toLocaleString();
+      updateBestScoreUI();
+
+      // 新記録（ベスト更新）時の名前入力フォーム表示制御
+      const recordBox = document.getElementById('result-record-box');
+      const saveMsg = document.getElementById('save-name-msg');
+      const nameInput = document.getElementById('best-name-input');
+      if (isNewRecord) {
+        document.getElementById('result-title').textContent = 'ベストこうしん！';
+        document.getElementById('result-subtitle').textContent = 'すごいっ！ キラキラ チャンピオンだよ〜✨';
+        recordBox.classList.remove('hidden');
+        saveMsg.classList.add('hidden');
+        nameInput.value = saveData.bestName || '';
+      } else {
+        document.getElementById('result-title').textContent = 'よくがんばったね！';
+        document.getElementById('result-subtitle').textContent = 'とっても キラキラ だったよ〜♪';
+        recordBox.classList.add('hidden');
+      }
 
       const newBox = document.getElementById('result-new-box');
       const newList = document.getElementById('result-new-list');
       if (newlyUnlockedInRun.length > 0) {
         newBox.classList.remove('hidden');
-        newList.innerHTML = newlyUnlockedInRun.map(item => `
+        newList.innerHTML = newlyUnlockedInRun.slice(0, 6).map(item => `
           <div class="flex flex-col items-center bg-white rounded-xl p-1.5 border border-yellow-200 w-20">
-            <div class="w-10 h-10">${item.svg}</div>
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-2xl mb-0.5" style="background: ${item.bg};">${item.emoji}</div>
             <div class="text-[10px] font-bold text-pink-600 truncate w-full text-center">${item.name}</div>
           </div>
         `).join('');
@@ -1539,6 +1721,16 @@
       }
 
       document.getElementById('modal-gameover').classList.remove('hidden');
+    }
+
+    function saveBestName() {
+      playSound('clear');
+      const input = document.getElementById('best-name-input');
+      const val = input.value.trim();
+      saveData.bestName = val || 'ななしちゃん';
+      persistSaveData();
+      updateBestScoreUI();
+      document.getElementById('save-name-msg').classList.remove('hidden');
     }
 
     /* =========================================================================
@@ -1554,17 +1746,17 @@
       setTimeout(() => el.remove(), 1100);
     }
 
-    function spawnParticle(x, y) {
+    function spawnParticle(x, y, customIcon = null) {
       const icons = ['⭐', '💖', '✨', '🎵', '🎀'];
       const el = document.createElement('div');
       el.className = 'particle text-lg';
-      el.textContent = icons[Math.floor(Math.random() * icons.length)];
+      el.textContent = customIcon || icons[Math.floor(Math.random() * icons.length)];
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
       document.body.appendChild(el);
 
       const angle = Math.random() * Math.PI * 2;
-      const dist = 40 + Math.random() * 65;
+      const dist = 45 + Math.random() * 80;
       const dx = Math.cos(angle) * dist;
       const dy = Math.sin(angle) * dist - 20;
 
@@ -1576,62 +1768,106 @@
     }
 
     /* =========================================================================
-       9. ぷにぷにコレクション（図鑑＆スクイーズ遊び）
+       9. ぷにぷにコレクション（全100種図鑑＆ぷにぷにルーム）
     ========================================================================= */
-    let selectedToy = COLLECTIONS[0];
+    let currentCategory = 'all';
+    let activeRoomToy = null;
 
     function renderCollection() {
-      document.getElementById('collection-count').textContent = saveData.unlocked.length;
-      selectToy(selectedToy);
+      const count = saveData.unlocked.length;
+      document.getElementById('collection-count').textContent = count;
+      document.getElementById('collection-total-score').textContent = saveData.totalScore.toLocaleString();
+      document.getElementById('collection-progress-fill').style.width = `${Math.min(100, count)}%`;
 
+      // カテゴリタブ描画
+      const tabsEl = document.getElementById('collection-tabs');
+      tabsEl.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const active = currentCategory === cat.id;
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap shrink-0 border-2 transition-all ${
+          active
+            ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white border-white shadow'
+            : 'bg-white/85 text-purple-600 border-pink-200'
+        }`;
+        btn.textContent = cat.label;
+        btn.onclick = () => {
+          playSound('click');
+          currentCategory = cat.id;
+          renderCollection();
+        };
+        tabsEl.appendChild(btn);
+      });
+
+      // スクイーズグリッド描画
       const grid = document.getElementById('collection-grid');
       grid.innerHTML = '';
-      COLLECTIONS.forEach(item => {
+      const list = currentCategory === 'all'
+        ? COLLECTIONS
+        : COLLECTIONS.filter(c => c.cat === currentCategory);
+
+      list.forEach(item => {
         const isUnlocked = saveData.unlocked.includes(item.id);
         const card = document.createElement('button');
-        card.className = `rounded-2xl p-2 flex flex-col items-center justify-center border-2 transition-transform active:scale-95 ${
+        card.className = `rounded-2xl p-2 flex flex-col items-center justify-between border-2 transition-transform active:scale-95 min-h-[108px] ${
           isUnlocked
-            ? 'bg-white/90 border-pink-200 shadow-sm'
-            : 'bg-white/40 border-dashed border-purple-200 opacity-70'
+            ? 'bg-white/95 border-pink-200 shadow-sm'
+            : 'bg-white/50 border-dashed border-purple-200'
         }`;
+
         if (isUnlocked) {
-          card.onclick = () => {
-            playSound('click');
-            selectToy(item);
-          };
+          const stars = '★'.repeat(item.rarity);
+          card.onclick = () => openSqueezeRoom(item);
           card.innerHTML = `
-            <div class="w-14 h-14 mb-1">${item.svg}</div>
-            <div class="text-[11px] font-extrabold text-pink-600 leading-tight text-center">${item.name}</div>
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-3xl shadow-inner mb-1" style="background: ${item.bg};">${item.emoji}</div>
+            <div class="text-[10px] font-black text-amber-400 leading-none mb-0.5">${stars}</div>
+            <div class="text-[10px] font-extrabold text-pink-600 leading-tight text-center line-clamp-2 w-full">${item.name}</div>
           `;
         } else {
+          const remain = Math.max(0, item.unlockScore - saveData.totalScore);
+          card.onclick = () => playSound('click');
           card.innerHTML = `
-            <div class="w-14 h-14 mb-1 flex items-center justify-center text-2xl text-purple-300">❓</div>
-            <div class="text-[10px] font-bold text-purple-400 leading-tight text-center">${item.unlockScore}てんで<br>ゲット！</div>
+            <div class="w-12 h-12 rounded-2xl bg-purple-100/70 flex items-center justify-center text-3xl mb-1">
+              <span class="silhouette-emoji">${item.emoji}</span>
+            </div>
+            <div class="text-[10px] font-black text-purple-300 leading-none mb-0.5">？？？</div>
+            <div class="text-[9px] font-bold text-purple-400 leading-tight text-center">あと ${remain.toLocaleString()}てん</div>
           `;
         }
         grid.appendChild(card);
       });
     }
 
-    function selectToy(item) {
-      selectedToy = item;
-      document.getElementById('stage-toy-wrap').innerHTML = item.svg;
-      document.getElementById('stage-toy-name').textContent = item.name;
-      document.getElementById('stage-toy-desc').textContent = item.desc;
-      document.getElementById('stage-toy-voice').textContent = 'おしてみてね！「ぷにゅ〜♪」';
+    function openSqueezeRoom(item) {
+      playSound('click');
+      activeRoomToy = item;
+      document.getElementById('room-toy-cat').textContent = CAT_FULL_NAMES[item.cat] || '';
+      document.getElementById('room-toy-rarity').textContent = '★'.repeat(item.rarity);
+      document.getElementById('room-toy-name').textContent = item.name;
+      const body = document.getElementById('room-toy-body');
+      body.textContent = item.emoji;
+      body.style.background = item.bg;
+      document.getElementById('room-toy-voice').textContent = 'おしてみてね！「ぷにゅ〜♪」';
+      document.getElementById('modal-squeeze-room').classList.remove('hidden');
     }
 
-    function startSqueeze(el) {
+    function closeSqueezeRoom() {
+      playSound('click');
+      document.getElementById('modal-squeeze-room').classList.add('hidden');
+    }
+
+    function startRoomSqueeze(el) {
+      if (!activeRoomToy) return;
       el.classList.add('squishing');
       playSound('squeeze');
-      document.getElementById('stage-toy-voice').textContent = selectedToy.voice;
+      document.getElementById('room-toy-voice').textContent = activeRoomToy.voice;
       const rect = el.getBoundingClientRect();
-      for (let i = 0; i < 4; i++) {
-        spawnParticle(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      for (let i = 0; i < 6; i++) {
+        spawnParticle(rect.left + rect.width / 2, rect.top + rect.height / 2, i % 2 === 0 ? '💖' : '✨');
       }
     }
 
-    function endSqueeze(el) {
+    function endRoomSqueeze(el) {
       el.classList.remove('squishing');
     }
 
