@@ -76,10 +76,21 @@
         </div>
 
         <button onclick="startRace()" class="btn-bounce w-full bg-gradient-to-r from-indigo-600 to-fuchsia-500 text-white font-black text-xl py-4 rounded-2xl shadow-lg border-b-4 border-indigo-800">スタート！ ▶</button>
+        <button onclick="openNet()" class="btn-bounce w-full bg-white text-indigo-700 font-black text-lg py-3 rounded-2xl shadow border-2 border-indigo-300 border-b-4">📱📱 スマホで たいせん（4人まで）</button>
         <p class="text-center text-xs font-bold text-slate-500">📱 スマホは横向きにすると もっと見やすいよ</p>
     </main>
 </div>
 
+<!-- ===== スマホたいせんの へや ===== -->
+<div id="net-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-3xl border-4 border-indigo-300 w-full max-w-md shadow-2xl pop my-auto">
+        <div class="flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-fuchsia-500 rounded-t-[1.3rem] text-white">
+            <h2 class="font-black">📱📱 スマホで たいせん</h2>
+            <button onclick="closeNet()" class="text-xl font-black leading-none px-1" aria-label="とじる">✕</button>
+        </div>
+        <div id="net-body" class="p-4"></div>
+    </div>
+</div>
 <!-- ===== レース画面 ===== -->
 <div id="race" class="hidden">
     <canvas id="cv"></canvas>
@@ -100,6 +111,7 @@
     <div class="absolute left-3 right-3 pointer-events-none" style="top: calc(84px + env(safe-area-inset-top));">
         <div class="relative h-3 bg-black/35 rounded-full border border-white/50" id="progress"></div>
     </div>
+    <div id="net-board" class="hidden absolute left-2 pointer-events-none hud text-white font-black text-[11px] sm:text-sm leading-tight space-y-0.5" style="top: calc(100px + env(safe-area-inset-top));"></div>
     <div id="center-msg" class="absolute inset-x-0 top-[34%] text-center text-white font-black hud pointer-events-none text-6xl sm:text-8xl"></div>
     <div id="sub-msg" class="absolute inset-x-0 top-[50%] text-center text-white font-black hud pointer-events-none text-lg sm:text-2xl"></div>
     <div id="ctrl-left" class="ctrl" style="left: 14px;">◀</div>
@@ -111,8 +123,16 @@
             <div id="res-head" class="text-4xl font-black"></div>
             <div id="res-sub" class="text-sm font-bold text-slate-600 mt-1"></div>
             <ol id="res-list" class="mt-3 text-left space-y-1"></ol>
-            <div class="grid grid-cols-2 gap-2 mt-4">
-                <button onclick="startRace()" class="btn-bounce bg-indigo-600 text-white font-black py-3 rounded-2xl">もういちど</button>
+            <div id="res-net" class="hidden mt-4">
+                <p id="res-net-msg" class="font-black text-slate-600 text-sm mb-2"></p>
+                <div id="res-net-host" class="grid grid-cols-2 gap-2 mb-2">
+                    <button onclick="raceAgain()" class="btn-bounce bg-indigo-600 text-white font-black py-3 rounded-2xl">もういちど</button>
+                    <button onclick="nextCourse()" class="btn-bounce bg-fuchsia-500 text-white font-black py-3 rounded-2xl">つぎのコース ▶</button>
+                </div>
+                <button onclick="exitRace()" class="btn-bounce w-full bg-white text-indigo-700 border-2 border-indigo-200 font-black py-2.5 rounded-2xl">たいせんを おわる</button>
+            </div>
+            <div id="res-solo" class="grid grid-cols-2 gap-2 mt-4">
+                <button onclick="raceAgain()" class="btn-bounce bg-indigo-600 text-white font-black py-3 rounded-2xl">もういちど</button>
                 <button onclick="nextCourse()" class="btn-bounce bg-fuchsia-500 text-white font-black py-3 rounded-2xl">つぎのコース ▶</button>
                 <button onclick="exitRace()" class="btn-bounce col-span-2 bg-white text-indigo-700 border-2 border-indigo-200 font-black py-2.5 rounded-2xl">コースをえらぶ</button>
             </div>
@@ -312,25 +332,42 @@ const ITEMS = {
 function newRacer(i, color, isPlayer) {
     return { i, color, isPlayer, veh: isPlayer ? (VEHICLES[settings.vehicle] ? settings.vehicle : 'kart') : VKEYS[Math.floor(Math.random() * VKEYS.length)], name: isPlayer ? 'キミ' : color.name, dist: 0, x: 0, v: 0, steer: 0, spin: 0, boost: 0, shield: 0, item: null, roulette: 0, finished: null, targetX: 0, think: 0, bump: 0, air: 0, airT: 0, airMax: 1, airP: 1, rise: 0 };
 }
-function startRace() {
-    course = COURSES.find(c => c.id === settings.course) || COURSES[0];
+function startRace(netCfg) {
+    const isNet = !!(netCfg && netCfg.racers);
+    course = COURSES.find(c => c.id === (isNet ? netCfg.course : settings.course)) || COURSES[0];
     buildTrack(course);
-    const L = LEVELS[settings.level];
-    const me = KART_COLORS[settings.color] || KART_COLORS[0];
-    const others = KART_COLORS.filter((_, i) => i !== settings.color);
-    const racers = [];
-    // スタートは6台中5番目（うしろ2列）
-    const grid = [0, 1, 2, 3, 4, 5];
-    others.forEach((c, k) => racers.push(newRacer(k + 1, c, false)));
-    racers.splice(4, 0, newRacer(0, me, true));
-    racers.forEach((r, k) => {
-        r.dist = -k * 360 - 200;
-        r.x = (k % 2 ? 0.45 : -0.45);
-        r.targetX = r.x;
-        if (!r.isPlayer) r.skill = L.cpu + (k * 0.013) - 0.03 + rnd(-0.015, 0.015);
-    });
-    R = { racers, me: racers.find(r => r.isPlayer), t: -3.2, started: false, over: false, hazards: [], rockets: [], fx: [], skyX: 0, finishOrder: [], endAt: null, L, msgUntil: 0, sp: [], wp: [], shake: 0, eAcc: 0, fdt: 1 / 60 };
-    R.me.x = 0;
+    const L = LEVELS[isNet ? netCfg.level : settings.level] || LEVELS.normal;
+    let racers = [];
+    const myId = NET.role === 'host' ? 'H' : NET.myId;
+    if (isNet) {
+        // スマホたいせん：へやをつくった人がきめた ならび順
+        racers = netCfg.racers.map(d => {
+            const isMe = d.id === myId;
+            const r = newRacer(d.k, KART_COLORS[d.color] || KART_COLORS[0], isMe);
+            Object.assign(r, { id: d.id, veh: d.veh, skill: d.skill, human: d.human });
+            r.nick = cleanNick(d.nick);
+            r.name = isMe ? (r.nick ? `キミ(${r.nick})` : 'キミ') : d.human ? (r.nick || 'ともだち' + (NUM[d.n - 1] || '')) : r.color.name;
+            r.remote = !isMe && (d.human || NET.role === 'guest');
+            r.dist = -d.k * 360 - 200; r.x = d.k % 2 ? 0.45 : -0.45; r.targetX = r.x;
+            return r;
+        });
+        document.getElementById('net-modal').classList.add('hidden');
+    } else {
+        const me = KART_COLORS[settings.color] || KART_COLORS[0];
+        const others = KART_COLORS.filter((_, i) => i !== settings.color);
+        // スタートは6台中5番目（うしろ2列）
+        others.forEach((c, k) => racers.push(newRacer(k + 1, c, false)));
+        racers.splice(4, 0, newRacer(0, me, true));
+        racers.forEach((r, k) => {
+            r.dist = -k * 360 - 200;
+            r.x = (k % 2 ? 0.45 : -0.45);
+            r.targetX = r.x;
+            if (!r.isPlayer) r.skill = L.cpu + (k * 0.013) - 0.03 + rnd(-0.015, 0.015);
+        });
+    }
+    R = { racers, me: racers.find(r => r.isPlayer), t: -3.2, started: false, over: false, hazards: [], rockets: [], fx: [], skyX: 0, finishOrder: [], endAt: null, L, msgUntil: 0, sp: [], wp: [], shake: 0, eAcc: 0, fdt: 1 / 60, net: isNet ? { acc: 0, waitUntil: null, offline: false } : null };
+    if (!isNet) R.me.x = 0;
+    updateResultButtons();
     document.getElementById('menu').classList.add('hidden');
     document.getElementById('race').classList.remove('hidden');
     document.getElementById('result').classList.add('hidden');
@@ -349,6 +386,7 @@ function startRace() {
     lastTs = performance.now();
 }
 function exitRace() {
+    if (R && R.net) { netSend({ t: 'bye' }); netClose(); }
     R = null;
     document.getElementById('race').classList.add('hidden');
     document.getElementById('menu').classList.remove('hidden');
@@ -357,6 +395,7 @@ function exitRace() {
 }
 function nextCourse() {
     const i = COURSES.findIndex(c => c.id === settings.course);
+    if (R && R.net) { if (NET.role !== 'host' || R.net.offline) return; settings.course = COURSES[(i + 1) % COURSES.length].id; saveSettings(); netStart(); return; }
     settings.course = COURSES[(i + 1) % COURSES.length].id; saveSettings();
     startRace();
 }
@@ -382,7 +421,7 @@ raceEl.addEventListener('pointerdown', e => {
 });
 raceEl.addEventListener('pointermove', e => { if (touches.has(e.pointerId)) { const z = zoneOf(e); if (z === -1 || z === 1) touches.set(e.pointerId, z); } });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => raceEl.addEventListener(ev, e => touches.delete(e.pointerId)));
-document.getElementById('exit-btn').addEventListener('click', () => { if (R && !R.over && !confirm('レースをやめますか？')) return; exitRace(); });
+document.getElementById('exit-btn').addEventListener('click', () => { if (R && !R.over && !confirm(R.net ? 'レースをやめますか？（ともだちとの たいせんも おわります）' : 'レースをやめますか？')) return; exitRace(); });
 window.addEventListener('keydown', e => {
     if (!R) return;
     if (e.key === 'ArrowLeft' || e.key === 'a') keyL = true;
@@ -443,10 +482,11 @@ function useItem(r) {
     const it = r.item; r.item = null;
     if (it === 'turbo') { r.boost = 1.6; if (r.isPlayer) sfx.boost(); }
     if (it === 'shield') { r.shield = 6; if (r.isPlayer) sfx.shield(); }
-    if (it === 'oil') { R.hazards.push({ dist: r.dist - 350, x: r.x, owner: r, life: 30 }); wpBurst(r.dist - 350 + PLAYER_Z, r.x, 6, ['#111827', '#334155'], { kind: 'dot', size: 50, up: 0.4, life: 0.5 }); if (r.isPlayer) sfx.drop(); }
+    if (it === 'oil') { R.hazards.push({ dist: r.dist - 350, x: r.x, owner: r, life: 30 }); if (R.net) netSend({ t: 'oil', id: r.id, dist: r.dist - 350, x: r.x }); wpBurst(r.dist - 350 + PLAYER_Z, r.x, 6, ['#111827', '#334155'], { kind: 'dot', size: 50, up: 0.4, life: 0.5 }); if (r.isPlayer) sfx.drop(); }
     if (it === 'rocket') {
         const ahead = R.racers.filter(o => o !== r && o.dist > r.dist && o.dist - r.dist < trackLength * 0.5).sort((a, b) => a.dist - b.dist)[0];
         R.rockets.push({ dist: r.dist + 200, x: r.x, target: ahead || null, life: 3, owner: r });
+        if (R.net) netSend({ t: 'rk', id: r.id, dist: r.dist + 200, x: r.x, target: ahead ? ahead.id : null });
         if (r.isPlayer) sfx.rocket();
     }
     if (r.isPlayer) updateItemBtn();
@@ -483,16 +523,17 @@ function update(dt) {
         return;
     }
     const me = R.me;
-    R.racers.forEach(r => updateRacer(r, dt, r.isPlayer ? playerSteerInput() : cpuSteer(r, dt)));
+    R.racers.forEach(r => r.remote ? updateRemote(r, dt) : updateRacer(r, dt, r.isPlayer ? playerSteerInput() : cpuSteer(r, dt)));
+    if (R.net) netSendState(dt);
     // ぶつかり（カートどうし）
     for (let a = 0; a < R.racers.length; a++) for (let b = a + 1; b < R.racers.length; b++) {
         const A = R.racers[a], B = R.racers[b];
         const dz = A.dist - B.dist;
         if (Math.abs(dz) < 260 && Math.abs(A.x - B.x) < 0.32 && !A.air && !B.air) {
             const back = dz < 0 ? A : B, front = dz < 0 ? B : A;
-            if (back.v > front.v) { back.v = front.v * 0.92; back.dist = front.dist - 262; }
+            if (back.v > front.v && !back.remote) { back.v = front.v * 0.92; back.dist = front.dist - 262; }
             const push = (A.x < B.x ? -1 : 1) * 0.03;
-            A.x += push; B.x -= push;
+            if (!A.remote) A.x += push; if (!B.remote) B.x -= push;
             if ((A.isPlayer || B.isPlayer) && R.t - (R.lastBump || 0) > 0.5) { R.lastBump = R.t; sfx.bump(); }
         }
     }
@@ -500,7 +541,7 @@ function update(dt) {
     R.hazards.forEach(h => {
         h.life -= dt;
         R.racers.forEach(r => {
-            if (h.life <= 0 || (h.owner === r && h.life > 28)) return;
+            if (h.life <= 0 || r.remote || (h.owner === r && h.life > 28)) return;
             const dz = ((r.dist - h.dist) % trackLength + trackLength) % trackLength;
             if ((dz < 180 || dz > trackLength - 60) && Math.abs(r.x - h.x) < 0.3 && r.spin <= 0 && !r.air) { hitRacer(r, 'oil'); h.life = 0; }
         });
@@ -513,7 +554,7 @@ function update(dt) {
         R.wp.push({ z: k.dist + PLAYER_Z - 80, x: k.x, h: 260, vx: 0, vh: rnd(0, 80), vz: 0, g: 0, life: 0.5, max: 0.5, size: 40, col: '#e5e7eb', kind: 'puff', a: 0.5 });
         if (k.target) {
             k.x += clamp(k.target.x - k.x, -2 * dt, 2 * dt);
-            if (k.dist >= k.target.dist) { if (hitRacer(k.target, 'rocket')) { R.fx.push({ dist: k.target.dist, x: k.target.x, t: 0.6 }); const z = k.target.dist + PLAYER_Z; wpBurst(z, k.target.x, 16, ['#f97316', '#facc15', '#ef4444', '#78716c'], { kind: 'dot', size: 110, life: 0.8 }); R.wp.push({ z, x: k.target.x, h: 80, vx: 0, vh: 0, vz: 0, g: 0, life: 0.5, max: 0.5, size: 300, col: '#fde68a', kind: 'ring', a: 0.9 }); } k.life = 0; }
+            if (k.dist >= k.target.dist) { if (k.target.remote ? !(k.target.shield > 0) : hitRacer(k.target, 'rocket')) { R.fx.push({ dist: k.target.dist, x: k.target.x, t: 0.6 }); const z = k.target.dist + PLAYER_Z; wpBurst(z, k.target.x, 16, ['#f97316', '#facc15', '#ef4444', '#78716c'], { kind: 'dot', size: 110, life: 0.8 }); R.wp.push({ z, x: k.target.x, h: 80, vx: 0, vh: 0, vz: 0, g: 0, life: 0.5, max: 0.5, size: 300, col: '#fde68a', kind: 'ring', a: 0.9 }); } k.life = 0; }
         }
     });
     R.rockets = R.rockets.filter(k => k.life > 0);
@@ -525,11 +566,17 @@ function update(dt) {
     segments.forEach(s => s.items.forEach(it => { if (it.back > 0) it.back -= dt; }));
     // ゴール
     R.racers.forEach(r => {
-        if (r.finished === null && r.dist >= LAPS * trackLength) {
+        if (r.finished === null && !r.remote && r.dist >= LAPS * trackLength) {
             r.finished = R.t; R.finishOrder.push(r);
             if (r.isPlayer) onPlayerFinish();
         }
     });
+    // スマホたいせん：ともだちのゴールを まつ（さいだい25秒）
+    if (R.net && me.finished !== null && R.endAt === null) {
+        const waiting = R.racers.some(r => r.human && !r.isPlayer && !r.dropped && r.finished === null);
+        if (!waiting || R.t >= R.net.waitUntil || R.net.offline) { R.endAt = R.t + 1.2; document.getElementById('sub-msg').textContent = ''; }
+        else if (R.t > R.msgUntil) { const el = document.getElementById('sub-msg'); if (!el.textContent) el.textContent = 'ともだちの ゴールを まっています…'; }
+    }
     if (R.endAt !== null && R.t >= R.endAt && !R.over) showResult();
     // 背景のスクロール
     const ps = segAt(me.dist + PLAYER_Z);
@@ -594,7 +641,9 @@ function updateRacer(r, dt, steer) {
 }
 function rubber(r) {
     // うしろすぎたら少し速く、前すぎたら少しゆっくり（さいごまでせりあう）
-    const gap = (R.me.dist - r.dist) / trackLength;
+    const humans = R.racers.filter(o => o.isPlayer || o.human);
+    const ref = humans.reduce((a, o) => a + o.dist, 0) / humans.length;
+    const gap = (ref - r.dist) / trackLength;
     return clamp(1 + gap * 0.35, 0.9, 1.12);
 }
 function cpuSteer(r, dt) {
@@ -633,7 +682,7 @@ function onPlayerFinish() {
     const rank = R.finishOrder.indexOf(R.me) + 1;
     flash(rank === 1 ? '🏆 1位でゴール！' : `ゴール！ ${rank}位`, 3);
     rank <= 3 ? sfx.fanfare() : sfx.goal();
-    R.endAt = R.t + 2.6;
+    if (R.net) R.net.waitUntil = R.t + 25; else R.endAt = R.t + 2.6;
 }
 
 // ---------------------------------------------------------------------
@@ -894,7 +943,7 @@ function render() {
             const sx = lerp(s1.x, s2.x, o.fr) + scl * o.x * ROAD_W * U;
             const sy = lerp(s1.y, s2.y, o.fr);
             withClip(clipY, () => {
-                if (o.kind === 'kart') { const r = o.r, w = Math.min(vehW(r.veh) * scl * U, vehW(me.veh) * U / CAM_H * 1.2); drawKart(sx, sy, w, r.color, r.steer, r.spin, r.shield > 0, r.boost > 0, false, r.name, r.veh, r.v / MAX_V, jumpH(r) * scl * U); }
+                if (o.kind === 'kart') { const r = o.r, w = Math.min(vehW(r.veh) * scl * U, vehW(me.veh) * U / CAM_H * 1.2); drawKart(sx, sy, w, r.color, r.steer, r.spin, r.shield > 0, r.boost > 0, false, r.name, r.veh, r.v / MAX_V, jumpH(r) * scl * U, !!(r.human && !r.isPlayer)); }
                 else if (o.kind === 'oil') drawOil(sx, sy, SPRITE_W.oil * scl * U, 30 - o.h.life);
                 else if (o.kind === 'rocket') drawRocket(sx, sy - 260 * scl * U, SPRITE_W.rocket * scl * U);
                 else if (o.kind === 'boom') drawBoom(sx, sy, 1600 * scl * U, o.f.t);
@@ -1700,7 +1749,7 @@ const BODY = {
         return w * 1.45;
     }
 };
-function drawKart(x, y, w, col, steer, spin, shield, boost, isMe, name, veh = 'kart', speedP = 1, air = 0) {
+function drawKart(x, y, w, col, steer, spin, shield, boost, isMe, name, veh = 'kart', speedP = 1, air = 0, friend = false) {
     if (w < 2) return;
     ctx.save(); ctx.translate(x, y);
     const sh = 1 / (1 + air / (w * 0.8));
@@ -1732,6 +1781,15 @@ function drawKart(x, y, w, col, steer, spin, shield, boost, isMe, name, veh = 'k
     }
     const top = -h - Math.max(6, w * 0.08);
     if (isMe) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(-Math.max(5, w * 0.06), top - Math.max(7, w * 0.09)); ctx.lineTo(Math.max(5, w * 0.06), top - Math.max(7, w * 0.09)); ctx.fill(); }
+    else if (friend && name && w > 6) {
+        // ともだちのカート：カートの色の名札で、遠くからでも だれか わかるように
+        const fs = clamp(w * 0.2, 11, 16); ctx.font = `900 ${fs}px "M PLUS Rounded 1c"`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(name).width + fs * 0.9, th = fs * 1.45, ty = top - th * 0.5 - 2;
+        ctx.fillStyle = col.d; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-tw / 2, ty - th / 2, tw, th, th / 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-4, ty + th / 2); ctx.lineTo(4, ty + th / 2); ctx.lineTo(0, ty + th / 2 + 5); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.fillText(name, 0, ty + 1);
+    }
     else if (name && w > 16 && w < 160) { ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 3; ctx.font = `900 ${clamp(w * 0.16, 9, 14)}px "M PLUS Rounded 1c"`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.strokeText(name, 0, top); ctx.fillText(name, 0, top); }
     ctx.restore();
 }
@@ -1755,7 +1813,16 @@ function renderProgressDots() {
     document.getElementById('progress').innerHTML = R.racers.map(r => `<div data-i="${r.i}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rounded-full border-2 ${r.isPlayer ? 'w-5 h-5 border-yellow-300 z-10' : 'w-3.5 h-3.5 border-white'}" style="background:${r.color.c};left:0%"></div>`).join('') +
         `<div class="absolute -top-1 right-0 text-[10px] text-white font-black">🏁</div>`;
 }
+function updateNetBoard() {
+    const el = document.getElementById('net-board');
+    if (!R.net) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); return; }
+    const hs = R.racers.filter(r => r.isPlayer || r.human).map(r => ({ r, k: r.finished !== null ? R.finishOrder.indexOf(r) + 1 : rankOf(r) })).sort((a, b) => a.k - b.k);
+    const html = hs.map(({ r, k }) => `<div class="flex items-center gap-1 rounded-full pl-1 pr-2 py-0.5 ${r.isPlayer ? 'bg-yellow-400/80 text-slate-900' : 'bg-black/45'}"><span class="w-3 h-3 rounded-full border border-white shrink-0" style="background:${r.color.c}"></span>${k}位 ${escHtml(r.isPlayer ? 'キミ' : r.name)}</div>`).join('');
+    if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+    el.classList.remove('hidden');
+}
 function updateHUD() {
+    updateNetBoard();
     const me = R.me;
     const lap = clamp(Math.floor(Math.max(0, me.dist) / trackLength) + 1, 1, LAPS);
     document.getElementById('hud-lap').textContent = `${lap}/${LAPS}`;
@@ -1796,9 +1863,10 @@ function showResult() {
         <li class="flex items-center gap-2 px-3 py-1.5 rounded-xl ${r.isPlayer ? 'bg-amber-100 border-2 border-amber-300' : 'bg-slate-50'}">
             <span class="w-7 font-black text-slate-500">${['🥇', '🥈', '🥉'][i] || (i + 1)}</span>
             <span class="w-4 h-4 rounded-full shrink-0" style="background:${r.color.c}"></span>
-            <span class="flex-1 font-black text-slate-800 truncate">${r.name} <span class="text-xs font-bold text-slate-500">${VEHICLES[r.veh].icon}${VEHICLES[r.veh].name}</span></span>
+            <span class="flex-1 font-black text-slate-800 truncate">${r.human && !r.isPlayer ? '🤝' : ''}${r.name} <span class="text-xs font-bold text-slate-500">${VEHICLES[r.veh].icon}${VEHICLES[r.veh].name}</span></span>
             <span class="font-bold text-slate-500 tabular-nums text-sm">${r.est ? '—' : fmtTime(r.finished)}</span>
         </li>`).join('');
+    updateResultButtons();
     document.getElementById('result').classList.remove('hidden');
     if (rank === 1) confetti();
 }
@@ -1878,6 +1946,313 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { lastTs = performance.now(); acc = 0; if (document.hidden) engineStop(); });
 
 // ---------------------------------------------------------------------
+//  スマホでたいせん（さいだい4人）
+//  ・PeerJS（無料の公開サーバー）で「へやばんごう」をつかってスマホを見つけ、
+//    あとはスマホどうしが直接つうしんする（へやをつくった人のスマホが まとめ役）
+//  ・さいだい4人。自分のカートは自分のスマホで動かし、位置を1秒に15回おくる
+//  ・コンピューターのカートは「へやをつくった人」のスマホが動かす
+// ---------------------------------------------------------------------
+const NET_PREFIX = 'hrkids-kart-v1-';
+const NET_MAX = 4;
+const NUM = ['①', '②', '③', '④'];
+const NET = { peer: null, conn: null, guests: [], role: null, code: null, ready: false, myId: null, players: [], course: null, cpu: true, timer: null };
+function loadPeerJS() {
+    return new Promise((res, rej) => {
+        if (window.Peer) return res();
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+        s.onload = () => window.Peer ? res() : rej(new Error('load'));
+        s.onerror = () => rej(new Error('load'));
+        document.head.appendChild(s);
+    });
+}
+const netBody = html => { document.getElementById('net-body').innerHTML = html; };
+function openNet() { document.getElementById('net-modal').classList.remove('hidden'); netHome(); }
+function closeNet() { netSend({ t: 'bye' }); netClose(); document.getElementById('net-modal').classList.add('hidden'); }
+function netClose() {
+    clearTimeout(NET.timer);
+    const cs = [NET.conn, ...NET.guests.map(g => g.conn)], p = NET.peer;
+    Object.assign(NET, { peer: null, conn: null, guests: [], role: null, code: null, ready: false, myId: null, players: [], course: null });
+    cs.forEach(c => { try { c && c.close(); } catch (e) {} });
+    try { p && p.destroy(); } catch (e) {}
+}
+function sendTo(c, m) { if (c && c.open) { try { c.send(m); } catch (e) {} } }
+// へやをつくった人 → みんなへ（except はおくらない）、ほかの人 → へやをつくった人へ
+function netSend(m, except) {
+    if (NET.role === 'host') NET.guests.forEach(g => { if (g.ready && g.conn !== except) sendTo(g.conn, m); });
+    else sendTo(NET.conn, m);
+}
+// ニックネーム：6もじまで・記号はつかわない（ほんとうの名前は入れないように案内）
+function cleanNick(t) { return String(t || '').replace(/[<>&"'`\\\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 6); }
+const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function myInfo() { return { veh: VEHICLES[settings.vehicle] ? settings.vehicle : 'kart', color: +settings.color || 0, nick: cleanNick(settings.nick) }; }
+// へやのメンバー（色がかぶったら、あとから入った人の色をずらす）
+function netPlayers() {
+    const used = new Set();
+    const base = [{ id: 'H', ...myInfo() }, ...NET.guests.filter(g => g.ready).map(g => ({ id: g.id, ...g.info }))];
+    return base.map((p, i) => {
+        let c = +p.color || 0; while (used.has(c)) c = (c + 1) % KART_COLORS.length; used.add(c);
+        return { id: p.id, veh: p.veh, color: c, n: i + 1, nick: cleanNick(p.nick) };
+    });
+}
+function racerChip(info, label) {
+    if (!info) return `<div class="flex items-center gap-2 bg-slate-100 rounded-xl px-3 py-2 text-slate-400 font-black text-sm"><span class="w-5 h-5 rounded-full border-2 border-dashed border-slate-300"></span>${label}</div>`;
+    const k = KART_COLORS[info.color] || KART_COLORS[0], v = VEHICLES[info.veh] || VEHICLES.kart;
+    return `<div class="flex items-center gap-2 bg-white border-2 border-indigo-100 rounded-xl px-3 py-2 font-black text-sm text-slate-800"><span class="w-5 h-5 rounded-full shrink-0" style="background:${k.c}"></span>${label}<span class="ml-auto text-xs text-slate-500 whitespace-nowrap">${v.icon} ${v.name}</span></div>`;
+}
+function playerChips(ps, myId) {
+    const rows = ps.map(p => racerChip(p, `${NUM[p.n - 1]} ${p.nick ? escHtml(p.nick) : (p.id === myId ? 'キミ' : 'ともだち')}${p.id === myId ? ' <span class="text-[10px] text-indigo-500">(キミ)</span>' : ''}`));
+    if (ps.length < NET_MAX) rows.push(racerChip(null, `あと ${NET_MAX - ps.length}人 はいれます`));
+    return `<div class="mt-3 space-y-1.5">${rows.join('')}</div>`;
+}
+function netHome() {
+    netClose();
+    netBody(`
+        <p class="text-sm font-bold text-slate-600 leading-relaxed">2〜4台のスマホで このページをひらいて、1台が「へやをつくる」、ほかのスマホは「へやにはいる」をおしてね。</p>
+        <label class="block mt-3 bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+            <span class="text-sm font-black text-amber-800">🏷️ ニックネーム（6もじまで）</span>
+            <input id="net-nick" maxlength="6" value="${escHtml(cleanNick(settings.nick))}" placeholder="れい：はやぶさ" class="mt-1.5 w-full text-center text-xl font-black rounded-xl border-2 border-amber-200 py-1.5 outline-none focus:border-amber-500 bg-white">
+            <span class="block mt-1 text-[11px] font-bold text-amber-700">レース中、カートの上に でるよ。ほんとうの なまえは いれないでね。</span>
+        </label>
+        <button onclick="netHost()" class="btn-bounce w-full mt-3 bg-gradient-to-r from-indigo-600 to-fuchsia-500 text-white font-black text-lg py-3 rounded-2xl shadow border-b-4 border-indigo-800">🏠 へやをつくる</button>
+        <div class="mt-3 bg-indigo-50 rounded-2xl p-3">
+            <div class="text-sm font-black text-indigo-800 mb-2">🔑 へやにはいる（4けたの ばんごう）</div>
+            <div class="flex gap-2">
+                <input id="net-code" inputmode="numeric" maxlength="4" placeholder="1234" class="flex-1 min-w-0 text-center text-2xl font-black tracking-[0.3em] rounded-xl border-2 border-indigo-200 py-2 outline-none focus:border-indigo-500">
+                <button onclick="netJoin()" class="btn-bounce shrink-0 bg-indigo-600 text-white font-black px-4 rounded-xl">はいる</button>
+            </div>
+        </div>
+        <ul class="mt-3 text-[11px] font-bold text-slate-500 leading-relaxed list-disc pl-4">
+            <li>さいだい4人まで いっしょに走れます。</li>
+            <li>インターネットに つながっている ひつようがあります。おなじWi-Fiだと つながりやすいよ。</li>
+            <li>のりもの・色は それぞれのスマホで えらんだものになります（先にメニューでえらんでね）。</li>
+            <li>おくるのは ニックネーム・のりもの・色・カートの位置だけ。つうしんは へやのスマホどうしのあいだだけです。</li>
+        </ul>`);
+}
+function netErr(msg) {
+    netClose();
+    netBody(`<div class="text-center py-2"><div class="text-4xl">😢</div><p class="mt-2 font-black text-slate-700">${msg}</p>
+        <button onclick="netHome()" class="btn-bounce mt-4 bg-indigo-600 text-white font-black px-6 py-2.5 rounded-2xl">もどる</button></div>`);
+}
+function netErrMsg(err) {
+    const t = err && err.type;
+    if (t === 'browser-incompatible') return 'このブラウザは たいせんに たいおうしていません。';
+    if (t === 'peer-unavailable') return 'へやが 見つかりませんでした。ばんごうを たしかめてね。';
+    if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') return 'つうしんサーバーに つながりませんでした。インターネットを たしかめて、もういちど ためしてね。';
+    return `つながりませんでした（${t || 'エラー'}）。もういちど ためしてね。`;
+}
+// ---- へやをつくった人（まとめ役） ----
+function saveNick() { const el = document.getElementById('net-nick'); if (el) { settings.nick = cleanNick(el.value); saveSettings(); } }
+async function netHost() {
+    saveNick();
+    netBody('<p class="text-center font-black text-slate-600 py-6">へやを じゅんびしています…</p>');
+    try { await loadPeerJS(); } catch (e) { return netErr('つうしんの じゅんびが できませんでした。インターネットに つながっているか たしかめてね。'); }
+    const tryOpen = n => {
+        const code = String(1000 + Math.floor(Math.random() * 9000));
+        const peer = new Peer(NET_PREFIX + code);
+        Object.assign(NET, { peer, role: 'host', code, myId: 'H', ready: false });
+        peer.on('open', () => netHostLobby());
+        peer.on('error', err => {
+            if (NET.peer !== peer) return;
+            if (err.type === 'unavailable-id' && n < 5) { try { peer.destroy(); } catch (e) {} tryOpen(n + 1); }
+            else if (err.type !== 'peer-unavailable') netErr(netErrMsg(err));
+        });
+        peer.on('connection', conn => {
+            if (NET.peer !== peer) return;
+            const racing = !!(R && R.net);
+            if (racing || NET.guests.length >= NET_MAX - 1) {
+                conn.on('open', () => { conn.send({ t: 'full', racing }); setTimeout(() => { try { conn.close(); } catch (e) {} }, 400); });
+                return;
+            }
+            const id = ['G1', 'G2', 'G3'].find(x => !NET.guests.some(g => g.id === x));
+            const g = { conn, id, info: null, ready: false };
+            NET.guests.push(g);
+            conn.on('data', m => onHostData(g, m));
+            conn.on('close', () => dropGuest(g));
+            conn.on('error', () => dropGuest(g));
+        });
+    };
+    tryOpen(0);
+}
+function netLobbyBroadcast() { netSend({ t: 'lobby', players: netPlayers(), course: settings.course }); }
+function onHostData(g, m) {
+    if (!m || !m.t || !NET.guests.includes(g)) return;
+    if (m.t === 'hello') {
+        g.info = { veh: VEHICLES[m.veh] ? m.veh : 'kart', color: +m.color || 0, nick: cleanNick(m.nick) }; g.ready = true;
+        sendTo(g.conn, { t: 'welcome', you: g.id });
+        NET.ready = true; netLobbyBroadcast(); netHostLobby(); return;
+    }
+    if (m.t === 'bye') { dropGuest(g); return; }
+    if (!R || !R.net || !g.ready) return;
+    if (m.t === 's' || m.t === 'oil' || m.t === 'rk') { netSend(m, g.conn); onGameData(m); }
+}
+function dropGuest(g) {
+    const i = NET.guests.indexOf(g); if (i < 0) return;
+    NET.guests.splice(i, 1);
+    try { g.conn.close(); } catch (e) {}
+    NET.ready = NET.guests.some(x => x.ready);
+    if (R && R.net) {
+        // そのカートは このスマホが ひきついで運転（ほかの人には いつもどおり位置をおくる）
+        const r = R.racers.find(x => x.id === g.id);
+        if (r && r.remote) { r.remote = false; r.dropped = true; r.skill = r.skill || R.L.cpu; r.think = 0; if (!R.over) flash(`${r.name}の つうしんが きれました`, 2.5); }
+        netSend({ t: 'drop', id: g.id });
+        if (!NET.ready) { R.net.offline = true; updateResultButtons(); }
+    } else if (g.ready) { netLobbyBroadcast(); netHostLobby(); }
+}
+function netHostLobby() {
+    if (NET.role !== 'host' || (R && R.net)) return;
+    const c = COURSES.find(x => x.id === settings.course) || COURSES[0];
+    netBody(`
+        <div class="text-center">
+            <div class="text-xs font-black text-slate-500">へやばんごう</div>
+            <div class="text-5xl font-black tracking-[0.25em] text-indigo-700 tabular-nums">${NET.code}</div>
+            <div class="text-[11px] font-bold text-slate-500 mt-1">ともだちのスマホで この ばんごうを 入れてもらってね（4人まで）</div>
+        </div>
+        ${playerChips(netPlayers(), 'H')}
+        <div class="mt-3 grid grid-cols-2 gap-2">
+            <label class="text-xs font-black text-slate-600">コース
+                <select id="net-course" class="mt-1 w-full rounded-xl border-2 border-indigo-200 px-2 py-1.5 text-sm font-black text-slate-800 bg-white">${COURSES.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${x.icon} ${x.name}</option>`).join('')}</select></label>
+            <label class="text-xs font-black text-slate-600">はやさ
+                <select id="net-level" class="mt-1 w-full rounded-xl border-2 border-indigo-200 px-2 py-1.5 text-sm font-black text-slate-800 bg-white">${Object.entries(LEVELS).map(([v, l]) => `<option value="${v}" ${v === settings.level ? 'selected' : ''}>${l.label}</option>`).join('')}</select></label>
+        </div>
+        <label class="mt-2 flex items-center gap-2 text-sm font-black text-slate-700"><input id="net-cpu" type="checkbox" class="w-5 h-5 accent-indigo-600" ${NET.cpu ? 'checked' : ''}> コンピューターのカートも走る（ぜんぶで6台）</label>
+        <button id="net-start" onclick="netStart()" ${NET.ready ? '' : 'disabled'} class="btn-bounce w-full mt-3 font-black text-lg py-3 rounded-2xl shadow ${NET.ready ? 'bg-gradient-to-r from-indigo-600 to-fuchsia-500 text-white border-b-4 border-indigo-800' : 'bg-slate-200 text-slate-400'}">${NET.ready ? `スタート！（${netPlayers().length}人）▶` : 'ともだちを まっています…'}</button>
+        <button onclick="closeNet();openNet()" class="w-full mt-2 text-xs font-black text-slate-500 py-1">へやを とじる</button>`);
+    document.getElementById('net-course').onchange = e => { settings.course = e.target.value; saveSettings(); renderMenu(); netLobbyBroadcast(); };
+    document.getElementById('net-level').onchange = e => { settings.level = e.target.value; saveSettings(); renderMenu(); };
+    document.getElementById('net-cpu').onchange = e => { NET.cpu = e.target.checked; };
+}
+// ---- へやにはいる人 ----
+async function netJoin() {
+    saveNick();
+    const code = (document.getElementById('net-code').value || '').replace(/\D/g, '');
+    if (code.length !== 4) { document.getElementById('net-code').classList.add('border-rose-400'); return; }
+    netBody('<p class="text-center font-black text-slate-600 py-6">へやを さがしています…</p>');
+    try { await loadPeerJS(); } catch (e) { return netErr('つうしんの じゅんびが できませんでした。インターネットに つながっているか たしかめてね。'); }
+    const peer = new Peer();
+    Object.assign(NET, { peer, role: 'guest', code });
+    peer.on('open', () => {
+        const conn = peer.connect(NET_PREFIX + code, { reliable: true });
+        NET.conn = conn; netBind(conn);
+        NET.timer = setTimeout(() => { if (NET.role === 'guest' && !NET.ready) netErr('へやが 見つかりませんでした。ばんごうを たしかめてね。'); }, 12000);
+    });
+    peer.on('error', err => { if (NET.peer === peer) netErr(netErrMsg(err)); });
+}
+function netGuestLobby() {
+    if (NET.role !== 'guest' || !NET.ready) return;
+    const c = COURSES.find(x => x.id === NET.course) || COURSES[0];
+    netBody(`
+        <div class="text-center"><div class="text-4xl">🤝</div><div class="font-black text-indigo-700 text-lg">へや ${NET.code} に はいりました！</div></div>
+        ${playerChips(NET.players, NET.myId)}
+        <div class="mt-3 bg-indigo-50 rounded-xl px-3 py-2 text-sm font-black text-slate-700">コース：${c.icon} ${c.name}</div>
+        <p class="mt-3 text-center font-black text-slate-500 animate-pulse">① の人が スタートするのを まってね…</p>
+        <button onclick="closeNet()" class="w-full mt-2 text-xs font-black text-slate-500 py-1">へやから でる</button>`);
+}
+function netBind(conn) {
+    conn.on('open', () => { if (NET.role === 'guest' && NET.conn === conn) conn.send({ t: 'hello', ...myInfo() }); });
+    conn.on('data', m => { if (NET.conn === conn) onGuestData(m); });
+    conn.on('close', () => { if (NET.conn === conn) onNetClose(); });
+    conn.on('error', () => { if (NET.conn === conn) onNetClose(); });
+}
+function onGuestData(m) {
+    if (!m || !m.t) return;
+    if (m.t === 'full') return netErr(m.racing ? 'そのへやは いま レース中です。おわってから もういちど ためしてね。' : 'そのへやは もう4人そろっています。');
+    if (m.t === 'welcome') { clearTimeout(NET.timer); NET.ready = true; NET.myId = m.you; return; }
+    if (m.t === 'lobby') { NET.players = m.players || []; NET.course = m.course; if (!R) netGuestLobby(); return; }
+    if (m.t === 'start') { startRace(m.cfg); return; }
+    if (m.t === 'bye') { onNetClose(); return; }
+    if (R && R.net) onGameData(m);
+}
+// ---- レース中のメッセージ（みんな共通） ----
+function onGameData(m) {
+    if (m.t === 's') netApplyState(m.a);
+    else if (m.t === 'drop') { const r = R.racers.find(x => x.id === m.id); if (r) r.dropped = true; }
+    else if (m.t === 'oil') {
+        const owner = R.racers.find(x => x.id === m.id);
+        R.hazards.push({ dist: m.dist, x: m.x, owner, life: 30 });
+        wpBurst(m.dist + PLAYER_Z, m.x, 6, ['#111827', '#334155'], { kind: 'dot', size: 50, up: 0.4, life: 0.5 });
+    } else if (m.t === 'rk') {
+        const target = R.racers.find(x => x.id === m.target) || null;
+        R.rockets.push({ dist: m.dist, x: m.x, target, life: 3, owner: R.racers.find(x => x.id === m.id) });
+        if (target === R.me && R.me.shield <= 0) flash('🚀 ロケットが くるよ！', 0.9);
+    }
+}
+// へやをつくった人との つうしんが きれたとき（へやにはいった人がわ）
+function onNetClose() {
+    const wasRace = R && R.net;
+    netClose();
+    if (wasRace) {
+        R.net.offline = true;
+        // ほかのカートは このスマホで動かしつづける
+        R.racers.forEach(r => { if (r.remote) { r.remote = false; r.skill = r.skill || R.L.cpu; r.think = 0; } });
+        if (!R.over) flash('へやとの つうしんが きれました', 2.5);
+        updateResultButtons();
+    } else if (!document.getElementById('net-modal').classList.contains('hidden')) {
+        netErr('へやとの つうしんが きれました。');
+    }
+}
+// へやをつくった人が スタート
+function netStart() {
+    if (NET.role !== 'host' || !NET.ready) return;
+    const ps = netPlayers();
+    const list = ps.map(p => ({ id: p.id, color: p.color, veh: p.veh, human: true, n: p.n, nick: p.nick }));
+    if (NET.cpu) KART_COLORS.forEach((_, ci) => { if (!ps.some(p => p.color === ci)) list.push({ id: 'c' + ci, color: ci, veh: VKEYS[Math.floor(Math.random() * VKEYS.length)], human: false }); });
+    // コンピューターが前、人間はうしろに ならぶ
+    const order = [...list.filter(r => !r.human), ...list.filter(r => r.human)];
+    const L = LEVELS[settings.level];
+    order.forEach((r, k) => { r.k = k; r.skill = L.cpu + k * 0.013 - 0.03 + rnd(-0.015, 0.015); });
+    const cfg = { course: settings.course, level: settings.level, racers: order };
+    netSend({ t: 'start', cfg });
+    startRace(cfg);
+}
+const NET_FIELDS = ['dist', 'x', 'v', 'steer', 'spin', 'boost', 'shield', 'air', 'airT', 'airMax', 'airP', 'rise', 'finished'];
+function netSendState(dt) {
+    if (!R.net || !NET.role) return;
+    R.net.acc += dt;
+    if (R.net.acc < 1 / 15) return;
+    R.net.acc = 0;
+    const rd = (v, k) => Math.round(v * k) / k;
+    netSend({ t: 's', a: R.racers.filter(r => !r.remote).map(r => [r.id, Math.round(r.dist), rd(r.x, 1000), Math.round(r.v), rd(r.steer, 100), rd(r.spin, 100), rd(r.boost, 100), rd(r.shield, 100), r.air, rd(r.airT, 100), rd(r.airMax, 100), rd(r.airP, 100), Math.round(r.rise || 0), r.finished]) });
+}
+function netApplyState(a) {
+    const now = performance.now();
+    a.forEach(arr => {
+        const r = R.racers.find(x => x.id === arr[0]);
+        if (!r || !r.remote) return;
+        const n = { at: now };
+        NET_FIELDS.forEach((f, i) => { n[f] = arr[i + 1]; });
+        if (!r.net) { r.dist = n.dist; r.x = n.x; }
+        r.net = n;
+    });
+}
+// あいてのスマホで動いているカート：とどいた位置に なめらかに近づける
+function updateRemote(r, dt) {
+    const n = r.net; if (!n) return;
+    const age = Math.min(0.5, (performance.now() - n.at) / 1000);
+    r.v = n.v; r.steer = n.steer;
+    r.spin = Math.max(0, n.spin - age); r.boost = Math.max(0, n.boost - age); r.shield = Math.max(0, n.shield - age);
+    r.air = n.air; r.airT = n.airT + age; r.airMax = n.airMax; r.airP = n.airP; r.rise = n.rise;
+    if (r.air && r.airT >= r.airMax) { r.air = 0; r.rise = 0; }
+    const pred = n.dist + n.v * age;
+    r.dist += r.v * dt;
+    const err = pred - r.dist;
+    if (Math.abs(err) > 4000) r.dist = pred; else r.dist += err * Math.min(1, dt * 6);
+    r.x += (n.x - r.x) * Math.min(1, dt * 10);
+    if (n.finished !== null && n.finished !== undefined && r.finished === null) { r.finished = n.finished; R.finishOrder.push(r); }
+}
+function updateResultButtons() {
+    const net = R && R.net;
+    document.getElementById('res-solo').classList.toggle('hidden', !!net);
+    document.getElementById('res-net').classList.toggle('hidden', !net);
+    if (!net) return;
+    const host = NET.role === 'host' && !net.offline;
+    document.getElementById('res-net-host').classList.toggle('hidden', !host);
+    document.getElementById('res-net-msg').textContent = net.offline ? 'つうしんが きれました' : host ? '' : '① の人が つぎのレースを はじめるのを まってね';
+    document.getElementById('res-net-msg').classList.toggle('hidden', host);
+}
+function raceAgain() { if (R && R.net) { if (NET.role === 'host' && !R.net.offline) netStart(); return; } startRace(); }
+
+// ---------------------------------------------------------------------
 //  メニュー
 // ---------------------------------------------------------------------
 function segButtons(id, items, key, after) {
@@ -1923,6 +2298,8 @@ function renderMenu() {
 document.getElementById('sfx-check').addEventListener('change', e => { settings.sfx = e.target.checked; saveSettings(); if (!settings.sfx) engineStop(); });
 settings.color = +settings.color || 0;
 renderMenu();
+if (/[?&]vs=1/.test(location.search)) openNet();
+window.addEventListener('pagehide', () => { if (NET.role) netSend({ t: 'bye' }); });
 </script>
 </body>
 </html>

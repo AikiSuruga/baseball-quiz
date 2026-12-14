@@ -240,6 +240,25 @@
       filter: brightness(0) opacity(0.22);
     }
 
+    /* 対戦カウントダウン演出 */
+    @keyframes countdownPop {
+      0%   { transform: scale(0.3); opacity: 0; }
+      45%  { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .countdown-pop {
+      animation: countdownPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 残り10秒の赤点滅 */
+    @keyframes timerUrgent {
+      0%, 100% { transform: scale(1); background-color: #ffe4e6; color: #e11d48; border-color: #fb7185; }
+      50%      { transform: scale(1.07); background-color: #fb7185; color: #ffffff; border-color: #ffffff; }
+    }
+    .timer-urgent {
+      animation: timerUrgent 0.65s ease-in-out infinite;
+    }
+
     /* ポップアップテキスト（ダブル！コンボ！など） */
     @keyframes popFloat {
       0%   { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
@@ -307,6 +326,7 @@
       background: rgba(255, 130, 190, 0.45);
       border-radius: 9999px;
     }
+    @media (max-width: 359px) { .hide-narrow { display: none; } }
   </style>
 </head>
 <body class="theme-pastel">
@@ -322,6 +342,7 @@
     <section id="screen-title" class="w-full h-full max-w-md mx-auto flex flex-col items-center justify-between py-5 px-4">
       <!-- 上部バー：おとON/OFF & ベストスコア -->
       <div class="w-full flex items-center justify-between gap-2">
+        <a href="index.html" class="kawaii-btn bg-white/90 text-purple-600 px-2.5 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap shrink-0 no-underline">🏠<span class="hide-narrow">メニュー</span></a>
         <div class="bg-white/80 backdrop-blur-sm border-2 border-pink-200 rounded-full px-3 py-1.5 shadow-sm flex items-center gap-1.5 min-w-0 max-w-[65%]">
           <span class="text-base shrink-0">👑</span>
           <span id="title-best-label" class="text-xs font-bold text-pink-500 truncate">ベスト</span>
@@ -353,19 +374,25 @@
 
       <!-- メインボタン群 -->
       <div class="w-full flex flex-col gap-3 pb-2">
-        <button onclick="startGame()" class="kawaii-btn w-full py-4 text-xl text-white bg-gradient-to-r from-pink-400 via-rose-400 to-fuchsia-400 flex items-center justify-center gap-2">
+        <button onclick="startGame()" class="kawaii-btn w-full py-3.5 text-xl text-white bg-gradient-to-r from-pink-400 via-rose-400 to-fuchsia-400 flex items-center justify-center gap-2">
           <span>💖</span>
-          <span>あそぶ！</span>
+          <span>1にんで あそぶ！</span>
           <span>✨</span>
         </button>
 
+        <button onclick="openVsLobby()" class="kawaii-btn w-full py-3 text-lg text-white bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 flex items-center justify-center gap-2">
+          <span>⚡</span>
+          <span>2だいで たいせん！</span>
+          <span>🏆</span>
+        </button>
+
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="openCollection()" class="kawaii-btn py-3 px-2 text-sm text-purple-700 bg-gradient-to-b from-yellow-100 to-amber-200 flex flex-col items-center justify-center leading-tight">
+          <button onclick="openCollection()" class="kawaii-btn py-2.5 px-2 text-sm text-purple-700 bg-gradient-to-b from-yellow-100 to-amber-200 flex flex-col items-center justify-center leading-tight">
             <span class="text-xl mb-0.5">🍓</span>
             <span>ぷにぷに</span>
             <span class="text-xs">コレクション</span>
           </button>
-          <button onclick="openTheme()" class="kawaii-btn py-3 px-2 text-sm text-sky-700 bg-gradient-to-b from-cyan-100 to-sky-200 flex flex-col items-center justify-center leading-tight">
+          <button onclick="openTheme()" class="kawaii-btn py-2.5 px-2 text-sm text-sky-700 bg-gradient-to-b from-cyan-100 to-sky-200 flex flex-col items-center justify-center leading-tight">
             <span class="text-xl mb-0.5">🎀</span>
             <span>きせかえ</span>
             <span class="text-xs">テーマチェンジ</span>
@@ -378,8 +405,8 @@
          2. ゲーム画面（8×8 ブロックブラスト）
     ========================================== -->
     <section id="screen-game" class="hidden w-full h-full max-w-md mx-auto flex flex-col justify-between py-2 px-2.5 sm:px-4">
-      <!-- 上部ヘッダー（2段構成で6桁スコアでも段落ち完全防止） -->
-      <div class="w-full flex flex-col gap-1.5 shrink-0">
+      <!-- 1人プレイ用 上部ヘッダー（2段構成で6桁スコアでも段落ち完全防止） -->
+      <div id="header-solo" class="w-full flex flex-col gap-1.5 shrink-0">
         <!-- 1段目：操作ボタン（絶対に改行しない） -->
         <div class="w-full flex items-center justify-between gap-1.5">
           <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-2.5 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap shrink-0">
@@ -409,6 +436,45 @@
             <span id="game-best-new-badge" class="hidden absolute -top-2 -right-1 bg-gradient-to-r from-amber-400 to-pink-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow animate-bounce">NEW!</span>
             <div id="game-best-label" class="text-[10px] font-bold text-purple-400 leading-tight truncate">👑 ベスト</div>
             <div id="game-best" class="text-lg sm:text-xl font-black text-purple-600 leading-tight tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 対戦モード用 上部ヘッダー（2段構成＋対決バー） -->
+      <div id="header-vs" class="hidden w-full flex flex-col gap-1.5 shrink-0">
+        <!-- 1段目：トップ・のこり時間・おと -->
+        <div class="w-full flex items-center justify-between gap-1.5">
+          <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-2.5 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap shrink-0">
+            <span>🏠</span>
+            <span>トップ</span>
+          </button>
+
+          <div id="vs-timer-box" class="bg-white/95 border-2 border-amber-300 rounded-full px-3 py-1 text-xs sm:text-sm font-black text-amber-600 shadow-sm flex items-center gap-1 whitespace-nowrap shrink-0 tabular-nums">
+            <span>⏱️</span>
+            <span>のこり <span id="vs-timer-sec">60</span>びょう</span>
+          </div>
+
+          <button onclick="toggleSound()" class="kawaii-btn bg-white/95 text-pink-500 px-2.5 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap shrink-0" aria-label="おとのきりかえ">
+            <span class="sound-icon">🔊</span>
+            <span class="sound-label">おと</span>
+          </button>
+        </div>
+
+        <!-- 2段目：じぶん vs あいて スコア＆リアルタイム対決バー -->
+        <div class="w-full flex flex-col gap-1">
+          <div class="w-full grid grid-cols-2 gap-2">
+            <div class="bg-pink-50/95 border-2 border-pink-300 rounded-2xl px-2.5 py-1 text-center shadow-sm min-w-0">
+              <div id="vs-my-name" class="text-[10px] font-extrabold text-pink-500 leading-tight truncate">💖 じぶん</div>
+              <div id="vs-my-score" class="text-base sm:text-lg font-black text-pink-600 leading-tight tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">0</div>
+            </div>
+            <div class="bg-sky-50/95 border-2 border-sky-300 rounded-2xl px-2.5 py-1 text-center shadow-sm min-w-0">
+              <div id="vs-opp-name" class="text-[10px] font-extrabold text-sky-500 leading-tight truncate">⚡ あいて</div>
+              <div id="vs-opp-score" class="text-base sm:text-lg font-black text-sky-600 leading-tight tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">0</div>
+            </div>
+          </div>
+          <!-- リアルタイム優勢バー -->
+          <div class="w-full h-2.5 bg-sky-300 rounded-full overflow-hidden border border-white shadow-inner flex">
+            <div id="vs-bar-me" class="h-full bg-gradient-to-r from-pink-400 to-rose-400 transition-all duration-300" style="width: 50%;"></div>
           </div>
         </div>
       </div>
@@ -505,6 +571,91 @@
       </div>
 
       <div id="theme-list" class="flex-1 custom-scroll flex flex-col gap-3 pb-4"></div>
+    </section>
+
+    <!-- ==========================================
+         4.5. 2だいで たいせん！ロビー画面
+    ========================================== -->
+    <section id="screen-vs-lobby" class="hidden w-full h-full max-w-md mx-auto flex flex-col py-3 px-4">
+      <div class="w-full flex items-center justify-between gap-2 mb-2 shrink-0">
+        <button onclick="goToTitle()" class="kawaii-btn bg-white/95 text-pink-500 px-3 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap shrink-0">
+          <span>🏠</span>
+          <span>トップにもどる</span>
+        </button>
+        <div class="text-sm font-black text-amber-500 whitespace-nowrap shrink-0">⚡ 2だいで たいせん！</div>
+      </div>
+
+      <div class="flex-1 custom-scroll flex flex-col gap-3 pb-4">
+        <!-- おなまえ入力カード -->
+        <div class="bg-white/90 border-2 border-pink-200 rounded-3xl p-3.5 shadow-sm">
+          <label for="vs-player-name" class="block text-xs font-extrabold text-pink-500 mb-1">🎀 じぶんの おなまえ（10もじまで）</label>
+          <input id="vs-player-name" type="text" maxlength="10" placeholder="プレイヤー1"
+                 class="w-full bg-pink-50/70 border-2 border-pink-200 rounded-2xl px-3 py-2 text-base font-black text-purple-700 focus:outline-none focus:border-pink-400" />
+        </div>
+
+        <!-- つくる / はいる 切替タブ -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="tab-vs-create" onclick="switchVsTab('create')" class="kawaii-btn py-2.5 text-sm text-white bg-gradient-to-r from-pink-400 to-rose-400 whitespace-nowrap">
+            🏠 へやをつくる
+          </button>
+          <button id="tab-vs-join" onclick="switchVsTab('join')" class="kawaii-btn py-2.5 text-sm text-purple-600 bg-white/90 whitespace-nowrap">
+            🚪 へやにはいる
+          </button>
+        </div>
+
+        <!-- エラー表示ボックス -->
+        <div id="vs-error-box" class="hidden bg-rose-50 border-2 border-rose-300 text-rose-600 rounded-2xl px-3 py-2 text-xs font-extrabold text-center"></div>
+
+        <!-- パネル1：へやをつくる -->
+        <div id="panel-vs-create" class="bg-white/90 border-2 border-pink-200 rounded-3xl p-4 shadow-sm flex flex-col gap-3">
+          <div id="vs-create-setup">
+            <div class="text-xs font-extrabold text-purple-600 mb-2 text-center">⏱️ せいげんじかんを えらんでね！</div>
+            <div class="grid grid-cols-3 gap-2 mb-3">
+              <button onclick="selectVsDuration(60)" id="dur-btn-60" class="dur-btn py-2 rounded-2xl border-2 border-pink-400 bg-pink-100 text-pink-600 font-black text-sm">60びょう</button>
+              <button onclick="selectVsDuration(90)" id="dur-btn-90" class="dur-btn py-2 rounded-2xl border-2 border-pink-200 bg-white text-purple-500 font-black text-sm">90びょう</button>
+              <button onclick="selectVsDuration(120)" id="dur-btn-120" class="dur-btn py-2 rounded-2xl border-2 border-pink-200 bg-white text-purple-500 font-black text-sm">120びょう</button>
+            </div>
+            <button id="btn-create-room" onclick="createVsRoom()" class="kawaii-btn w-full py-3 text-base text-white bg-gradient-to-r from-amber-400 to-pink-500">
+              ✨ あいことばを つくる！
+            </button>
+          </div>
+
+          <!-- 作成後の待機画面 -->
+          <div id="vs-create-waiting" class="hidden text-center flex flex-col items-center gap-2.5">
+            <div class="text-xs font-extrabold text-purple-500">もう1だいの スマホに このすうじを おしえてね！</div>
+            <div id="vs-room-code-display" class="text-4xl sm:text-5xl font-black tracking-[0.25em] text-pink-600 bg-pink-50 border-4 border-pink-300 rounded-3xl px-5 py-3 tabular-nums shadow-inner">
+              0000
+            </div>
+            <div id="vs-host-status" class="text-xs font-extrabold text-amber-600 bg-amber-50 border border-amber-200 rounded-full px-3 py-1.5 animate-pulse">
+              あいてが はいるのを まっているよ...
+            </div>
+            <button id="btn-vs-start" onclick="hostStartVsGame()" class="hidden kawaii-btn w-full py-3.5 text-lg text-white bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 animate-bounce">
+              ✨ たいせん スタート！ ✨
+            </button>
+          </div>
+        </div>
+
+        <!-- パネル2：へやにはいる -->
+        <div id="panel-vs-join" class="hidden bg-white/90 border-2 border-sky-200 rounded-3xl p-4 shadow-sm flex flex-col gap-3">
+          <div id="vs-join-form" class="flex flex-col gap-3">
+            <div class="text-xs font-extrabold text-sky-600 text-center">🔑 4けたの あいことばを いれてね！</div>
+            <input id="vs-join-code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1234"
+                   class="w-full text-center text-3xl font-black tracking-[0.3em] text-purple-700 bg-sky-50 border-3 border-sky-300 rounded-2xl py-2.5 focus:outline-none focus:border-pink-400 tabular-nums" />
+            <button id="btn-join-room" onclick="joinVsRoom()" class="kawaii-btn w-full py-3 text-base text-white bg-gradient-to-r from-sky-400 to-purple-500">
+              🚪 へやに はいる！
+            </button>
+          </div>
+
+          <!-- 入室後の待機画面 -->
+          <div id="vs-join-waiting" class="hidden text-center flex flex-col items-center gap-2.5 py-2">
+            <div class="text-3xl">🎀✨</div>
+            <div id="vs-guest-room-info" class="text-sm font-black text-pink-600">へやに はいったよ！</div>
+            <div class="text-xs font-extrabold text-sky-600 bg-sky-50 border border-sky-200 rounded-full px-4 py-1.5 animate-pulse">
+              ホストが スタートを おすのを まっているよ...
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
   </div>
@@ -606,6 +757,300 @@
       </button>
     </div>
   </div>
+
+  <!-- 対戦開始カウントダウンオーバーレイ -->
+  <div id="vs-countdown-overlay" class="hidden fixed inset-0 z-[85] bg-purple-900/45 backdrop-blur-xs flex items-center justify-center pointer-events-auto">
+    <div id="vs-countdown-text" class="text-6xl sm:text-7xl font-black text-white drop-shadow-[0_6px_0_#ff4fa3] countdown-pop">3</div>
+  </div>
+
+  <!-- 対戦リザルトモーダル -->
+  <div id="modal-vs-result" class="hidden fixed inset-0 z-50 bg-purple-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white border-4 border-amber-300 rounded-[2rem] p-5 text-center shadow-2xl anim-squish-pop max-h-[92dvh] overflow-y-auto">
+      <div id="vs-res-icon" class="text-5xl mb-1">🏆✨</div>
+      <h2 id="vs-res-title" class="text-2xl font-black text-pink-500 mb-1">けっかを まってます...</h2>
+      <p id="vs-res-subtitle" class="text-xs font-bold text-purple-500 mb-3">ふたりとも よくがんばったね！</p>
+
+      <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+        <div class="bg-pink-50 border-2 border-pink-300 rounded-2xl p-2.5 min-w-0">
+          <div id="vs-res-my-name" class="text-xs font-extrabold text-pink-500 truncate">じぶん</div>
+          <div id="vs-res-my-score" class="text-2xl font-black text-pink-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">0</div>
+        </div>
+        <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-2.5 min-w-0">
+          <div id="vs-res-opp-name" class="text-xs font-extrabold text-sky-500 truncate">あいて</div>
+          <div id="vs-res-opp-score" class="text-2xl font-black text-sky-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">0</div>
+        </div>
+      </div>
+
+      <!-- 対戦で新しくゲットしたスクイーズ表示 -->
+      <div id="vs-res-new-box" class="hidden bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-3 mb-3.5">
+        <div class="text-xs font-black text-amber-600 mb-1.5">🎁 あたらしい ぷにぷにを ゲット！</div>
+        <div id="vs-res-new-list" class="flex items-center justify-center gap-2 flex-wrap"></div>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-vs-rematch" onclick="requestVsRematch()" class="kawaii-btn w-full py-3 text-base text-white bg-gradient-to-r from-amber-400 to-pink-500 whitespace-nowrap">
+          🔄 もういっかい（おなじへやで さいせん）
+        </button>
+        <div id="vs-rematch-wait-msg" class="hidden text-xs font-extrabold text-purple-500 animate-pulse">
+          ホストが さいせんを おすのを まっているよ...
+        </div>
+        <button onclick="goToTitle()" class="kawaii-btn w-full py-2.5 text-base text-pink-500 bg-pink-50 whitespace-nowrap">
+          🏠 トップにもどる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- リアルタイム対戦モジュール（PeerJS） -->
+  <script>
+/* ===== Firebaseのかわりに PeerJS（スマホどうし直接つうしん）で へやを共有する小さな仕組み =====
+   GitHub Pages など どこに置いても 2台で たいせんできるように、
+   Firestoreと おなじ書き方（doc / getDoc / setDoc / updateDoc / onSnapshot）で使えるようにしています。
+   へやをつくった人のスマホが へやのデータを持ち、はいった人のスマホと 変更を おくりあいます。 */
+var __firebase_config = '{"peer":true}';
+(function () {
+  var PEER_SRC = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+  var R = { key: null, role: null, data: null, peer: null, conn: null, subs: [] };
+  function loadPeer() {
+    return new Promise(function (res, rej) {
+      if (window.Peer) return res();
+      var s = document.createElement('script'); s.src = PEER_SRC;
+      s.onload = function () { window.Peer ? res() : rej(new Error('つうしんの じゅんびが できませんでした。')); };
+      s.onerror = function () { rej(new Error('つうしんの じゅんびが できませんでした。インターネットを たしかめてね。')); };
+      document.head.appendChild(s);
+    });
+  }
+  function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+  function peerId(ref) { return 'hrkids-' + ref.ns.replace(/[^a-z0-9]/gi, '') + '-' + ref.code; }
+  function notify() { var d = clone(R.data); R.subs.slice().forEach(function (s) { setTimeout(function () { s.cb(snap(d)); }, 0); }); }
+  function snap(d) { return { exists: function () { return d != null; }, data: function () { return clone(d); } }; }
+  function merge(patch) {
+    R.data = R.data || {};
+    Object.keys(patch).forEach(function (k) {
+      var parts = k.split('.'), o = R.data;
+      for (var i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== 'object' || !o[parts[i]]) o[parts[i]] = {}; o = o[parts[i]]; }
+      o[parts[parts.length - 1]] = clone(patch[k]);
+    });
+  }
+  function send(m) { if (R.conn && R.conn.open) { try { R.conn.send(m); } catch (e) {} } }
+  function reset() {
+    var p = R.peer, c = R.conn;
+    R.key = null; R.role = null; R.data = null; R.peer = null; R.conn = null; R.subs = [];
+    try { c && c.close(); } catch (e) {} try { p && p.destroy(); } catch (e) {}
+  }
+  function lost() {
+    // あいてとの つうしんが きれたら「おわった へや」として知らせる
+    if (!R.data) return;
+    R.conn = null;
+    if (R.data.status !== 'closed') { R.data.status = 'closed'; notify(); }
+    R.subs.forEach(function (s) { if (s.err) setTimeout(function () { s.err(new Error('disconnected')); }, 0); });
+  }
+  function bind(conn) {
+    conn.on('data', function (m) {
+      if (!m || conn !== R.conn) return;
+      if (m.t === 'get' && R.role === 'host') send({ t: 'doc', data: R.data });
+      else if (m.t === 'upd') { merge(m.patch); notify(); }
+    });
+    conn.on('close', function () { if (conn === R.conn) lost(); });
+    conn.on('error', function () { if (conn === R.conn) lost(); });
+  }
+  window.addEventListener('pagehide', function () { send({ t: 'upd', patch: { status: 'closed' } }); });
+
+  window.PeerFS = {
+    initializeApp: function () { return {}; },
+    getAuth: function () { return {}; },
+    getFirestore: function () { return {}; },
+    signInAnonymously: function () { return Promise.resolve({ user: { uid: 'u' + Math.random().toString(36).slice(2, 10) } }); },
+    signInWithCustomToken: function () { return window.PeerFS.signInAnonymously(); },
+    doc: function () { var a = [].slice.call(arguments, 1); return { ns: String(a[a.length - 2] || 'room'), code: String(a[a.length - 1]) }; },
+    // へやをつくる（このスマホが へやの持ち主になる）
+    setDoc: function (ref, data) {
+      reset();
+      return loadPeer().then(function () {
+        return new Promise(function (res, rej) {
+          var peer = new Peer(peerId(ref));
+          R.peer = peer; R.role = 'host'; R.key = peerId(ref); R.data = clone(data);
+          var done = false;
+          peer.on('open', function () { done = true; res(); });
+          peer.on('error', function (err) {
+            if (R.peer !== peer) return;
+            if (!done) { done = true; reset(); rej(new Error(err && err.type === 'unavailable-id' ? 'その ばんごうは つかわれていたよ。もういちど ためしてね。' : 'つうしんサーバーに つながりませんでした。インターネットを たしかめてね。')); }
+          });
+          peer.on('connection', function (conn) {
+            if (R.peer !== peer) return;
+            if (R.conn && R.conn.open) { conn.on('open', function () { try { conn.send({ t: 'doc', data: null }); } catch (e) {} setTimeout(function () { try { conn.close(); } catch (e) {} }, 400); }); return; }
+            R.conn = conn; bind(conn);
+          });
+        });
+      });
+    },
+    // へやを さがす（はいる人）
+    getDoc: function (ref) {
+      if (R.key === peerId(ref) && R.data) return Promise.resolve(snap(R.data));
+      reset();
+      return loadPeer().then(function () {
+        return new Promise(function (res, rej) {
+          var peer = new Peer(); R.peer = peer; R.role = 'guest'; R.key = peerId(ref);
+          var done = false;
+          var finish = function (d) { if (done) return; done = true; clearTimeout(tm); if (d == null) { reset(); } else { R.data = d; } res(snap(d)); };
+          var tm = setTimeout(function () { finish(null); }, 12000);
+          peer.on('open', function () {
+            var conn = peer.connect(peerId(ref), { reliable: true });
+            R.conn = conn;
+            conn.on('open', function () { conn.send({ t: 'get' }); });
+            conn.on('data', function (m) { if (m && m.t === 'doc' && !done) { finish(m.data); if (m.data) bind(conn); } });
+          });
+          peer.on('error', function (err) {
+            if (R.peer !== peer) return;
+            if (!done) { if (err && err.type === 'peer-unavailable') finish(null); else { done = true; clearTimeout(tm); reset(); rej(new Error('つうしんサーバーに つながりませんでした。インターネットを たしかめてね。')); } }
+            else lost();
+          });
+        });
+      });
+    },
+    updateDoc: function (ref, patch) {
+      if (R.key !== peerId(ref) || !R.data) return Promise.resolve();
+      merge(patch); notify(); send({ t: 'upd', patch: clone(patch) });
+      if (patch && patch.status === 'closed') { var p = R.peer; setTimeout(function () { if (R.peer === p) reset(); }, 400); }
+      return Promise.resolve();
+    },
+    onSnapshot: function (ref, cb, err) {
+      var s = { cb: cb, err: err }; R.subs.push(s);
+      if (R.key === peerId(ref) && R.data) { var d = clone(R.data); setTimeout(function () { if (R.subs.indexOf(s) >= 0) cb(snap(d)); }, 0); }
+      return function () { var i = R.subs.indexOf(s); if (i >= 0) R.subs.splice(i, 1); };
+    }
+  };
+})();
+  </script>
+  <script type="module">
+    // Firebaseのかわりに PeerJS（スマホどうし直接つうしん）をつかう → GitHub Pagesでも たいせんできる
+    const { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } = window.PeerFS;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let initPromise = null;
+
+    async function ensureFirebase() {
+      if (currentUser && db) return true;
+      if (initPromise) return initPromise;
+
+      initPromise = (async () => {
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+            throw new Error('つうしんの せっていが みつかりませんでした。');
+          }
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+          return true;
+        } catch (err) {
+          initPromise = null;
+          throw err;
+        }
+      })();
+      return initPromise;
+    }
+
+    function getRoomRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'vs_rooms', String(code));
+    }
+
+    window.vsCloud = {
+      async createRoom(code, hostName, duration) {
+        await ensureFirebase();
+        if (!currentUser) throw new Error('にんしょうに しっぱいしました。');
+        const ref = getRoomRef(code);
+        await setDoc(ref, {
+          code: String(code),
+          duration: Number(duration),
+          status: 'waiting', // waiting | playing | finished
+          round: 1,
+          hostId: currentUser.uid,
+          hostName: hostName,
+          hostScore: 0,
+          hostDone: false,
+          guestId: '',
+          guestName: '',
+          guestScore: 0,
+          guestDone: false,
+          updatedAt: Date.now()
+        });
+        return currentUser.uid;
+      },
+
+      async joinRoom(code, guestName) {
+        await ensureFirebase();
+        if (!currentUser) throw new Error('にんしょうに しっぱいしました。');
+        const ref = getRoomRef(code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          throw new Error('その あいことばの へやは みつかりませんでした。');
+        }
+        const data = snap.data();
+        if (data.status !== 'waiting' && data.guestId !== currentUser.uid) {
+          throw new Error('もう たいせんが はじまっているか、まんいんだよ。');
+        }
+        if (data.guestId && data.guestId !== currentUser.uid && data.hostId !== currentUser.uid) {
+          throw new Error('この へやは もう 2にん はいっているよ。');
+        }
+        await updateDoc(ref, {
+          guestId: currentUser.uid,
+          guestName: guestName,
+          guestScore: 0,
+          guestDone: false,
+          updatedAt: Date.now()
+        });
+        return { uid: currentUser.uid, data };
+      },
+
+      async startRoom(code, nextRound = 1) {
+        await ensureFirebase();
+        if (!currentUser) return;
+        const ref = getRoomRef(code);
+        await updateDoc(ref, {
+          status: 'playing',
+          round: nextRound,
+          hostScore: 0,
+          guestScore: 0,
+          hostDone: false,
+          guestDone: false,
+          updatedAt: Date.now()
+        });
+      },
+
+      async updateScore(code, role, newScore, isDone = false) {
+        if (!currentUser || !db) return;
+        const ref = getRoomRef(code);
+        const payload = role === 'host'
+          ? { hostScore: newScore, hostDone: isDone, updatedAt: Date.now() }
+          : { guestScore: newScore, guestDone: isDone, updatedAt: Date.now() };
+        try {
+          await updateDoc(ref, payload);
+        } catch (e) {}
+      },
+
+      listenRoom(code, onData, onErr) {
+        if (!currentUser || !db) return () => {};
+        const ref = getRoomRef(code);
+        return onSnapshot(ref, (snap) => {
+          if (snap.exists()) onData(snap.data());
+        }, (err) => {
+          if (onErr) onErr(err);
+        });
+      }
+    };
+  </script>
 
   <script>
     /* =========================================================================
@@ -749,6 +1194,42 @@
           gain.connect(audioCtx.destination);
           osc.start(now);
           osc.stop(now + 0.08);
+        } else if (type === 'tick') {
+          // 残り10秒のチクタク音
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'count') {
+          // カウントダウン音
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'start') {
+          // スタート音
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1046.5, now);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
         }
       } catch (e) {
         // 音声再生エラーは無視
@@ -811,6 +1292,11 @@
       'blk-pink': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 21s-7-4.5-9-9c-1.5-3.5 1-7 4.5-7 2 0 3.5 1.2 4.5 2.7C13 6.2 14.5 5 16.5 5 20 5 22.5 8.5 21 12c-2 4.5-9 9-9 9z" fill="#fff"/></svg>`,
       'blk-mint': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 2l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.3 6.2 19.8l1.6-6.6-5.1-4.4 6.7-.6z" fill="#fff"/></svg>`,
       'blk-purple': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 10 L4 5 Q2 12 4 19 L12 14 L20 19 Q22 12 20 5 Z" fill="#fff"/><circle cx="12" cy="12" r="3" fill="#ffe680"/></svg>`,
+      'blk-yellow': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><circle cx="12" cy="12" r="7" fill="#fff"/><circle cx="9.5" cy="11" r="1.2" fill="#ffbe33"/><circle cx="14.5" cy="11" r="1.2" fill="#ffbe33"/><path d="M9.5 14.5 Q12 16.8 14.5 14.5" fill="none" stroke="#ffbe33" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      'blk-sky': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z" fill="#fff"/></svg>`,
+      'blk-peach': `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5 opacity-90"><path d="M12 5 C8 5 5 8 5 12 C5 17 12 20 12 20 C12 20 19 17 19 12 C19 8 16 5 12 5 Z" fill="#fff"/><circle cx="10" cy="11" r="1.5" fill="#ff7e5f"/><circle cx="14" cy="11" r="1.5" fill="#ff7e5f"/></svg>`
+    };
+
     // カテゴリ定義
     const CATEGORIES = [
       { id: 'all',     label: 'ぜんぶ' },
@@ -1046,11 +1532,13 @@
     }
 
     function showScreen(id) {
-      ['screen-title', 'screen-game', 'screen-collection', 'screen-theme'].forEach(s => {
+      ['screen-title', 'screen-game', 'screen-collection', 'screen-theme', 'screen-vs-lobby'].forEach(s => {
         document.getElementById(s).classList.add('hidden');
       });
       document.getElementById('modal-gameover').classList.add('hidden');
       document.getElementById('modal-squeeze-room').classList.add('hidden');
+      document.getElementById('modal-vs-result').classList.add('hidden');
+      document.getElementById('vs-countdown-overlay').classList.add('hidden');
       document.getElementById(id).classList.remove('hidden');
       if (id === 'screen-game') {
         requestAnimationFrame(() => resizeBoard());
@@ -1061,6 +1549,7 @@
 
     function goToTitle() {
       playSound('click');
+      cleanupVsSession();
       updateBestScoreUI();
       showScreen('screen-title');
     }
@@ -1110,6 +1599,7 @@
     let board = [];
     let trayPieces = [null, null, null];
     let score = 0;
+    let gameMode = 'solo'; // 'solo' | 'vs'
     let startBestScore = 0;
     let bestCelebratedInRun = false;
     let combo = 0;
@@ -1117,6 +1607,24 @@
     let feverTurns = 0; // 0より大きいとライブタイム中
     let newlyUnlockedInRun = [];
     let cellSizePx = 36;
+    let isInputLocked = false;
+
+    // 対戦モード管理状態
+    let vsState = {
+      role: null, // 'host' | 'guest'
+      roomCode: '',
+      duration: 60,
+      round: 0,
+      myName: '',
+      oppName: '',
+      oppScore: 0,
+      oppDone: false,
+      myDone: false,
+      timeLeft: 60,
+      timerId: null,
+      unsub: null,
+      resultShown: false
+    };
 
     // ドラッグ状態
     let dragState = {
@@ -1131,7 +1639,16 @@
 
     function startGame() {
       playSound('click');
+      cleanupVsSession();
+      gameMode = 'solo';
+      isInputLocked = false;
+      document.getElementById('header-solo').classList.remove('hidden');
+      document.getElementById('header-vs').classList.add('hidden');
       showScreen('screen-game');
+      resetBoardState();
+    }
+
+    function resetBoardState() {
       board = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
       score = 0;
       startBestScore = saveData.bestScore;
@@ -1258,7 +1775,7 @@
       for (let i = 0; i < 3; i++) {
         const slot = document.getElementById(`tray-slot-${i}`);
         slot.addEventListener('pointerdown', (e) => {
-          if (!trayPieces[i]) return;
+          if (!trayPieces[i] || isInputLocked) return;
           e.preventDefault();
           initAudio();
           playSound('pickup');
@@ -1582,13 +2099,18 @@
       score += pts;
       saveData.totalScore += pts;
 
-      if (score > saveData.bestScore) {
-        saveData.bestScore = score;
-        // プレイ開始時のベスト(0より大きい)を途中で超えたら1回だけ華やかにお祝い！
-        if (startBestScore > 0 && !bestCelebratedInRun) {
-          bestCelebratedInRun = true;
-          triggerBestRecordCelebration();
+      if (gameMode === 'solo') {
+        if (score > saveData.bestScore) {
+          saveData.bestScore = score;
+          // プレイ開始時のベスト(0より大きい)を途中で超えたら1回だけ華やかにお祝い！
+          if (startBestScore > 0 && !bestCelebratedInRun) {
+            bestCelebratedInRun = true;
+            triggerBestRecordCelebration();
+          }
         }
+      } else if (gameMode === 'vs' && vsState.roomCode) {
+        updateVsHud();
+        window.vsCloud.updateScore(vsState.roomCode, vsState.role, score, false);
       }
       persistSaveData();
       checkUnlocks();
@@ -1681,24 +2203,35 @@
         }
       }
 
-      // 置ける場所がなくなった -> ゲーム終了
-      const isNewRecord = (score > 0 && score > startBestScore);
-      playSound(isNewRecord ? 'fever' : 'gameover');
+      // 対戦モード中は手詰まりでもゲームオーバーにせず盤面をリフレッシュ！
+      if (gameMode === 'vs') {
+        playSound('clear');
+        board = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
+        renderBoard();
+        showPopupText(window.innerWidth / 2, window.innerHeight * 0.42, '✨ ボードを きれいにしたよ！');
+        setMascotTalk('どんどん つづけてね〜！', true);
+        for (let i = 0; i < 12; i++) {
+          spawnParticle(window.innerWidth * (0.25 + Math.random() * 0.5), window.innerHeight * (0.3 + Math.random() * 0.3));
+        }
+        return;
+      }
+
+      // 置ける場所がなくなった -> 1人プレイゲーム終了
+      playSound('gameover');
       document.body.classList.remove('fever-mode');
 
       document.getElementById('result-score').textContent = score.toLocaleString();
       document.getElementById('result-best').textContent = saveData.bestScore.toLocaleString();
-      updateBestScoreUI();
 
-      // 新記録（ベスト更新）時の名前入力フォーム表示制御
+      const isNewRecord = score > 0 && score >= saveData.bestScore && score > startBestScore;
       const recordBox = document.getElementById('result-record-box');
-      const saveMsg = document.getElementById('save-name-msg');
       const nameInput = document.getElementById('best-name-input');
+      document.getElementById('save-name-msg').classList.add('hidden');
+
       if (isNewRecord) {
-        document.getElementById('result-title').textContent = 'ベストこうしん！';
-        document.getElementById('result-subtitle').textContent = 'すごいっ！ キラキラ チャンピオンだよ〜✨';
+        document.getElementById('result-title').textContent = '👑 しんきろく！';
+        document.getElementById('result-subtitle').textContent = 'ベストスコアを こうしんしたよ〜✨';
         recordBox.classList.remove('hidden');
-        saveMsg.classList.add('hidden');
         nameInput.value = saveData.bestName || '';
       } else {
         document.getElementById('result-title').textContent = 'よくがんばったね！';
@@ -1734,57 +2267,89 @@
     }
 
     /* =========================================================================
-       8. エフェクト（ポップアップ＆パーティクル）
+       8. 演出ヘルパー（ポップアップ・パーティクル・タイトルマスコット）
     ========================================================================= */
     function showPopupText(x, y, text) {
       const el = document.createElement('div');
       el.className = 'popup-text text-xl sm:text-2xl';
       el.textContent = text;
-      el.style.left = `${Math.max(80, Math.min(window.innerWidth - 80, x))}px`;
-      el.style.top = `${Math.max(80, y)}px`;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 1100);
     }
 
-    function spawnParticle(x, y, customIcon = null) {
-      const icons = ['⭐', '💖', '✨', '🎵', '🎀'];
+    function spawnParticle(x, y, customEmoji = null) {
+      const emojis = ['✨', '💖', '⭐', '🌸', '🎀', '🎵'];
       const el = document.createElement('div');
-      el.className = 'particle text-lg';
-      el.textContent = customIcon || icons[Math.floor(Math.random() * icons.length)];
+      el.className = 'particle text-lg sm:text-xl';
+      el.textContent = customEmoji || emojis[Math.floor(Math.random() * emojis.length)];
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
       document.body.appendChild(el);
 
       const angle = Math.random() * Math.PI * 2;
-      const dist = 45 + Math.random() * 80;
+      const dist = 40 + Math.random() * 75;
       const dx = Math.cos(angle) * dist;
       const dy = Math.sin(angle) * dist - 20;
 
       requestAnimationFrame(() => {
-        el.style.transform = `translate(${dx}px, ${dy}px) scale(1.3) rotate(${Math.random() * 180}deg)`;
+        el.style.transform = `translate(${dx}px, ${dy}px) scale(${0.7 + Math.random() * 0.7}) rotate(${(Math.random() - 0.5) * 180}deg)`;
         el.style.opacity = '0';
       });
       setTimeout(() => el.remove(), 800);
     }
 
+    const TITLE_SPEECHES = [
+      'いっしょに あそぼっ♪',
+      'ぷにぷに たのしいね！',
+      'キラキラ めざそう✨',
+      'なでてくれて ありがとう💖',
+      'きょうも かわいいね🎀'
+    ];
+    let titleMascotTimer = null;
+
+    function petTitleMascot() {
+      playSound('squeeze');
+      const svgEl = document.getElementById('title-mascot-svg');
+      const speechEl = document.getElementById('title-speech');
+      if (svgEl) {
+        svgEl.innerHTML = getMascotSVG(true);
+        const rect = svgEl.getBoundingClientRect();
+        for (let i = 0; i < 6; i++) {
+          spawnParticle(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+      }
+      if (speechEl) {
+        speechEl.textContent = TITLE_SPEECHES[Math.floor(Math.random() * TITLE_SPEECHES.length)];
+      }
+      clearTimeout(titleMascotTimer);
+      titleMascotTimer = setTimeout(() => {
+        if (svgEl) svgEl.innerHTML = getMascotSVG(false);
+      }, 1200);
+    }
+
     /* =========================================================================
        9. ぷにぷにコレクション（全100種図鑑＆ぷにぷにルーム）
     ========================================================================= */
-    let currentCategory = 'all';
+    let currentCollectionCat = 'all';
     let activeRoomToy = null;
 
     function renderCollection() {
+      syncUnlocksFromTotal();
+      const total = COLLECTIONS.length;
       const count = saveData.unlocked.length;
-      document.getElementById('collection-count').textContent = count;
+
       document.getElementById('collection-total-score').textContent = saveData.totalScore.toLocaleString();
-      document.getElementById('collection-progress-fill').style.width = `${Math.min(100, count)}%`;
+      document.getElementById('collection-count').textContent = count;
+      document.getElementById('collection-progress-fill').style.width = `${Math.round((count / total) * 100)}%`;
 
       // カテゴリタブ描画
       const tabsEl = document.getElementById('collection-tabs');
       tabsEl.innerHTML = '';
       CATEGORIES.forEach(cat => {
-        const active = currentCategory === cat.id;
         const btn = document.createElement('button');
+        const active = currentCollectionCat === cat.id;
         btn.className = `px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap shrink-0 border-2 transition-all ${
           active
             ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white border-white shadow'
@@ -1793,60 +2358,66 @@
         btn.textContent = cat.label;
         btn.onclick = () => {
           playSound('click');
-          currentCategory = cat.id;
+          currentCollectionCat = cat.id;
           renderCollection();
         };
         tabsEl.appendChild(btn);
       });
 
-      // スクイーズグリッド描画
+      // スクイーズ一覧グリッド描画
       const grid = document.getElementById('collection-grid');
       grid.innerHTML = '';
-      const list = currentCategory === 'all'
+      const filtered = currentCollectionCat === 'all'
         ? COLLECTIONS
-        : COLLECTIONS.filter(c => c.cat === currentCategory);
+        : COLLECTIONS.filter(item => item.cat === currentCollectionCat);
 
-      list.forEach(item => {
+      filtered.forEach(item => {
         const isUnlocked = saveData.unlocked.includes(item.id);
         const card = document.createElement('button');
-        card.className = `rounded-2xl p-2 flex flex-col items-center justify-between border-2 transition-transform active:scale-95 min-h-[108px] ${
+        card.type = 'button';
+        card.className = `rounded-2xl p-2 border-2 flex flex-col items-center justify-between text-center shadow-sm transition-transform active:scale-95 ${
           isUnlocked
-            ? 'bg-white/95 border-pink-200 shadow-sm'
-            : 'bg-white/50 border-dashed border-purple-200'
+            ? 'bg-white/95 border-pink-200'
+            : 'bg-white/60 border-purple-100'
         }`;
 
         if (isUnlocked) {
-          const stars = '★'.repeat(item.rarity);
-          card.onclick = () => openSqueezeRoom(item);
+          card.onclick = () => openSqueezeRoom(item.id);
           card.innerHTML = `
-            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-3xl shadow-inner mb-1" style="background: ${item.bg};">${item.emoji}</div>
-            <div class="text-[10px] font-black text-amber-400 leading-none mb-0.5">${stars}</div>
-            <div class="text-[10px] font-extrabold text-pink-600 leading-tight text-center line-clamp-2 w-full">${item.name}</div>
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mb-1 shadow-inner border border-white" style="background: ${item.bg};">${item.emoji}</div>
+            <div class="text-[10px] font-black text-pink-600 leading-tight line-clamp-2 w-full">${item.name}</div>
+            <div class="text-[9px] text-amber-400 mt-0.5">${'★'.repeat(item.rarity)}</div>
           `;
         } else {
           const remain = Math.max(0, item.unlockScore - saveData.totalScore);
           card.onclick = () => playSound('click');
           card.innerHTML = `
-            <div class="w-12 h-12 rounded-2xl bg-purple-100/70 flex items-center justify-center text-3xl mb-1">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mb-1 bg-purple-100/70 border border-white">
               <span class="silhouette-emoji">${item.emoji}</span>
             </div>
-            <div class="text-[10px] font-black text-purple-300 leading-none mb-0.5">？？？</div>
-            <div class="text-[9px] font-bold text-purple-400 leading-tight text-center">あと ${remain.toLocaleString()}てん</div>
+            <div class="text-[10px] font-extrabold text-purple-400 leading-tight">？？？</div>
+            <div class="text-[9px] font-bold text-pink-400 mt-0.5 whitespace-nowrap">あと${remain.toLocaleString()}</div>
           `;
         }
         grid.appendChild(card);
       });
     }
 
-    function openSqueezeRoom(item) {
+    function openSqueezeRoom(toyId) {
+      const item = COLLECTIONS.find(c => c.id === toyId);
+      if (!item) return;
       playSound('click');
       activeRoomToy = item;
+
       document.getElementById('room-toy-cat').textContent = CAT_FULL_NAMES[item.cat] || '';
       document.getElementById('room-toy-rarity').textContent = '★'.repeat(item.rarity);
       document.getElementById('room-toy-name').textContent = item.name;
+
       const body = document.getElementById('room-toy-body');
       body.textContent = item.emoji;
       body.style.background = item.bg;
+      body.classList.remove('squishing');
+
       document.getElementById('room-toy-voice').textContent = 'おしてみてね！「ぷにゅ〜♪」';
       document.getElementById('modal-squeeze-room').classList.remove('hidden');
     }
@@ -1854,16 +2425,18 @@
     function closeSqueezeRoom() {
       playSound('click');
       document.getElementById('modal-squeeze-room').classList.add('hidden');
+      activeRoomToy = null;
     }
 
     function startRoomSqueeze(el) {
-      if (!activeRoomToy) return;
       el.classList.add('squishing');
       playSound('squeeze');
-      document.getElementById('room-toy-voice').textContent = activeRoomToy.voice;
+      if (activeRoomToy) {
+        document.getElementById('room-toy-voice').textContent = activeRoomToy.voice;
+      }
       const rect = el.getBoundingClientRect();
       for (let i = 0; i < 6; i++) {
-        spawnParticle(rect.left + rect.width / 2, rect.top + rect.height / 2, i % 2 === 0 ? '💖' : '✨');
+        spawnParticle(rect.left + rect.width / 2, rect.top + rect.height / 2);
       }
     }
 
@@ -1872,16 +2445,17 @@
     }
 
     /* =========================================================================
-       10. きせかえ画面 & タイトルマスコット演出
+       10. きせかえテーマ画面
     ========================================================================= */
     function renderThemes() {
       const list = document.getElementById('theme-list');
       list.innerHTML = '';
       THEMES.forEach(t => {
-        const active = saveData.theme === t.id;
+        const isSelected = saveData.theme === t.id;
         const btn = document.createElement('button');
-        btn.className = `w-full rounded-3xl p-3.5 border-4 flex items-center gap-3 text-left transition-transform active:scale-98 ${
-          active ? 'border-pink-400 bg-white shadow-lg' : 'border-white bg-white/80 shadow-sm'
+        btn.type = 'button';
+        btn.className = `w-full rounded-3xl p-3.5 border-3 flex items-center gap-3 text-left shadow-md transition-all active:scale-98 ${
+          isSelected ? 'bg-white border-pink-400 ring-2 ring-pink-200' : 'bg-white/85 border-white'
         }`;
         btn.onclick = () => {
           playSound('clear');
@@ -1889,14 +2463,14 @@
           renderThemes();
         };
         btn.innerHTML = `
-          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border-2 border-white shadow-inner shrink-0"
+          <div class="w-14 h-14 rounded-2xl border-2 border-white shadow-inner flex items-center justify-center text-3xl shrink-0"
                style="background: linear-gradient(135deg, ${t.colors[0]}, ${t.colors[1]}, ${t.colors[2]});">
             ${t.icon}
           </div>
           <div class="flex-1 min-w-0">
             <div class="text-base font-black text-pink-600 flex items-center gap-1.5">
               <span>${t.name}</span>
-              ${active ? '<span class="text-[10px] bg-pink-500 text-white px-2 py-0.5 rounded-full">えらんでるよ</span>' : ''}
+              ${isSelected ? '<span class="text-[10px] bg-pink-500 text-white px-2 py-0.5 rounded-full">えらびちゅう</span>' : ''}
             </div>
             <div class="text-xs font-bold text-purple-500 mt-0.5">${t.desc}</div>
           </div>
@@ -1905,21 +2479,362 @@
       });
     }
 
-    const TITLE_SPEECHES = [
-      'いっしょに あそぼっ♪',
-      'ぷにぷに たのしいよ〜！',
-      'キラキラ だいすきっ💖',
-      'ライブ はじめるよ✨'
-    ];
-    let speechIdx = 0;
-    function petTitleMascot() {
-      playSound('squeeze');
-      speechIdx = (speechIdx + 1) % TITLE_SPEECHES.length;
-      document.getElementById('title-speech').textContent = TITLE_SPEECHES[speechIdx];
-      document.getElementById('title-mascot-svg').innerHTML = getMascotSVG(true);
+    /* =========================================================================
+       10.5. スマホ2台 リアルタイム対戦モード（ロビー・同期・タイマー・リザルト）
+    ========================================================================= */
+    function openVsLobby() {
+      playSound('click');
+      cleanupVsSession();
+      const nameInput = document.getElementById('vs-player-name');
+      if (!nameInput.value.trim()) {
+        nameInput.value = saveData.bestName || '';
+      }
+      hideVsError();
+      switchVsTab('create');
+      document.getElementById('vs-create-setup').classList.remove('hidden');
+      document.getElementById('vs-create-waiting').classList.add('hidden');
+      document.getElementById('btn-vs-start').classList.add('hidden');
+      document.getElementById('vs-join-form').classList.remove('hidden');
+      document.getElementById('vs-join-waiting').classList.add('hidden');
+      document.getElementById('vs-join-code-input').value = '';
+      showScreen('screen-vs-lobby');
+    }
+
+    function switchVsTab(tab) {
+      playSound('click');
+      hideVsError();
+      const btnCreate = document.getElementById('tab-vs-create');
+      const btnJoin = document.getElementById('tab-vs-join');
+      const panelCreate = document.getElementById('panel-vs-create');
+      const panelJoin = document.getElementById('panel-vs-join');
+
+      if (tab === 'create') {
+        btnCreate.className = 'kawaii-btn py-2.5 text-sm text-white bg-gradient-to-r from-pink-400 to-rose-400 whitespace-nowrap';
+        btnJoin.className = 'kawaii-btn py-2.5 text-sm text-purple-600 bg-white/90 whitespace-nowrap';
+        panelCreate.classList.remove('hidden');
+        panelJoin.classList.add('hidden');
+      } else {
+        btnJoin.className = 'kawaii-btn py-2.5 text-sm text-white bg-gradient-to-r from-sky-400 to-purple-500 whitespace-nowrap';
+        btnCreate.className = 'kawaii-btn py-2.5 text-sm text-purple-600 bg-white/90 whitespace-nowrap';
+        panelJoin.classList.remove('hidden');
+        panelCreate.classList.add('hidden');
+      }
+    }
+
+    function selectVsDuration(sec) {
+      playSound('click');
+      vsState.duration = sec;
+      [60, 90, 120].forEach(d => {
+        const btn = document.getElementById(`dur-btn-${d}`);
+        if (d === sec) {
+          btn.className = 'dur-btn py-2 rounded-2xl border-2 border-pink-400 bg-pink-100 text-pink-600 font-black text-sm';
+        } else {
+          btn.className = 'dur-btn py-2 rounded-2xl border-2 border-pink-200 bg-white text-purple-500 font-black text-sm';
+        }
+      });
+    }
+
+    function showVsError(msg) {
+      const box = document.getElementById('vs-error-box');
+      box.textContent = `⚠️ ${msg}`;
+      box.classList.remove('hidden');
+    }
+
+    function hideVsError() {
+      document.getElementById('vs-error-box').classList.add('hidden');
+    }
+
+    async function createVsRoom() {
+      playSound('click');
+      hideVsError();
+      const btn = document.getElementById('btn-create-room');
+      btn.disabled = true;
+      btn.textContent = 'へやを つくっているよ...';
+
+      const myName = document.getElementById('vs-player-name').value.trim() || 'プレイヤー1';
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+
+      try {
+        await window.vsCloud.createRoom(code, myName, vsState.duration);
+        vsState.role = 'host';
+        vsState.roomCode = code;
+        vsState.myName = myName;
+        vsState.round = 0;
+
+        document.getElementById('vs-create-setup').classList.add('hidden');
+        document.getElementById('vs-create-waiting').classList.remove('hidden');
+        document.getElementById('vs-room-code-display').textContent = code;
+        document.getElementById('vs-host-status').textContent = 'あいてが はいるのを まっているよ...';
+        document.getElementById('btn-vs-start').classList.add('hidden');
+
+        subscribeVsRoom(code);
+      } catch (err) {
+        showVsError(err.message || 'つうしんに しっぱいしました。もういちど ためしてね。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ あいことばを つくる！';
+      }
+    }
+
+    async function joinVsRoom() {
+      playSound('click');
+      hideVsError();
+      const code = document.getElementById('vs-join-code-input').value.trim();
+      if (!/^\d{4}$/.test(code)) {
+        showVsError('4けたの すうじを いれてね！');
+        return;
+      }
+
+      const btn = document.getElementById('btn-join-room');
+      btn.disabled = true;
+      btn.textContent = 'へやを さがしているよ...';
+
+      const myName = document.getElementById('vs-player-name').value.trim() || 'プレイヤー2';
+
+      try {
+        const res = await window.vsCloud.joinRoom(code, myName);
+        vsState.role = 'guest';
+        vsState.roomCode = code;
+        vsState.myName = myName;
+        vsState.duration = res.data.duration || 60;
+        vsState.round = 0;
+
+        document.getElementById('vs-join-form').classList.add('hidden');
+        document.getElementById('vs-join-waiting').classList.remove('hidden');
+        document.getElementById('vs-guest-room-info').textContent = `「${res.data.hostName}」の へやに はいったよ！（${vsState.duration}びょう）`;
+
+        subscribeVsRoom(code);
+      } catch (err) {
+        showVsError(err.message || 'へやに はいれませんでした。あいことばを たしかめてね。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚪 へやに はいる！';
+      }
+    }
+
+    function subscribeVsRoom(code) {
+      if (vsState.unsub) vsState.unsub();
+      vsState.unsub = window.vsCloud.listenRoom(code, (data) => {
+        vsState.duration = data.duration || 60;
+        const isHost = vsState.role === 'host';
+        vsState.oppName = isHost ? (data.guestName || 'あいて') : (data.hostName || 'ホスト');
+        vsState.oppScore = isHost ? (data.guestScore || 0) : (data.hostScore || 0);
+        vsState.oppDone = isHost ? Boolean(data.guestDone) : Boolean(data.hostDone);
+
+        // ホスト待機中：相手が入室したらスタートボタンを表示
+        if (isHost && data.status === 'waiting') {
+          if (data.guestId) {
+            document.getElementById('vs-host-status').textContent = `🎉 「${data.guestName}」が はいったよ！`;
+            document.getElementById('vs-host-status').classList.remove('animate-pulse');
+            document.getElementById('btn-vs-start').classList.remove('hidden');
+          }
+        }
+
+        // 新しいラウンドが開始されたら両者同時にゲーム開始！
+        if (data.status === 'playing' && data.round > vsState.round) {
+          vsState.round = data.round;
+          startVsMatch();
+        }
+
+        // 対戦中のスコアHUD更新
+        if (gameMode === 'vs') {
+          updateVsHud();
+          if (vsState.myDone) {
+            updateVsResultModal();
+          }
+        }
+      }, () => {
+        showVsError('つうしんが きれてしまいました。');
+      });
+    }
+
+    async function hostStartVsGame() {
+      playSound('click');
+      const nextRound = (vsState.round || 0) + 1;
+      await window.vsCloud.startRoom(vsState.roomCode, nextRound);
+    }
+
+    function startVsMatch() {
+      gameMode = 'vs';
+      vsState.myDone = false;
+      vsState.resultShown = false;
+      vsState.timeLeft = vsState.duration;
+      isInputLocked = true; // カウントダウン中は操作ロック
+
+      document.getElementById('header-solo').classList.add('hidden');
+      document.getElementById('header-vs').classList.remove('hidden');
+      document.getElementById('vs-timer-box').classList.remove('timer-urgent');
+      document.getElementById('vs-timer-sec').textContent = vsState.timeLeft;
+
+      showScreen('screen-game');
+      resetBoardState();
+      updateVsHud();
+
+      // 3・2・1・スタート！ カウントダウン演出
+      const overlay = document.getElementById('vs-countdown-overlay');
+      const txt = document.getElementById('vs-countdown-text');
+      overlay.classList.remove('hidden');
+
+      const steps = ['3', '2', '1', 'スタート！'];
+      steps.forEach((label, idx) => {
+        setTimeout(() => {
+          if (gameMode !== 'vs') return;
+          txt.textContent = label;
+          txt.classList.remove('countdown-pop');
+          void txt.offsetWidth;
+          txt.classList.add('countdown-pop');
+          playSound(idx < 3 ? 'count' : 'start');
+
+          if (idx === steps.length - 1) {
+            setTimeout(() => {
+              if (gameMode !== 'vs') return;
+              overlay.classList.add('hidden');
+              isInputLocked = false;
+              startVsTimer();
+            }, 650);
+          }
+        }, idx * 800);
+      });
+    }
+
+    function startVsTimer() {
+      if (vsState.timerId) clearInterval(vsState.timerId);
+      const timerBox = document.getElementById('vs-timer-box');
+      const secEl = document.getElementById('vs-timer-sec');
+
+      vsState.timerId = setInterval(() => {
+        vsState.timeLeft--;
+        secEl.textContent = Math.max(0, vsState.timeLeft);
+
+        if (vsState.timeLeft <= 10 && vsState.timeLeft > 0) {
+          timerBox.classList.add('timer-urgent');
+          playSound('tick');
+        }
+
+        if (vsState.timeLeft <= 0) {
+          clearInterval(vsState.timerId);
+          vsState.timerId = null;
+          finishVsMatch();
+        }
+      }, 1000);
+    }
+
+    function updateVsHud() {
+      document.getElementById('vs-my-name').textContent = `💖 ${vsState.myName}`;
+      document.getElementById('vs-my-score').textContent = score.toLocaleString();
+      document.getElementById('vs-opp-name').textContent = `⚡ ${vsState.oppName}`;
+      document.getElementById('vs-opp-score').textContent = vsState.oppScore.toLocaleString();
+
+      const total = score + vsState.oppScore;
+      const pct = total === 0 ? 50 : Math.max(12, Math.min(88, Math.round((score / total) * 100)));
+      document.getElementById('vs-bar-me').style.width = `${pct}%`;
+    }
+
+    async function finishVsMatch() {
+      isInputLocked = true;
+      cancelDrag();
+      vsState.myDone = true;
+      document.body.classList.remove('fever-mode');
+      document.getElementById('vs-timer-box').classList.remove('timer-urgent');
+
+      await window.vsCloud.updateScore(vsState.roomCode, vsState.role, score, true);
+      document.getElementById('modal-vs-result').classList.remove('hidden');
+      updateVsResultModal();
+
+      // 相手の結果確定が遅れても2.5秒後には強制判定
       setTimeout(() => {
-        document.getElementById('title-mascot-svg').innerHTML = getMascotSVG(false);
-      }, 900);
+        if (gameMode === 'vs' && vsState.myDone && !vsState.resultShown) {
+          updateVsResultModal(true);
+        }
+      }, 2500);
+    }
+
+    function updateVsResultModal(forceJudge = false) {
+      document.getElementById('vs-res-my-name').textContent = vsState.myName;
+      document.getElementById('vs-res-my-score').textContent = score.toLocaleString();
+      document.getElementById('vs-res-opp-name').textContent = vsState.oppName;
+      document.getElementById('vs-res-opp-score').textContent = vsState.oppScore.toLocaleString();
+
+      // 獲得スクイーズ表示
+      const newBox = document.getElementById('vs-res-new-box');
+      const newList = document.getElementById('vs-res-new-list');
+      if (newlyUnlockedInRun.length > 0) {
+        newBox.classList.remove('hidden');
+        newList.innerHTML = newlyUnlockedInRun.slice(0, 6).map(item => `
+          <div class="flex flex-col items-center bg-white rounded-xl p-1.5 border border-yellow-200 w-20">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-2xl mb-0.5" style="background: ${item.bg};">${item.emoji}</div>
+            <div class="text-[10px] font-bold text-pink-600 truncate w-full text-center">${item.name}</div>
+          </div>
+        `).join('');
+      } else {
+        newBox.classList.add('hidden');
+      }
+
+      // 再戦ボタンはホストのみ押せる
+      const rematchBtn = document.getElementById('btn-vs-rematch');
+      const waitMsg = document.getElementById('vs-rematch-wait-msg');
+      if (vsState.role === 'host') {
+        rematchBtn.classList.remove('hidden');
+        waitMsg.classList.add('hidden');
+      } else {
+        rematchBtn.classList.add('hidden');
+        waitMsg.classList.remove('hidden');
+      }
+
+      if (!vsState.oppDone && !forceJudge) {
+        document.getElementById('vs-res-icon').textContent = '⏳✨';
+        document.getElementById('vs-res-title').textContent = 'けっかを まってます...';
+        document.getElementById('vs-res-subtitle').textContent = 'あいての スコアを かくにんちゅうだよ♪';
+        return;
+      }
+
+      if (vsState.resultShown) return;
+      vsState.resultShown = true;
+
+      if (score > vsState.oppScore) {
+        document.getElementById('vs-res-icon').textContent = '🏆👑✨';
+        document.getElementById('vs-res-title').textContent = '🏆 かち！！';
+        document.getElementById('vs-res-subtitle').textContent = 'すごいっ！ キラキラ チャンピオンだよ〜💖';
+        playSound('best');
+        const icons = ['👑', '⭐', '💖', '✨', '🎉', '🎀'];
+        for (let i = 0; i < 24; i++) {
+          setTimeout(() => {
+            spawnParticle(window.innerWidth * (0.1 + Math.random() * 0.8), window.innerHeight * (0.15 + Math.random() * 0.45), icons[i % icons.length]);
+          }, i * 35);
+        }
+      } else if (score < vsState.oppScore) {
+        document.getElementById('vs-res-icon').textContent = '🌟🎀';
+        document.getElementById('vs-res-title').textContent = '🌟 よくがんばったね！';
+        document.getElementById('vs-res-subtitle').textContent = 'つぎは かてるよ！ もういっかい あそぼっ♪';
+        playSound('gameover');
+      } else {
+        document.getElementById('vs-res-icon').textContent = '🤝✨';
+        document.getElementById('vs-res-title').textContent = '🤝 ひきわけ！';
+        document.getElementById('vs-res-subtitle').textContent = 'ふたりとも おなじくらい すごいね〜💖';
+        playSound('fever');
+      }
+    }
+
+    function requestVsRematch() {
+      if (vsState.role === 'host' && vsState.roomCode) {
+        hostStartVsGame();
+      }
+    }
+
+    function cleanupVsSession() {
+      if (vsState.timerId) {
+        clearInterval(vsState.timerId);
+        vsState.timerId = null;
+      }
+      if (vsState.unsub) {
+        vsState.unsub();
+        vsState.unsub = null;
+      }
+      gameMode = 'solo';
+      isInputLocked = false;
+      vsState.roomCode = '';
+      vsState.role = null;
+      vsState.round = 0;
     }
 
     /* =========================================================================

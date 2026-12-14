@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>CYBER SLUGGER（サイバー・スラッガー）</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
     --bg-dark: #040612;
-    --panel-bg: rgba(9, 14, 34, 0.9);
+    --panel-bg: rgba(9, 14, 34, 0.92);
     --neon-cyan: #00f3ff;
     --neon-pink: #ff007f;
     --neon-gold: #ffd700;
@@ -73,13 +74,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 42px;
+    min-width: 44px;
   }
 
   .team-tag {
     font-size: 10px;
     font-weight: 900;
     letter-spacing: 0.5px;
+    white-space: nowrap;
   }
   .team-tag.you { color: var(--neon-cyan); }
   .team-tag.cpu { color: var(--neon-pink); }
@@ -214,7 +216,7 @@
     text-align: left;
     padding-left: 4px;
     white-space: nowrap;
-    max-width: 58px;
+    max-width: 64px;
   }
   .linescore-table td.now-inn {
     background: rgba(255, 215, 0, 0.25);
@@ -354,6 +356,13 @@
     background: rgba(0, 243, 255, 0.32);
     transform: scale(0.99);
   }
+  #atk-panel.waiting {
+    border-color: #475569;
+    background: rgba(15, 23, 42, 0.8);
+    color: #94a3b8;
+    text-shadow: none;
+    box-shadow: none;
+  }
 
   /* 守備球種カード */
   #def-panel {
@@ -400,32 +409,33 @@
 
   .hidden { display: none !important; }
 
-  /* ===== オーバーレイ（タイトル・リザルト） ===== */
+  /* ===== オーバーレイ（タイトル・対戦ロビー・リザルト） ===== */
   .overlay {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at center, rgba(14, 24, 58, 0.88) 0%, rgba(4, 6, 18, 0.96) 100%);
+    background: radial-gradient(circle at center, rgba(14, 24, 58, 0.9) 0%, rgba(4, 6, 18, 0.97) 100%);
     backdrop-filter: blur(6px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
     z-index: 30;
     text-align: center;
+    overflow-y: auto;
   }
 
   .title-jp {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 900;
-    letter-spacing: 3px;
+    letter-spacing: 2px;
     color: var(--neon-gold);
     text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
 
   .cyber-title {
-    font-size: clamp(32px, 8.5vw, 54px);
+    font-size: clamp(28px, 8vw, 48px);
     font-weight: 900;
     font-style: italic;
     letter-spacing: 1px;
@@ -437,18 +447,49 @@
     filter: drop-shadow(0 0 16px rgba(0, 243, 255, 0.7));
   }
 
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    max-width: 390px;
+    margin-top: 14px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 243, 255, 0.3);
+  }
+
+  .mode-tab {
+    padding: 9px 6px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-tab.active {
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.28), rgba(255, 0, 127, 0.28));
+    color: #fff;
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.35);
+    border: 1px solid var(--neon-cyan);
+  }
+
   .setup-group {
     width: 100%;
-    max-width: 380px;
-    margin-top: 16px;
+    max-width: 390px;
+    margin-top: 12px;
   }
 
   .setup-label {
     font-size: 11px;
     font-weight: 900;
     color: #94a3b8;
-    margin-bottom: 6px;
-    letter-spacing: 1px;
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
   }
 
   .inn-grid {
@@ -464,7 +505,7 @@
   }
 
   .opt-btn {
-    padding: 10px 6px;
+    padding: 9px 6px;
     border-radius: 10px;
     border: 1.5px solid #334155;
     background: rgba(15, 23, 42, 0.85);
@@ -483,39 +524,158 @@
   }
 
   .cta-btn {
-    margin-top: 22px;
-    padding: 15px 42px;
+    margin-top: 18px;
+    padding: 14px 36px;
     border-radius: 16px;
     border: 2px solid #fff;
     background: linear-gradient(135deg, #00f3ff 0%, #0066ff 50%, #ff007f 100%);
     color: #fff;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 900;
     letter-spacing: 1px;
     cursor: pointer;
-    box-shadow: 0 0 26px rgba(0, 243, 255, 0.65);
+    box-shadow: 0 0 24px rgba(0, 243, 255, 0.65);
     transition: transform 0.12s;
   }
-  .cta-btn:active {
-    transform: scale(0.95);
+  .cta-btn:active { transform: scale(0.95); }
+
+  /* 2P対戦ロビーカード */
+  .p2p-card {
+    width: 100%;
+    max-width: 390px;
+    margin-top: 12px;
+    background: rgba(10, 18, 44, 0.88);
+    border: 1.5px solid rgba(0, 243, 255, 0.4);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 
-  .tip-badges {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
-    margin-top: 18px;
-    max-width: 420px;
+  .p2p-action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
-  .tip-badge {
-    font-size: 11px;
+
+  .p2p-role-btn {
+    padding: 12px 8px;
+    border-radius: 12px;
+    border: 2px solid var(--neon-cyan);
+    background: rgba(0, 243, 255, 0.15);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .p2p-role-btn.guest {
+    border-color: var(--neon-pink);
+    background: rgba(255, 0, 127, 0.15);
+  }
+  .p2p-role-btn:active { transform: scale(0.96); }
+
+  .room-code-display {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: var(--neon-gold);
+    text-shadow: 0 0 16px rgba(255, 215, 0, 0.8);
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px dashed var(--neon-gold);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .room-input-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .room-input {
+    width: 150px;
+    font-size: 26px;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: 6px;
+    padding: 8px;
+    border-radius: 10px;
+    border: 2px solid var(--neon-pink);
+    background: #040612;
+    color: #fff;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .join-btn {
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 2px solid #fff;
+    background: linear-gradient(135deg, #ff007f, #b829ff);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .status-pill {
+    font-size: 12px;
     font-weight: 800;
-    padding: 4px 10px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(0, 243, 255, 0.3);
-    color: #e2e8f0;
+    color: var(--neon-cyan);
+    min-height: 18px;
+  }
+
+  .manual-toggle {
+    font-size: 11px;
+    color: #94a3b8;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-top: 2px;
+  }
+
+  .manual-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 10px;
+    padding: 8px;
+    border: 1px solid #334155;
+    text-align: left;
+  }
+
+  .manual-box textarea {
+    width: 100%;
+    height: 46px;
+    background: #040612;
+    color: #00f3ff;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    font-size: 10px;
+    padding: 4px;
+    resize: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .mini-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--neon-cyan);
+    background: rgba(0, 243, 255, 0.2);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
   }
 
   /* リザルト */
@@ -571,17 +731,13 @@
     .hud-actions { gap: 3px; }
     #base-svg { width: 28px; height: 28px; }
     .hud-btn { width: 26px; height: 26px; font-size: 12px; }
+    .mode-tab { font-size: 12px; padding: 9px 4px; }
+    .p2p-role-btn { padding: 10px 4px; }
   }
-  /* タイトル画面が低い画面ではみ出さないように（スクロール可・余白をつめる） */
-  .overlay { overflow-y: auto; justify-content: safe center; }
-  @media (max-height: 760px) {
-    .setup-group { margin-top: 10px; }
-    .cta-btn { margin-top: 14px; padding: 12px 34px; font-size: 18px; }
-    .tip-badges { margin-top: 10px; gap: 4px; }
-    .opt-btn { padding: 8px 6px; }
-  }
-  @media (max-width: 360px) and (max-height: 760px) { .tip-badges { display: none; } }
-  .home-link { margin-top: 12px; flex-shrink: 0; font-size: 12px; font-weight: 800; color: #94a3b8; text-decoration: none; border: 1px solid rgba(148,163,184,0.35); border-radius: 20px; padding: 5px 14px; }
+  /* タイトル画面が低い画面ではみ出さないように（スクロール可） */
+  .overlay { justify-content: safe center; }
+  .home-link { position: absolute; top: 10px; left: 10px; font-size: 11px; font-weight: 800; color: #94a3b8; text-decoration: none; border: 1px solid rgba(148,163,184,0.35); border-radius: 20px; padding: 4px 11px; background: rgba(4,6,18,0.6); }
+  @media (max-height: 700px) { .home-link { position: static; margin-bottom: 8px; flex-shrink: 0; } }
 </style>
 </head>
 <body>
@@ -591,7 +747,7 @@
     <div class="hud-top-row">
       <div class="score-main">
         <div class="team-box">
-          <span class="team-tag you">キミ</span>
+          <span class="team-tag you" id="lbl-you">キミ</span>
           <span class="score-val" id="score-you" style="color: var(--neon-cyan);">0</span>
         </div>
         <div class="inning-center">
@@ -599,7 +755,7 @@
           <span id="role-badge" class="role-atk">⚔️ こうげき</span>
         </div>
         <div class="team-box">
-          <span class="team-tag cpu">ロボCPU</span>
+          <span class="team-tag cpu" id="lbl-cpu">ロボCPU</span>
           <span class="score-val" id="score-cpu" style="color: var(--neon-pink);">0</span>
         </div>
       </div>
@@ -636,7 +792,15 @@
       <div class="title-jp">超爽快！近未来SFやきゅうバトル</div>
       <h1 class="cyber-title">CYBER SLUGGER</h1>
 
-      <div class="setup-group">
+      <a href="index.html" class="home-link">🏠 トップへもどる</a>
+      <!-- 1人 / 2人対戦 切替タブ -->
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-gmode="cpu">🤖 ひとりであそぶ</button>
+        <button class="mode-tab" data-gmode="p2p">📱📱 ふたりで対戦</button>
+      </div>
+
+      <!-- イニング数（共通） -->
+      <div class="setup-group" id="inn-group">
         <div class="setup-label">① イニング数をえらぼう</div>
         <div class="inn-grid" id="inn-selector">
           <button class="opt-btn active" data-inn="3">3回</button>
@@ -646,22 +810,59 @@
         </div>
       </div>
 
-      <div class="setup-group">
+      <!-- 1人用設定 -->
+      <div id="cpu-setup-area" class="setup-group">
         <div class="setup-label">② 先攻・後攻をえらぼう</div>
         <div class="side-grid" id="side-selector">
           <button class="opt-btn active" data-side="top">⚡ 先攻（オモテから）</button>
           <button class="opt-btn" data-side="bottom">🛡️ 後攻（ウラから）</button>
         </div>
+        <button class="cta-btn" id="start-btn">プレイボール！ ▶</button>
       </div>
 
-      <button class="cta-btn" id="start-btn">プレイボール！ ▶</button>
+      <!-- 2人対戦ロビー -->
+      <div id="p2p-setup-area" class="p2p-card hidden">
+        <div class="setup-label" style="margin:0;">② スマホ2台でつなごう！</div>
+        <div class="p2p-action-grid">
+          <button class="p2p-role-btn" id="btn-create-room">
+            <span>🏠 へやをつくる</span>
+            <span style="font-size:10px; color:#00f3ff;">1P（先攻・オモテ攻撃）</span>
+          </button>
+          <button class="p2p-role-btn guest" id="btn-show-join">
+            <span>🚪 へやにはいる</span>
+            <span style="font-size:10px; color:#ff80bf;">2P（後攻・ウラ攻撃）</span>
+          </button>
+        </div>
 
-      <div class="tip-badges">
-        <span class="tip-badge">⚡ 画面タップでフルスイング！</span>
-        <span class="tip-badge">⏱️ スロー演出＆ピキーン判定</span>
-        <span class="tip-badge">🔥 ひっさつメテオ打法＆ワープ魔球</span>
+        <!-- ホスト待機エリア -->
+        <div id="host-wait-box" class="hidden">
+          <div style="font-size:11px; color:#cbd5e1; margin-bottom:4px;">もう1台のスマホで、この4けたを入れてね！</div>
+          <div class="room-code-display" id="host-room-code">----</div>
+        </div>
+
+        <!-- ゲスト入力エリア -->
+        <div id="guest-join-box" class="hidden">
+          <div style="font-size:11px; color:#cbd5e1; margin-bottom:6px;">1Pの画面に出ている4けたの数字を入れよう！</div>
+          <div class="room-input-row">
+            <input type="tel" maxlength="4" id="guest-code-input" class="room-input" placeholder="0000">
+            <button class="join-btn" id="btn-connect-room">せつぞく！</button>
+          </div>
+        </div>
+
+        <div class="status-pill" id="p2p-status">どちらかのボタンをおしてね</div>
+
+        <!-- オフライン/ローカル完全P2Pフォールバック -->
+        <button class="manual-toggle" id="btn-toggle-manual">ネットなしでつなぐ（コードコピペ接続）</button>
+        <div id="manual-webrtc-box" class="manual-box hidden">
+          <div style="font-size:10px; color:#ffd700; font-weight:800;">【サーバー不要・完全P2P】①1Pが「招待コード作成」→LINE等で2Pへ送る → ②2Pが貼って「応答コード作成」→1Pへ返して「接続完了」</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="mini-btn" id="btn-rtc-offer">1P: 招待コード作成</button>
+            <button class="mini-btn" id="btn-rtc-answer" style="border-color:#ff007f;">2P: 応答コード作成</button>
+            <button class="mini-btn" id="btn-rtc-finish" style="border-color:#00ff88;">1P: 接続完了</button>
+          </div>
+          <textarea id="rtc-sdp-box" placeholder="ここに接続コードが表示されます（貼り付けもここ）"></textarea>
+        </div>
       </div>
-      <a href="index.html" class="home-link">🏠 トップへもどる</a>
     </div>
 
     <!-- 試合結果画面 -->
@@ -669,12 +870,12 @@
       <h2 class="result-banner" id="res-title">🏆 しょうり！！</h2>
       <div class="result-card">
         <div class="team-box">
-          <span class="team-tag you">キミ</span>
+          <span class="team-tag you" id="res-lbl-you">キミ</span>
           <span class="score-val" id="res-you" style="color: var(--neon-cyan); font-size: 32px;">0</span>
         </div>
         <span style="font-size: 20px; font-weight: 900; color: #64748b;">−</span>
         <div class="team-box">
-          <span class="team-tag cpu">ロボCPU</span>
+          <span class="team-tag cpu" id="res-lbl-cpu">ロボCPU</span>
           <span class="score-val" id="res-cpu" style="color: var(--neon-pink); font-size: 32px;">0</span>
         </div>
       </div>
@@ -684,6 +885,7 @@
         <div class="stat-box"><div class="stat-num" id="stat-so" style="color: var(--neon-pink);">0</div><div class="stat-name">とった三振</div></div>
       </div>
       <button class="cta-btn" id="rematch-btn">もう1回あそぶ！ ▶</button>
+      <div id="rematch-status" style="font-size:12px; color:#ffd700; font-weight:800; margin-top:8px;"></div>
     </div>
   </main>
 
@@ -802,7 +1004,6 @@
       src.start(t0);
     }
 
-    // 投球音
     pitch(type) {
       if (type === 'fast') {
         this.noise(0.18, 0.28, 1900, 'bandpass', 0, 2);
@@ -818,13 +1019,11 @@
       }
     }
 
-    // ワープ空間転移音
     warpGlitch() {
       this.noise(0.13, 0.38, 3400, 'highpass', 0, 4);
       this.tone(1900, 0, 0.11, 'square', 0.14, 300);
     }
 
-    // 金属バットのカキーン！
     batHit(power = 1, isJust = false, isMeteor = false) {
       this.noise(0.15, 0.7 * power, 2300, 'bandpass', 0, 1.1);
       const baseF = isMeteor ? 2040 : isJust ? 1820 : 1520;
@@ -832,50 +1031,42 @@
       this.tone(baseF * 1.49, 0, 0.35, 'triangle', 0.24 * power, baseF * 1.43);
       this.tone(135, 0, 0.2, 'sine', 0.38 * power, 40);
       if (isJust || isMeteor) {
-        // ピキーン！の閃光クリスタル音
         this.tone(2637, 0.01, 0.45, 'sine', 0.26, 3520);
         this.tone(3520, 0.04, 0.48, 'sine', 0.2);
       }
     }
 
-    // ミットのバシッ！という捕球音
     mitt() {
       this.noise(0.1, 0.6, 620, 'lowpass', 0, 2);
       this.tone(125, 0, 0.09, 'triangle', 0.3, 50);
     }
 
-    // 空振り音
     swing() {
       this.noise(0.18, 0.3, 980, 'bandpass', 0, 1.8);
       this.tone(270, 0, 0.15, 'sine', 0.09, 85);
     }
 
-    // バレットタイム（スロー突入音）
     bulletTime() {
       this.tone(240, 0, 0.36, 'sine', 0.24, 60);
       this.tone(480, 0, 0.32, 'triangle', 0.14, 120);
     }
 
-    // 必殺技チャージ＆発動
     overdriveActivate() {
       [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
         this.tone(f, i * 0.045, 0.28, 'sawtooth', 0.15);
       });
     }
 
-    // クリティカルボーナス音
     critical() {
       this.tone(1174.66, 0, 0.18, 'sine', 0.22);
       this.tone(1567.98, 0.06, 0.26, 'sine', 0.24);
     }
 
-    // 花火破裂音
     fireworkPop() {
       this.noise(0.28, 0.28, 900, 'lowpass', 0, 1.2);
       this.noise(0.35, 0.16, 3800, 'highpass', 0.05, 2.0);
     }
 
-    // スタジアム歓声＆ファンファーレ
     cheer(isHomeRun = false) {
       for (let i = 0; i < 6; i++) {
         this.noise(isHomeRun ? 1.6 : 0.95, 0.17, 700 + i * 270, 'bandpass', i * 0.06, 1.1);
@@ -888,12 +1079,10 @@
       }
     }
 
-    // アウト音
     out() {
       this.tone(310, 0, 0.17, 'sawtooth', 0.13, 210);
     }
 
-    // 得点チャイム
     score() {
       this.tone(880, 0, 0.16, 'sine', 0.22);
       this.tone(1174.66, 0.09, 0.32, 'sine', 0.24);
@@ -903,24 +1092,207 @@
   const audio = new CyberAudio();
 
   // =========================================================================
-  //  2. ゲーム状態 & 定数
+  //  2. P2P通信マネージャー（PeerJS 4けた合言葉 ＋ サーバー不要WebRTC両対応）
+  // =========================================================================
+  class P2PBridge {
+    constructor() {
+      this.peer = null;
+      this.conn = null;
+      this.rtc = null;
+      this.dc = null;
+      this.connected = false;
+      this.isHost = false;
+      this.handlers = {};
+    }
+
+    on(type, fn) {
+      this.handlers[type] = fn;
+    }
+
+    emitLocal(msg) {
+      if (this.handlers[msg.type]) {
+        this.handlers[msg.type](msg);
+      }
+    }
+
+    send(msg) {
+      const raw = JSON.stringify(msg);
+      if (this.conn && this.conn.open) {
+        this.conn.send(raw);
+      } else if (this.dc && this.dc.readyState === 'open') {
+        this.dc.send(raw);
+      }
+    }
+
+    handleIncoming(raw) {
+      try {
+        const msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        this.emitLocal(msg);
+      } catch (e) {}
+    }
+
+    close() {
+      this.connected = false;
+      if (this.conn) { try { this.conn.close(); } catch (e) {} this.conn = null; }
+      if (this.peer) { try { this.peer.destroy(); } catch (e) {} this.peer = null; }
+      if (this.dc) { try { this.dc.close(); } catch (e) {} this.dc = null; }
+      if (this.rtc) { try { this.rtc.close(); } catch (e) {} this.rtc = null; }
+    }
+
+    // 4けた合言葉で部屋作成（PeerJS）
+    createRoom(onCodeReady, onConnected, onError) {
+      this.close();
+      this.isHost = true;
+      if (typeof Peer === 'undefined') {
+        onError('通信ライブラリの読み込みに失敗しました。下の「ネットなしでつなぐ」を使ってね！');
+        return;
+      }
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const peerId = `cyberslugger-jp-${code}`;
+      this.peer = new Peer(peerId, { debug: 0 });
+
+      this.peer.on('open', () => {
+        onCodeReady(code);
+      });
+
+      this.peer.on('connection', (conn) => {
+        this.conn = conn;
+        conn.on('open', () => {
+          this.connected = true;
+          onConnected();
+        });
+        conn.on('data', (d) => this.handleIncoming(d));
+        conn.on('close', () => {
+          this.connected = false;
+          this.emitLocal({ type: 'DISCONNECTED' });
+        });
+      });
+
+      this.peer.on('error', (err) => {
+        if (err && err.type === 'unavailable-id') {
+          this.createRoom(onCodeReady, onConnected, onError);
+        } else {
+          onError('せつぞくエラー：ネット環境を確認するか「ネットなしでつなぐ」を試してね');
+        }
+      });
+    }
+
+    // 4けた合言葉で入室（PeerJS）
+    joinRoom(code, onConnected, onError) {
+      this.close();
+      this.isHost = false;
+      if (typeof Peer === 'undefined') {
+        onError('通信ライブラリの読み込みに失敗しました。下の「ネットなしでつなぐ」を使ってね！');
+        return;
+      }
+      this.peer = new Peer({ debug: 0 });
+      this.peer.on('open', () => {
+        const conn = this.peer.connect(`cyberslugger-jp-${code}`, { reliable: true });
+        this.conn = conn;
+        conn.on('open', () => {
+          this.connected = true;
+          onConnected();
+        });
+        conn.on('data', (d) => this.handleIncoming(d));
+        conn.on('close', () => {
+          this.connected = false;
+          this.emitLocal({ type: 'DISCONNECTED' });
+        });
+        conn.on('error', () => onError('へやが見つかりません。4けたの数字を確認してね！'));
+      });
+      this.peer.on('error', () => {
+        onError('へやが見つかりません。1Pが先に「へやをつくる」を押してね！');
+      });
+    }
+
+    // サーバー完全不要：手動WebRTCハンドシェイク
+    async createManualOffer(onConnected) {
+      this.close();
+      this.isHost = true;
+      this.rtc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+      this.dc = this.rtc.createDataChannel('game');
+      this.bindDataChannel(this.dc, onConnected);
+      const offer = await this.rtc.createOffer();
+      await this.rtc.setLocalDescription(offer);
+      await this.waitIceComplete();
+      return btoa(JSON.stringify(this.rtc.localDescription));
+    }
+
+    async acceptManualOfferAndCreateAnswer(offerB64, onConnected) {
+      this.close();
+      this.isHost = false;
+      this.rtc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+      this.rtc.ondatachannel = (ev) => {
+        this.dc = ev.channel;
+        this.bindDataChannel(this.dc, onConnected);
+      };
+      const desc = JSON.parse(atob(offerB64.trim()));
+      await this.rtc.setRemoteDescription(desc);
+      const ans = await this.rtc.createAnswer();
+      await this.rtc.setLocalDescription(ans);
+      await this.waitIceComplete();
+      return btoa(JSON.stringify(this.rtc.localDescription));
+    }
+
+    async finishManualAnswer(ansB64) {
+      const desc = JSON.parse(atob(ansB64.trim()));
+      await this.rtc.setRemoteDescription(desc);
+    }
+
+    waitIceComplete() {
+      return new Promise(resolve => {
+        if (!this.rtc || this.rtc.iceGatheringState === 'complete') return resolve();
+        const timer = setTimeout(resolve, 1800);
+        this.rtc.onicegatheringstatechange = () => {
+          if (this.rtc.iceGatheringState === 'complete') {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+      });
+    }
+
+    bindDataChannel(dc, onConnected) {
+      dc.onopen = () => {
+        this.connected = true;
+        onConnected();
+      };
+      dc.onmessage = (ev) => this.handleIncoming(ev.data);
+      dc.onclose = () => {
+        this.connected = false;
+        this.emitLocal({ type: 'DISCONNECTED' });
+      };
+    }
+  }
+
+  const net = new P2PBridge();
+
+  // =========================================================================
+  //  3. ゲーム状態 & 定数
   // =========================================================================
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
 
+  let gameMode = 'cpu';    // 'cpu' | 'p2p'
   let selectedInnings = 3; // 3, 5, 7, 9
   let userSide = 'top';    // 'top' = 先攻, 'bottom' = 後攻
   let gameToken = 0;
+
+  // P2P同期用リゾルバ
+  let remotePitchResolver = null;
+  let remoteResultResolver = null;
+  let remoteRematchReady = false;
+  let localRematchReady = false;
 
   const state = {
     active: false,
     maxInnings: 3,
     inning: 1,
-    half: 'top', // 'top' | 'bottom'
+    half: 'top',
     outs: 0,
     balls: 0,
     strikes: 0,
-    bases: [false, false, false], // [1B, 2B, 3B]
+    bases: [false, false, false],
     score: { you: 0, cpu: 0 },
     hits: { you: 0, cpu: 0 },
     lineScore: { you: [], cpu: [] },
@@ -929,7 +1301,7 @@
     odArmed: false,
     selectedPitch: 'fast',
     critCell: { u: 0, v: 0 },
-    mode: 'idle', // 'idle' | 'select_pitch' | 'windup' | 'pitching' | 'fielding'
+    mode: 'idle', // 'idle' | 'select_pitch' | 'wait_remote_pitch' | 'windup' | 'pitching' | 'fielding'
     timeScale: 1.0,
     hitStopTimer: 0,
     shakeTimer: 0,
@@ -974,7 +1346,7 @@
   initStadiumAtmosphere();
 
   // =========================================================================
-  //  3. UI操作 & HUD更新
+  //  4. UI操作 & HUD更新
   // =========================================================================
   const isUserBatting = () =>
     (state.half === 'top' && userSide === 'top') ||
@@ -998,8 +1370,9 @@
     const cols = Math.max(state.maxInnings, state.inning);
     const awayKey = userSide === 'top' ? 'you' : 'cpu';
     const homeKey = userSide === 'bottom' ? 'you' : 'cpu';
-    const awayName = awayKey === 'you' ? 'キミ' : 'ロボCPU';
-    const homeName = homeKey === 'you' ? 'キミ' : 'ロボCPU';
+    const oppLabel = gameMode === 'p2p' ? 'あいて' : 'ロボCPU';
+    const awayName = awayKey === 'you' ? 'キミ' : oppLabel;
+    const homeName = homeKey === 'you' ? 'キミ' : oppLabel;
 
     let head = '<tr><th>チーム</th>';
     for (let i = 1; i <= cols; i++) {
@@ -1024,6 +1397,12 @@
   }
 
   function updateHUD() {
+    const oppLabel = gameMode === 'p2p' ? 'あいて' : 'ロボCPU';
+    document.getElementById('lbl-you').textContent = 'キミ';
+    document.getElementById('lbl-cpu').textContent = oppLabel;
+    document.getElementById('res-lbl-you').textContent = 'キミ';
+    document.getElementById('res-lbl-cpu').textContent = oppLabel;
+
     document.getElementById('score-you').textContent = state.score.you;
     document.getElementById('score-cpu').textContent = state.score.cpu;
 
@@ -1051,7 +1430,6 @@
       el.setAttribute('stroke', state.bases[i] ? '#ffffff' : '#64748b');
     }
 
-    // ひっさつゲージ
     const fill = document.getElementById('od-fill');
     const lbl = document.getElementById('od-label');
     const btn = document.getElementById('od-btn');
@@ -1076,7 +1454,6 @@
       lbl.textContent = `ひっさつゲージ ${Math.floor(state.od)}%`;
     }
 
-    // 攻守パネル切替
     const ub = isUserBatting();
     const atkPanel = document.getElementById('atk-panel');
     const defPanel = document.getElementById('def-panel');
@@ -1084,8 +1461,12 @@
     defPanel.classList.toggle('hidden', ub);
 
     if (ub) {
+      atkPanel.classList.remove('waiting');
       if (state.mode === 'fielding') {
         atkPanel.textContent = '⏩ 画面タップで早送り！';
+      } else if (state.mode === 'wait_remote_pitch') {
+        atkPanel.classList.add('waiting');
+        atkPanel.textContent = '⏳ あいてが 投げるコースを えらんでいます…';
       } else {
         atkPanel.textContent = '⚡ 画面のどこかをタップして打て！ ⚡';
       }
@@ -1094,7 +1475,18 @@
     renderLineScore();
   }
 
-  // タイトル画面ボタン
+  // ===== タイトル画面・モード選択 =====
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      audio.init();
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      gameMode = tab.dataset.gmode;
+      document.getElementById('cpu-setup-area').classList.toggle('hidden', gameMode !== 'cpu');
+      document.getElementById('p2p-setup-area').classList.toggle('hidden', gameMode !== 'p2p');
+    });
+  });
+
   document.querySelectorAll('#inn-selector .opt-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       audio.init();
@@ -1115,17 +1507,183 @@
 
   document.getElementById('start-btn').addEventListener('click', () => {
     audio.init();
+    gameMode = 'cpu';
     startGame();
   });
 
+  // ===== 2P対戦ロビーイベント =====
+  document.getElementById('btn-create-room').addEventListener('click', () => {
+    audio.init();
+    const statusEl = document.getElementById('p2p-status');
+    document.getElementById('host-wait-box').classList.remove('hidden');
+    document.getElementById('guest-join-box').classList.add('hidden');
+    document.getElementById('host-room-code').textContent = '....';
+    statusEl.textContent = 'へやを じゅんびちゅう…';
+
+    net.createRoom(
+      (code) => {
+        document.getElementById('host-room-code').textContent = code;
+        statusEl.textContent = '2Pの せつぞくを まっています…';
+      },
+      () => {
+        // ホスト接続成功 -> イニング設定を送って即試合開始！
+        userSide = 'top';
+        gameMode = 'p2p';
+        net.send({ type: 'START_MATCH', innings: selectedInnings });
+        startGame();
+      },
+      (errMsg) => {
+        statusEl.textContent = errMsg;
+      }
+    );
+  });
+
+  document.getElementById('btn-show-join').addEventListener('click', () => {
+    audio.init();
+    document.getElementById('host-wait-box').classList.add('hidden');
+    document.getElementById('guest-join-box').classList.remove('hidden');
+    document.getElementById('p2p-status').textContent = '4けたの 数字を入れて「せつぞく！」を押してね';
+    document.getElementById('guest-code-input').focus();
+  });
+
+  document.getElementById('btn-connect-room').addEventListener('click', () => {
+    audio.init();
+    const code = document.getElementById('guest-code-input').value.trim();
+    const statusEl = document.getElementById('p2p-status');
+    if (!/^\d{4}$/.test(code)) {
+      statusEl.textContent = '4けたの 数字を いれてね！';
+      return;
+    }
+    statusEl.textContent = `へや ${code} に せつぞくちゅう…`;
+    net.joinRoom(
+      code,
+      () => {
+        statusEl.textContent = 'せつぞく成功！ 試合スタートを まっています…';
+      },
+      (errMsg) => {
+        statusEl.textContent = errMsg;
+      }
+    );
+  });
+
+  // サーバー不要の完全P2Pフォールバック
+  document.getElementById('btn-toggle-manual').addEventListener('click', () => {
+    document.getElementById('manual-webrtc-box').classList.toggle('hidden');
+  });
+
+  document.getElementById('btn-rtc-offer').addEventListener('click', async () => {
+    const sdpBox = document.getElementById('rtc-sdp-box');
+    const statusEl = document.getElementById('p2p-status');
+    statusEl.textContent = '招待コードを作成中…';
+    const code = await net.createManualOffer(() => {
+      userSide = 'top';
+      gameMode = 'p2p';
+      net.send({ type: 'START_MATCH', innings: selectedInnings });
+      startGame();
+    });
+    sdpBox.value = code;
+    sdpBox.select();
+    try { await navigator.clipboard.writeText(code); statusEl.textContent = '招待コードをコピーしました！2Pへ送ってね'; }
+    catch (e) { statusEl.textContent = '上のコードをぜんぶコピーして2Pへ送ってね！'; }
+  });
+
+  document.getElementById('btn-rtc-answer').addEventListener('click', async () => {
+    const sdpBox = document.getElementById('rtc-sdp-box');
+    const statusEl = document.getElementById('p2p-status');
+    if (!sdpBox.value.trim()) { statusEl.textContent = '先に1Pの招待コードを貼り付けてね！'; return; }
+    try {
+      const ans = await net.acceptManualOfferAndCreateAnswer(sdpBox.value, () => {
+        statusEl.textContent = '接続完了！試合開始を待っています…';
+      });
+      sdpBox.value = ans;
+      sdpBox.select();
+      try { await navigator.clipboard.writeText(ans); statusEl.textContent = '応答コードをコピーしました！1Pへ返してね'; }
+      catch (e) { statusEl.textContent = '応答コードをコピーして1Pへ返してね！'; }
+    } catch (e) {
+      statusEl.textContent = 'コードが正しくありません。もう1度貼り付けてね';
+    }
+  });
+
+  document.getElementById('btn-rtc-finish').addEventListener('click', async () => {
+    const sdpBox = document.getElementById('rtc-sdp-box');
+    const statusEl = document.getElementById('p2p-status');
+    try {
+      await net.finishManualAnswer(sdpBox.value);
+      statusEl.textContent = '接続中…';
+    } catch (e) {
+      statusEl.textContent = '2Pの応答コードを正しく貼り付けてね！';
+    }
+  });
+
+  // ===== P2P受信メッセージハンドラ =====
+  net.on('START_MATCH', (msg) => {
+    selectedInnings = msg.innings || 3;
+    userSide = 'bottom'; // ゲストは後攻（ウラ攻撃）
+    gameMode = 'p2p';
+    startGame();
+  });
+
+  net.on('PITCH_THROW', (msg) => {
+    if (remotePitchResolver) {
+      const r = remotePitchResolver;
+      remotePitchResolver = null;
+      r(msg);
+    }
+  });
+
+  net.on('PITCH_RESULT', (msg) => {
+    if (remoteResultResolver) {
+      const r = remoteResultResolver;
+      remoteResultResolver = null;
+      r(msg);
+    }
+  });
+
+  net.on('REMATCH_REQ', () => {
+    remoteRematchReady = true;
+    if (localRematchReady && net.isHost) {
+      net.send({ type: 'START_MATCH', innings: selectedInnings });
+      userSide = 'top';
+      startGame();
+    } else {
+      document.getElementById('rematch-status').textContent = 'あいてが「もう1回あそぶ！」を押しました！';
+    }
+  });
+
+  net.on('DISCONNECTED', () => {
+    if (state.active) {
+      gameToken++;
+      state.active = false;
+      alert('あいてとの せつぞくが きれました。タイトルにもどります。');
+      document.getElementById('title-overlay').classList.remove('hidden');
+      document.getElementById('result-overlay').classList.add('hidden');
+    }
+  });
+
+  // ===== 共通UI操作 =====
   document.getElementById('rematch-btn').addEventListener('click', () => {
     audio.init();
+    if (gameMode === 'p2p') {
+      localRematchReady = true;
+      net.send({ type: 'REMATCH_REQ' });
+      if (remoteRematchReady && net.isHost) {
+        net.send({ type: 'START_MATCH', innings: selectedInnings });
+        userSide = 'top';
+        startGame();
+      } else if (remoteRematchReady && !net.isHost) {
+        document.getElementById('rematch-status').textContent = '1Pの開始を まっています…';
+      } else {
+        document.getElementById('rematch-status').textContent = 'あいての へんじを まっています…';
+      }
+      return;
+    }
     startGame();
   });
 
   document.getElementById('reset-btn').addEventListener('click', () => {
     gameToken++;
     state.active = false;
+    net.close();
     document.getElementById('title-overlay').classList.remove('hidden');
     document.getElementById('result-overlay').classList.add('hidden');
   });
@@ -1165,7 +1723,7 @@
   document.getElementById('atk-panel').addEventListener('pointerdown', (e) => {
     e.preventDefault();
     audio.init();
-    if (state.mode === 'fielding' && fieldPlay) {
+    if (state.mode === 'fielding' && fieldPlay && gameMode !== 'p2p') {
       fieldPlay.fastForward = true;
       return;
     }
@@ -1175,7 +1733,7 @@
   });
 
   // =========================================================================
-  //  4. エフェクト・衝撃波・ポップアップ生成
+  //  5. エフェクト・衝撃波・ポップアップ生成
   // =========================================================================
   function spawnPopup(x, y, text, color = '#00f3ff', size = 26, life = 1.15, vy = -40) {
     popups.push({ x, y, text, color, size, life, maxLife: life, vy, scale: 0.35 });
@@ -1223,7 +1781,7 @@
   }
 
   // =========================================================================
-  //  5. 座標ジオメトリ（3D遠近投球ビュー）
+  //  6. 座標ジオメトリ（3D遠近投球ビュー）
   // =========================================================================
   function getPitchGeo() {
     const w = canvas.clientWidth;
@@ -1239,7 +1797,7 @@
   }
 
   // =========================================================================
-  //  6. 試合進行フロー（3・5・7・9回制）
+  //  7. 試合進行フロー（3・5・7・9回制 / 1人＆2人対戦共通）
   // =========================================================================
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1247,6 +1805,11 @@
     const tok = ++gameToken;
     document.getElementById('title-overlay').classList.add('hidden');
     document.getElementById('result-overlay').classList.add('hidden');
+    document.getElementById('rematch-status').textContent = '';
+    remoteRematchReady = false;
+    localRematchReady = false;
+    remotePitchResolver = null;
+    remoteResultResolver = null;
 
     state.active = true;
     state.maxInnings = selectedInnings;
@@ -1288,7 +1851,6 @@
       state.outs = 0;
       state.balls = 0;
       state.strikes = 0;
-      // 延長戦はタイブレーク（1・2塁からスタート）
       state.bases = state.inning > state.maxInnings ? [true, true, false] : [false, false, false];
       state.mode = 'idle';
       pitchObj = null;
@@ -1302,9 +1864,9 @@
         ? `延長${state.inning}回 ${state.half === 'top' ? 'オモテ' : 'ウラ'}`
         : `${isFinalReg ? '最終' : ''}${state.inning}回 ${state.half === 'top' ? 'オモテ' : 'ウラ'}`;
       const subLabel = isUserBatting() ? '⚔️ キミのこうげき！' : '🛡️ キミのしゅび！';
-      spawnPopup(w / 2, h * 0.35, `${innLabel}`, '#ffd700', 24, 1.25, -10);
-      spawnPopup(w / 2, h * 0.43, subLabel, isUserBatting() ? '#00f3ff' : '#ff007f', 26, 1.25, -10);
-      await sleep(1250);
+      spawnPopup(w / 2, h * 0.35, `${innLabel}`, '#ffd700', 24, 1.2, -10);
+      spawnPopup(w / 2, h * 0.43, subLabel, isUserBatting() ? '#00f3ff' : '#ff007f', 26, 1.2, -10);
+      await sleep(1200);
       if (!alive()) return;
 
       while (alive() && state.outs < 3) {
@@ -1315,8 +1877,8 @@
         if (state.half === 'bottom' && state.inning >= state.maxInnings) {
           const userIsBot = userSide === 'bottom';
           if (userIsBot && state.score.you > state.score.cpu) {
-            spawnPopup(canvas.clientWidth / 2, canvas.clientHeight * 0.35, '🎊 サヨナラ勝ち！！ 🎊', '#ffd700', 34, 1.5, -15);
-            await sleep(1300);
+            spawnPopup(canvas.clientWidth / 2, canvas.clientHeight * 0.35, '🎊 サヨナラ勝ち！！ 🎊', '#ffd700', 34, 1.4, -15);
+            await sleep(1250);
             finishGame(true);
             return;
           }
@@ -1331,13 +1893,11 @@
 
       if (!alive()) return;
 
-      // スリーアウトチェンジ
-      spawnPopup(canvas.clientWidth / 2, canvas.clientHeight * 0.4, 'スリーアウト！チェンジ！', '#ffd700', 26, 1.05, -12);
-      await sleep(1050);
+      spawnPopup(canvas.clientWidth / 2, canvas.clientHeight * 0.4, 'スリーアウト！チェンジ！', '#ffd700', 26, 1.0, -12);
+      await sleep(1000);
       if (!alive()) return;
 
       if (state.half === 'top') {
-        // 最終回オモテ終了時、すでに後攻がリードしていれば試合終了
         if (state.inning >= state.maxInnings) {
           if (userSide === 'bottom' && state.score.you > state.score.cpu) {
             state.lineScore.you[state.inning - 1] = 'X';
@@ -1354,7 +1914,6 @@
         }
         state.half = 'bottom';
       } else {
-        // ウラ終了時
         if (state.inning >= state.maxInnings && state.score.you !== state.score.cpu) {
           finishGame(state.score.you > state.score.cpu);
           return;
@@ -1390,11 +1949,11 @@
     }
     setTimeout(() => {
       document.getElementById('result-overlay').classList.remove('hidden');
-    }, youWin ? 950 : 400);
+    }, youWin ? 900 : 400);
   }
 
   // =========================================================================
-  //  7. 1球の攻防ロジック
+  //  8. 1球の攻防ロジック（1人CPU戦 & 2人P2P通信戦 統合）
   // =========================================================================
   async function playOnePitch(tok) {
     const alive = () => tok === gameToken && state.active;
@@ -1405,36 +1964,59 @@
     let pitchType = 'fast';
     let target = { u: 0, v: 0 };
     let isWarp = false;
+    let kmh = 158;
+    let warpXOffset = (Math.random() < 0.5 ? -1 : 1) * 1.65;
+    let warpYOffset = (Math.random() - 0.5) * 1.2;
 
     if (ub) {
-      // CPU投球準備（ワインドアップ）
-      state.mode = 'windup';
-      await sleep(620);
-      if (!alive()) return;
-
-      const r = Math.random();
-      pitchType = r < 0.5 ? 'fast' : r < 0.77 ? 'curve' : 'fork';
-      const wantStrike = Math.random() < (state.balls === 3 ? 0.88 : 0.74);
-      if (wantStrike) {
-        if (Math.random() < 0.34) {
-          target = {
-            u: state.critCell.u + (Math.random() - 0.5) * 0.3,
-            v: state.critCell.v + (Math.random() - 0.5) * 0.3
-          };
-        } else {
-          target = {
-            u: (Math.floor(Math.random() * 3) - 1) + (Math.random() - 0.5) * 0.4,
-            v: (Math.floor(Math.random() * 3) - 1) + (Math.random() - 0.5) * 0.4
-          };
-        }
+      // ===== キミが攻撃（バッター） =====
+      if (gameMode === 'p2p') {
+        // 2P対戦：相手の投球データを待機
+        state.mode = 'wait_remote_pitch';
+        updateHUD();
+        const remoteP = await new Promise(resolve => { remotePitchResolver = resolve; });
+        if (!alive()) return;
+        pitchType = remoteP.pitchType;
+        isWarp = !!remoteP.isWarp;
+        target = { u: remoteP.targetU, v: remoteP.targetV };
+        state.critCell = { u: remoteP.critU, v: remoteP.critV };
+        kmh = remoteP.kmh;
+        warpXOffset = remoteP.warpX;
+        warpYOffset = remoteP.warpY;
       } else {
-        const edge = [2, -2][Math.floor(Math.random() * 2)];
-        if (Math.random() < 0.5) target = { u: edge * 0.92, v: (Math.random() * 2 - 1) };
-        else target = { u: (Math.random() * 2 - 1), v: edge * 0.92 };
+        // 1人CPU戦：CPUが投球決定
+        state.mode = 'windup';
+        await sleep(620);
+        if (!alive()) return;
+
+        const r = Math.random();
+        pitchType = r < 0.5 ? 'fast' : r < 0.77 ? 'curve' : 'fork';
+        const wantStrike = Math.random() < (state.balls === 3 ? 0.88 : 0.74);
+        if (wantStrike) {
+          if (Math.random() < 0.34) {
+            target = {
+              u: state.critCell.u + (Math.random() - 0.5) * 0.3,
+              v: state.critCell.v + (Math.random() - 0.5) * 0.3
+            };
+          } else {
+            target = {
+              u: (Math.floor(Math.random() * 3) - 1) + (Math.random() - 0.5) * 0.4,
+              v: (Math.floor(Math.random() * 3) - 1) + (Math.random() - 0.5) * 0.4
+            };
+          }
+        } else {
+          const edge = [2, -2][Math.floor(Math.random() * 2)];
+          if (Math.random() < 0.5) target = { u: edge * 0.92, v: (Math.random() * 2 - 1) };
+          else target = { u: (Math.random() * 2 - 1), v: edge * 0.92 };
+        }
+        kmh = pitchType === 'fast' ? 162 + Math.floor(Math.random() * 9)
+          : pitchType === 'curve' ? 132 + Math.floor(Math.random() * 8)
+          : 141 + Math.floor(Math.random() * 8);
       }
     } else {
-      // プレイヤー守備：コース選択待ち
+      // ===== キミが守備（ピッチャー） =====
       state.mode = 'select_pitch';
+      updateHUD();
       const cell = await new Promise(resolve => { pitchSelectResolver = resolve; });
       if (!alive()) return;
       pitchType = state.selectedPitch;
@@ -1448,18 +2030,34 @@
         u: cell.u + (Math.random() - 0.5) * 0.22,
         v: cell.v + (Math.random() - 0.5) * 0.22
       };
+
+      const hitCritLocal = Math.hypot(target.u - state.critCell.u, target.v - state.critCell.v) <= 0.68;
+      kmh = pitchType === 'fast' ? 162 + Math.floor(Math.random() * 9)
+        : pitchType === 'curve' ? 132 + Math.floor(Math.random() * 8)
+        : 141 + Math.floor(Math.random() * 8);
+      if (hitCritLocal) kmh += 12;
+      if (isWarp) kmh = 188;
+
+      if (gameMode === 'p2p') {
+        // 相手のバッタースマホへ投球データを送信！
+        net.send({
+          type: 'PITCH_THROW',
+          pitchType,
+          isWarp,
+          targetU: target.u,
+          targetV: target.v,
+          critU: state.critCell.u,
+          critV: state.critCell.v,
+          kmh,
+          warpX: warpXOffset,
+          warpY: warpYOffset
+        });
+      }
     }
 
     const baseDur = isWarp ? 0.86 : pitchType === 'fast' ? 0.78 : pitchType === 'curve' ? 0.98 : 0.94;
     const inStrikeZone = Math.abs(target.u) <= 1.48 && Math.abs(target.v) <= 1.48;
     const hitCritZone = Math.hypot(target.u - state.critCell.u, target.v - state.critCell.v) <= 0.68;
-
-    // 球速表示（km/h）
-    let kmh = pitchType === 'fast' ? 162 + Math.floor(Math.random() * 9)
-      : pitchType === 'curve' ? 132 + Math.floor(Math.random() * 8)
-      : 141 + Math.floor(Math.random() * 8);
-    if (hitCritZone && !ub) kmh += 12;
-    if (isWarp) kmh = 188;
     state.lastSpeedKmh = kmh;
 
     if (!ub && hitCritZone) {
@@ -1484,11 +2082,12 @@
       hitData: null,
       cpuWillSwing: false,
       cpuSwingAt: 0.96,
-      warpXOffset: (Math.random() < 0.5 ? -1 : 1) * 1.65,
-      warpYOffset: (Math.random() - 0.5) * 1.2
+      warpXOffset,
+      warpYOffset,
+      waitingRemoteResult: (!ub && gameMode === 'p2p')
     };
 
-    if (!ub) {
+    if (!ub && gameMode === 'cpu') {
       let swingProb = inStrikeZone ? 0.74 : 0.24;
       if (state.strikes === 2 && inStrikeZone) swingProb = 0.9;
       if (isWarp) swingProb = 0.94;
@@ -1499,10 +2098,74 @@
     state.mode = 'pitching';
     state.bulletTimeActive = false;
     state.bulletSoundPlayed = false;
+    updateHUD();
+
     const geo = getPitchGeo();
     spawnShockwave(geo.releasePt.x, geo.releasePt.y, pitchType === 'fast' ? '#ff2a55' : '#00f3ff', 70, 0.3);
     audio.pitch(isWarp ? 'warp' : pitchType);
 
+    if (!ub && gameMode === 'p2p') {
+      // 2P守備側：相手バッターからの結果パケットを待つ
+      const resMsg = await new Promise(resolve => { remoteResultResolver = resolve; });
+      if (!alive()) return;
+      state.bulletTimeActive = false;
+      state.timeScale = 1.0;
+      state.zoom = 1.0;
+
+      if (resMsg.kind === 'take') {
+        audio.mitt();
+        pitchObj = null;
+        if (resMsg.inStrikeZone) {
+          state.strikes++;
+          addOverdrive(20);
+          spawnPopup(geo.w * 0.52, geo.h * 0.54, 'ストライク！', '#ffd700', 28, 0.9);
+          await checkCount(tok, true);
+        } else {
+          state.balls++;
+          spawnPopup(geo.w * 0.52, geo.h * 0.54, 'ボール', '#00ff88', 26, 0.85);
+          await checkCount(tok, false);
+        }
+      } else if (resMsg.kind === 'miss') {
+        if (pitchObj) pitchObj.swingAnim = 0.001;
+        audio.swing();
+        await sleep(180);
+        audio.mitt();
+        pitchObj = null;
+        state.strikes++;
+        addOverdrive(25);
+        spawnPopup(geo.w * 0.52, geo.h * 0.52, isWarp ? 'ワープ三振奪取！！' : 'からぶり！', '#ff2a55', 28, 0.95);
+        await checkCount(tok, false);
+      } else if (resMsg.kind === 'foul') {
+        if (pitchObj) pitchObj.swingAnim = 0.001;
+        audio.batHit(0.75, false, false);
+        triggerShake(6, 0.15);
+        await sleep(180);
+        pitchObj = null;
+        if (state.strikes < 2) state.strikes++;
+        addOverdrive(15);
+        spawnPopup(geo.w * 0.52, geo.h * 0.48, 'ファウル！', '#cbd5e1', 25, 0.85);
+        updateHUD();
+        await sleep(700);
+      } else if (resMsg.kind === 'inplay') {
+        if (pitchObj) pitchObj.swingAnim = 0.001;
+        const outData = resMsg.outcome;
+        audio.batHit(0.9, outData.isJust, outData.isMeteor);
+        if (outData.isMeteor) {
+          triggerFlash('#ff8800', 0.8);
+          triggerShake(16, 0.35);
+          spawnPopup(geo.w * 0.5, geo.h * 0.37, '🔥 あいての メテオ打法！！ 🔥', '#ff8800', 26, 1.0);
+        } else if (outData.isJust) {
+          triggerFlash('#ffffff', 0.7);
+          triggerShake(12, 0.25);
+        }
+        await sleep(180);
+        pitchObj = null;
+        await applyInPlayOutcome(tok, outData, false);
+      }
+      return;
+    }
+
+    // 攻撃側（または1人CPU戦の守備側）：ローカル投球進行完了まで待機
     await new Promise(resolve => {
       const checkDone = () => {
         if (!alive()) return resolve();
@@ -1521,28 +2184,36 @@
     const w = canvas.clientWidth, h = canvas.clientHeight;
 
     if (res === 'strike_take') {
+      if (ub && gameMode === 'p2p') net.send({ type: 'PITCH_RESULT', kind: 'take', inStrikeZone: true });
       state.strikes++;
       addOverdrive(ub ? 0 : 20);
       spawnPopup(w * 0.52, h * 0.54, 'ストライク！', '#ffd700', 28, 0.9);
       await checkCount(tok, true);
     } else if (res === 'ball_take') {
+      if (ub && gameMode === 'p2p') net.send({ type: 'PITCH_RESULT', kind: 'take', inStrikeZone: false });
       state.balls++;
       addOverdrive(ub ? 15 : 0);
       spawnPopup(w * 0.52, h * 0.54, 'ボール', '#00ff88', 26, 0.85);
       await checkCount(tok, false);
     } else if (res === 'miss') {
+      if (ub && gameMode === 'p2p') net.send({ type: 'PITCH_RESULT', kind: 'miss' });
       state.strikes++;
       addOverdrive(ub ? 0 : 25);
       spawnPopup(w * 0.52, h * 0.52, isWarp ? 'ワープ三振奪取！！' : 'からぶり！', '#ff2a55', 28, 0.95);
       await checkCount(tok, false);
     } else if (res === 'foul') {
+      if (ub && gameMode === 'p2p') net.send({ type: 'PITCH_RESULT', kind: 'foul' });
       if (state.strikes < 2) state.strikes++;
       addOverdrive(15);
       spawnPopup(w * 0.52, h * 0.48, 'ファウル！', '#cbd5e1', 25, 0.85);
       updateHUD();
       await sleep(700);
     } else if (res === 'inplay') {
-      await resolveInPlay(tok, pitchObj.hitData);
+      const computed = computeInPlayOutcome(pitchObj.hitData);
+      if (ub && gameMode === 'p2p') {
+        net.send({ type: 'PITCH_RESULT', kind: 'inplay', outcome: computed });
+      }
+      await applyInPlayOutcome(tok, computed, pitchObj.hitData.byUser);
     }
 
     pitchObj = null;
@@ -1737,15 +2408,10 @@
   }
 
   // =========================================================================
-  //  8. インプレー結果＆3Dサイバーフィールド演出
+  //  9. インプレー結果計算＆3Dサイバーフィールド演出（完全同期対応）
   // =========================================================================
-  async function resolveInPlay(tok, hit) {
-    state.mode = 'fielding';
-    state.balls = 0;
-    state.strikes = 0;
-    updateHUD();
-
-    let outcomeType = 'out'; // 'out' | 'dp' | '1b' | '2b' | '3b' | 'hr'
+  function computeInPlayOutcome(hit) {
+    let outcomeType = 'out';
     let distNorm = 0.45;
     let isFly = true;
 
@@ -1776,7 +2442,6 @@
       }
     }
 
-    const dirRad = (hit.dirDeg * Math.PI) / 180;
     const isHit = ['1b', '2b', '3b', 'hr'].includes(outcomeType);
     const outsAdded = outcomeType === 'dp' ? 2 : outcomeType === 'out' ? 1 : 0;
 
@@ -1812,35 +2477,57 @@
       nextBases[2] = state.bases[1];
     }
 
-    const totalDur = outcomeType === 'hr' ? 2.25 : 1.65;
+    return {
+      outcomeType,
+      dirDeg: hit.dirDeg,
+      distNorm,
+      isFly,
+      isHit,
+      outsAdded,
+      runs,
+      nextBases,
+      isMeteor: !!hit.isMeteor,
+      isJust: !!hit.isJust
+    };
+  }
+
+  async function applyInPlayOutcome(tok, outData, byUser) {
+    state.mode = 'fielding';
+    state.balls = 0;
+    state.strikes = 0;
+    updateHUD();
+
+    const dirRad = (outData.dirDeg * Math.PI) / 180;
+    const totalDur = outData.outcomeType === 'hr' ? 2.2 : 1.6;
+
     fieldPlay = {
       t: 0,
       dur: totalDur,
       dirRad,
-      distNorm,
-      isFly,
-      outcomeType,
-      isHit,
-      runs,
-      isMeteor: hit.isMeteor,
-      isJust: hit.isJust,
+      distNorm: outData.distNorm,
+      isFly: outData.isFly,
+      outcomeType: outData.outcomeType,
+      isHit: outData.isHit,
+      runs: outData.runs,
+      isMeteor: outData.isMeteor,
+      isJust: outData.isJust,
       trail: [],
       fastForward: false,
       startBases: state.bases.slice()
     };
 
     const sideKey = isUserBatting() ? 'you' : 'cpu';
-    if (outcomeType === 'hr') {
+    if (outData.outcomeType === 'hr') {
       audio.cheer(true);
       state.hits[sideKey]++;
-      if (hit.byUser) {
+      if (byUser) {
         state.stats.hr++;
         state.stats.hits++;
       }
-    } else if (isHit) {
+    } else if (outData.isHit) {
       audio.cheer(false);
       state.hits[sideKey]++;
-      if (hit.byUser) state.stats.hits++;
+      if (byUser) state.stats.hits++;
     }
 
     await new Promise(resolve => {
@@ -1854,44 +2541,44 @@
 
     if (tok !== gameToken) return;
 
-    state.outs += outsAdded;
+    state.outs += outData.outsAdded;
     if (state.outs < 3) {
-      state.bases = nextBases;
+      state.bases = outData.nextBases.slice();
     }
-    scoreRuns(runs);
-    if (outsAdded > 0) audio.out();
+    scoreRuns(outData.runs);
+    if (outData.outsAdded > 0) audio.out();
 
     const w = canvas.clientWidth, h = canvas.clientHeight;
     let msg = '';
     let col = '#00f3ff';
-    if (outcomeType === 'hr') {
-      msg = runs === 4 ? '満塁ホームラン！！ +4点！' : `ホームラン！！ +${runs}点！`;
+    if (outData.outcomeType === 'hr') {
+      msg = outData.runs === 4 ? '満塁ホームラン！！ +4点！' : `ホームラン！！ +${outData.runs}点！`;
       col = '#ffd700';
-    } else if (outcomeType === '3b') {
-      msg = runs ? `スリーベース！ +${runs}点！` : 'スリーベースヒット！';
+    } else if (outData.outcomeType === '3b') {
+      msg = outData.runs ? `スリーベース！ +${outData.runs}点！` : 'スリーベースヒット！';
       col = '#00f3ff';
-    } else if (outcomeType === '2b') {
-      msg = runs ? `ツーベース！ +${runs}点！` : 'ツーベースヒット！';
+    } else if (outData.outcomeType === '2b') {
+      msg = outData.runs ? `ツーベース！ +${outData.runs}点！` : 'ツーベースヒット！';
       col = '#00f3ff';
-    } else if (outcomeType === '1b') {
-      msg = runs ? `タイムリーヒット！ +${runs}点！` : 'サイバーヒット！';
+    } else if (outData.outcomeType === '1b') {
+      msg = outData.runs ? `タイムリーヒット！ +${outData.runs}点！` : 'サイバーヒット！';
       col = '#00ff88';
-    } else if (outcomeType === 'dp') {
+    } else if (outData.outcomeType === 'dp') {
       msg = 'ゲッツー（ダブルプレー）！！';
       col = '#ff2a55';
     } else {
-      msg = runs ? 'ぎせいフライ！ +1点！' : 'アウト！';
-      col = runs ? '#ffd700' : '#ff2a55';
+      msg = outData.runs ? 'ぎせいフライ！ +1点！' : 'アウト！';
+      col = outData.runs ? '#ffd700' : '#ff2a55';
     }
 
-    spawnPopup(w * 0.5, h * 0.42, msg, col, outcomeType === 'hr' ? 32 : 28, 1.15, -16);
+    spawnPopup(w * 0.5, h * 0.42, msg, col, outData.outcomeType === 'hr' ? 32 : 28, 1.15, -16);
     updateHUD();
-    await sleep(outcomeType === 'hr' ? 1200 : 800);
+    await sleep(outData.outcomeType === 'hr' ? 1150 : 800);
     fieldPlay = null;
   }
 
   // =========================================================================
-  //  9. 投球軌道計算（3D遠近パース＋球種変化＋ワープ転移）
+  //  10. 投球軌道計算（3D遠近パース＋球種変化＋ワープ転移）
   // =========================================================================
   function evalPitchScreenPos(p, progress, geo) {
     const start = geo.releasePt;
@@ -1926,7 +2613,7 @@
   }
 
   // =========================================================================
-  //  10. メインアニメーション＆描画ループ
+  //  11. メインアニメーション＆描画ループ
   // =========================================================================
   let lastTime = performance.now();
 
@@ -1960,7 +2647,6 @@
     }
 
     if (state.mode === 'pitching' && pitchObj && !pitchObj.done) {
-      // バレットタイム（ストライクゾーン突入直前に時間スロー＆ズームイン）
       if (isUserBatting() && !pitchObj.swung && pitchObj.progress >= 0.77 && pitchObj.progress <= 0.99) {
         state.bulletTimeActive = true;
         state.timeScale = 0.26;
@@ -1976,9 +2662,9 @@
       }
 
       const prevProg = pitchObj.progress;
-      pitchObj.progress += (dt * state.timeScale) / pitchObj.dur;
+      const maxProg = pitchObj.waitingRemoteResult ? 1.02 : 1.15;
+      pitchObj.progress = Math.min(maxProg, pitchObj.progress + (dt * state.timeScale) / pitchObj.dur);
 
-      // ワープ瞬間エフェクト
       if (pitchObj.isWarp) {
         const geo = getPitchGeo();
         if (prevProg < 0.44 && pitchObj.progress >= 0.44) {
@@ -2002,14 +2688,13 @@
           x: curPos.x,
           y: curPos.y,
           r: geo.cell * 0.36 * curPos.scale,
-          alpha: 1,
-          prog: pitchObj.progress
+          alpha: 1
         });
         if (pitchObj.trail.length > 20) pitchObj.trail.shift();
       }
       pitchObj.trail.forEach(tr => tr.alpha *= 0.88);
 
-      if (!isUserBatting() && pitchObj.cpuWillSwing && !pitchObj.swung && pitchObj.progress >= pitchObj.cpuSwingAt) {
+      if (!isUserBatting() && gameMode === 'cpu' && pitchObj.cpuWillSwing && !pitchObj.swung && pitchObj.progress >= pitchObj.cpuSwingAt) {
         resolveCpuSwing();
       }
 
@@ -2017,19 +2702,20 @@
         pitchObj.swingAnim += dt * 6.5;
       }
 
-      const endLimit = pitchObj.result === 'inplay' ? pitchObj.progress : 1.15;
-      if (pitchObj.progress >= endLimit) {
-        if (!pitchObj.result) {
-          pitchObj.result = pitchObj.inStrikeZone ? 'strike_take' : 'ball_take';
-          audio.mitt();
-        } else if (pitchObj.result === 'miss') {
-          audio.mitt();
+      if (!pitchObj.waitingRemoteResult) {
+        const endLimit = pitchObj.result === 'inplay' ? pitchObj.progress : 1.15;
+        if (pitchObj.progress >= endLimit) {
+          if (!pitchObj.result) {
+            pitchObj.result = pitchObj.inStrikeZone ? 'strike_take' : 'ball_take';
+            audio.mitt();
+          } else if (pitchObj.result === 'miss') {
+            audio.mitt();
+          }
+          pitchObj.done = true;
         }
-        pitchObj.done = true;
       }
     }
 
-    // フィールド演出更新
     if (state.mode === 'fielding' && fieldPlay) {
       const mult = fieldPlay.fastForward ? 2.4 : 1.0;
       fieldPlay.t += dt * mult;
@@ -2041,7 +2727,6 @@
       }
     }
 
-    // パーティクル更新
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
       pt.x += pt.vx * dt;
@@ -2051,7 +2736,6 @@
       if (pt.life <= 0) particles.splice(i, 1);
     }
 
-    // 衝撃波更新
     for (let i = shockwaves.length - 1; i >= 0; i--) {
       const sw = shockwaves[i];
       sw.life -= dt;
@@ -2060,7 +2744,6 @@
       if (sw.life <= 0) shockwaves.splice(i, 1);
     }
 
-    // ポップアップ更新
     for (let i = popups.length - 1; i >= 0; i--) {
       const pop = popups[i];
       pop.y += pop.vy * dt;
@@ -2090,7 +2773,6 @@
       drawCyberPitchView(w, h, now);
     }
 
-    // 衝撃波リング描画
     shockwaves.forEach(sw => {
       ctx.save();
       ctx.globalAlpha = clamp(sw.life / sw.maxLife, 0, 1);
@@ -2104,7 +2786,6 @@
       ctx.restore();
     });
 
-    // パーティクル描画
     particles.forEach(pt => {
       ctx.save();
       ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
@@ -2123,7 +2804,6 @@
       drawBulletTimeOverlay(w, h, now);
     }
 
-    // ポップアップ文字描画
     popups.forEach(pop => {
       ctx.save();
       const alpha = clamp(pop.life / (pop.maxLife * 0.35), 0, 1);
@@ -2153,13 +2833,12 @@
   }
 
   // =========================================================================
-  //  11. サイバーナイトスタジアム描画（投球・打撃ビュー）
+  //  12. サイバーナイトスタジアム描画（投球・打撃ビュー）
   // =========================================================================
   function drawCyberPitchView(w, h, now) {
     const geo = getPitchGeo();
     const tSec = now / 1000;
 
-    // 1. 夜空グラデーション
     const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.28);
     skyGrad.addColorStop(0, '#02040d');
     skyGrad.addColorStop(0.55, '#0c153a');
@@ -2167,7 +2846,6 @@
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, h * 0.28);
 
-    // 照明塔＆サーチライトレーザー
     stadiumLasers.forEach(ls => {
       const ang = ls.angle + Math.sin(tSec * ls.speed) * 0.3;
       ctx.save();
@@ -2187,8 +2865,8 @@
       ctx.restore();
     });
 
-    // 2. 電光掲示板（日本語＆球速・必殺インジケーター）
-    const sbW = Math.min(w * 0.56, 290);
+    // 電光掲示板
+    const sbW = Math.min(w * 0.62, 310);
     const sbH = h * 0.1;
     const sbX = w * 0.5 - sbW / 2;
     const sbY = h * 0.045;
@@ -2199,23 +2877,25 @@
     ctx.strokeRect(sbX, sbY, sbW, sbH);
 
     ctx.fillStyle = '#00f3ff';
-    ctx.font = `900 ${Math.max(10, sbH * 0.32)}px sans-serif`;
+    ctx.font = `900 ${Math.max(10, sbH * 0.31)}px sans-serif`;
     ctx.textAlign = 'center';
     const topBanner = state.mode === 'pitching'
       ? `球速 ${state.lastSpeedKmh} km/h`
       : state.mode === 'select_pitch'
       ? '①球種をえらび ②マスをタップ！'
-      : 'ネオ・トーキョー サイバー球場';
+      : state.mode === 'wait_remote_pitch'
+      ? 'あいての 投球を まっています…'
+      : gameMode === 'p2p' ? 'ふたりで対戦！サイバー球場' : 'ネオ・トーキョー サイバー球場';
     ctx.fillText(topBanner, w * 0.5, sbY + sbH * 0.42);
 
     ctx.fillStyle = state.odArmed ? '#ff007f' : '#ffd700';
-    ctx.font = `900 ${Math.max(9, sbH * 0.28)}px sans-serif`;
+    ctx.font = `900 ${Math.max(9, sbH * 0.27)}px sans-serif`;
     const subBanner = state.odArmed
       ? (isUserBatting() ? '★ メテオスイング 発動スタンバイ ★' : '★ ワープ魔球 発動スタンバイ ★')
       : `ひっさつゲージ: ${Math.floor(state.od)}% ／ ★ねらいうち枠あり`;
     ctx.fillText(subBanner, w * 0.5, sbY + sbH * 0.8);
 
-    // 3. 観客席の光の粒（ネオンウェーブ）
+    // 観客席ネオン
     ctx.fillStyle = '#080c22';
     ctx.fillRect(0, h * 0.145, w, h * 0.11);
     crowdLights.forEach(cl => {
@@ -2229,7 +2909,6 @@
     });
     ctx.globalAlpha = 1;
 
-    // 外野ネオンフェンス
     ctx.fillStyle = '#061820';
     ctx.fillRect(0, h * 0.22, w, h * 0.045);
     ctx.strokeStyle = '#00ff88';
@@ -2239,7 +2918,7 @@
     ctx.lineTo(w, h * 0.22);
     ctx.stroke();
 
-    // 4. サイバー芝生グラウンド
+    // サイバー芝生グラウンド
     const fieldGrad = ctx.createLinearGradient(0, h * 0.265, 0, h);
     fieldGrad.addColorStop(0, '#031d1c');
     fieldGrad.addColorStop(0.5, '#06332c');
@@ -2247,7 +2926,6 @@
     ctx.fillStyle = fieldGrad;
     ctx.fillRect(0, h * 0.265, w, h * 0.735);
 
-    // 透視グリッド
     ctx.strokeStyle = 'rgba(0, 255, 136, 0.18)';
     ctx.lineWidth = 1;
     const vpX = geo.zx, vpY = h * 0.265;
@@ -2265,7 +2943,6 @@
       ctx.stroke();
     }
 
-    // 5. マウンドのサイバー魔法陣＆ホームベース
     ctx.save();
     ctx.strokeStyle = 'rgba(0, 243, 255, 0.5)';
     ctx.lineWidth = 2;
@@ -2288,16 +2965,10 @@
     ctx.stroke();
     ctx.restore();
 
-    // 6. サイバーピッチャー描画
     drawCyberPitcher(geo.releasePt.x, h * 0.28, geo.cell * 0.44, tSec);
-
-    // 7. ストライクゾーン＆狙い撃ち枠
     drawStrikeGrid(geo, tSec);
-
-    // 8. サイバーバッター＆プラズマバット
     drawCyberBatter(geo, tSec);
 
-    // 9. 投球ボール＆光の残像＆タイミングサークル
     if (pitchObj && state.mode === 'pitching') {
       drawPitchBallAndTarget(geo, tSec);
     }
@@ -2305,8 +2976,8 @@
 
   function drawCyberPitcher(x, y, s, tSec) {
     ctx.save();
-    const isWindup = state.mode === 'windup';
-    const bob = isWindup ? Math.sin(tSec * 14) * 3.5 : Math.sin(tSec * 5) * 2;
+    const isWindup = state.mode === 'windup' || state.mode === 'wait_remote_pitch';
+    const bob = isWindup ? Math.sin(tSec * 12) * 3 : Math.sin(tSec * 5) * 2;
     const bodyColor = isUserBatting() ? '#ff007f' : '#00f3ff';
 
     ctx.fillStyle = '#0f172a';
@@ -2317,7 +2988,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // 投球腕アクション
     const armAng = isWindup ? -1.4 : (pitchObj && pitchObj.progress < 0.2 ? 0.9 : -0.4);
     ctx.strokeStyle = bodyColor;
     ctx.lineWidth = Math.max(3, s * 0.24);
@@ -2327,7 +2997,6 @@
     ctx.lineTo(x - s * 0.45 + Math.cos(armAng) * s * 0.9, y + s * 0.3 + bob + Math.sin(armAng) * s * 0.9);
     ctx.stroke();
 
-    // バイザー頭部
     ctx.fillStyle = '#1e293b';
     ctx.beginPath();
     ctx.arc(x, y - s * 0.36 + bob, s * 0.44, 0, Math.PI * 2);
@@ -2430,7 +3099,6 @@
       ctx.fill();
     }
 
-    // ボディ
     ctx.fillStyle = '#0f172a';
     ctx.strokeStyle = isUserBatting() ? '#00f3ff' : '#ff007f';
     ctx.lineWidth = 2.2;
@@ -2439,7 +3107,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // ヘルメット＆バイザー
     ctx.fillStyle = '#1e293b';
     ctx.beginPath();
     ctx.arc(bx, by - s * 0.4, s * 0.48, 0, Math.PI * 2);
@@ -2455,7 +3122,6 @@
     const tipX = hx + Math.cos(swingAng) * batLen;
     const tipY = hy + Math.sin(swingAng) * batLen * 0.6;
 
-    // スイング残像アーク（光の軌跡）
     if (swingK > 0.05 && swingK < 0.95) {
       ctx.save();
       ctx.globalAlpha = (1 - swingK) * 0.55;
@@ -2470,7 +3136,6 @@
       ctx.restore();
     }
 
-    // プラズマバット本体
     ctx.strokeStyle = isMeteor ? '#ff8800' : '#00f3ff';
     ctx.shadowColor = isMeteor ? '#ffd700' : '#00f3ff';
     ctx.shadowBlur = isMeteor ? 24 : 14;
@@ -2496,7 +3161,6 @@
     const pos = evalPitchScreenPos(p, p.progress, geo);
     const endPos = geo.zonePt(p.target.u, p.target.v);
 
-    // 攻撃時：タイミングリング
     if (isUserBatting() && !p.swung) {
       const targetR = geo.cell * 0.52;
       const approachR = targetR * (1 + Math.max(0, 1 - p.progress) * 2.6);
@@ -2526,7 +3190,6 @@
       : p.type === 'curve' ? '#00f3ff'
       : '#b829ff';
 
-    // 光の残像トレイル
     ctx.save();
     for (let i = 0; i < p.trail.length; i++) {
       const tr = p.trail[i];
@@ -2540,11 +3203,9 @@
     }
     ctx.restore();
 
-    // ボール本体
     if (!pos.hidden && p.progress <= 1.12) {
       const r = Math.max(4.5, geo.cell * 0.36 * pos.scale);
       ctx.save();
-      // 剛速球ソニックリング
       if (p.type === 'fast' && p.progress > 0.35) {
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
         ctx.lineWidth = 2;
@@ -2593,13 +3254,12 @@
   }
 
   // =========================================================================
-  //  12. サイバーフィールド描画（3D立体打球・野手ロボ・走者・花火）
+  //  13. サイバーフィールド描画（3D立体打球・野手ロボ・走者・花火）
   // =========================================================================
   function drawCyberFieldView(w, h, now) {
     const fp = fieldPlay;
     const k = clamp(fp.t / fp.dur, 0, 1);
 
-    // 1. ナイトスタジアム背景
     ctx.fillStyle = '#030614';
     ctx.fillRect(0, 0, w, h);
 
@@ -2607,7 +3267,6 @@
     const homeY = h * 0.87;
     const maxR = Math.min(w * 0.46, h * 0.74);
 
-    // 外野スタンドの光の帯
     ctx.save();
     ctx.strokeStyle = 'rgba(0, 243, 255, 0.2)';
     ctx.lineWidth = 14;
@@ -2615,7 +3274,6 @@
     ctx.arc(homeX, homeY, maxR + 14, -Math.PI * 0.76, -Math.PI * 0.24);
     ctx.stroke();
 
-    // 2. サイバー芝生グラウンド
     const fg = ctx.createRadialGradient(homeX, homeY, 12, homeX, homeY, maxR);
     fg.addColorStop(0, '#0a584c');
     fg.addColorStop(0.55, '#063b33');
@@ -2627,7 +3285,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // 距離ライン（同心円グリッド）
     ctx.strokeStyle = 'rgba(0, 255, 136, 0.16)';
     ctx.lineWidth = 1;
     [0.36, 0.65, 0.88].forEach(ratio => {
@@ -2636,7 +3293,6 @@
       ctx.stroke();
     });
 
-    // 外野ネオンフェンス
     ctx.strokeStyle = '#ffd700';
     ctx.lineWidth = 4;
     ctx.shadowColor = '#ffd700';
@@ -2646,7 +3302,6 @@
     ctx.stroke();
     ctx.shadowBlur = 0;
 
-    // ファウルライン
     ctx.strokeStyle = '#00f3ff';
     ctx.lineWidth = 2;
     [-0.75, -0.25].forEach(f => {
@@ -2656,7 +3311,6 @@
       ctx.stroke();
     });
 
-    // 3. ダイヤモンド＆ベース
     const baseR = maxR * 0.36;
     const bPts = [
       { x: homeX, y: homeY },
@@ -2676,7 +3330,6 @@
       ctx.fillRect(pt.x - 4.5, pt.y - 4.5, 9, 9);
     });
 
-    // 4. 打球の軌道計算（地上影＋高さZ軸）
     const flightRatio = clamp(k * 1.35, 0, 1);
     const flightEase = fp.isFly
       ? 1 - Math.pow(1 - flightRatio, 2.0)
@@ -2686,19 +3339,17 @@
     const bx = homeX + Math.cos(ang) * curDist;
     const by = homeY + Math.sin(ang) * curDist;
 
-    // 5. サイバー野手ロボ配置＆最寄り野手のダッシュ
     const fielders = [
-      { x: homeX, y: homeY - baseR * 0.68 }, // P
-      { x: homeX + baseR * 0.78, y: homeY - baseR * 0.85 }, // 1B
-      { x: homeX + baseR * 0.34, y: homeY - baseR * 1.38 }, // 2B
-      { x: homeX - baseR * 0.34, y: homeY - baseR * 1.38 }, // SS
-      { x: homeX - baseR * 0.78, y: homeY - baseR * 0.85 }, // 3B
-      { x: homeX - maxR * 0.46, y: homeY - maxR * 0.62 }, // LF
-      { x: homeX, y: homeY - maxR * 0.82 }, // CF
-      { x: homeX + maxR * 0.46, y: homeY - maxR * 0.62 }  // RF
+      { x: homeX, y: homeY - baseR * 0.68 },
+      { x: homeX + baseR * 0.78, y: homeY - baseR * 0.85 },
+      { x: homeX + baseR * 0.34, y: homeY - baseR * 1.38 },
+      { x: homeX - baseR * 0.34, y: homeY - baseR * 1.38 },
+      { x: homeX - baseR * 0.78, y: homeY - baseR * 0.85 },
+      { x: homeX - maxR * 0.46, y: homeY - maxR * 0.62 },
+      { x: homeX, y: homeY - maxR * 0.82 },
+      { x: homeX + maxR * 0.46, y: homeY - maxR * 0.62 }
     ];
 
-    // 打球の最終到達地点に最も近い野手が追跡ダッシュ
     const landDist = maxR * Math.min(0.96, fp.distNorm);
     const landX = homeX + Math.cos(ang) * landDist;
     const landY = homeY + Math.sin(ang) * landDist;
@@ -2728,8 +3379,7 @@
       ctx.shadowBlur = 0;
     });
 
-    // 6. サイバー走者（ランナー）の激走アニメーション
-    const runners = [0]; // 0 = 打者走者
+    const runners = [0];
     fp.startBases.forEach((on, idx) => { if (on) runners.push(idx + 1); });
     const advanceCount = fp.outcomeType === 'hr' ? 4
       : fp.outcomeType === '3b' ? 3
@@ -2754,7 +3404,6 @@
       ctx.shadowBlur = 0;
     });
 
-    // 7. 打球レーザー軌跡＆立体ボール
     fp.trail.push({ x: bx, y: by });
     if (fp.trail.length > 28) fp.trail.shift();
 
@@ -2763,13 +3412,11 @@
       : fp.isHit ? '#00f3ff'
       : '#ff2a55';
 
-    // グラウンド上の影
     ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
     ctx.beginPath();
     ctx.ellipse(bx, by + 2, 5, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // レーザー軌跡
     ctx.strokeStyle = beamColor;
     ctx.shadowColor = beamColor;
     ctx.shadowBlur = 16;
@@ -2778,7 +3425,6 @@
     fp.trail.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
     ctx.stroke();
 
-    // 高さ演出（フライは高く、ゴロは地面をバウンド）
     const arcHeight = fp.isFly
       ? Math.sin(flightRatio * Math.PI) * (fp.outcomeType === 'hr' ? 38 : 22)
       : Math.abs(Math.sin(flightRatio * Math.PI * 4)) * (1 - flightRatio) * 8;
@@ -2789,7 +3435,6 @@
     ctx.fill();
     ctx.restore();
 
-    // 8. ホームラン時の巨大ネオン文字
     if (fp.outcomeType === 'hr' && k > 0.32) {
       const popK = clamp((k - 0.32) / 0.25, 0, 1);
       const scale = 0.5 + 0.5 * Math.sin(popK * Math.PI * 0.5);
@@ -2811,7 +3456,7 @@
   }
 
   // =========================================================================
-  //  13. キャンバス入力ハンドラ（攻撃スイング / 守備コース選択 / 早送り）
+  //  14. キャンバス入力ハンドラ（攻撃スイング / 守備コース選択 / 早送り）
   // =========================================================================
   function getCellFromPointer(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
@@ -2828,19 +3473,16 @@
     e.preventDefault();
     audio.init();
 
-    // フィールド演出中ならタップで早送り
-    if (state.mode === 'fielding' && fieldPlay) {
+    if (state.mode === 'fielding' && fieldPlay && gameMode !== 'p2p') {
       fieldPlay.fastForward = true;
       return;
     }
 
-    // 攻撃中なら画面のどこをタップしても即フルスイング！
     if (isUserBatting() && state.mode === 'pitching') {
       triggerUserSwing();
       return;
     }
 
-    // 守備のコース選択中
     if (!isUserBatting() && state.mode === 'select_pitch' && pitchSelectResolver) {
       const cell = getCellFromPointer(e.clientX, e.clientY);
       if (!cell) return;
@@ -2860,7 +3502,7 @@
   });
 
   // =========================================================================
-  //  14. メインループ起動
+  //  15. メインループ起動
   // =========================================================================
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
