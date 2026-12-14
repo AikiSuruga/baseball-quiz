@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>CYBER SLUGGER - 近未来サイバー野球</title>
+<title>CYBER SLUGGER（サイバー・スラッガー）</title>
 <style>
   :root {
-    --bg-dark: #050714;
-    --panel-bg: rgba(10, 16, 38, 0.85);
+    --bg-dark: #040612;
+    --panel-bg: rgba(9, 14, 34, 0.9);
     --neon-cyan: #00f3ff;
     --neon-pink: #ff007f;
     --neon-gold: #ffd700;
@@ -30,7 +30,7 @@
     height: 100dvh;
     background: var(--bg-dark);
     color: #fff;
-    font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+    font-family: 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -38,97 +38,114 @@
 
   /* ===== 上部HUD（サイバースコアボード） ===== */
   #hud {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 5px 8px 6px;
+    background: linear-gradient(180deg, #0c1533 0%, #060b1d 100%);
+    border-bottom: 2px solid rgba(0, 243, 255, 0.45);
+    box-shadow: 0 3px 16px rgba(0, 243, 255, 0.18);
+    z-index: 20;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .hud-top-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 10px;
-    background: linear-gradient(180deg, #0b132b 0%, #060a1a 100%);
-    border-bottom: 2px solid rgba(0, 243, 255, 0.4);
-    box-shadow: 0 2px 15px rgba(0, 243, 255, 0.15);
-    z-index: 20;
     gap: 6px;
-    flex-shrink: 0;
   }
 
-  .score-box {
+  .score-main {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(0, 243, 255, 0.3);
-    border-radius: 8px;
-    padding: 4px 10px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    border-radius: 10px;
+    padding: 3px 10px;
   }
 
-  .team-score {
+  .team-box {
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 38px;
+    min-width: 42px;
   }
 
-  .team-label {
+  .team-tag {
     font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
   }
-  .team-label.you { color: var(--neon-cyan); }
-  .team-label.cpu { color: var(--neon-pink); }
+  .team-tag.you { color: var(--neon-cyan); }
+  .team-tag.cpu { color: var(--neon-pink); }
 
-  .score-num {
+  .score-val {
     font-size: 20px;
     font-weight: 900;
-    line-height: 1.1;
+    line-height: 1.05;
     font-variant-numeric: tabular-nums;
     text-shadow: 0 0 8px currentColor;
   }
 
-  .inning-badge {
+  .inning-center {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 0 6px;
-    border-left: 1px solid rgba(255,255,255,0.15);
-    border-right: 1px solid rgba(255,255,255,0.15);
+    padding: 0 8px;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+    border-right: 1px solid rgba(255, 255, 255, 0.16);
   }
 
   #inning-text {
     font-size: 12px;
     font-weight: 900;
     color: var(--neon-gold);
-    text-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+    white-space: nowrap;
   }
 
   #role-badge {
     font-size: 10px;
-    font-weight: 800;
-    padding: 1px 6px;
-    border-radius: 4px;
+    font-weight: 900;
+    padding: 1px 7px;
+    border-radius: 5px;
     margin-top: 2px;
+    white-space: nowrap;
   }
-  .role-atk { background: rgba(0, 243, 255, 0.2); color: var(--neon-cyan); border: 1px solid var(--neon-cyan); }
-  .role-def { background: rgba(255, 0, 127, 0.2); color: var(--neon-pink); border: 1px solid var(--neon-pink); }
+  .role-atk {
+    background: rgba(0, 243, 255, 0.2);
+    color: var(--neon-cyan);
+    border: 1px solid var(--neon-cyan);
+  }
+  .role-def {
+    background: rgba(255, 0, 127, 0.2);
+    color: var(--neon-pink);
+    border: 1px solid var(--neon-pink);
+  }
 
-  .bso-container {
+  /* BSOランプ */
+  .bso-box {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     font-size: 10px;
     font-weight: 900;
   }
-
-  .bso-row {
+  .bso-line {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
   }
-
-  .bso-row span.lbl {
-    width: 10px;
+  .bso-line span {
+    width: 11px;
     color: #94a3b8;
   }
-
-  .dot {
+  .lamp {
     width: 9px;
     height: 9px;
     border-radius: 50%;
@@ -136,43 +153,86 @@
     border: 1px solid #334155;
     transition: all 0.15s;
   }
-  .dot.b.on { background: var(--neon-green); box-shadow: 0 0 8px var(--neon-green); border-color: #fff; }
-  .dot.s.on { background: var(--neon-gold); box-shadow: 0 0 8px var(--neon-gold); border-color: #fff; }
-  .dot.o.on { background: var(--neon-red); box-shadow: 0 0 8px var(--neon-red); border-color: #fff; }
+  .lamp.b.on { background: var(--neon-green); box-shadow: 0 0 8px var(--neon-green); border-color: #fff; }
+  .lamp.s.on { background: var(--neon-gold); box-shadow: 0 0 8px var(--neon-gold); border-color: #fff; }
+  .lamp.o.on { background: var(--neon-red); box-shadow: 0 0 8px var(--neon-red); border-color: #fff; }
 
-  .hud-right {
+  .hud-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
 
-  #base-diamond {
+  #base-svg {
     width: 34px;
     height: 34px;
+    flex-shrink: 0;
   }
 
-  .icon-btn {
+  .hud-btn {
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(0, 243, 255, 0.35);
     color: #fff;
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     border-radius: 8px;
-    font-size: 15px;
+    font-size: 14px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.1s, background 0.15s;
   }
-  .icon-btn:active { transform: scale(0.92); }
+  .hud-btn:active { transform: scale(0.92); }
 
-  /* ===== メインゲームエリア ===== */
+  /* イニング別ランニングスコア表 */
+  .linescore-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    padding: 2px 4px;
+  }
+  .linescore-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    font-weight: 800;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .linescore-table th {
+    color: #94a3b8;
+    padding: 1px 3px;
+    font-weight: 800;
+  }
+  .linescore-table td {
+    padding: 1px 3px;
+    color: #e2e8f0;
+  }
+  .linescore-table td.team-col {
+    text-align: left;
+    padding-left: 4px;
+    white-space: nowrap;
+    max-width: 58px;
+  }
+  .linescore-table td.now-inn {
+    background: rgba(255, 215, 0, 0.25);
+    color: var(--neon-gold);
+    border-radius: 3px;
+  }
+  .linescore-table td.total-col {
+    color: var(--neon-gold);
+    font-weight: 900;
+    border-left: 1px solid rgba(255,255,255,0.15);
+  }
+
+  /* ===== メインCanvasエリア ===== */
   #stage-wrap {
     position: relative;
     flex: 1;
     width: 100%;
-    max-width: 720px;
+    max-width: 760px;
     margin: 0 auto;
     overflow: hidden;
     background: #040610;
@@ -188,39 +248,39 @@
   /* ===== 下部コントロールデッキ ===== */
   #control-deck {
     width: 100%;
-    max-width: 720px;
+    max-width: 760px;
     margin: 0 auto;
-    padding: 8px 10px 12px;
-    background: linear-gradient(0deg, #070b1e 0%, #0c1430 100%);
+    padding: 7px 10px 10px;
+    background: linear-gradient(0deg, #060a1c 0%, #0c1532 100%);
     border-top: 2px solid rgba(0, 243, 255, 0.35);
     z-index: 20;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
 
-  /* オーバードライブゲージ＆必殺ボタン */
-  .od-bar-wrap {
+  /* 必殺ゲージ＆ボタン */
+  .od-row {
     display: flex;
     align-items: center;
     gap: 8px;
   }
 
-  .od-meter {
+  .od-gauge {
     flex: 1;
-    height: 22px;
-    background: rgba(0, 0, 0, 0.65);
-    border: 1.5px solid rgba(0, 243, 255, 0.4);
-    border-radius: 11px;
+    height: 24px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 1.5px solid rgba(0, 243, 255, 0.45);
+    border-radius: 12px;
     position: relative;
     overflow: hidden;
   }
 
   #od-fill {
     height: 100%;
-    width: 30%;
-    background: linear-gradient(90deg, #0077ff, #00f3ff, #ff007f);
+    width: 35%;
+    background: linear-gradient(90deg, #0066ff, #00f3ff, #ff007f);
     box-shadow: 0 0 12px var(--neon-cyan);
     transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -233,20 +293,19 @@
     justify-content: center;
     font-size: 11px;
     font-weight: 900;
-    letter-spacing: 1px;
-    text-shadow: 0 1px 3px #000;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 3px #000, 0 0 6px #000;
   }
 
   #od-btn {
     padding: 0 14px;
     height: 32px;
-    border-radius: 8px;
+    border-radius: 10px;
     border: 1.5px solid #475569;
     background: #1e293b;
     color: #64748b;
     font-size: 12px;
     font-weight: 900;
-    letter-spacing: 0.5px;
     cursor: not-allowed;
     transition: all 0.2s;
     white-space: nowrap;
@@ -254,11 +313,11 @@
 
   #od-btn.ready {
     border-color: #fff;
-    background: linear-gradient(135deg, #ff007f, #ff8800, #ffd700);
+    background: linear-gradient(135deg, #ff007f, #ff7700, #ffd700);
     color: #fff;
     cursor: pointer;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-    animation: pulseGlow 0.9s infinite alternate;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    animation: pulseOd 0.85s infinite alternate;
   }
 
   #od-btn.active {
@@ -269,29 +328,31 @@
     transform: scale(1.04);
   }
 
-  @keyframes pulseGlow {
+  @keyframes pulseOd {
     from { box-shadow: 0 0 8px #ff007f, 0 0 14px #ffd700; transform: scale(1); }
     to   { box-shadow: 0 0 18px #ff007f, 0 0 28px #ffd700; transform: scale(1.05); }
   }
 
-  /* 攻撃アクションバー */
+  /* 攻撃アクションボタン */
   #atk-panel {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 54px;
+    height: 52px;
     border-radius: 12px;
-    background: rgba(0, 243, 255, 0.08);
-    border: 1.5px dashed rgba(0, 243, 255, 0.45);
-    color: var(--neon-cyan);
+    background: linear-gradient(180deg, rgba(0, 243, 255, 0.14), rgba(0, 102, 255, 0.18));
+    border: 2px solid rgba(0, 243, 255, 0.65);
+    color: #fff;
     font-weight: 900;
     font-size: 15px;
-    letter-spacing: 1px;
-    text-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 10px var(--neon-cyan);
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
     cursor: pointer;
   }
   #atk-panel:active {
-    background: rgba(0, 243, 255, 0.22);
+    background: rgba(0, 243, 255, 0.32);
+    transform: scale(0.99);
   }
 
   /* 守備球種カード */
@@ -299,11 +360,11 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    height: 54px;
+    height: 52px;
   }
 
   .pitch-card {
-    background: rgba(15, 23, 42, 0.9);
+    background: rgba(15, 23, 42, 0.92);
     border: 1.5px solid #334155;
     border-radius: 10px;
     color: #cbd5e1;
@@ -316,217 +377,253 @@
     padding: 2px;
   }
   .pitch-card .p-icon { font-size: 16px; line-height: 1.1; }
-  .pitch-card .p-name { font-size: 11px; font-weight: 900; margin-top: 2px; }
+  .pitch-card .p-name { font-size: 11px; font-weight: 900; margin-top: 1px; }
 
   .pitch-card.selected[data-type="fast"] {
     border-color: var(--neon-red);
-    background: rgba(255, 42, 85, 0.22);
+    background: rgba(255, 42, 85, 0.25);
     color: #fff;
-    box-shadow: 0 0 12px rgba(255, 42, 85, 0.5);
+    box-shadow: 0 0 14px rgba(255, 42, 85, 0.55);
   }
   .pitch-card.selected[data-type="curve"] {
     border-color: var(--neon-cyan);
-    background: rgba(0, 243, 255, 0.22);
+    background: rgba(0, 243, 255, 0.25);
     color: #fff;
-    box-shadow: 0 0 12px rgba(0, 243, 255, 0.5);
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.55);
   }
   .pitch-card.selected[data-type="fork"] {
     border-color: var(--neon-purple);
-    background: rgba(184, 41, 255, 0.25);
+    background: rgba(184, 41, 255, 0.28);
     color: #fff;
-    box-shadow: 0 0 12px rgba(184, 41, 255, 0.5);
+    box-shadow: 0 0 14px rgba(184, 41, 255, 0.55);
   }
 
   .hidden { display: none !important; }
-
-  /* 幅の狭いスマホ（320px前後）で上部バーがはみ出さないように */
-  @media (max-width: 360px) {
-    #hud { padding: 6px 5px; gap: 3px; }
-    .score-box { gap: 4px; padding: 4px 6px; }
-    .team-score { min-width: 30px; }
-    .hud-right { gap: 3px; }
-    #base-diamond { width: 28px; height: 28px; }
-    .icon-btn { width: 28px; height: 28px; font-size: 13px; }
-  }
-  .home-link { margin-top: 18px; font-size: 12px; font-weight: 800; color: #94a3b8; text-decoration: none; border: 1px solid rgba(148,163,184,0.35); border-radius: 20px; padding: 5px 14px; }
 
   /* ===== オーバーレイ（タイトル・リザルト） ===== */
   .overlay {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at center, rgba(12, 20, 48, 0.86) 0%, rgba(4, 6, 16, 0.96) 100%);
+    background: radial-gradient(circle at center, rgba(14, 24, 58, 0.88) 0%, rgba(4, 6, 18, 0.96) 100%);
     backdrop-filter: blur(6px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 16px;
     z-index: 30;
     text-align: center;
   }
 
+  .title-jp {
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--neon-gold);
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+    margin-bottom: 4px;
+  }
+
   .cyber-title {
-    font-size: clamp(34px, 9vw, 56px);
+    font-size: clamp(32px, 8.5vw, 54px);
     font-weight: 900;
     font-style: italic;
-    letter-spacing: 2px;
-    line-height: 1;
+    letter-spacing: 1px;
+    line-height: 1.05;
     margin: 0;
     background: linear-gradient(180deg, #ffffff 10%, #00f3ff 55%, #ff007f 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 16px rgba(0, 243, 255, 0.65));
+    filter: drop-shadow(0 0 16px rgba(0, 243, 255, 0.7));
   }
 
-  .cyber-sub {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 3px;
-    color: var(--neon-gold);
-    margin: 8px 0 24px;
-    text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+  .setup-group {
+    width: 100%;
+    max-width: 380px;
+    margin-top: 16px;
   }
 
-  .side-selector {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 24px;
+  .setup-label {
+    font-size: 11px;
+    font-weight: 900;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
   }
 
-  .side-btn {
-    padding: 10px 18px;
+  .inn-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .side-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .opt-btn {
+    padding: 10px 6px;
     border-radius: 10px;
     border: 1.5px solid #334155;
-    background: rgba(15, 23, 42, 0.8);
+    background: rgba(15, 23, 42, 0.85);
     color: #94a3b8;
     font-size: 13px;
     font-weight: 900;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .side-btn.active {
+
+  .opt-btn.active {
     border-color: var(--neon-cyan);
-    background: rgba(0, 243, 255, 0.18);
+    background: rgba(0, 243, 255, 0.2);
     color: #fff;
     box-shadow: 0 0 14px rgba(0, 243, 255, 0.45);
   }
 
   .cta-btn {
-    padding: 16px 44px;
-    border-radius: 14px;
+    margin-top: 22px;
+    padding: 15px 42px;
+    border-radius: 16px;
     border: 2px solid #fff;
     background: linear-gradient(135deg, #00f3ff 0%, #0066ff 50%, #ff007f 100%);
     color: #fff;
     font-size: 20px;
     font-weight: 900;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     cursor: pointer;
-    box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
-    transition: transform 0.12s, box-shadow 0.12s;
+    box-shadow: 0 0 26px rgba(0, 243, 255, 0.65);
+    transition: transform 0.12s;
   }
   .cta-btn:active {
     transform: scale(0.95);
   }
 
-  .feature-chips {
+  .tip-badges {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
-    margin-top: 22px;
+    gap: 6px;
+    margin-top: 18px;
     max-width: 420px;
   }
-
-  .chip {
+  .tip-badge {
     font-size: 11px;
     font-weight: 800;
     padding: 4px 10px;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(0, 243, 255, 0.3);
-    color: #cbd5e1;
+    color: #e2e8f0;
   }
 
+  /* リザルト */
   .result-banner {
-    font-size: clamp(36px, 9vw, 54px);
+    font-size: clamp(32px, 8.5vw, 50px);
     font-weight: 900;
-    font-style: italic;
-    margin: 0 0 10px;
-    text-shadow: 0 0 20px currentColor;
+    margin: 0 0 12px;
+    text-shadow: 0 0 22px currentColor;
   }
 
-  .result-score-card {
+  .result-card {
     display: flex;
     align-items: center;
-    gap: 20px;
-    background: rgba(0, 0, 0, 0.6);
-    border: 1.5px solid rgba(0, 243, 255, 0.4);
+    gap: 22px;
+    background: rgba(0, 0, 0, 0.65);
+    border: 2px solid rgba(0, 243, 255, 0.45);
     border-radius: 16px;
-    padding: 14px 28px;
-    margin-bottom: 18px;
+    padding: 12px 28px;
+    margin-bottom: 16px;
   }
 
-  .stats-grid {
+  .stats-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 8px;
     width: 100%;
     max-width: 360px;
-    margin-bottom: 24px;
   }
-
-  .stat-cell {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+  .stat-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 10px;
     padding: 8px 4px;
   }
-  .stat-val {
+  .stat-num {
     font-size: 20px;
     font-weight: 900;
     color: var(--neon-cyan);
   }
-  .stat-lbl {
+  .stat-name {
     font-size: 10px;
-    color: #94a3b8;
-    font-weight: 700;
+    color: #cbd5e1;
+    font-weight: 800;
+    margin-top: 2px;
   }
+  /* 幅の狭いスマホ（320px前後）で上部バーがはみ出さないように */
+  @media (max-width: 360px) {
+    #hud { padding: 4px 5px 5px; }
+    .hud-top-row { gap: 3px; }
+    .score-main { gap: 4px; padding: 3px 6px; }
+    .team-box { min-width: 34px; }
+    .inning-center { padding: 0 4px; }
+    .hud-actions { gap: 3px; }
+    #base-svg { width: 28px; height: 28px; }
+    .hud-btn { width: 26px; height: 26px; font-size: 12px; }
+  }
+  /* タイトル画面が低い画面ではみ出さないように（スクロール可・余白をつめる） */
+  .overlay { overflow-y: auto; justify-content: safe center; }
+  @media (max-height: 760px) {
+    .setup-group { margin-top: 10px; }
+    .cta-btn { margin-top: 14px; padding: 12px 34px; font-size: 18px; }
+    .tip-badges { margin-top: 10px; gap: 4px; }
+    .opt-btn { padding: 8px 6px; }
+  }
+  @media (max-width: 360px) and (max-height: 760px) { .tip-badges { display: none; } }
+  .home-link { margin-top: 12px; flex-shrink: 0; font-size: 12px; font-weight: 800; color: #94a3b8; text-decoration: none; border: 1px solid rgba(148,163,184,0.35); border-radius: 20px; padding: 5px 14px; }
 </style>
 </head>
 <body>
 
-  <!-- ===== 上部HUD ===== -->
+  <!-- ===== 上部スコアボード ===== -->
   <header id="hud">
-    <div class="score-box">
-      <div class="team-score">
-        <span class="team-label you">YOU</span>
-        <span class="score-num" id="score-you" style="color: var(--neon-cyan);">0</span>
+    <div class="hud-top-row">
+      <div class="score-main">
+        <div class="team-box">
+          <span class="team-tag you">キミ</span>
+          <span class="score-val" id="score-you" style="color: var(--neon-cyan);">0</span>
+        </div>
+        <div class="inning-center">
+          <span id="inning-text">1回 オモテ</span>
+          <span id="role-badge" class="role-atk">⚔️ こうげき</span>
+        </div>
+        <div class="team-box">
+          <span class="team-tag cpu">ロボCPU</span>
+          <span class="score-val" id="score-cpu" style="color: var(--neon-pink);">0</span>
+        </div>
       </div>
-      <div class="inning-badge">
-        <span id="inning-text">1st TOP</span>
-        <span id="role-badge" class="role-atk">⚔️ ATK</span>
+
+      <div class="bso-box">
+        <div class="bso-line"><span>B</span><i class="lamp b" id="b0"></i><i class="lamp b" id="b1"></i><i class="lamp b" id="b2"></i></div>
+        <div class="bso-line"><span>S</span><i class="lamp s" id="s0"></i><i class="lamp s" id="s1"></i></div>
+        <div class="bso-line"><span>O</span><i class="lamp o" id="o0"></i><i class="lamp o" id="o1"></i></div>
       </div>
-      <div class="team-score">
-        <span class="team-label cpu">CPU</span>
-        <span class="score-num" id="score-cpu" style="color: var(--neon-pink);">0</span>
+
+      <div class="hud-actions">
+        <svg id="base-svg" viewBox="0 0 40 40">
+          <polygon id="base-2" points="20,4 26,10 20,16 14,10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+          <polygon id="base-1" points="30,14 36,20 30,26 24,20" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+          <polygon id="base-3" points="10,14 16,20 10,26 4,20" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+          <polygon points="20,27 24,31 20,35 16,31" fill="#e2e8f0"/>
+        </svg>
+        <button class="hud-btn" id="mute-btn" title="おとON/OFF">🔊</button>
+        <button class="hud-btn" id="reset-btn" title="さいしょにもどる">↺</button>
       </div>
     </div>
 
-    <div class="bso-container">
-      <div class="bso-row"><span class="lbl">B</span><i class="dot b" id="b0"></i><i class="dot b" id="b1"></i><i class="dot b" id="b2"></i></div>
-      <div class="bso-row"><span class="lbl">S</span><i class="dot s" id="s0"></i><i class="dot s" id="s1"></i></div>
-      <div class="bso-row"><span class="lbl">O</span><i class="dot o" id="o0"></i><i class="dot o" id="o1"></i></div>
-    </div>
-
-    <div class="hud-right">
-      <svg id="base-diamond" viewBox="0 0 40 40">
-        <polygon id="base-2" points="20,4 26,10 20,16 14,10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
-        <polygon id="base-1" points="30,14 36,20 30,26 24,20" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
-        <polygon id="base-3" points="10,14 16,20 10,26 4,20" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
-        <polygon points="20,27 24,31 20,35 16,31" fill="#e2e8f0"/>
-      </svg>
-      <button class="icon-btn" id="mute-btn" title="サウンド切替">🔊</button>
-      <button class="icon-btn" id="reset-btn" title="タイトルへ">↺</button>
+    <div class="linescore-wrap">
+      <table class="linescore-table" id="linescore-table"></table>
     </div>
   </header>
 
@@ -534,61 +631,74 @@
   <main id="stage-wrap">
     <canvas id="game-canvas"></canvas>
 
-    <!-- タイトルオーバーレイ -->
+    <!-- タイトル画面 -->
     <div id="title-overlay" class="overlay">
+      <div class="title-jp">超爽快！近未来SFやきゅうバトル</div>
       <h1 class="cyber-title">CYBER SLUGGER</h1>
-      <div class="cyber-sub">1-INNING HYPER BASEBALL</div>
 
-      <div class="side-selector">
-        <button class="side-btn active" data-side="top">⚡ 先攻（攻撃スタート）</button>
-        <button class="side-btn" data-side="bottom">🛡️ 後攻（守備スタート）</button>
+      <div class="setup-group">
+        <div class="setup-label">① イニング数をえらぼう</div>
+        <div class="inn-grid" id="inn-selector">
+          <button class="opt-btn active" data-inn="3">3回</button>
+          <button class="opt-btn" data-inn="5">5回</button>
+          <button class="opt-btn" data-inn="7">7回</button>
+          <button class="opt-btn" data-inn="9">9回</button>
+        </div>
       </div>
 
-      <button class="cta-btn" id="start-btn">PLAY BALL</button>
+      <div class="setup-group">
+        <div class="setup-label">② 先攻・後攻をえらぼう</div>
+        <div class="side-grid" id="side-selector">
+          <button class="opt-btn active" data-side="top">⚡ 先攻（オモテから）</button>
+          <button class="opt-btn" data-side="bottom">🛡️ 後攻（ウラから）</button>
+        </div>
+      </div>
 
-      <div class="feature-chips">
-        <span class="chip">⚡ 画面どこでもタップ打撃</span>
-        <span class="chip">⏱️ バレットタイム＆ピキーン判定</span>
-        <span class="chip">🔥 メテオスイング / ワープ魔球</span>
+      <button class="cta-btn" id="start-btn">プレイボール！ ▶</button>
+
+      <div class="tip-badges">
+        <span class="tip-badge">⚡ 画面タップでフルスイング！</span>
+        <span class="tip-badge">⏱️ スロー演出＆ピキーン判定</span>
+        <span class="tip-badge">🔥 ひっさつメテオ打法＆ワープ魔球</span>
       </div>
       <a href="index.html" class="home-link">🏠 トップへもどる</a>
     </div>
 
-    <!-- リザルトオーバーレイ -->
+    <!-- 試合結果画面 -->
     <div id="result-overlay" class="overlay hidden">
-      <h2 class="result-banner" id="res-title">VICTORY!!</h2>
-      <div class="result-score-card">
-        <div class="team-score">
-          <span class="team-label you">YOU</span>
-          <span class="score-num" id="res-you" style="color: var(--neon-cyan); font-size: 32px;">0</span>
+      <h2 class="result-banner" id="res-title">🏆 しょうり！！</h2>
+      <div class="result-card">
+        <div class="team-box">
+          <span class="team-tag you">キミ</span>
+          <span class="score-val" id="res-you" style="color: var(--neon-cyan); font-size: 32px;">0</span>
         </div>
-        <span style="font-size: 20px; font-weight: 900; color: #64748b;">-</span>
-        <div class="team-score">
-          <span class="team-label cpu">CPU</span>
-          <span class="score-num" id="res-cpu" style="color: var(--neon-pink); font-size: 32px;">0</span>
+        <span style="font-size: 20px; font-weight: 900; color: #64748b;">−</span>
+        <div class="team-box">
+          <span class="team-tag cpu">ロボCPU</span>
+          <span class="score-val" id="res-cpu" style="color: var(--neon-pink); font-size: 32px;">0</span>
         </div>
       </div>
-      <div class="stats-grid">
-        <div class="stat-cell"><div class="stat-val" id="stat-hits">0</div><div class="stat-lbl">HITS</div></div>
-        <div class="stat-cell"><div class="stat-val" id="stat-hr" style="color: var(--neon-gold);">0</div><div class="stat-lbl">HOME RUNS</div></div>
-        <div class="stat-cell"><div class="stat-val" id="stat-so" style="color: var(--neon-pink);">0</div><div class="stat-lbl">STRIKEOUTS</div></div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-num" id="stat-hits">0</div><div class="stat-name">ヒット数</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-hr" style="color: var(--neon-gold);">0</div><div class="stat-name">ホームラン</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-so" style="color: var(--neon-pink);">0</div><div class="stat-name">とった三振</div></div>
       </div>
-      <button class="cta-btn" id="rematch-btn">REMATCH ▶</button>
+      <button class="cta-btn" id="rematch-btn">もう1回あそぶ！ ▶</button>
     </div>
   </main>
 
   <!-- ===== 下部コントロールデッキ ===== -->
   <footer id="control-deck">
-    <div class="od-bar-wrap">
-      <div class="od-meter">
+    <div class="od-row">
+      <div class="od-gauge">
         <div id="od-fill"></div>
-        <div id="od-label">OVERDRIVE 30%</div>
+        <div id="od-label">ひっさつゲージ 35%</div>
       </div>
-      <button id="od-btn">OVERDRIVE</button>
+      <button id="od-btn">ひっさつ技</button>
     </div>
 
     <!-- 攻撃時パネル -->
-    <div id="atk-panel">⚡ TAP ANYWHERE TO SWING! ⚡</div>
+    <div id="atk-panel">⚡ 画面のどこかをタップして打て！ ⚡</div>
 
     <!-- 守備時パネル -->
     <div id="def-panel" class="hidden">
@@ -612,7 +722,7 @@
   'use strict';
 
   // =========================================================================
-  //  1. Web Audio API サイバーサウンドエンジン（外部音源ゼロ・自動合成）
+  //  1. Web Audio API サイバーサウンド合成エンジン（外部音源不要）
   // =========================================================================
   class CyberAudio {
     constructor() {
@@ -627,11 +737,11 @@
         if (!AC) return;
         this.ctx = new AC();
         const comp = this.ctx.createDynamicsCompressor();
-        comp.threshold.value = -12;
-        comp.knee.value = 18;
+        comp.threshold.value = -10;
+        comp.knee.value = 16;
         comp.ratio.value = 6;
-        comp.attack.value = 0.005;
-        comp.release.value = 0.15;
+        comp.attack.value = 0.004;
+        comp.release.value = 0.14;
         comp.connect(this.ctx.destination);
         this.master = comp;
       }
@@ -645,7 +755,7 @@
       return this.muted;
     }
 
-    playTone(freq, start, dur, type = 'sine', vol = 0.2, slideTo = null) {
+    tone(freq, start, dur, type = 'sine', vol = 0.2, slideTo = null) {
       if (this.muted) return;
       this.init();
       if (!this.ctx) return;
@@ -666,7 +776,7 @@
       osc.stop(t0 + dur + 0.02);
     }
 
-    playNoise(dur, vol = 0.25, filterFreq = 1200, filterType = 'bandpass', start = 0, q = 1.5) {
+    noise(dur, vol = 0.25, filterFreq = 1200, filterType = 'bandpass', start = 0, q = 1.5) {
       if (this.muted) return;
       this.init();
       if (!this.ctx) return;
@@ -675,7 +785,7 @@
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.3);
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.25);
       }
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
@@ -692,97 +802,101 @@
       src.start(t0);
     }
 
-    // 投球リリース音
+    // 投球音
     pitch(type) {
       if (type === 'fast') {
-        this.playNoise(0.16, 0.25, 1800, 'bandpass', 0, 2);
-        this.playTone(520, 0, 0.14, 'sawtooth', 0.08, 180);
+        this.noise(0.18, 0.28, 1900, 'bandpass', 0, 2);
+        this.tone(560, 0, 0.15, 'sawtooth', 0.09, 190);
       } else if (type === 'curve') {
-        this.playTone(680, 0, 0.22, 'sine', 0.14, 240);
+        this.tone(720, 0, 0.24, 'sine', 0.15, 220);
+        this.tone(1080, 0.04, 0.2, 'triangle', 0.08, 330);
       } else if (type === 'fork') {
-        this.playTone(440, 0, 0.2, 'triangle', 0.14, 110);
+        this.tone(460, 0, 0.22, 'triangle', 0.15, 95);
       } else if (type === 'warp') {
-        this.playTone(900, 0, 0.18, 'sawtooth', 0.16, 150);
-        this.playTone(1400, 0.12, 0.2, 'sine', 0.16, 2200);
+        this.tone(950, 0, 0.18, 'sawtooth', 0.17, 160);
+        this.tone(1500, 0.1, 0.22, 'sine', 0.17, 2400);
       }
     }
 
-    // ワープ消失・出現音
+    // ワープ空間転移音
     warpGlitch() {
-      this.playNoise(0.12, 0.35, 3200, 'highpass', 0, 4);
-      this.playTone(1800, 0, 0.1, 'square', 0.12, 320);
+      this.noise(0.13, 0.38, 3400, 'highpass', 0, 4);
+      this.tone(1900, 0, 0.11, 'square', 0.14, 300);
     }
 
     // 金属バットのカキーン！
     batHit(power = 1, isJust = false, isMeteor = false) {
-      // インパクト打撃音
-      this.playNoise(0.14, 0.65 * power, 2200, 'bandpass', 0, 1.2);
-      // 金属バットの高周波共鳴（カキーン！）
-      const baseF = isMeteor ? 1950 : isJust ? 1760 : 1480;
-      this.playTone(baseF, 0, 0.38, 'sine', 0.32 * power, baseF * 0.96);
-      this.playTone(baseF * 1.48, 0, 0.32, 'triangle', 0.22 * power, baseF * 1.42);
-      // 重低音パンチ
-      this.playTone(140, 0, 0.18, 'sine', 0.35 * power, 42);
+      this.noise(0.15, 0.7 * power, 2300, 'bandpass', 0, 1.1);
+      const baseF = isMeteor ? 2040 : isJust ? 1820 : 1520;
+      this.tone(baseF, 0, 0.42, 'sine', 0.34 * power, baseF * 0.96);
+      this.tone(baseF * 1.49, 0, 0.35, 'triangle', 0.24 * power, baseF * 1.43);
+      this.tone(135, 0, 0.2, 'sine', 0.38 * power, 40);
       if (isJust || isMeteor) {
-        // ピキーン！の閃光音
-        this.playTone(2637, 0.01, 0.42, 'sine', 0.24, 3520);
-        this.playTone(3520, 0.04, 0.45, 'sine', 0.18);
+        // ピキーン！の閃光クリスタル音
+        this.tone(2637, 0.01, 0.45, 'sine', 0.26, 3520);
+        this.tone(3520, 0.04, 0.48, 'sine', 0.2);
       }
     }
 
     // ミットのバシッ！という捕球音
     mitt() {
-      this.playNoise(0.09, 0.55, 650, 'lowpass', 0, 2);
-      this.playTone(130, 0, 0.08, 'triangle', 0.28, 55);
+      this.noise(0.1, 0.6, 620, 'lowpass', 0, 2);
+      this.tone(125, 0, 0.09, 'triangle', 0.3, 50);
     }
 
-    // 空振りスイング音
+    // 空振り音
     swing() {
-      this.playNoise(0.18, 0.28, 950, 'bandpass', 0, 1.8);
-      this.playTone(260, 0, 0.15, 'sine', 0.08, 90);
+      this.noise(0.18, 0.3, 980, 'bandpass', 0, 1.8);
+      this.tone(270, 0, 0.15, 'sine', 0.09, 85);
     }
 
-    // バレットタイム突入音
+    // バレットタイム（スロー突入音）
     bulletTime() {
-      this.playTone(220, 0, 0.35, 'sine', 0.22, 65);
-      this.playTone(440, 0, 0.3, 'triangle', 0.12, 130);
+      this.tone(240, 0, 0.36, 'sine', 0.24, 60);
+      this.tone(480, 0, 0.32, 'triangle', 0.14, 120);
     }
 
     // 必殺技チャージ＆発動
     overdriveActivate() {
       [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-        this.playTone(f, i * 0.045, 0.28, 'sawtooth', 0.14);
+        this.tone(f, i * 0.045, 0.28, 'sawtooth', 0.15);
       });
     }
 
-    // クリティカルゾーンヒット/ピッチ
+    // クリティカルボーナス音
     critical() {
-      this.playTone(1174.66, 0, 0.18, 'sine', 0.2);
-      this.playTone(1567.98, 0.06, 0.25, 'sine', 0.22);
+      this.tone(1174.66, 0, 0.18, 'sine', 0.22);
+      this.tone(1567.98, 0.06, 0.26, 'sine', 0.24);
+    }
+
+    // 花火破裂音
+    fireworkPop() {
+      this.noise(0.28, 0.28, 900, 'lowpass', 0, 1.2);
+      this.noise(0.35, 0.16, 3800, 'highpass', 0.05, 2.0);
     }
 
     // スタジアム歓声＆ファンファーレ
     cheer(isHomeRun = false) {
       for (let i = 0; i < 6; i++) {
-        this.playNoise(isHomeRun ? 1.5 : 0.9, 0.16, 700 + i * 260, 'bandpass', i * 0.06, 1.1);
+        this.noise(isHomeRun ? 1.6 : 0.95, 0.17, 700 + i * 270, 'bandpass', i * 0.06, 1.1);
       }
       if (isHomeRun) {
         const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
         notes.forEach((f, i) => {
-          this.playTone(f, 0.08 + i * 0.11, 0.35, 'square', 0.14);
+          this.tone(f, 0.08 + i * 0.11, 0.36, 'square', 0.15);
         });
       }
     }
 
     // アウト音
     out() {
-      this.playTone(310, 0, 0.16, 'sawtooth', 0.12, 220);
+      this.tone(310, 0, 0.17, 'sawtooth', 0.13, 210);
     }
 
     // 得点チャイム
     score() {
-      this.playTone(880, 0, 0.15, 'sine', 0.2);
-      this.playTone(1174.66, 0.09, 0.3, 'sine', 0.22);
+      this.tone(880, 0, 0.16, 'sine', 0.22);
+      this.tone(1174.66, 0.09, 0.32, 'sine', 0.24);
     }
   }
 
@@ -794,11 +908,13 @@
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
 
-  let userSide = 'top'; // 'top' = 先攻(1回オモテ攻撃), 'bottom' = 後攻(1回オモテ守備)
+  let selectedInnings = 3; // 3, 5, 7, 9
+  let userSide = 'top';    // 'top' = 先攻, 'bottom' = 後攻
   let gameToken = 0;
 
   const state = {
     active: false,
+    maxInnings: 3,
     inning: 1,
     half: 'top', // 'top' | 'bottom'
     outs: 0,
@@ -806,11 +922,13 @@
     strikes: 0,
     bases: [false, false, false], // [1B, 2B, 3B]
     score: { you: 0, cpu: 0 },
+    hits: { you: 0, cpu: 0 },
+    lineScore: { you: [], cpu: [] },
     stats: { hits: 0, hr: 0, so: 0 },
-    od: 30, // オーバードライブゲージ 0..100
+    od: 35,
     odArmed: false,
     selectedPitch: 'fast',
-    critCell: { u: 0, v: 0 }, // 3x3内の {-1,0,1}
+    critCell: { u: 0, v: 0 },
     mode: 'idle', // 'idle' | 'select_pitch' | 'windup' | 'pitching' | 'fielding'
     timeScale: 1.0,
     hitStopTimer: 0,
@@ -820,39 +938,37 @@
     flashColor: '#ffffff',
     zoom: 1.0,
     bulletTimeActive: false,
-    bulletSoundPlayed: false
+    bulletSoundPlayed: false,
+    lastSpeedKmh: 158
   };
 
-  // 投球データ
   let pitchObj = null;
   let pitchSelectResolver = null;
   let hoverCell = null;
-
-  // 打球・フィールド演出データ
   let fieldPlay = null;
 
-  // パーティクル・ポップアップ・背景演出
   let particles = [];
+  let shockwaves = [];
   let popups = [];
   let crowdLights = [];
   let stadiumLasers = [];
 
   function initStadiumAtmosphere() {
     crowdLights = [];
-    for (let i = 0; i < 110; i++) {
+    for (let i = 0; i < 130; i++) {
       crowdLights.push({
         nx: Math.random(),
-        ny: 0.07 + Math.random() * 0.13,
+        ny: 0.06 + Math.random() * 0.14,
         phase: Math.random() * Math.PI * 2,
-        speed: 2 + Math.random() * 4,
+        speed: 2.2 + Math.random() * 4.5,
         color: ['#00f3ff', '#ff007f', '#ffd700', '#00ff88', '#b829ff'][i % 5],
-        size: 1.5 + Math.random() * 2.2
+        size: 1.6 + Math.random() * 2.4
       });
     }
     stadiumLasers = [
-      { nx: 0.15, angle: -0.35, speed: 0.7, color: 'rgba(0, 243, 255, 0.11)' },
-      { nx: 0.85, angle: 0.35, speed: -0.65, color: 'rgba(255, 0, 127, 0.11)' },
-      { nx: 0.5, angle: 0.0, speed: 0.45, color: 'rgba(184, 41, 255, 0.09)' }
+      { nx: 0.14, angle: -0.35, speed: 0.75, color: 'rgba(0, 243, 255, 0.13)' },
+      { nx: 0.86, angle: 0.35, speed: -0.68, color: 'rgba(255, 0, 127, 0.13)' },
+      { nx: 0.5, angle: 0.0, speed: 0.48, color: 'rgba(184, 41, 255, 0.10)' }
     ];
   }
   initStadiumAtmosphere();
@@ -860,7 +976,9 @@
   // =========================================================================
   //  3. UI操作 & HUD更新
   // =========================================================================
-  const isUserBatting = () => (state.half === 'top' && userSide === 'top') || (state.half === 'bottom' && userSide === 'bottom');
+  const isUserBatting = () =>
+    (state.half === 'top' && userSide === 'top') ||
+    (state.half === 'bottom' && userSide === 'bottom');
 
   function rollCriticalZone() {
     state.critCell = {
@@ -875,19 +993,51 @@
     updateHUD();
   }
 
+  function renderLineScore() {
+    const table = document.getElementById('linescore-table');
+    const cols = Math.max(state.maxInnings, state.inning);
+    const awayKey = userSide === 'top' ? 'you' : 'cpu';
+    const homeKey = userSide === 'bottom' ? 'you' : 'cpu';
+    const awayName = awayKey === 'you' ? 'キミ' : 'ロボCPU';
+    const homeName = homeKey === 'you' ? 'キミ' : 'ロボCPU';
+
+    let head = '<tr><th>チーム</th>';
+    for (let i = 1; i <= cols; i++) {
+      head += `<th>${i}</th>`;
+    }
+    head += '<th>点</th><th>安</th></tr>';
+
+    const buildRow = (key, name, isTopRow) => {
+      let tds = `<td class="team-col" style="color:${key === 'you' ? 'var(--neon-cyan)' : 'var(--neon-pink)'}">${name}</td>`;
+      for (let i = 0; i < cols; i++) {
+        let val = state.lineScore[key][i];
+        if (val === undefined) val = '';
+        const isCurrent = state.active && (state.inning - 1 === i) && ((state.half === 'top') === isTopRow);
+        tds += `<td class="${isCurrent ? 'now-inn' : ''}">${val}</td>`;
+      }
+      tds += `<td class="total-col">${state.score[key]}</td>`;
+      tds += `<td>${state.hits[key]}</td>`;
+      return `<tr>${tds}</tr>`;
+    };
+
+    table.innerHTML = `<thead>${head}</thead><tbody>${buildRow(awayKey, awayName, true)}${buildRow(homeKey, homeName, false)}</tbody>`;
+  }
+
   function updateHUD() {
     document.getElementById('score-you').textContent = state.score.you;
     document.getElementById('score-cpu').textContent = state.score.cpu;
 
-    const innStr = state.inning === 1 ? '1st' : `EX${state.inning - 1}`;
-    document.getElementById('inning-text').textContent = `${innStr} ${state.half === 'top' ? 'TOP' : 'BOT'}`;
+    const innTitle = state.inning > state.maxInnings
+      ? `延長${state.inning}回 ${state.half === 'top' ? 'オモテ' : 'ウラ'}`
+      : `${state.inning}回 ${state.half === 'top' ? 'オモテ' : 'ウラ'}`;
+    document.getElementById('inning-text').textContent = innTitle;
 
     const roleBadge = document.getElementById('role-badge');
     if (isUserBatting()) {
-      roleBadge.textContent = '⚔️ ATK';
+      roleBadge.textContent = '⚔️ こうげき';
       roleBadge.className = 'role-atk';
     } else {
-      roleBadge.textContent = '🛡️ DEF';
+      roleBadge.textContent = '🛡️ しゅび';
       roleBadge.className = 'role-def';
     }
 
@@ -895,14 +1045,13 @@
     for (let i = 0; i < 2; i++) document.getElementById(`s${i}`).classList.toggle('on', i < state.strikes);
     for (let i = 0; i < 2; i++) document.getElementById(`o${i}`).classList.toggle('on', i < state.outs);
 
-    const baseColors = ['#ffd700', '#ffd700', '#ffd700'];
     for (let i = 0; i < 3; i++) {
       const el = document.getElementById(`base-${i + 1}`);
-      el.setAttribute('fill', state.bases[i] ? baseColors[i] : '#1e293b');
+      el.setAttribute('fill', state.bases[i] ? '#ffd700' : '#1e293b');
       el.setAttribute('stroke', state.bases[i] ? '#ffffff' : '#64748b');
     }
 
-    // オーバードライブバー
+    // ひっさつゲージ
     const fill = document.getElementById('od-fill');
     const lbl = document.getElementById('od-label');
     const btn = document.getElementById('od-btn');
@@ -913,31 +1062,52 @@
       btn.disabled = false;
       if (state.odArmed) {
         btn.classList.add('active');
-        btn.textContent = isUserBatting() ? '🔥 METEOR ON!' : '🌀 WARP ON!';
-        lbl.textContent = isUserBatting() ? 'METEOR SWING ARMED!' : 'WARP PITCH ARMED!';
+        btn.textContent = isUserBatting() ? '🔥 メテオ発動中！' : '🌀 ワープ発動中！';
+        lbl.textContent = isUserBatting() ? 'メテオスイング じゅんびOK！' : 'ワープ魔球 じゅんびOK！';
       } else {
         btn.classList.remove('active');
-        btn.textContent = isUserBatting() ? '🔥 METEOR!' : '🌀 WARP!';
-        lbl.textContent = 'OVERDRIVE MAX!!';
+        btn.textContent = isUserBatting() ? '🔥 メテオ打法！' : '🌀 ワープ魔球！';
+        lbl.textContent = 'ひっさつゲージ MAX！！';
       }
     } else {
       btn.classList.remove('ready', 'active');
       btn.disabled = true;
-      btn.textContent = 'OVERDRIVE';
-      lbl.textContent = `OVERDRIVE ${Math.floor(state.od)}%`;
+      btn.textContent = 'ひっさつ技';
+      lbl.textContent = `ひっさつゲージ ${Math.floor(state.od)}%`;
     }
 
     // 攻守パネル切替
     const ub = isUserBatting();
-    document.getElementById('atk-panel').classList.toggle('hidden', !ub);
-    document.getElementById('def-panel').classList.toggle('hidden', ub);
+    const atkPanel = document.getElementById('atk-panel');
+    const defPanel = document.getElementById('def-panel');
+    atkPanel.classList.toggle('hidden', !ub);
+    defPanel.classList.toggle('hidden', ub);
+
+    if (ub) {
+      if (state.mode === 'fielding') {
+        atkPanel.textContent = '⏩ 画面タップで早送り！';
+      } else {
+        atkPanel.textContent = '⚡ 画面のどこかをタップして打て！ ⚡';
+      }
+    }
+
+    renderLineScore();
   }
 
-  // タイトル画面のUIイベント
-  document.querySelectorAll('.side-btn').forEach(btn => {
+  // タイトル画面ボタン
+  document.querySelectorAll('#inn-selector .opt-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       audio.init();
-      document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#inn-selector .opt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedInnings = Number(btn.dataset.inn);
+    });
+  });
+
+  document.querySelectorAll('#side-selector .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audio.init();
+      document.querySelectorAll('#side-selector .opt-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       userSide = btn.dataset.side;
     });
@@ -970,9 +1140,15 @@
     state.odArmed = !state.odArmed;
     if (state.odArmed) {
       audio.overdriveActivate();
-      spawnPopup(canvas.clientWidth / 2, canvas.clientHeight * 0.42,
-        isUserBatting() ? 'METEOR SWING READY!!' : 'WARP PITCH READY!!',
-        '#ffd700', 22, 1.1);
+      spawnShockwave(canvas.clientWidth * 0.5, canvas.clientHeight * 0.55, '#ffd700', 220);
+      spawnPopup(
+        canvas.clientWidth / 2,
+        canvas.clientHeight * 0.4,
+        isUserBatting() ? '🔥 メテオスイング発動！ 🔥' : '🌀 ワープ魔球セット！ 🌀',
+        '#ffd700',
+        24,
+        1.1
+      );
     }
     updateHUD();
   });
@@ -986,20 +1162,27 @@
     });
   });
 
-  // 攻撃タップ（画面どこでも＆下部パネルでも反応）
   document.getElementById('atk-panel').addEventListener('pointerdown', (e) => {
     e.preventDefault();
     audio.init();
+    if (state.mode === 'fielding' && fieldPlay) {
+      fieldPlay.fastForward = true;
+      return;
+    }
     if (isUserBatting() && state.mode === 'pitching') {
       triggerUserSwing();
     }
   });
 
   // =========================================================================
-  //  4. エフェクト・ポップアップ生成
+  //  4. エフェクト・衝撃波・ポップアップ生成
   // =========================================================================
-  function spawnPopup(x, y, text, color = '#00f3ff', size = 26, life = 1.1, vy = -45) {
-    popups.push({ x, y, text, color, size, life, maxLife: life, vy, scale: 0.4 });
+  function spawnPopup(x, y, text, color = '#00f3ff', size = 26, life = 1.15, vy = -40) {
+    popups.push({ x, y, text, color, size, life, maxLife: life, vy, scale: 0.35 });
+  }
+
+  function spawnShockwave(x, y, color = '#00f3ff', maxR = 160, dur = 0.45) {
+    shockwaves.push({ x, y, color, r: 8, maxR, life: dur, maxLife: dur });
   }
 
   function spawnParticles(x, y, color, count = 24, speed = 260, size = 4, gravity = 180) {
@@ -1023,8 +1206,10 @@
     const palette = ['#00f3ff', '#ff007f', '#ffd700', '#00ff88', '#b829ff', '#ffffff'];
     const c1 = palette[Math.floor(Math.random() * palette.length)];
     const c2 = palette[Math.floor(Math.random() * palette.length)];
-    spawnParticles(x, y, c1, 32, 240, 4.5, 110);
-    spawnParticles(x, y, c2, 20, 140, 3.2, 90);
+    spawnParticles(x, y, c1, 34, 250, 4.5, 100);
+    spawnParticles(x, y, c2, 22, 150, 3.2, 85);
+    spawnShockwave(x, y, c1, 120, 0.45);
+    audio.fireworkPop();
   }
 
   function triggerShake(mag = 10, dur = 0.25) {
@@ -1048,14 +1233,13 @@
     const zy = h * 0.64;
     return {
       w, h, cell, zx, zy,
-      // u, v in [-2..2], 0 is center
       zonePt: (u, v) => ({ x: zx + u * cell, y: zy + v * cell }),
-      releasePt: { x: zx - cell * 0.15, y: h * 0.25 }
+      releasePt: { x: zx - cell * 0.15, y: h * 0.265 }
     };
   }
 
   // =========================================================================
-  //  6. 試合進行フロー（1イニング限定サドンデスバトル）
+  //  6. 試合進行フロー（3・5・7・9回制）
   // =========================================================================
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1065,6 +1249,7 @@
     document.getElementById('result-overlay').classList.add('hidden');
 
     state.active = true;
+    state.maxInnings = selectedInnings;
     state.inning = 1;
     state.half = 'top';
     state.outs = 0;
@@ -1072,6 +1257,8 @@
     state.strikes = 0;
     state.bases = [false, false, false];
     state.score = { you: 0, cpu: 0 };
+    state.hits = { you: 0, cpu: 0 };
+    state.lineScore = { you: [], cpu: [] };
     state.stats = { hits: 0, hr: 0, so: 0 };
     state.od = 35;
     state.odArmed = false;
@@ -1081,6 +1268,7 @@
     pitchObj = null;
     fieldPlay = null;
     particles = [];
+    shockwaves = [];
     popups = [];
 
     rollCriticalZone();
@@ -1092,12 +1280,16 @@
     const alive = () => tok === gameToken && state.active;
 
     while (alive()) {
-      // ハーフイニング開始
+      const sideKey = isUserBatting() ? 'you' : 'cpu';
+      if (state.lineScore[sideKey][state.inning - 1] === undefined) {
+        state.lineScore[sideKey][state.inning - 1] = 0;
+      }
+
       state.outs = 0;
       state.balls = 0;
       state.strikes = 0;
-      // 延長戦はタイブレーク（1・2塁からスタートで即クライマックス！）
-      state.bases = state.inning > 1 ? [true, true, false] : [false, false, false];
+      // 延長戦はタイブレーク（1・2塁からスタート）
+      state.bases = state.inning > state.maxInnings ? [true, true, false] : [false, false, false];
       state.mode = 'idle';
       pitchObj = null;
       fieldPlay = null;
@@ -1105,9 +1297,13 @@
       updateHUD();
 
       const w = canvas.clientWidth, h = canvas.clientHeight;
-      const innLabel = state.inning === 1 ? '1st INNING' : 'SUDDEN DEATH';
-      const subLabel = isUserBatting() ? 'YOUR ATTACK!' : 'YOUR DEFENSE!';
-      spawnPopup(w / 2, h * 0.36, `${innLabel} - ${subLabel}`, isUserBatting() ? '#00f3ff' : '#ff007f', 26, 1.35, -15);
+      const isFinalReg = state.inning === state.maxInnings;
+      const innLabel = state.inning > state.maxInnings
+        ? `延長${state.inning}回 ${state.half === 'top' ? 'オモテ' : 'ウラ'}`
+        : `${isFinalReg ? '最終' : ''}${state.inning}回 ${state.half === 'top' ? 'オモテ' : 'ウラ'}`;
+      const subLabel = isUserBatting() ? '⚔️ キミのこうげき！' : '🛡️ キミのしゅび！';
+      spawnPopup(w / 2, h * 0.35, `${innLabel}`, '#ffd700', 24, 1.25, -10);
+      spawnPopup(w / 2, h * 0.43, subLabel, isUserBatting() ? '#00f3ff' : '#ff007f', 26, 1.25, -10);
       await sleep(1250);
       if (!alive()) return;
 
@@ -1115,14 +1311,18 @@
         await playOnePitch(tok);
         if (!alive()) return;
 
-        // サヨナラ判定（1回ウラ以降、後攻がリードした瞬間決着）
-        if (state.half === 'bottom') {
+        // サヨナラ判定（最終回ウラ以降、後攻チームがリードした瞬間決着）
+        if (state.half === 'bottom' && state.inning >= state.maxInnings) {
           const userIsBot = userSide === 'bottom';
           if (userIsBot && state.score.you > state.score.cpu) {
+            spawnPopup(canvas.clientWidth / 2, canvas.clientHeight * 0.35, '🎊 サヨナラ勝ち！！ 🎊', '#ffd700', 34, 1.5, -15);
+            await sleep(1300);
             finishGame(true);
             return;
           }
           if (!userIsBot && state.score.cpu > state.score.you) {
+            spawnPopup(canvas.clientWidth / 2, canvas.clientHeight * 0.35, 'サヨナラ負け…', '#ff2a55', 32, 1.4, -15);
+            await sleep(1200);
             finishGame(false);
             return;
           }
@@ -1131,25 +1331,31 @@
 
       if (!alive()) return;
 
-      // チェンジ演出
-      spawnPopup(canvas.clientWidth / 2, canvas.clientHeight * 0.4, '3 OUTS! CHANGE!', '#ffd700', 28, 1.1, -15);
-      await sleep(1100);
+      // スリーアウトチェンジ
+      spawnPopup(canvas.clientWidth / 2, canvas.clientHeight * 0.4, 'スリーアウト！チェンジ！', '#ffd700', 26, 1.05, -12);
+      await sleep(1050);
       if (!alive()) return;
 
       if (state.half === 'top') {
-        // 1回オモテ終了時、すでに後攻がリードしていれば試合終了
-        if (userSide === 'bottom' && state.score.you > state.score.cpu) {
-          finishGame(true);
-          return;
-        }
-        if (userSide === 'top' && state.score.cpu > state.score.you) {
-          finishGame(false);
-          return;
+        // 最終回オモテ終了時、すでに後攻がリードしていれば試合終了
+        if (state.inning >= state.maxInnings) {
+          if (userSide === 'bottom' && state.score.you > state.score.cpu) {
+            state.lineScore.you[state.inning - 1] = 'X';
+            updateHUD();
+            finishGame(true);
+            return;
+          }
+          if (userSide === 'top' && state.score.cpu > state.score.you) {
+            state.lineScore.cpu[state.inning - 1] = 'X';
+            updateHUD();
+            finishGame(false);
+            return;
+          }
         }
         state.half = 'bottom';
       } else {
-        // ウラ終了時、同点ならサドンデス延長へ、差がついていれば決着
-        if (state.score.you !== state.score.cpu) {
+        // ウラ終了時
+        if (state.inning >= state.maxInnings && state.score.you !== state.score.cpu) {
           finishGame(state.score.you > state.score.cpu);
           return;
         }
@@ -1163,7 +1369,7 @@
     state.active = false;
     state.mode = 'idle';
     const resTitle = document.getElementById('res-title');
-    resTitle.textContent = youWin ? 'VICTORY!!' : 'DEFEAT...';
+    resTitle.textContent = youWin ? '🏆 しょうり！！' : '😢 まけちゃった…';
     resTitle.style.color = youWin ? 'var(--neon-gold)' : 'var(--neon-pink)';
     document.getElementById('res-you').textContent = state.score.you;
     document.getElementById('res-cpu').textContent = state.score.cpu;
@@ -1173,15 +1379,18 @@
 
     if (youWin) {
       audio.cheer(true);
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 7; i++) {
         setTimeout(() => {
-          spawnFirework(canvas.clientWidth * (0.2 + Math.random() * 0.6), canvas.clientHeight * (0.2 + Math.random() * 0.35));
-        }, i * 250);
+          spawnFirework(
+            canvas.clientWidth * (0.18 + Math.random() * 0.64),
+            canvas.clientHeight * (0.18 + Math.random() * 0.35)
+          );
+        }, i * 240);
       }
     }
     setTimeout(() => {
       document.getElementById('result-overlay').classList.remove('hidden');
-    }, youWin ? 900 : 400);
+    }, youWin ? 950 : 400);
   }
 
   // =========================================================================
@@ -1198,20 +1407,25 @@
     let isWarp = false;
 
     if (ub) {
-      // --- CPUの投球決定 ---
+      // CPU投球準備（ワインドアップ）
       state.mode = 'windup';
-      await sleep(650);
+      await sleep(620);
       if (!alive()) return;
 
       const r = Math.random();
-      pitchType = r < 0.52 ? 'fast' : r < 0.78 ? 'curve' : 'fork';
-      const wantStrike = Math.random() < (state.balls === 3 ? 0.88 : 0.72);
+      pitchType = r < 0.5 ? 'fast' : r < 0.77 ? 'curve' : 'fork';
+      const wantStrike = Math.random() < (state.balls === 3 ? 0.88 : 0.74);
       if (wantStrike) {
-        // 30%の確率でクリティカルゾーン付近に投げてくる（チャンス！）
-        if (Math.random() < 0.32) {
-          target = { u: state.critCell.u + (Math.random() - 0.5) * 0.35, v: state.critCell.v + (Math.random() - 0.5) * 0.35 };
+        if (Math.random() < 0.34) {
+          target = {
+            u: state.critCell.u + (Math.random() - 0.5) * 0.3,
+            v: state.critCell.v + (Math.random() - 0.5) * 0.3
+          };
         } else {
-          target = { u: (Math.floor(Math.random() * 3) - 1) + (Math.random() - 0.5) * 0.4, v: (Math.floor(Math.random() * 3) - 1) + (Math.random() - 0.5) * 0.4 };
+          target = {
+            u: (Math.floor(Math.random() * 3) - 1) + (Math.random() - 0.5) * 0.4,
+            v: (Math.floor(Math.random() * 3) - 1) + (Math.random() - 0.5) * 0.4
+          };
         }
       } else {
         const edge = [2, -2][Math.floor(Math.random() * 2)];
@@ -1219,7 +1433,7 @@
         else target = { u: (Math.random() * 2 - 1), v: edge * 0.92 };
       }
     } else {
-      // --- プレイヤーの守備（コースタップ待ち） ---
+      // プレイヤー守備：コース選択待ち
       state.mode = 'select_pitch';
       const cell = await new Promise(resolve => { pitchSelectResolver = resolve; });
       if (!alive()) return;
@@ -1230,23 +1444,28 @@
         state.odArmed = false;
         updateHUD();
       }
-      // わずかな制球ブレ
       target = {
-        u: cell.u + (Math.random() - 0.5) * 0.25,
-        v: cell.v + (Math.random() - 0.5) * 0.25
+        u: cell.u + (Math.random() - 0.5) * 0.22,
+        v: cell.v + (Math.random() - 0.5) * 0.22
       };
     }
 
-    // 投球パラメータ設定
-    const baseDur = isWarp ? 0.88 : pitchType === 'fast' ? 0.78 : pitchType === 'curve' ? 0.98 : 0.94;
+    const baseDur = isWarp ? 0.86 : pitchType === 'fast' ? 0.78 : pitchType === 'curve' ? 0.98 : 0.94;
     const inStrikeZone = Math.abs(target.u) <= 1.48 && Math.abs(target.v) <= 1.48;
     const hitCritZone = Math.hypot(target.u - state.critCell.u, target.v - state.critCell.v) <= 0.68;
 
-    // 守備時クリティカルゾーン成功ボーナス
+    // 球速表示（km/h）
+    let kmh = pitchType === 'fast' ? 162 + Math.floor(Math.random() * 9)
+      : pitchType === 'curve' ? 132 + Math.floor(Math.random() * 8)
+      : 141 + Math.floor(Math.random() * 8);
+    if (hitCritZone && !ub) kmh += 12;
+    if (isWarp) kmh = 188;
+    state.lastSpeedKmh = kmh;
+
     if (!ub && hitCritZone) {
       audio.critical();
       addOverdrive(35);
-      spawnPopup(canvas.clientWidth * 0.5, canvas.clientHeight * 0.34, 'CRITICAL PITCH!! +35% OD', '#00f3ff', 20, 1.0);
+      spawnPopup(canvas.clientWidth * 0.5, canvas.clientHeight * 0.34, '★ねらいうち投球！ +35%', '#00f3ff', 20, 0.95);
     }
 
     pitchObj = {
@@ -1256,25 +1475,23 @@
       inStrikeZone,
       hitCritZone,
       dur: hitCritZone && !ub ? baseDur * 0.88 : baseDur,
-      progress: 0, // 0 -> 1 (1.0がホームベース到達)
+      progress: 0,
       trail: [],
       swung: false,
       swingProgress: 0,
       swingAnim: 0,
-      result: null, // 'strike_take' | 'ball_take' | 'miss' | 'foul' | 'inplay'
+      result: null,
       hitData: null,
-      cpuDecided: false,
       cpuWillSwing: false,
       cpuSwingAt: 0.96,
-      warpXOffset: (Math.random() < 0.5 ? -1 : 1) * 1.6,
+      warpXOffset: (Math.random() < 0.5 ? -1 : 1) * 1.65,
       warpYOffset: (Math.random() - 0.5) * 1.2
     };
 
-    // CPUバッターの思考
     if (!ub) {
       let swingProb = inStrikeZone ? 0.74 : 0.24;
       if (state.strikes === 2 && inStrikeZone) swingProb = 0.9;
-      if (isWarp) swingProb = 0.92; // 魔球には思わず手を出す
+      if (isWarp) swingProb = 0.94;
       pitchObj.cpuWillSwing = Math.random() < swingProb;
       pitchObj.cpuSwingAt = isWarp ? (0.82 + Math.random() * 0.1) : (0.93 + (Math.random() - 0.5) * 0.14);
     }
@@ -1282,9 +1499,10 @@
     state.mode = 'pitching';
     state.bulletTimeActive = false;
     state.bulletSoundPlayed = false;
+    const geo = getPitchGeo();
+    spawnShockwave(geo.releasePt.x, geo.releasePt.y, pitchType === 'fast' ? '#ff2a55' : '#00f3ff', 70, 0.3);
     audio.pitch(isWarp ? 'warp' : pitchType);
 
-    // 投球完了まで待機
     await new Promise(resolve => {
       const checkDone = () => {
         if (!alive()) return resolve();
@@ -1299,31 +1517,30 @@
     state.timeScale = 1.0;
     state.zoom = 1.0;
 
-    // 投球結果の処理
     const res = pitchObj.result;
     const w = canvas.clientWidth, h = canvas.clientHeight;
 
     if (res === 'strike_take') {
       state.strikes++;
       addOverdrive(ub ? 0 : 20);
-      spawnPopup(w * 0.52, h * 0.55, 'STRIKE!', '#ffd700', 30, 0.9);
+      spawnPopup(w * 0.52, h * 0.54, 'ストライク！', '#ffd700', 28, 0.9);
       await checkCount(tok, true);
     } else if (res === 'ball_take') {
       state.balls++;
       addOverdrive(ub ? 15 : 0);
-      spawnPopup(w * 0.52, h * 0.55, 'BALL', '#00ff88', 28, 0.85);
+      spawnPopup(w * 0.52, h * 0.54, 'ボール', '#00ff88', 26, 0.85);
       await checkCount(tok, false);
     } else if (res === 'miss') {
       state.strikes++;
       addOverdrive(ub ? 0 : 25);
-      spawnPopup(w * 0.52, h * 0.52, isWarp ? 'WARP STRIKE!!' : 'SWING & MISS!', '#ff2a55', 30, 0.95);
+      spawnPopup(w * 0.52, h * 0.52, isWarp ? 'ワープ三振奪取！！' : 'からぶり！', '#ff2a55', 28, 0.95);
       await checkCount(tok, false);
     } else if (res === 'foul') {
       if (state.strikes < 2) state.strikes++;
       addOverdrive(15);
-      spawnPopup(w * 0.52, h * 0.48, 'FOUL BALL!', '#cbd5e1', 26, 0.85);
+      spawnPopup(w * 0.52, h * 0.48, 'ファウル！', '#cbd5e1', 25, 0.85);
       updateHUD();
-      await sleep(750);
+      await sleep(700);
     } else if (res === 'inplay') {
       await resolveInPlay(tok, pitchObj.hitData);
     }
@@ -1331,17 +1548,15 @@
     pitchObj = null;
   }
 
-  // プレイヤーのスイング入力処理
   function triggerUserSwing() {
     if (!pitchObj || pitchObj.swung || pitchObj.done) return;
     const p = pitchObj.progress;
-    if (p < 0.42) return; // 早すぎる誤タップ防止
+    if (p < 0.4) return;
 
     pitchObj.swung = true;
     pitchObj.swingProgress = p;
     pitchObj.swingAnim = 0.001;
 
-    // バレットタイム解除
     state.bulletTimeActive = false;
     state.timeScale = 1.0;
 
@@ -1352,47 +1567,53 @@
       updateHUD();
     }
 
-    // タイミング判定（1.0が完璧なミートポイント）
     const ideal = 0.96;
-    const diff = p - ideal; // 負なら早振り、正なら遅振り
+    const diff = p - ideal;
     const absDiff = Math.abs(diff);
-    const maxWindow = isMeteor ? 0.34 : 0.16;
+    const maxWindow = isMeteor ? 0.35 : 0.17;
 
     const geo = getPitchGeo();
     const ballPos = evalPitchScreenPos(pitchObj, Math.min(1.05, p), geo);
 
     if (absDiff > maxWindow) {
-      // 空振り
       pitchObj.result = 'miss';
       audio.swing();
-      spawnParticles(ballPos.x, ballPos.y, '#64748b', 10, 120, 3);
+      spawnParticles(ballPos.x, ballPos.y, '#64748b', 12, 130, 3);
       return;
     }
 
-    // ミート成功！
-    const isJust = isMeteor || absDiff <= 0.055;
+    const isJust = isMeteor || absDiff <= 0.06;
     const isCrit = pitchObj.hitCritZone;
-    const quality = isMeteor ? 1.0 : Math.max(0.2, 1 - absDiff / maxWindow);
+    const quality = isMeteor ? 1.0 : Math.max(0.22, 1 - absDiff / maxWindow);
 
     audio.batHit(0.75 + 0.25 * quality, isJust, isMeteor);
 
-    // インパクトエフェクト
     if (isMeteor) {
       triggerFlash('#ff8800', 0.85);
-      triggerShake(18, 0.4);
+      triggerShake(18, 0.42);
       state.hitStopTimer = 0.16;
-      spawnParticles(ballPos.x, ballPos.y, '#ffd700', 45, 380, 6);
-      spawnParticles(ballPos.x, ballPos.y, '#ff2a55', 30, 280, 5);
-      spawnPopup(geo.w * 0.5, geo.h * 0.38, '🔥 METEOR IMPACT!! 🔥', '#ffd700', 30, 1.1);
+      spawnShockwave(ballPos.x, ballPos.y, '#ffd700', 260, 0.5);
+      spawnParticles(ballPos.x, ballPos.y, '#ffd700', 48, 390, 6);
+      spawnParticles(ballPos.x, ballPos.y, '#ff2a55', 32, 290, 5);
+      spawnPopup(geo.w * 0.5, geo.h * 0.37, '🔥 メテオ・インパクト！！ 🔥', '#ffd700', 28, 1.15);
     } else if (isJust) {
-      triggerFlash('#ffffff', 0.8);
+      triggerFlash('#ffffff', 0.82);
       triggerShake(14, 0.3);
       state.hitStopTimer = 0.13;
-      spawnParticles(ballPos.x, ballPos.y, '#00f3ff', 36, 320, 5);
-      spawnPopup(geo.w * 0.5, geo.h * 0.4, isCrit ? '⚡ CRITICAL JUST MEET!! ⚡' : '⚡ JUST MEET!! ⚡', '#00f3ff', 28, 1.0);
+      spawnShockwave(ballPos.x, ballPos.y, '#00f3ff', 220, 0.45);
+      spawnParticles(ballPos.x, ballPos.y, '#00f3ff', 38, 330, 5);
+      spawnPopup(
+        geo.w * 0.5,
+        geo.h * 0.39,
+        isCrit ? '⚡ ピキーン！ねらいうち神ミート！！ ⚡' : '⚡ ピキーン！ジャストミート！！ ⚡',
+        '#00f3ff',
+        26,
+        1.05
+      );
     } else {
       triggerShake(6, 0.15);
-      spawnParticles(ballPos.x, ballPos.y, '#ffffff', 18, 200, 4);
+      spawnShockwave(ballPos.x, ballPos.y, '#ffffff', 120, 0.3);
+      spawnParticles(ballPos.x, ballPos.y, '#ffffff', 18, 210, 4);
     }
 
     if (isCrit) {
@@ -1402,14 +1623,13 @@
       addOverdrive(isJust ? 38 : 20);
     }
 
-    // 打球パラメータ計算
     const dirDeg = clamp((diff / maxWindow) * 44 + (Math.random() - 0.5) * 8, -52, 52);
     if (!isMeteor && !isJust && Math.abs(dirDeg) > 45) {
       pitchObj.result = 'foul';
       return;
     }
 
-    let power = 0.45 + quality * 0.55;
+    let power = 0.46 + quality * 0.54;
     if (isCrit) power = Math.min(1.15, power + 0.25);
     if (isMeteor) power = 1.25;
 
@@ -1424,7 +1644,6 @@
     };
   }
 
-  // CPUバッターのスイング解決
   function resolveCpuSwing() {
     if (!pitchObj || pitchObj.swung) return;
     pitchObj.swung = true;
@@ -1433,10 +1652,9 @@
     const geo = getPitchGeo();
     const ballPos = evalPitchScreenPos(pitchObj, pitchObj.progress, geo);
 
-    // ワープ魔球 or 絶好コースは高確率で空振り
     let hitChance = pitchObj.inStrikeZone ? 0.58 : 0.22;
     if (pitchObj.hitCritZone) hitChance -= 0.25;
-    if (pitchObj.isWarp) hitChance = 0.06;
+    if (pitchObj.isWarp) hitChance = 0.05;
 
     if (Math.random() > hitChance) {
       pitchObj.result = 'miss';
@@ -1469,7 +1687,7 @@
     updateHUD();
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (state.strikes >= 3) {
-      await sleep(450);
+      await sleep(420);
       if (tok !== gameToken) return;
       state.outs++;
       state.balls = 0;
@@ -1479,21 +1697,21 @@
         addOverdrive(25);
       }
       audio.out();
-      spawnPopup(w * 0.5, h * 0.45, wasLooking ? 'LOOKING STRIKEOUT!!' : 'STRIKEOUT!!', '#ff2a55', 30, 1.05);
+      spawnPopup(w * 0.5, h * 0.45, wasLooking ? '見のがし三振！！' : '三振アウト！！', '#ff2a55', 30, 1.05);
       updateHUD();
-      await sleep(850);
+      await sleep(800);
     } else if (state.balls >= 4) {
-      await sleep(450);
+      await sleep(420);
       if (tok !== gameToken) return;
       const runs = advanceWalk();
       state.balls = 0;
       state.strikes = 0;
       scoreRuns(runs);
-      spawnPopup(w * 0.5, h * 0.45, runs ? 'BASE ON BALLS! +1 RUN!' : 'BASE ON BALLS!', '#00ff88', 26, 1.0);
+      spawnPopup(w * 0.5, h * 0.45, runs ? 'フォアボール！おしだし+1点！' : 'フォアボール！1塁へ！', '#00ff88', 25, 1.0);
       updateHUD();
-      await sleep(850);
+      await sleep(800);
     } else {
-      await sleep(650);
+      await sleep(600);
     }
   }
 
@@ -1512,44 +1730,49 @@
 
   function scoreRuns(n) {
     if (n <= 0) return;
-    if (isUserBatting()) state.score.you += n;
-    else state.score.cpu += n;
+    const key = isUserBatting() ? 'you' : 'cpu';
+    state.score[key] += n;
+    state.lineScore[key][state.inning - 1] = (state.lineScore[key][state.inning - 1] || 0) + n;
     audio.score();
   }
 
   // =========================================================================
-  //  8. インプレー結果＆サイバーフィールド演出
+  //  8. インプレー結果＆3Dサイバーフィールド演出
   // =========================================================================
   async function resolveInPlay(tok, hit) {
     state.mode = 'fielding';
     state.balls = 0;
     state.strikes = 0;
+    updateHUD();
 
-    // 結果決定（パワー・ジャスト・クリティカル・メテオに基づく爽快判定）
     let outcomeType = 'out'; // 'out' | 'dp' | '1b' | '2b' | '3b' | 'hr'
-    let distNorm = 0.45; // 0..1.2 (1.0以上がフェンス越えHR)
+    let distNorm = 0.45;
+    let isFly = true;
 
     if (hit.isMeteor || hit.power >= 0.96) {
       outcomeType = 'hr';
-      distNorm = 1.15;
+      distNorm = 1.18;
+      isFly = true;
     } else if (hit.power >= 0.83) {
-      outcomeType = Math.random() < 0.45 ? 'hr' : '2b';
-      distNorm = outcomeType === 'hr' ? 1.05 : 0.86;
+      outcomeType = Math.random() < 0.48 ? 'hr' : '2b';
+      distNorm = outcomeType === 'hr' ? 1.08 : 0.88;
+      isFly = true;
     } else if (hit.power >= 0.64) {
       const r = Math.random();
       outcomeType = r < 0.58 ? '1b' : r < 0.86 ? '2b' : '3b';
-      distNorm = outcomeType === '1b' ? 0.64 : outcomeType === '2b' ? 0.84 : 0.93;
+      distNorm = outcomeType === '1b' ? 0.65 : outcomeType === '2b' ? 0.85 : 0.94;
+      isFly = Math.random() < 0.65;
     } else {
-      // ゴロ・フライ
+      isFly = Math.random() < 0.42;
       if (Math.random() < 0.25) {
         outcomeType = '1b';
         distNorm = 0.52;
-      } else if (state.outs < 2 && state.bases[0] && hit.power < 0.48 && Math.random() < 0.45) {
+      } else if (state.outs < 2 && state.bases[0] && !isFly && Math.random() < 0.48) {
         outcomeType = 'dp';
         distNorm = 0.34;
       } else {
         outcomeType = 'out';
-        distNorm = 0.32 + hit.power * 0.5;
+        distNorm = isFly ? (0.48 + hit.power * 0.38) : (0.28 + hit.power * 0.25);
       }
     }
 
@@ -1557,7 +1780,6 @@
     const isHit = ['1b', '2b', '3b', 'hr'].includes(outcomeType);
     const outsAdded = outcomeType === 'dp' ? 2 : outcomeType === 'out' ? 1 : 0;
 
-    // 進塁と得点の計算
     let runs = 0;
     const nextBases = [false, false, false];
     if (outcomeType === 'hr') {
@@ -1572,12 +1794,11 @@
       nextBases[1] = true;
     } else if (outcomeType === '1b') {
       if (state.bases[2]) runs++;
-      if (state.bases[1]) runs++; // サイバー野球なので2塁ランナーも激走生還！
+      if (state.bases[1]) runs++;
       if (state.bases[0]) nextBases[1] = true;
       nextBases[0] = true;
     } else if (outcomeType === 'out') {
-      // 深い外野フライかつ3塁ランナーあり・2アウト未満ならタッチアップ生還
-      if (distNorm > 0.65 && state.bases[2] && state.outs + 1 < 3) {
+      if (isFly && distNorm > 0.66 && state.bases[2] && state.outs + 1 < 3) {
         runs = 1;
         nextBases[0] = state.bases[0];
         nextBases[1] = state.bases[1];
@@ -1587,40 +1808,41 @@
         nextBases[2] = state.bases[2];
       }
     } else if (outcomeType === 'dp') {
-      // ゲッツー：1塁ランナーと打者がアウト、3塁ランナーは2アウト未満なら生還
       if (state.bases[2] && state.outs + 2 < 3) runs = 1;
       nextBases[2] = state.bases[1];
     }
 
-    // フィールド演出開始
-    const totalDur = outcomeType === 'hr' ? 2.1 : 1.55;
+    const totalDur = outcomeType === 'hr' ? 2.25 : 1.65;
     fieldPlay = {
       t: 0,
       dur: totalDur,
       dirRad,
       distNorm,
+      isFly,
       outcomeType,
       isHit,
       runs,
       isMeteor: hit.isMeteor,
       isJust: hit.isJust,
       trail: [],
-      bannerShown: false
+      fastForward: false,
+      startBases: state.bases.slice()
     };
 
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const sideKey = isUserBatting() ? 'you' : 'cpu';
     if (outcomeType === 'hr') {
       audio.cheer(true);
+      state.hits[sideKey]++;
       if (hit.byUser) {
         state.stats.hr++;
         state.stats.hits++;
       }
     } else if (isHit) {
       audio.cheer(false);
+      state.hits[sideKey]++;
       if (hit.byUser) state.stats.hits++;
     }
 
-    // 演出完了待ち
     await new Promise(resolve => {
       const waitField = () => {
         if (tok !== gameToken) return resolve();
@@ -1632,7 +1854,6 @@
 
     if (tok !== gameToken) return;
 
-    // 状態反映
     state.outs += outsAdded;
     if (state.outs < 3) {
       state.bases = nextBases;
@@ -1640,37 +1861,37 @@
     scoreRuns(runs);
     if (outsAdded > 0) audio.out();
 
-    // 結果バナー表示
+    const w = canvas.clientWidth, h = canvas.clientHeight;
     let msg = '';
     let col = '#00f3ff';
     if (outcomeType === 'hr') {
-      msg = runs === 4 ? 'GRAND SLAM!! +4' : `HOME RUN!! +${runs}`;
+      msg = runs === 4 ? '満塁ホームラン！！ +4点！' : `ホームラン！！ +${runs}点！`;
       col = '#ffd700';
     } else if (outcomeType === '3b') {
-      msg = runs ? `TRIPLE!! +${runs}` : 'TRIPLE!!';
+      msg = runs ? `スリーベース！ +${runs}点！` : 'スリーベースヒット！';
       col = '#00f3ff';
     } else if (outcomeType === '2b') {
-      msg = runs ? `DOUBLE!! +${runs}` : 'DOUBLE!!';
+      msg = runs ? `ツーベース！ +${runs}点！` : 'ツーベースヒット！';
       col = '#00f3ff';
     } else if (outcomeType === '1b') {
-      msg = runs ? `CYBER HIT!! +${runs}` : 'CYBER HIT!!';
+      msg = runs ? `タイムリーヒット！ +${runs}点！` : 'サイバーヒット！';
       col = '#00ff88';
     } else if (outcomeType === 'dp') {
-      msg = 'DOUBLE PLAY!!';
+      msg = 'ゲッツー（ダブルプレー）！！';
       col = '#ff2a55';
     } else {
-      msg = runs ? 'SAC FLY! +1 RUN!' : 'OUT!';
+      msg = runs ? 'ぎせいフライ！ +1点！' : 'アウト！';
       col = runs ? '#ffd700' : '#ff2a55';
     }
 
-    spawnPopup(w * 0.5, h * 0.42, msg, col, outcomeType === 'hr' ? 36 : 30, 1.15, -18);
+    spawnPopup(w * 0.5, h * 0.42, msg, col, outcomeType === 'hr' ? 32 : 28, 1.15, -16);
     updateHUD();
-    await sleep(outcomeType === 'hr' ? 1200 : 850);
+    await sleep(outcomeType === 'hr' ? 1200 : 800);
     fieldPlay = null;
   }
 
   // =========================================================================
-  //  9. 投球軌道計算（3D遠近パース＋球種別カーブ・ワープ）
+  //  9. 投球軌道計算（3D遠近パース＋球種変化＋ワープ転移）
   // =========================================================================
   function evalPitchScreenPos(p, progress, geo) {
     const start = geo.releasePt;
@@ -1680,26 +1901,21 @@
     let bx = start.x + (end.x - start.x) * e;
     let by = start.y + (end.y - start.y) * e;
 
-    // 球種ごとの変化軌道
     const arc = Math.sin(Math.min(1, progress) * Math.PI);
     if (p.type === 'fast') {
-      by -= arc * geo.cell * 0.25; // ホップする剛速球
+      by -= arc * geo.cell * 0.25;
     } else if (p.type === 'curve') {
-      bx -= arc * geo.cell * 1.15; // 大きく横に膨らんで落ちる
+      bx -= arc * geo.cell * 1.18;
       by -= arc * geo.cell * 1.35;
     } else if (p.type === 'fork') {
-      // 後半で急激に落ちる
-      const drop = progress > 0.55 ? Math.pow((progress - 0.55) / 0.45, 2) * geo.cell * 1.15 : 0;
+      const drop = progress > 0.54 ? Math.pow((progress - 0.54) / 0.46, 2) * geo.cell * 1.18 : 0;
       by += drop - arc * geo.cell * 0.35;
     }
 
-    // ワープ・ピッチの空間転移オフセット
-    if (p.isWarp && progress >= 0.45 && progress < 0.80) {
-      // ワープ中は画面外へ消失
-      return { x: bx, y: by, hidden: true, scale: 0.2 + 0.8 * Math.pow(progress, 1.9) };
+    if (p.isWarp && progress >= 0.44 && progress < 0.80) {
+      return { x: bx, y: by, hidden: true, scale: 0.22 + 0.78 * Math.pow(progress, 1.85) };
     }
     if (p.isWarp && progress >= 0.80) {
-      // ワープ出現直後にターゲットへ収束
       const recover = clamp((progress - 0.80) / 0.16, 0, 1);
       bx += p.warpXOffset * geo.cell * (1 - recover);
       by += p.warpYOffset * geo.cell * (1 - recover);
@@ -1728,30 +1944,26 @@
   window.addEventListener('resize', resizeCanvas);
 
   function update(dt, now) {
-    // ヒットストップ処理
     if (state.hitStopTimer > 0) {
       state.hitStopTimer -= dt;
       return;
     }
 
-    // 画面シェイク減衰
     if (state.shakeTimer > 0) {
       state.shakeTimer -= dt;
     } else {
       state.shakeMag = 0;
     }
 
-    // フラッシュ減衰
     if (state.flashAlpha > 0) {
       state.flashAlpha = Math.max(0, state.flashAlpha - dt * 2.8);
     }
 
-    // 投球更新
     if (state.mode === 'pitching' && pitchObj && !pitchObj.done) {
-      // 攻撃時のバレットタイム判定（ストライクゾーン突入直前にスロー＆ズーム）
+      // バレットタイム（ストライクゾーン突入直前に時間スロー＆ズームイン）
       if (isUserBatting() && !pitchObj.swung && pitchObj.progress >= 0.77 && pitchObj.progress <= 0.99) {
         state.bulletTimeActive = true;
-        state.timeScale = 0.27;
+        state.timeScale = 0.26;
         state.zoom += (1.16 - state.zoom) * Math.min(1, dt * 10);
         if (!state.bulletSoundPlayed) {
           state.bulletSoundPlayed = true;
@@ -1769,38 +1981,42 @@
       // ワープ瞬間エフェクト
       if (pitchObj.isWarp) {
         const geo = getPitchGeo();
-        if (prevProg < 0.45 && pitchObj.progress >= 0.45) {
-          const pos = evalPitchScreenPos(pitchObj, 0.44, geo);
+        if (prevProg < 0.44 && pitchObj.progress >= 0.44) {
+          const pos = evalPitchScreenPos(pitchObj, 0.43, geo);
           audio.warpGlitch();
-          spawnParticles(pos.x, pos.y, '#b829ff', 22, 180, 4);
+          spawnShockwave(pos.x, pos.y, '#b829ff', 110, 0.35);
+          spawnParticles(pos.x, pos.y, '#b829ff', 24, 190, 4);
         }
         if (prevProg < 0.80 && pitchObj.progress >= 0.80) {
           const pos = evalPitchScreenPos(pitchObj, 0.81, geo);
           audio.warpGlitch();
-          spawnParticles(pos.x, pos.y, '#00f3ff', 22, 180, 4);
+          spawnShockwave(pos.x, pos.y, '#00f3ff', 110, 0.35);
+          spawnParticles(pos.x, pos.y, '#00f3ff', 24, 190, 4);
         }
       }
 
-      // 軌道トレイル追加
       const geo = getPitchGeo();
       const curPos = evalPitchScreenPos(pitchObj, pitchObj.progress, geo);
       if (!curPos.hidden && pitchObj.progress <= 1.08) {
-        pitchObj.trail.push({ x: curPos.x, y: curPos.y, r: geo.cell * 0.36 * curPos.scale, alpha: 1 });
-        if (pitchObj.trail.length > 18) pitchObj.trail.shift();
+        pitchObj.trail.push({
+          x: curPos.x,
+          y: curPos.y,
+          r: geo.cell * 0.36 * curPos.scale,
+          alpha: 1,
+          prog: pitchObj.progress
+        });
+        if (pitchObj.trail.length > 20) pitchObj.trail.shift();
       }
       pitchObj.trail.forEach(tr => tr.alpha *= 0.88);
 
-      // CPUスイング判定
       if (!isUserBatting() && pitchObj.cpuWillSwing && !pitchObj.swung && pitchObj.progress >= pitchObj.cpuSwingAt) {
         resolveCpuSwing();
       }
 
-      // スイングアニメーション進行
       if (pitchObj.swingAnim > 0) {
         pitchObj.swingAnim += dt * 6.5;
       }
 
-      // 投球終了チェック
       const endLimit = pitchObj.result === 'inplay' ? pitchObj.progress : 1.15;
       if (pitchObj.progress >= endLimit) {
         if (!pitchObj.result) {
@@ -1813,10 +2029,11 @@
       }
     }
 
-    // フィールド打球演出更新
+    // フィールド演出更新
     if (state.mode === 'fielding' && fieldPlay) {
-      fieldPlay.t += dt;
-      if (fieldPlay.outcomeType === 'hr' && Math.random() < dt * 7) {
+      const mult = fieldPlay.fastForward ? 2.4 : 1.0;
+      fieldPlay.t += dt * mult;
+      if (fieldPlay.outcomeType === 'hr' && Math.random() < dt * 6.5) {
         spawnFirework(
           canvas.clientWidth * (0.15 + Math.random() * 0.7),
           canvas.clientHeight * (0.12 + Math.random() * 0.35)
@@ -1832,6 +2049,15 @@
       pt.vy += pt.gravity * dt;
       pt.life -= dt;
       if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    // 衝撃波更新
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.life -= dt;
+      const k = 1 - Math.max(0, sw.life / sw.maxLife);
+      sw.r = 8 + (sw.maxR - 8) * (1 - Math.pow(1 - k, 2.5));
+      if (sw.life <= 0) shockwaves.splice(i, 1);
     }
 
     // ポップアップ更新
@@ -1852,7 +2078,6 @@
 
     ctx.save();
 
-    // カメラズーム（バレットタイム）＆シェイク適用
     const sx = state.shakeTimer > 0 ? (Math.random() - 0.5) * state.shakeMag * 2 : 0;
     const sy = state.shakeTimer > 0 ? (Math.random() - 0.5) * state.shakeMag * 2 : 0;
     ctx.translate(w / 2 + sx, h * 0.62 + sy);
@@ -1864,6 +2089,20 @@
     } else {
       drawCyberPitchView(w, h, now);
     }
+
+    // 衝撃波リング描画
+    shockwaves.forEach(sw => {
+      ctx.save();
+      ctx.globalAlpha = clamp(sw.life / sw.maxLife, 0, 1);
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = sw.color;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
 
     // パーティクル描画
     particles.forEach(pt => {
@@ -1880,7 +2119,6 @@
 
     ctx.restore();
 
-    // バレットタイム集中線＆ビネット（画面固定座標）
     if (state.bulletTimeActive) {
       drawBulletTimeOverlay(w, h, now);
     }
@@ -1892,11 +2130,11 @@
       ctx.globalAlpha = alpha;
       ctx.translate(pop.x, pop.y);
       ctx.scale(pop.scale, pop.scale);
-      ctx.font = `900 italic ${pop.size}px 'Segoe UI', sans-serif`;
+      ctx.font = `900 ${pop.size}px 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = 'rgba(4, 6, 16, 0.92)';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(4, 6, 16, 0.94)';
       ctx.strokeText(pop.text, 0, 0);
       ctx.fillStyle = pop.color;
       ctx.shadowColor = pop.color;
@@ -1905,7 +2143,6 @@
       ctx.restore();
     });
 
-    // 画面フラッシュ
     if (state.flashAlpha > 0) {
       ctx.save();
       ctx.globalAlpha = state.flashAlpha;
@@ -1924,57 +2161,66 @@
 
     // 1. 夜空グラデーション
     const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.28);
-    skyGrad.addColorStop(0, '#030510');
-    skyGrad.addColorStop(0.6, '#0d1538');
+    skyGrad.addColorStop(0, '#02040d');
+    skyGrad.addColorStop(0.55, '#0c153a');
     skyGrad.addColorStop(1, '#1e1b4b');
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, h * 0.28);
 
-    // サーチライトレーザー
+    // 照明塔＆サーチライトレーザー
     stadiumLasers.forEach(ls => {
-      const ang = ls.angle + Math.sin(tSec * ls.speed) * 0.28;
+      const ang = ls.angle + Math.sin(tSec * ls.speed) * 0.3;
       ctx.save();
       ctx.translate(w * ls.nx, h * 0.14);
       ctx.rotate(ang);
-      const lg = ctx.createLinearGradient(0, 0, 0, -h * 0.3);
+      const lg = ctx.createLinearGradient(0, 0, 0, -h * 0.32);
       lg.addColorStop(0, ls.color);
       lg.addColorStop(1, 'transparent');
       ctx.fillStyle = lg;
       ctx.beginPath();
-      ctx.moveTo(-8, 0);
-      ctx.lineTo(8, 0);
-      ctx.lineTo(55, -h * 0.3);
-      ctx.lineTo(-55, -h * 0.3);
+      ctx.moveTo(-10, 0);
+      ctx.lineTo(10, 0);
+      ctx.lineTo(62, -h * 0.32);
+      ctx.lineTo(-62, -h * 0.32);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
     });
 
-    // 2. 電光掲示板（センターバックスクリーン）
-    const sbW = Math.min(w * 0.44, 240);
-    const sbH = h * 0.095;
+    // 2. 電光掲示板（日本語＆球速・必殺インジケーター）
+    const sbW = Math.min(w * 0.56, 290);
+    const sbH = h * 0.1;
     const sbX = w * 0.5 - sbW / 2;
-    const sbY = h * 0.055;
-    ctx.fillStyle = '#050a1f';
+    const sbY = h * 0.045;
+    ctx.fillStyle = 'rgba(4, 8, 24, 0.92)';
     ctx.strokeStyle = '#00f3ff';
     ctx.lineWidth = 2;
     ctx.fillRect(sbX, sbY, sbW, sbH);
     ctx.strokeRect(sbX, sbY, sbW, sbH);
 
     ctx.fillStyle = '#00f3ff';
-    ctx.font = `900 ${Math.max(10, sbH * 0.34)}px monospace`;
+    ctx.font = `900 ${Math.max(10, sbH * 0.32)}px sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText('CYBER STADIUM // NEO-TOKYO', w * 0.5, sbY + sbH * 0.42);
-    ctx.fillStyle = '#ffd700';
-    ctx.font = `800 ${Math.max(9, sbH * 0.28)}px monospace`;
-    const statusTxt = state.odArmed ? '★ OVERDRIVE ACTIVATED ★' : `OD CHARGE: ${Math.floor(state.od)}%`;
-    ctx.fillText(statusTxt, w * 0.5, sbY + sbH * 0.8);
+    const topBanner = state.mode === 'pitching'
+      ? `球速 ${state.lastSpeedKmh} km/h`
+      : state.mode === 'select_pitch'
+      ? '①球種をえらび ②マスをタップ！'
+      : 'ネオ・トーキョー サイバー球場';
+    ctx.fillText(topBanner, w * 0.5, sbY + sbH * 0.42);
 
-    // 3. 観客席のネオンの光の粒
-    ctx.fillStyle = '#090d24';
-    ctx.fillRect(0, h * 0.14, w, h * 0.11);
+    ctx.fillStyle = state.odArmed ? '#ff007f' : '#ffd700';
+    ctx.font = `900 ${Math.max(9, sbH * 0.28)}px sans-serif`;
+    const subBanner = state.odArmed
+      ? (isUserBatting() ? '★ メテオスイング 発動スタンバイ ★' : '★ ワープ魔球 発動スタンバイ ★')
+      : `ひっさつゲージ: ${Math.floor(state.od)}% ／ ★ねらいうち枠あり`;
+    ctx.fillText(subBanner, w * 0.5, sbY + sbH * 0.8);
+
+    // 3. 観客席の光の粒（ネオンウェーブ）
+    ctx.fillStyle = '#080c22';
+    ctx.fillRect(0, h * 0.145, w, h * 0.11);
     crowdLights.forEach(cl => {
-      const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tSec * cl.speed + cl.phase));
+      const wave = Math.sin(tSec * cl.speed + cl.phase + cl.nx * 6);
+      const pulse = 0.3 + 0.7 * (0.5 + 0.5 * wave);
       ctx.globalAlpha = pulse;
       ctx.fillStyle = cl.color;
       ctx.beginPath();
@@ -1984,8 +2230,8 @@
     ctx.globalAlpha = 1;
 
     // 外野ネオンフェンス
-    ctx.fillStyle = '#071921';
-    ctx.fillRect(0, h * 0.22, w, h * 0.04);
+    ctx.fillStyle = '#061820';
+    ctx.fillRect(0, h * 0.22, w, h * 0.045);
     ctx.strokeStyle = '#00ff88';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -1993,22 +2239,22 @@
     ctx.lineTo(w, h * 0.22);
     ctx.stroke();
 
-    // 4. サイバー芝生グラウンド（遠近グリッド付き）
-    const fieldGrad = ctx.createLinearGradient(0, h * 0.26, 0, h);
-    fieldGrad.addColorStop(0, '#041f1e');
+    // 4. サイバー芝生グラウンド
+    const fieldGrad = ctx.createLinearGradient(0, h * 0.265, 0, h);
+    fieldGrad.addColorStop(0, '#031d1c');
     fieldGrad.addColorStop(0.5, '#06332c');
-    fieldGrad.addColorStop(1, '#08453a');
+    fieldGrad.addColorStop(1, '#08463a');
     ctx.fillStyle = fieldGrad;
-    ctx.fillRect(0, h * 0.26, w, h * 0.74);
+    ctx.fillRect(0, h * 0.265, w, h * 0.735);
 
-    // 透視グリッド線
-    ctx.strokeStyle = 'rgba(0, 255, 136, 0.16)';
+    // 透視グリッド
+    ctx.strokeStyle = 'rgba(0, 255, 136, 0.18)';
     ctx.lineWidth = 1;
-    const vpX = geo.zx, vpY = h * 0.26;
+    const vpX = geo.zx, vpY = h * 0.265;
     for (let i = -8; i <= 8; i++) {
       ctx.beginPath();
       ctx.moveTo(vpX + i * 22, vpY);
-      ctx.lineTo(vpX + i * 110, h);
+      ctx.lineTo(vpX + i * 115, h);
       ctx.stroke();
     }
     for (let j = 1; j <= 7; j++) {
@@ -2019,17 +2265,16 @@
       ctx.stroke();
     }
 
-    // 5. マウンド＆ホームベース周りのサイバーサークル
+    // 5. マウンドのサイバー魔法陣＆ホームベース
     ctx.save();
-    ctx.strokeStyle = 'rgba(0, 243, 255, 0.45)';
+    ctx.strokeStyle = 'rgba(0, 243, 255, 0.5)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(geo.releasePt.x, h * 0.31, w * 0.12, h * 0.028, 0, 0, Math.PI * 2);
+    ctx.ellipse(geo.releasePt.x, h * 0.32, w * 0.13, h * 0.03, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    // バッターボックス＆ホームベース
     const hb = geo.zonePt(0, 2.3);
-    ctx.fillStyle = 'rgba(0, 243, 255, 0.12)';
+    ctx.fillStyle = 'rgba(0, 243, 255, 0.14)';
     ctx.strokeStyle = '#00f3ff';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -2044,15 +2289,15 @@
     ctx.restore();
 
     // 6. サイバーピッチャー描画
-    drawCyberPitcher(geo.releasePt.x, h * 0.275, geo.cell * 0.42, tSec);
+    drawCyberPitcher(geo.releasePt.x, h * 0.28, geo.cell * 0.44, tSec);
 
-    // 7. ストライクゾーン＆狙い撃ちクリティカルゾーン
+    // 7. ストライクゾーン＆狙い撃ち枠
     drawStrikeGrid(geo, tSec);
 
-    // 8. サイバーバッター＆プラズマバット描画
+    // 8. サイバーバッター＆プラズマバット
     drawCyberBatter(geo, tSec);
 
-    // 9. 投球ボール＆光の軌跡＆タイミングサークル描画
+    // 9. 投球ボール＆光の残像＆タイミングサークル
     if (pitchObj && state.mode === 'pitching') {
       drawPitchBallAndTarget(geo, tSec);
     }
@@ -2060,34 +2305,45 @@
 
   function drawCyberPitcher(x, y, s, tSec) {
     ctx.save();
-    const bob = Math.sin(tSec * 5) * 2;
-    // ボディ（メカシルエット）
+    const isWindup = state.mode === 'windup';
+    const bob = isWindup ? Math.sin(tSec * 14) * 3.5 : Math.sin(tSec * 5) * 2;
+    const bodyColor = isUserBatting() ? '#ff007f' : '#00f3ff';
+
     ctx.fillStyle = '#0f172a';
-    ctx.strokeStyle = '#ff007f';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = bodyColor;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.ellipse(x, y + s * 0.7 + bob, s * 0.55, s * 0.9, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + s * 0.7 + bob, s * 0.56, s * 0.92, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // バイザー（発光アイ）
+    // 投球腕アクション
+    const armAng = isWindup ? -1.4 : (pitchObj && pitchObj.progress < 0.2 ? 0.9 : -0.4);
+    ctx.strokeStyle = bodyColor;
+    ctx.lineWidth = Math.max(3, s * 0.24);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.45, y + s * 0.3 + bob);
+    ctx.lineTo(x - s * 0.45 + Math.cos(armAng) * s * 0.9, y + s * 0.3 + bob + Math.sin(armAng) * s * 0.9);
+    ctx.stroke();
+
+    // バイザー頭部
     ctx.fillStyle = '#1e293b';
     ctx.beginPath();
-    ctx.arc(x, y - s * 0.35 + bob, s * 0.42, 0, Math.PI * 2);
+    ctx.arc(x, y - s * 0.36 + bob, s * 0.44, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#00f3ff';
-    ctx.shadowColor = '#00f3ff';
+    ctx.fillStyle = '#ffd700';
+    ctx.shadowColor = '#ffd700';
     ctx.shadowBlur = 8;
-    ctx.fillRect(x - s * 0.32, y - s * 0.44 + bob, s * 0.64, s * 0.16);
+    ctx.fillRect(x - s * 0.32, y - s * 0.45 + bob, s * 0.64, s * 0.16);
     ctx.restore();
   }
 
   function drawStrikeGrid(geo, tSec) {
     const { cell } = geo;
     const selecting = state.mode === 'select_pitch';
-
-    // 守備選択時は外周のボール球エリア(5x5)も表示
     const range = selecting ? 2 : 1;
+
     for (let u = -range; u <= range; u++) {
       for (let v = -range; v <= range; v++) {
         if (Math.abs(u) === 2 && Math.abs(v) === 2) continue;
@@ -2097,36 +2353,33 @@
 
         ctx.save();
         if (isCrit) {
-          // 狙い撃ちクリティカルゾーン
-          const pulse = 0.25 + 0.15 * Math.sin(tSec * 7);
+          const pulse = 0.26 + 0.16 * Math.sin(tSec * 7);
           ctx.fillStyle = `rgba(255, 215, 0, ${pulse})`;
           ctx.fillRect(topLeft.x + 2, topLeft.y + 2, cell - 4, cell - 4);
           ctx.strokeStyle = '#ffd700';
           ctx.lineWidth = 2.5;
           ctx.shadowColor = '#ffd700';
-          ctx.shadowBlur = 10;
+          ctx.shadowBlur = 12;
           ctx.strokeRect(topLeft.x + 2, topLeft.y + 2, cell - 4, cell - 4);
 
           ctx.fillStyle = '#ffd700';
-          ctx.font = `900 ${Math.max(8, cell * 0.21)}px sans-serif`;
+          ctx.font = `900 ${Math.max(8, cell * 0.18)}px sans-serif`;
           ctx.textAlign = 'center';
-          ctx.fillText('★CRIT', topLeft.x + cell / 2, topLeft.y + cell * 0.26);
+          ctx.fillText('★ねらいうち', topLeft.x + cell / 2, topLeft.y + cell * 0.24);
         } else if (isStrike) {
-          ctx.fillStyle = selecting ? 'rgba(0, 243, 255, 0.14)' : 'rgba(0, 243, 255, 0.05)';
+          ctx.fillStyle = selecting ? 'rgba(0, 243, 255, 0.15)' : 'rgba(0, 243, 255, 0.05)';
           ctx.fillRect(topLeft.x + 1.5, topLeft.y + 1.5, cell - 3, cell - 3);
           ctx.strokeStyle = 'rgba(0, 243, 255, 0.35)';
           ctx.lineWidth = 1;
           ctx.strokeRect(topLeft.x + 1.5, topLeft.y + 1.5, cell - 3, cell - 3);
         } else {
-          // 外側のボールゾーン
-          ctx.fillStyle = 'rgba(148, 163, 184, 0.12)';
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.13)';
           ctx.fillRect(topLeft.x + 1.5, topLeft.y + 1.5, cell - 3, cell - 3);
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
           ctx.lineWidth = 1;
           ctx.strokeRect(topLeft.x + 1.5, topLeft.y + 1.5, cell - 3, cell - 3);
         }
 
-        // ホバー強調
         if (selecting && hoverCell && hoverCell.u === u && hoverCell.v === v) {
           ctx.strokeStyle = '#ff007f';
           ctx.lineWidth = 3;
@@ -2136,7 +2389,6 @@
       }
     }
 
-    // ストライクゾーン外枠ネオン
     const z0 = geo.zonePt(-1.5, -1.5);
     ctx.save();
     ctx.strokeStyle = '#00f3ff';
@@ -2144,6 +2396,13 @@
     ctx.shadowColor = '#00f3ff';
     ctx.shadowBlur = 10;
     ctx.strokeRect(z0.x, z0.y, cell * 3, cell * 3);
+
+    if (selecting) {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = `900 ${Math.max(10, cell * 0.22)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('内側はストライク ／ 外側はボール球', geo.zx, z0.y - cell * 1.15);
+    }
     ctx.restore();
   }
 
@@ -2155,19 +2414,19 @@
     const isMeteor = isUserBatting() && state.odArmed && state.od >= 100;
 
     let swingAng = -1.05 + Math.sin(tSec * 4) * 0.06;
+    let swingK = 0;
     if (pitchObj && pitchObj.swingAnim > 0) {
-      const k = Math.min(1, pitchObj.swingAnim);
-      swingAng = -1.05 + k * 3.1;
+      swingK = Math.min(1, pitchObj.swingAnim);
+      swingAng = -1.05 + swingK * 3.15;
     }
 
     ctx.save();
-    // メテオ発動時の炎オーラ
     if (isMeteor) {
-      ctx.fillStyle = 'rgba(255, 136, 0, 0.22)';
+      ctx.fillStyle = 'rgba(255, 120, 0, 0.24)';
       ctx.shadowColor = '#ff8800';
-      ctx.shadowBlur = 24;
+      ctx.shadowBlur = 26;
       ctx.beginPath();
-      ctx.arc(bx, by + s * 0.5, s * 1.6, 0, Math.PI * 2);
+      ctx.arc(bx, by + s * 0.5, s * 1.65, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -2190,17 +2449,32 @@
     ctx.fillStyle = isMeteor ? '#ffd700' : '#00f3ff';
     ctx.fillRect(bx + s * 0.05, by - s * 0.5, s * 0.4, s * 0.18);
 
-    // プラズマバット
     const hx = bx + s * 0.5;
     const hy = by + s * 0.35;
-    const batLen = s * 2.6;
+    const batLen = s * 2.65;
     const tipX = hx + Math.cos(swingAng) * batLen;
     const tipY = hy + Math.sin(swingAng) * batLen * 0.6;
 
+    // スイング残像アーク（光の軌跡）
+    if (swingK > 0.05 && swingK < 0.95) {
+      ctx.save();
+      ctx.globalAlpha = (1 - swingK) * 0.55;
+      ctx.fillStyle = isMeteor ? '#ff8800' : '#00f3ff';
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      for (let a = -1.05; a <= swingAng; a += 0.15) {
+        ctx.lineTo(hx + Math.cos(a) * batLen, hy + Math.sin(a) * batLen * 0.6);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // プラズマバット本体
     ctx.strokeStyle = isMeteor ? '#ff8800' : '#00f3ff';
     ctx.shadowColor = isMeteor ? '#ffd700' : '#00f3ff';
-    ctx.shadowBlur = isMeteor ? 22 : 12;
-    ctx.lineWidth = Math.max(5, s * 0.26);
+    ctx.shadowBlur = isMeteor ? 24 : 14;
+    ctx.lineWidth = Math.max(5, s * 0.27);
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(hx, hy);
@@ -2222,26 +2496,24 @@
     const pos = evalPitchScreenPos(p, p.progress, geo);
     const endPos = geo.zonePt(p.target.u, p.target.v);
 
-    // 攻撃時：直感的なタイミングターゲットリングを表示
+    // 攻撃時：タイミングリング
     if (isUserBatting() && !p.swung) {
       const targetR = geo.cell * 0.52;
       const approachR = targetR * (1 + Math.max(0, 1 - p.progress) * 2.6);
-      const inWindow = Math.abs(p.progress - 0.96) <= 0.16;
+      const inWindow = Math.abs(p.progress - 0.96) <= 0.17;
 
       ctx.save();
-      // 固定ミートリング
-      ctx.strokeStyle = inWindow ? '#ffd700' : 'rgba(0, 243, 255, 0.75)';
-      ctx.lineWidth = inWindow ? 4 : 2.5;
+      ctx.strokeStyle = inWindow ? '#ffd700' : 'rgba(0, 243, 255, 0.8)';
+      ctx.lineWidth = inWindow ? 4.5 : 2.5;
       ctx.shadowColor = inWindow ? '#ffd700' : '#00f3ff';
-      ctx.shadowBlur = inWindow ? 16 : 8;
+      ctx.shadowBlur = inWindow ? 18 : 8;
       ctx.beginPath();
       ctx.arc(endPos.x, endPos.y, targetR, 0, Math.PI * 2);
       ctx.stroke();
 
-      // 収束するタイミングサークル
-      if (p.progress <= 1.05) {
-        ctx.strokeStyle = inWindow ? '#ffffff' : 'rgba(255, 0, 127, 0.8)';
-        ctx.lineWidth = 2;
+      if (p.progress <= 1.06) {
+        ctx.strokeStyle = inWindow ? '#ffffff' : 'rgba(255, 0, 127, 0.85)';
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(endPos.x, endPos.y, approachR, 0, Math.PI * 2);
         ctx.stroke();
@@ -2249,7 +2521,6 @@
       ctx.restore();
     }
 
-    // 球種カラー
     const trailColor = p.isWarp ? '#b829ff'
       : p.type === 'fast' ? '#ff2a55'
       : p.type === 'curve' ? '#00f3ff'
@@ -2259,7 +2530,7 @@
     ctx.save();
     for (let i = 0; i < p.trail.length; i++) {
       const tr = p.trail[i];
-      ctx.globalAlpha = tr.alpha * 0.55;
+      ctx.globalAlpha = tr.alpha * 0.58;
       ctx.fillStyle = trailColor;
       ctx.shadowColor = trailColor;
       ctx.shadowBlur = 12;
@@ -2269,22 +2540,30 @@
     }
     ctx.restore();
 
-    // ボール本体（ワープ消失中は非表示）
+    // ボール本体
     if (!pos.hidden && p.progress <= 1.12) {
-      const r = Math.max(4, geo.cell * 0.36 * pos.scale);
+      const r = Math.max(4.5, geo.cell * 0.36 * pos.scale);
       ctx.save();
+      // 剛速球ソニックリング
+      if (p.type === 'fast' && p.progress > 0.35) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y, r * 1.65, r * 0.9, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       ctx.fillStyle = '#ffffff';
       ctx.shadowColor = trailColor;
-      ctx.shadowBlur = 18;
+      ctx.shadowBlur = 20;
       ctx.beginPath();
       ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
       ctx.fill();
 
-      // サイバーコアリング
       ctx.strokeStyle = trailColor;
       ctx.lineWidth = Math.max(1.5, r * 0.22);
       ctx.beginPath();
-      ctx.arc(pos.x, pos.y, r * 0.65, tSec * 10, tSec * 10 + Math.PI * 1.4);
+      ctx.arc(pos.x, pos.y, r * 0.65, tSec * 12, tSec * 12 + Math.PI * 1.4);
       ctx.stroke();
       ctx.restore();
     }
@@ -2292,20 +2571,18 @@
 
   function drawBulletTimeOverlay(w, h, now) {
     ctx.save();
-    // サイバービネット
-    const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.22, w / 2, h / 2, w * 0.72);
+    const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.2, w / 2, h / 2, w * 0.72);
     grad.addColorStop(0, 'transparent');
-    grad.addColorStop(1, 'rgba(0, 243, 255, 0.28)');
+    grad.addColorStop(1, 'rgba(0, 243, 255, 0.3)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // 集中線
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
     ctx.lineWidth = 2;
     const cx = w * 0.52, cy = h * 0.64;
     for (let i = 0; i < 24; i++) {
-      const ang = (i / 24) * Math.PI * 2 + (now * 0.002);
-      const r1 = Math.min(w, h) * (0.34 + (i % 3) * 0.04);
+      const ang = (i / 24) * Math.PI * 2 + (now * 0.0025);
+      const r1 = Math.min(w, h) * (0.33 + (i % 3) * 0.04);
       const r2 = Math.max(w, h) * 0.85;
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
@@ -2316,25 +2593,33 @@
   }
 
   // =========================================================================
-  //  12. サイバーフィールド描画（打球のレーザー軌跡＆ホームラン演出）
+  //  12. サイバーフィールド描画（3D立体打球・野手ロボ・走者・花火）
   // =========================================================================
   function drawCyberFieldView(w, h, now) {
     const fp = fieldPlay;
     const k = clamp(fp.t / fp.dur, 0, 1);
 
-    // 背景
-    ctx.fillStyle = '#040817';
+    // 1. ナイトスタジアム背景
+    ctx.fillStyle = '#030614';
     ctx.fillRect(0, 0, w, h);
 
     const homeX = w * 0.5;
-    const homeY = h * 0.86;
-    const maxR = Math.min(w * 0.46, h * 0.72);
+    const homeY = h * 0.87;
+    const maxR = Math.min(w * 0.46, h * 0.74);
 
-    // 扇形サイバーフィールド
+    // 外野スタンドの光の帯
     ctx.save();
-    const fg = ctx.createRadialGradient(homeX, homeY, 10, homeX, homeY, maxR);
-    fg.addColorStop(0, '#0a4f44');
-    fg.addColorStop(1, '#042622');
+    ctx.strokeStyle = 'rgba(0, 243, 255, 0.2)';
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.arc(homeX, homeY, maxR + 14, -Math.PI * 0.76, -Math.PI * 0.24);
+    ctx.stroke();
+
+    // 2. サイバー芝生グラウンド
+    const fg = ctx.createRadialGradient(homeX, homeY, 12, homeX, homeY, maxR);
+    fg.addColorStop(0, '#0a584c');
+    fg.addColorStop(0.55, '#063b33');
+    fg.addColorStop(1, '#03221e');
     ctx.fillStyle = fg;
     ctx.beginPath();
     ctx.moveTo(homeX, homeY);
@@ -2342,14 +2627,24 @@
     ctx.closePath();
     ctx.fill();
 
+    // 距離ライン（同心円グリッド）
+    ctx.strokeStyle = 'rgba(0, 255, 136, 0.16)';
+    ctx.lineWidth = 1;
+    [0.36, 0.65, 0.88].forEach(ratio => {
+      ctx.beginPath();
+      ctx.arc(homeX, homeY, maxR * ratio, -Math.PI * 0.75, -Math.PI * 0.25);
+      ctx.stroke();
+    });
+
     // 外野ネオンフェンス
     ctx.strokeStyle = '#ffd700';
     ctx.lineWidth = 4;
     ctx.shadowColor = '#ffd700';
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 14;
     ctx.beginPath();
     ctx.arc(homeX, homeY, maxR, -Math.PI * 0.75, -Math.PI * 0.25);
     ctx.stroke();
+    ctx.shadowBlur = 0;
 
     // ファウルライン
     ctx.strokeStyle = '#00f3ff';
@@ -2361,7 +2656,7 @@
       ctx.stroke();
     });
 
-    // ダイヤモンド＆ベース
+    // 3. ダイヤモンド＆ベース
     const baseR = maxR * 0.36;
     const bPts = [
       { x: homeX, y: homeY },
@@ -2369,32 +2664,112 @@
       { x: homeX, y: homeY - baseR * 1.414 },
       { x: homeX - baseR * 0.707, y: homeY - baseR * 0.707 }
     ];
-    ctx.strokeStyle = 'rgba(0, 243, 255, 0.35)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(0, 243, 255, 0.45)';
+    ctx.lineWidth = 2;
     ctx.beginPath();
     bPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
     ctx.closePath();
     ctx.stroke();
 
     bPts.forEach((pt, idx) => {
-      ctx.fillStyle = idx > 0 && state.bases[idx - 1] ? '#ffd700' : '#ffffff';
-      ctx.fillRect(pt.x - 4, pt.y - 4, 8, 8);
+      ctx.fillStyle = idx > 0 && fp.startBases[idx - 1] ? '#ffd700' : '#ffffff';
+      ctx.fillRect(pt.x - 4.5, pt.y - 4.5, 9, 9);
     });
-    ctx.restore();
 
-    // 打球飛行アニメーション
-    const flightEase = 1 - Math.pow(1 - Math.min(1, k * 1.35), 2.2);
+    // 4. 打球の軌道計算（地上影＋高さZ軸）
+    const flightRatio = clamp(k * 1.35, 0, 1);
+    const flightEase = fp.isFly
+      ? 1 - Math.pow(1 - flightRatio, 2.0)
+      : 1 - Math.pow(1 - flightRatio, 2.5);
     const curDist = maxR * fp.distNorm * flightEase;
     const ang = -Math.PI / 2 + fp.dirRad;
     const bx = homeX + Math.cos(ang) * curDist;
     const by = homeY + Math.sin(ang) * curDist;
 
-    fp.trail.push({ x: bx, y: by });
-    if (fp.trail.length > 26) fp.trail.shift();
+    // 5. サイバー野手ロボ配置＆最寄り野手のダッシュ
+    const fielders = [
+      { x: homeX, y: homeY - baseR * 0.68 }, // P
+      { x: homeX + baseR * 0.78, y: homeY - baseR * 0.85 }, // 1B
+      { x: homeX + baseR * 0.34, y: homeY - baseR * 1.38 }, // 2B
+      { x: homeX - baseR * 0.34, y: homeY - baseR * 1.38 }, // SS
+      { x: homeX - baseR * 0.78, y: homeY - baseR * 0.85 }, // 3B
+      { x: homeX - maxR * 0.46, y: homeY - maxR * 0.62 }, // LF
+      { x: homeX, y: homeY - maxR * 0.82 }, // CF
+      { x: homeX + maxR * 0.46, y: homeY - maxR * 0.62 }  // RF
+    ];
 
-    // レーザー打球トレイル
-    const beamColor = fp.isMeteor ? '#ff8800' : fp.outcomeType === 'hr' ? '#ffd700' : fp.isHit ? '#00f3ff' : '#ff2a55';
-    ctx.save();
+    // 打球の最終到達地点に最も近い野手が追跡ダッシュ
+    const landDist = maxR * Math.min(0.96, fp.distNorm);
+    const landX = homeX + Math.cos(ang) * landDist;
+    const landY = homeY + Math.sin(ang) * landDist;
+    let closestIdx = 0;
+    let minD = Infinity;
+    fielders.forEach((f, idx) => {
+      const d = Math.hypot(f.x - landX, f.y - landY);
+      if (d < minD) { minD = d; closestIdx = idx; }
+    });
+
+    const defColor = isUserBatting() ? '#ff007f' : '#00f3ff';
+    const atkColor = isUserBatting() ? '#00f3ff' : '#ff007f';
+
+    fielders.forEach((f, idx) => {
+      let fx = f.x, fy = f.y;
+      if (idx === closestIdx) {
+        const chaseK = clamp(k * 1.4, 0, 1);
+        fx = f.x + (landX - f.x) * chaseK * 0.85;
+        fy = f.y + (landY - f.y) * chaseK * 0.85;
+      }
+      ctx.fillStyle = defColor;
+      ctx.shadowColor = defColor;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+
+    // 6. サイバー走者（ランナー）の激走アニメーション
+    const runners = [0]; // 0 = 打者走者
+    fp.startBases.forEach((on, idx) => { if (on) runners.push(idx + 1); });
+    const advanceCount = fp.outcomeType === 'hr' ? 4
+      : fp.outcomeType === '3b' ? 3
+      : fp.outcomeType === '2b' ? 2
+      : fp.outcomeType === '1b' ? 1 : 0.8;
+
+    runners.forEach(startB => {
+      const progB = Math.min(4, startB + advanceCount * clamp(k * 1.25, 0, 1));
+      const bIdx = Math.min(3, Math.floor(progB));
+      const frac = progB - bIdx;
+      const pA = bPts[bIdx];
+      const pB = bPts[(bIdx + 1) % 4];
+      const rx = pA.x + (pB.x - pA.x) * frac;
+      const ry = pA.y + (pB.y - pA.y) * frac;
+
+      ctx.fillStyle = atkColor;
+      ctx.shadowColor = atkColor;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(rx, ry, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+
+    // 7. 打球レーザー軌跡＆立体ボール
+    fp.trail.push({ x: bx, y: by });
+    if (fp.trail.length > 28) fp.trail.shift();
+
+    const beamColor = fp.isMeteor ? '#ff8800'
+      : fp.outcomeType === 'hr' ? '#ffd700'
+      : fp.isHit ? '#00f3ff'
+      : '#ff2a55';
+
+    // グラウンド上の影
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(bx, by + 2, 5, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // レーザー軌跡
     ctx.strokeStyle = beamColor;
     ctx.shadowColor = beamColor;
     ctx.shadowBlur = 16;
@@ -2403,37 +2778,40 @@
     fp.trail.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
     ctx.stroke();
 
-    // 打球コア
-    const arcHeight = Math.sin(Math.min(1, k * 1.35) * Math.PI) * (fp.outcomeType === 'hr' ? 22 : 10);
+    // 高さ演出（フライは高く、ゴロは地面をバウンド）
+    const arcHeight = fp.isFly
+      ? Math.sin(flightRatio * Math.PI) * (fp.outcomeType === 'hr' ? 38 : 22)
+      : Math.abs(Math.sin(flightRatio * Math.PI * 4)) * (1 - flightRatio) * 8;
+
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(bx, by - arcHeight, 5 + arcHeight * 0.25, 0, Math.PI * 2);
+    ctx.arc(bx, by - arcHeight, 5 + arcHeight * 0.16, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // ホームラン時の巨大ネオン文字
-    if (fp.outcomeType === 'hr' && k > 0.35) {
-      const popK = clamp((k - 0.35) / 0.25, 0, 1);
+    // 8. ホームラン時の巨大ネオン文字
+    if (fp.outcomeType === 'hr' && k > 0.32) {
+      const popK = clamp((k - 0.32) / 0.25, 0, 1);
       const scale = 0.5 + 0.5 * Math.sin(popK * Math.PI * 0.5);
       ctx.save();
-      ctx.translate(w * 0.5, h * 0.26);
+      ctx.translate(w * 0.5, h * 0.25);
       ctx.scale(scale, scale);
-      ctx.font = `900 italic ${Math.min(w * 0.13, 56)}px 'Segoe UI', sans-serif`;
+      ctx.font = `900 ${Math.min(w * 0.125, 52)}px 'Hiragino Maru Gothic ProN', sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineWidth = 8;
       ctx.strokeStyle = '#040610';
-      ctx.strokeText('HOME RUN!!', 0, 0);
+      ctx.strokeText('ホームラン！！', 0, 0);
       ctx.fillStyle = '#ffd700';
       ctx.shadowColor = '#ff007f';
       ctx.shadowBlur = 24;
-      ctx.fillText('HOME RUN!!', 0, 0);
+      ctx.fillText('ホームラン！！', 0, 0);
       ctx.restore();
     }
   }
 
   // =========================================================================
-  //  13. キャンバス入力ハンドラ（攻撃スイング / 守備コース選択）
+  //  13. キャンバス入力ハンドラ（攻撃スイング / 守備コース選択 / 早送り）
   // =========================================================================
   function getCellFromPointer(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
@@ -2450,7 +2828,13 @@
     e.preventDefault();
     audio.init();
 
-    // 攻撃中なら画面のどこをタップしても即スイング！
+    // フィールド演出中ならタップで早送り
+    if (state.mode === 'fielding' && fieldPlay) {
+      fieldPlay.fastForward = true;
+      return;
+    }
+
+    // 攻撃中なら画面のどこをタップしても即フルスイング！
     if (isUserBatting() && state.mode === 'pitching') {
       triggerUserSwing();
       return;
@@ -2491,6 +2875,7 @@
   }
 
   resizeCanvas();
+  renderLineScore();
   requestAnimationFrame(mainLoop);
 })();
 </script>
