@@ -2,185 +2,244 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>きらきら☆ドリームきせかえ</title>
 <style>
   :root {
-    --bg1: #fff3f8;
-    --bg2: #f4f0ff;
+    --bg1: #fff2f8;
+    --bg2: #f1ecff;
     --card: #ffffff;
     --pink: #ff6fa5;
     --pink-dark: #e04882;
     --pink-soft: #ffe4ef;
     --lav: #9b7ede;
     --lav-soft: #efeaff;
-    --mint: #4ecdc4;
-    --gold: #ffb703;
     --text: #4a3540;
     --muted: #8c7280;
     --border: #f5d5e3;
-    --shadow: 0 8px 24px rgba(224, 72, 130, 0.12);
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
     margin: 0;
+    padding: 0;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
     font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic", sans-serif;
     background: linear-gradient(135deg, var(--bg1), var(--bg2));
     color: var(--text);
-    min-height: 100vh;
   }
 
-  /* ヘッダー */
-  header {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(8px);
-    border-bottom: 3px solid var(--border);
-    padding: 10px 16px;
+  /* スマホ縦型1画面完結シェル */
+  .app-shell {
+    max-width: 560px;
+    height: 100dvh;
+    margin: 0 auto;
+    background: #ffffff;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    box-shadow: 0 0 30px rgba(224, 72, 130, 0.14);
+    position: relative;
+  }
+
+  /* 1. コンパクトヘッダー */
+  header {
+    flex-shrink: 0;
+    height: 46px;
+    padding: 0 10px;
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    position: sticky;
-    top: 0;
-    z-index: 50;
+    gap: 6px;
+    z-index: 20;
   }
   .logo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.25rem;
+    font-size: 0.92rem;
     font-weight: 900;
     color: var(--pink-dark);
-    letter-spacing: 0.03em;
-  }
-  .logo-badge {
-    background: linear-gradient(135deg, #ff7eb3, #ff758c);
-    color: #fff;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.78rem;
+    white-space: nowrap;
   }
   .star-pill {
     background: linear-gradient(135deg, #fff5cc, #ffe082);
-    border: 2px solid #ffd166;
+    border: 1.5px solid #ffd166;
     color: #8a5a00;
-    padding: 6px 14px;
+    padding: 2px 8px;
     border-radius: 999px;
     font-weight: 900;
-    font-size: 0.95rem;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 3px 8px rgba(255, 183, 3, 0.2);
+    font-size: 0.78rem;
+    white-space: nowrap;
   }
   .nav-tabs {
     display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 4px;
   }
   .nav-btn {
-    border: 2px solid var(--border);
+    border: 1.5px solid var(--border);
     background: #fff;
     color: var(--text);
-    padding: 8px 14px;
+    padding: 4px 8px;
     border-radius: 999px;
     font-family: inherit;
     font-weight: 800;
-    font-size: 0.92rem;
+    font-size: 0.75rem;
     cursor: pointer;
-    transition: transform 0.12s, background 0.15s;
+    white-space: nowrap;
   }
-  .nav-btn:hover { transform: translateY(-1px); }
   .nav-btn.active {
     background: linear-gradient(135deg, var(--pink), var(--pink-dark));
     color: #fff;
     border-color: var(--pink-dark);
-    box-shadow: 0 4px 12px rgba(224, 72, 130, 0.3);
   }
 
-  /* メインレイアウト */
-  .container {
-    max-width: 1240px;
-    margin: 16px auto;
-    padding: 0 14px 40px;
+  .home-link { flex-shrink: 0; text-decoration: none; font-size: 1rem; line-height: 1; padding: 6px 8px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; }
+  header .logo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 4. 下のタブバー */
+  .nav-tabs {
+    flex-shrink: 0;
     display: grid;
-    grid-template-columns: 420px 1fr;
-    gap: 18px;
-    align-items: start;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border-top: 2px solid var(--border);
+    background: #fff;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    z-index: 20;
   }
-  @media (max-width: 920px) {
-    .container { grid-template-columns: 1fr; }
+  .nav-tabs .nav-btn {
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    padding: 4px 2px;
+    font-size: 0.72rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    color: var(--muted);
   }
-  .container > * { min-width: 0; }
+  .nav-tabs .nav-btn .nav-ic { font-size: 1.25rem; line-height: 1.1; }
+  .nav-tabs .nav-btn.active { background: var(--pink-soft); color: var(--pink-dark); border: none; }
+  .save-btn { flex-shrink: 0; border: none; border-radius: 12px; padding: 8px 16px; font-family: inherit; font-weight: 900; font-size: 0.85rem; color: #fff; background: linear-gradient(135deg, var(--pink), var(--pink-dark)); cursor: pointer; }
 
-  .card {
-    background: var(--card);
-    border: 3px solid var(--border);
-    border-radius: 24px;
-    padding: 16px;
-    box-shadow: var(--shadow);
-  }
+  .stage-side-btns .side-btn { white-space: nowrap; padding: 6px 2px; font-size: 0.7rem; }
+  .side-btn { white-space: nowrap; }
+  .goods-row .side-btn { padding: 7px 2px; font-size: 0.72rem; }
+  .saved-card .side-btn { flex: 1; padding: 5px 2px !important; font-size: 0.7rem; }
+  /* カテゴリの列は 横にスクロールできることが わかるように 右はしを ぼかす */
+  .cat-bar { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 28px; }
+  /* アイテム名：ことばの とちゅうで 折りかえさない */
+  .item-name { display: block; width: 100%; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+  .item-name .nb { display: inline-block; white-space: nowrap; }
 
-  /* ステージ（キャンバス） */
-  .stage-box {
+  /* 2. 上部ステージ（女の子の全身表示：画面上半分に固定） */
+  .stage-area {
+    flex-shrink: 0;
+    height: 45dvh;
+    min-height: 250px;
+    max-height: 420px;
+    background: linear-gradient(180deg, #fff6fa, #f6f0ff);
+    border-bottom: 3px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     position: relative;
-    width: 100%;
+    padding: 6px 8px;
+  }
+  .canvas-frame {
+    flex-shrink: 0;
+    /* 画面の高さと横はばの 小さいほうに あわせる（右のボタン 76px ぶんを のこす） */
+    height: min(100%, calc((min(100vw, 560px) - 100px) * 1.375));
     aspect-ratio: 8 / 11;
-    border-radius: 18px;
+    border-radius: 16px;
     overflow: hidden;
-    border: 3px solid #ffe0ec;
-    background: #fff8fb;
+    border: 2.5px solid #ffd6e7;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(224, 72, 130, 0.12);
   }
   #charCanvas {
     width: 100%;
     height: 100%;
     display: block;
   }
-  .stage-actions {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 12px;
+  /* ステージ右側のクイック操作ボタン */
+  .stage-side-btns {
+    flex-shrink: 0;
+    width: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
-  .mini-btn {
+  .side-btn {
     border: 2px solid var(--border);
-    background: #fff8fb;
+    background: rgba(255, 255, 255, 0.94);
     color: var(--text);
-    padding: 9px 6px;
+    padding: 6px 8px;
     border-radius: 14px;
     font-family: inherit;
     font-weight: 800;
-    font-size: 0.85rem;
+    font-size: 0.72rem;
     cursor: pointer;
-    transition: 0.12s;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    text-align: center;
+    line-height: 1.2;
   }
-  .mini-btn:hover { background: var(--pink-soft); border-color: var(--pink); }
-  .mini-btn.active {
+  .side-btn:active {
+    transform: scale(0.95);
+    background: var(--pink-soft);
+  }
+  .side-btn.active {
     background: var(--pink);
     color: #fff;
     border-color: var(--pink-dark);
   }
 
-  /* カテゴリタブ */
-  .cat-bar {
+  /* 3. 下部コントロールエリア（残り画面高さいっぱいで内部スクロール） */
+  .bottom-panel {
+    flex: 1;
+    min-height: 0;
     display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    margin-bottom: 12px;
-    border-bottom: 2px dashed var(--border);
+    flex-direction: column;
+    background: #fff;
+    overflow: hidden;
   }
+  .view-panel {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .view-panel.active {
+    display: flex;
+  }
+
+  /* カテゴリタブバー */
+  .cat-bar {
+    flex-shrink: 0;
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 7px 10px;
+    background: #fff8fb;
+    border-bottom: 2px solid var(--border);
+    scrollbar-width: none;
+  }
+  .cat-bar::-webkit-scrollbar { display: none; }
   .cat-btn {
     flex-shrink: 0;
-    border: 2px solid var(--border);
+    border: 1.5px solid var(--border);
     background: #fff;
     color: var(--text);
-    padding: 8px 13px;
-    border-radius: 16px;
+    padding: 5px 10px;
+    border-radius: 999px;
     font-family: inherit;
     font-weight: 800;
-    font-size: 0.9rem;
+    font-size: 0.78rem;
     cursor: pointer;
   }
   .cat-btn.active {
@@ -189,133 +248,136 @@
     border-color: #6d4aff;
   }
 
-  /* サブグループ・カラー・アイテム */
+  /* スクロールする中身 */
+  .scroll-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 12px 24px;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .sub-title {
-    font-size: 0.95rem;
+    font-size: 0.84rem;
     font-weight: 900;
     color: var(--pink-dark);
-    margin: 0 0 8px;
+    margin: 6px 0 6px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
   }
+  .sub-title:first-child { margin-top: 0; }
+
   .color-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 7px;
+    margin-bottom: 10px;
   }
   .swatch {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
-    border: 3px solid #fff;
-    box-shadow: 0 0 0 2px #e5c6d4;
+    border: 2.5px solid #fff;
+    box-shadow: 0 0 0 1.5px #d9b8c7;
     cursor: pointer;
     transition: transform 0.12s;
   }
-  .swatch:hover { transform: scale(1.12); }
   .swatch.active {
     box-shadow: 0 0 0 3px var(--pink-dark);
-    transform: scale(1.15);
+    transform: scale(1.16);
   }
 
   .item-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-    gap: 8px;
-    max-height: 450px;
-    overflow-y: auto;
-    padding: 4px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
   }
   .item-btn {
     border: 2px solid var(--border);
     background: #fff;
-    border-radius: 16px;
-    padding: 10px 8px;
+    border-radius: 14px;
+    padding: 7px 4px;
     text-align: center;
     font-family: inherit;
     font-weight: 800;
-    font-size: 0.84rem;
+    font-size: 0.75rem;
     color: var(--text);
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    transition: 0.12s;
-  }
-  .item-btn:hover {
-    border-color: var(--pink);
-    background: #fff7fa;
-    transform: translateY(-2px);
+    justify-content: center;
+    gap: 2px;
+    line-height: 1.2;
   }
   .item-btn.active {
     background: linear-gradient(135deg, #ffe3ef, #f3e8ff);
     border-color: var(--pink-dark);
     color: var(--pink-dark);
-    box-shadow: 0 4px 10px rgba(224, 72, 130, 0.18);
   }
   .item-btn.locked {
     background: #f5f3f7;
     color: #9e95a3;
     border-color: #e2dce8;
   }
-  .item-icon { font-size: 1.45rem; line-height: 1.1; }
+  .item-icon { font-size: 1.25rem; }
   .lock-tag {
-    font-size: 0.72rem;
+    font-size: 0.65rem;
     background: #ffe082;
     color: #7a5200;
-    padding: 2px 7px;
+    padding: 1px 5px;
     border-radius: 999px;
   }
 
-  /* ビュー切替 */
-  .view-panel { display: none; }
-  .view-panel.active { display: block; }
-
+  /* しゃしん・ほぞん・ゲーム用 */
+  .goods-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
   .big-action-btn {
     width: 100%;
-    padding: 14px;
+    padding: 11px;
     border: none;
-    border-radius: 18px;
+    border-radius: 14px;
     background: linear-gradient(135deg, #ff6fa5, #ff477e);
     color: #fff;
     font-family: inherit;
-    font-size: 1.05rem;
+    font-size: 0.92rem;
     font-weight: 900;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(255, 71, 126, 0.3);
-    margin-top: 10px;
+    margin-top: 8px;
   }
   .big-action-btn.blue {
     background: linear-gradient(135deg, #64b5f6, #5c6bc0);
-    box-shadow: 0 6px 16px rgba(92, 107, 192, 0.3);
   }
 
   .save-input-row {
     display: flex;
-    gap: 8px;
-    margin-bottom: 14px;
+    gap: 6px;
+    margin-bottom: 10px;
   }
   .save-input-row input {
     flex: 1;
-    padding: 12px 14px;
+    padding: 8px 10px;
     border: 2px solid var(--border);
-    border-radius: 14px;
+    border-radius: 12px;
     font-family: inherit;
-    font-size: 1rem;
+    font-size: 0.88rem;
     font-weight: 700;
   }
   .saved-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
   }
   .saved-card {
     border: 2px solid var(--border);
-    border-radius: 16px;
-    padding: 10px;
+    border-radius: 12px;
+    padding: 6px;
     text-align: center;
     background: #fffafd;
   }
@@ -323,72 +385,70 @@
     width: 100%;
     aspect-ratio: 8 / 11;
     object-fit: cover;
-    border-radius: 10px;
-    border: 1px solid var(--border);
+    border-radius: 8px;
   }
   .saved-name {
     font-weight: 900;
-    margin: 6px 0;
-    font-size: 0.92rem;
+    margin: 4px 0;
+    font-size: 0.72rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* ミニゲーム */
   .game-menu {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
   }
   .game-card {
-    border: 3px solid var(--border);
-    border-radius: 20px;
-    padding: 14px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 8px;
     background: linear-gradient(180deg, #ffffff, #fff5fa);
     text-align: center;
     cursor: pointer;
-    transition: 0.15s;
   }
-  .game-card:hover { transform: translateY(-3px); border-color: var(--pink); }
-  .game-card h3 { margin: 6px 0 4px; color: var(--pink-dark); font-size: 1.05rem; }
-  .game-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+  .game-card h3 { margin: 2px 0; color: var(--pink-dark); font-size: 0.84rem; }
+  .game-card p { margin: 0; font-size: 0.7rem; color: var(--muted); }
 
   .game-arena {
-    border: 3px solid #e3d5ff;
-    border-radius: 20px;
-    padding: 16px;
+    border: 2px solid #e3d5ff;
+    border-radius: 14px;
+    padding: 10px;
     background: #faf7ff;
     text-align: center;
+    font-size: 0.82rem;
   }
   .dance-lanes {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    max-width: 420px;
-    margin: 12px auto;
+    gap: 8px;
+    margin: 8px auto;
   }
   .lane {
-    height: 220px;
+    height: 150px;
     background: #fff;
     border: 2px solid #e0d4fc;
-    border-radius: 16px;
+    border-radius: 12px;
     position: relative;
     overflow: hidden;
   }
   .target-zone {
     position: absolute;
-    bottom: 10px;
+    bottom: 6px;
     left: 50%;
     transform: translateX(-50%);
-    width: 54px;
-    height: 54px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    border: 3px dashed var(--pink);
+    border: 2.5px dashed var(--pink);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.3rem;
-    font-weight: 900;
-    color: var(--pink);
+    font-size: 1.1rem;
     cursor: pointer;
     user-select: none;
   }
@@ -396,68 +456,57 @@
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    width: 46px;
-    height: 46px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     background: linear-gradient(135deg, #ff7eb3, #ff477e);
     color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
-    font-weight: 900;
-    box-shadow: 0 4px 10px rgba(255, 71, 126, 0.35);
+    font-size: 1rem;
   }
-
   .piano-keys {
     display: flex;
     justify-content: center;
-    gap: 6px;
-    margin: 14px auto;
-    max-width: 480px;
+    gap: 4px;
+    margin: 8px auto;
   }
   .pkey {
     flex: 1;
-    height: 130px;
+    height: 92px;
     background: #fff;
     border: 2px solid #d8c8e8;
-    border-radius: 0 0 14px 14px;
+    border-radius: 0 0 10px 10px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
-    padding-bottom: 10px;
+    padding-bottom: 6px;
+    font-size: 0.78rem;
     font-weight: 900;
     cursor: pointer;
     user-select: none;
-    box-shadow: 0 4px 0 #d8c8e8;
   }
   .pkey.guide {
     background: #fff0a8;
     border-color: #ffb703;
-    transform: translateY(2px);
   }
-  .pkey:active {
-    background: #ffe0ec;
-    transform: translateY(4px);
-  }
-
   .catch-area {
     position: relative;
-    height: 240px;
-    max-width: 440px;
-    margin: 12px auto;
+    height: 160px;
+    margin: 8px auto;
     background: linear-gradient(180deg, #e0f2fe, #fce7f3);
-    border-radius: 18px;
+    border-radius: 12px;
     border: 2px solid #f5d0fe;
     overflow: hidden;
     touch-action: none;
   }
   .basket {
     position: absolute;
-    bottom: 10px;
-    width: 78px;
-    height: 36px;
+    bottom: 6px;
+    width: 68px;
+    height: 28px;
     background: var(--pink);
     color: #fff;
     border-radius: 999px;
@@ -465,168 +514,150 @@
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     transform: translateX(-50%);
-    box-shadow: 0 4px 10px rgba(224, 72, 130, 0.3);
   }
 
   .toast {
     position: fixed;
-    bottom: 20px;
+    top: 54px;
     left: 50%;
     transform: translateX(-50%);
-    background: linear-gradient(135deg, #ff6fa5, #9b7ede);
+    background: rgba(74, 53, 64, 0.92);
     color: #fff;
-    padding: 12px 22px;
+    padding: 7px 16px;
     border-radius: 999px;
-    font-weight: 900;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    font-size: 0.8rem;
+    font-weight: 800;
     z-index: 200;
     display: none;
-  }
-  .home-link { text-decoration: none; background: #fff; border: 2px solid var(--border); border-radius: 999px; padding: 3px 9px; font-size: 1rem; }
-  /* 幅のせまいスマホ（320px前後）向け */
-  @media (max-width: 480px) {
-    header { padding: 8px 10px; gap: 6px; }
-    .logo { font-size: 1.02rem; gap: 6px; }
-    .logo-badge { display: none; }
-    .star-pill { padding: 4px 10px; font-size: 0.85rem; }
-    .nav-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-    .nav-btn { padding: 7px 6px; font-size: 0.8rem; }
-    .container { padding: 0 8px 30px; margin-top: 10px; gap: 12px; }
-    .card { padding: 10px; border-radius: 18px; }
-    .mini-btn { font-size: 0.74rem; padding: 8px 3px; }
-    .item-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
-    .item-btn { font-size: 0.76rem; padding: 8px 4px; }
-    .save-input-row { flex-direction: column; }
-    .dance-lanes { gap: 6px; }
-    .target-zone { width: 46px; height: 46px; }
-    .pkey { font-size: 0.75rem; }
-    .piano-keys { gap: 3px; }
+    white-space: nowrap;
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">
-    <a href="index.html" class="home-link" title="ゲームいちらんへ">🏠</a>
-    <span>🎀 きらきら☆ドリームきせかえ</span>
-    <span class="logo-badge">おしゃれ＆ステージ</span>
-  </div>
-  <div class="star-pill">⭐ スター：<span id="starCount">0</span>こ</div>
-  <nav class="nav-tabs">
-    <button class="nav-btn active" data-view="dressup">👗 きせかえ</button>
-    <button class="nav-btn" data-view="studio">📸 しゃしん・グッズ</button>
-    <button class="nav-btn" data-view="save">💖 まいキャラほぞん</button>
-    <button class="nav-btn" data-view="games">🎵 ステージ・ゲーム</button>
-  </nav>
-</header>
+<div class="app-shell">
+  <!-- 1. ヘッダー -->
+  <header>
+    <a href="index.html" class="home-link" aria-label="ゲームいちらんへ">🏠</a>
+    <div class="logo">🎀 きらきらきせかえ</div>
+    <div class="star-pill">⭐ <span id="starCount">0</span></div>
+  </header>
 
-<div class="container">
-  <!-- ひだり：キャラクター表示 -->
-  <div class="card">
-    <div class="stage-box">
+  <!-- 2. 上部ステージ（女の子の全身表示：1画面に収まる固定エリア） -->
+  <section class="stage-area">
+    <div class="canvas-frame">
       <canvas id="charCanvas" width="800" height="1100"></canvas>
     </div>
-    <div class="stage-actions">
-      <button class="mini-btn" id="btnRandom">🎲 おまかせ</button>
-      <button class="mini-btn" id="btnPose">💃 ポーズかえる</button>
-      <button class="mini-btn" id="btnReset">🔄 さいしょにもどす</button>
+    <div class="stage-side-btns">
+      <button class="side-btn" id="btnZoom">🔍<br>かおアップ</button>
+      <button class="side-btn" id="btnRandom">🎲<br>おまかせ</button>
+      <button class="side-btn" id="btnPose">💃<br>ポーズ</button>
+      <button class="side-btn" id="btnReset">🔄<br>もどす</button>
     </div>
-  </div>
+  </section>
 
-  <!-- みぎ：そうさパネル -->
-  <div class="card">
-    <!-- 1. きせかえパネル -->
+  <!-- 3. 下部コントロールエリア -->
+  <main class="bottom-panel">
+    <!-- きせかえパネル -->
     <div id="view-dressup" class="view-panel active">
       <div class="cat-bar" id="catBar"></div>
-      <div id="customArea"></div>
+      <div class="scroll-body" id="customArea"></div>
     </div>
 
-    <!-- 2. しゃしん・グッズパネル -->
+    <!-- しゃしん・グッズパネル -->
     <div id="view-studio" class="view-panel">
-      <h2 class="sub-title">📸 グッズのスタイルをえらぼう！</h2>
-      <div class="stage-actions" style="margin-bottom: 14px;">
-        <button class="mini-btn active goods-style-btn" data-gstyle="normal">🖼️ ふつうのしゃしん</button>
-        <button class="mini-btn goods-style-btn" data-gstyle="badge">📛 かんバッジふう</button>
-        <button class="mini-btn goods-style-btn" data-gstyle="stand">✨ アクスタふう</button>
+      <div class="scroll-body">
+        <h2 class="sub-title">📸 グッズのスタイルをえらぼう！</h2>
+        <div class="goods-row">
+          <button class="side-btn active goods-style-btn" data-gstyle="normal">🖼️<br>しゃしん</button>
+          <button class="side-btn goods-style-btn" data-gstyle="badge">📛<br>バッジふう</button>
+          <button class="side-btn goods-style-btn" data-gstyle="stand">✨<br>アクスタふう</button>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--muted); margin: 4px 0 8px;">
+          つくったかわいいキャラクターを、しゃしんやグッズにしてほぞんできるよ！
+        </p>
+        <button class="big-action-btn" id="dlJpgBtn">📥 JPG（しゃしん）でダウンロード</button>
+        <button class="big-action-btn blue" id="dlPngBtn">📥 PNG（きれい）でダウンロード</button>
       </div>
-      <p style="font-size: 0.9rem; color: var(--muted); line-height: 1.6;">
-        つくったかわいいキャラクターを、しゃしんやグッズにしてほぞんできるよ！<br>
-        おうちのプリンターでいんさつして、じぶんだけのグッズをつくってみてね♪
-      </p>
-      <button class="big-action-btn" id="dlJpgBtn">📥 JPG（しゃしん）でダウンロード</button>
-      <button class="big-action-btn blue" id="dlPngBtn">📥 PNG（きれい）でダウンロード</button>
     </div>
 
-    <!-- 3. まいキャラほぞんパネル -->
+    <!-- まいキャラほぞんパネル -->
     <div id="view-save" class="view-panel">
-      <h2 class="sub-title">💖 まいキャラにおなまえをつけてほぞんしよう！</h2>
-      <div class="save-input-row">
-        <input type="text" id="charNameInput" placeholder="れい：ともちゃん、さくらちゃん" maxlength="16" />
-        <button class="nav-btn active" id="saveCharBtn">ほぞんする</button>
+      <div class="scroll-body">
+        <h2 class="sub-title">💖 まいキャラにおなまえをつけてほぞん！</h2>
+        <div class="save-input-row">
+          <input type="text" id="charNameInput" placeholder="れい：ともちゃん" maxlength="16" />
+          <button class="save-btn" id="saveCharBtn">ほぞん</button>
+        </div>
+        <h3 class="sub-title">📚 ほぞんしたキャラ（タップでよびだし）</h3>
+        <div class="saved-grid" id="savedGrid"></div>
       </div>
-      <h3 class="sub-title">📚 ほぞんしたキャラクター（タップでよびだし）</h3>
-      <div class="saved-grid" id="savedGrid"></div>
     </div>
 
-    <!-- 4. ステージ・ミニゲームパネル -->
+    <!-- ステージ・ミニゲームパネル -->
     <div id="view-games" class="view-panel">
-      <h2 class="sub-title">🎵 ステージであそんでスターをあつめよう！</h2>
-      <p style="font-size: 0.88rem; color: var(--muted); margin-top: 0;">
-        スターがふえると、とくべつな「レアようふく」や「アクセサリー」がどんどんつかえるようになるよ！
-      </p>
-      <div class="game-menu">
-        <div class="game-card" data-game="dance">
-          <div style="font-size:2rem;">💃</div>
-          <h3>ダンスたいかい</h3>
-          <p>リズムにあわせてボタンを押そう！</p>
+      <div class="scroll-body">
+        <div class="game-menu">
+          <div class="game-card" data-game="dance">
+            <div>💃</div>
+            <h3>ダンスたいかい</h3>
+            <p>リズムでタップ！</p>
+          </div>
+          <div class="game-card" data-game="fashion">
+            <div>👑</div>
+            <h3>ファッションショー</h3>
+            <p>テーマにあわせてね</p>
+          </div>
+          <div class="game-card" data-game="idol">
+            <div>🎤</div>
+            <h3>アイドルオーディション</h3>
+            <p>ハートをキャッチ！</p>
+          </div>
+          <div class="game-card" data-game="piano">
+            <div>🎹</div>
+            <h3>ピアノはっぴょうかい</h3>
+            <p>きらきらぼし♪</p>
+          </div>
         </div>
-        <div class="game-card" data-game="fashion">
-          <div style="font-size:2rem;">👑</div>
-          <h3>ファッションショー</h3>
-          <p>おだいにあったコーデでランウェイ！</p>
+        <div id="gameArena" class="game-arena">
+          うえの4つからあそびたいゲームをえらんでね！スターがたまるとレアなふくがつかえるよ✨
         </div>
-        <div class="game-card" data-game="idol">
-          <div style="font-size:2rem;">🎤</div>
-          <h3>アイドルオーディション</h3>
-          <p>ハートとスターをキャッチしよう！</p>
-        </div>
-        <div class="game-card" data-game="piano">
-          <div style="font-size:2rem;">🎹</div>
-          <h3>ピアノのはっぴょうかい</h3>
-          <p>ひかるけんばんで「きらきらぼし」♪</p>
-        </div>
-      </div>
-      <div id="gameArena" class="game-arena">
-        うえの4つからあそびたいステージをえらんでね！✨
       </div>
     </div>
-  </div>
+  </main>
+
+  <!-- 4. 下のタブバー（スマホアプリのように 親指で 押しやすい位置） -->
+  <nav class="nav-tabs">
+    <button class="nav-btn active" data-view="dressup"><span class="nav-ic">👗</span>ふく</button>
+    <button class="nav-btn" data-view="studio"><span class="nav-ic">📸</span>しゃしん</button>
+    <button class="nav-btn" data-view="save"><span class="nav-ic">💖</span>ほぞん</button>
+    <button class="nav-btn" data-view="games"><span class="nav-ic">🎵</span>ゲーム</button>
+  </nav>
 </div>
 
 <div id="toast" class="toast"></div>
 
 <script>
 // ============================================================
-// 1. データ定義（全カテゴリ10種以上・ようふく上下計54種！）
+// 1. データ定義（全カテゴリ10種以上・ようふく上下計54種）
 // ============================================================
 const CATEGORIES = [
-  { id: "base", label: "🎀 ねんれい・スタイル" },
+  { id: "face", label: "👀 かお・め" },
   { id: "hair", label: "💇‍♀️ かみがた" },
-  { id: "face", label: "👀 かお・メイク" },
-  { id: "tops", label: "👚 うえのふく(27)" },
-  { id: "bottoms", label: "👗 したのふく(27)" },
-  { id: "shoes", label: "👠 くつ(12)" },
-  { id: "acc1", label: "👑 かみ・みみ・くび" },
-  { id: "acc2", label: "👜 ブレス・カバン・ペット" },
+  { id: "tops", label: "👚 うえのふく" },
+  { id: "bottoms", label: "👗 したのふく" },
+  { id: "shoes", label: "👠 くつ" },
+  { id: "acc1", label: "👑 かみかざり" },
+  { id: "acc2", label: "👜 カバン・ペット" },
+  { id: "base", label: "🎀 はだ・ねんれい" },
   { id: "bg", label: "🌈 はいけい" }
 ];
 
 const SKIN_COLORS = [
-  { name: "まっしろミルキー", base: "#fff1ea", shadow: "#f0c8ba", line: "#a86b6e", blush: "#ff9bb5" },
-  { name: "さくらピンクはだ", base: "#ffe9e0", shadow: "#ebbdb0", line: "#a36368", blush: "#ff8fab" },
+  { name: "まっしろミルキー", base: "#fff2eb", shadow: "#f0c9bc", line: "#a86b6e", blush: "#ff9bb5" },
+  { name: "さくらピンクはだ", base: "#ffeae0", shadow: "#ebbdb0", line: "#a36368", blush: "#ff8fab" },
   { name: "ナチュラルピーチ", base: "#ffe2d1", shadow: "#e8b49e", line: "#9c5e5d", blush: "#ff88a4" },
   { name: "ほんのりクリーム", base: "#ffdfbe", shadow: "#e3b086", line: "#965c4e", blush: "#ff8a9b" },
   { name: "げんきハニー", base: "#f6cca8", shadow: "#d49a70", line: "#8a5240", blush: "#f57c8e" },
@@ -692,51 +723,51 @@ const STYLES = [
 ];
 
 const HAIRSTYLES = [
-  { id: "halfup", name: "ゆるふわハーフアップ", icon: "🎀" },
+  { id: "halfup", name: "ゆるふわハーフ", icon: "🎀" },
   { id: "long", name: "さらさらロング", icon: "✨" },
-  { id: "twintail", name: "ふわふわツインテール", icon: "💕" },
-  { id: "drill", name: "プリンセス縦ロール", icon: "👑", unlock: 5 },
+  { id: "twintail", name: "ツインテール", icon: "💕" },
+  { id: "drill", name: "たてロール", icon: "👑", unlock: 5 },
   { id: "bob", name: "まるっこボブ", icon: "🍄" },
-  { id: "ponytail", name: "げんきポニーテール", icon: "🌟" },
+  { id: "ponytail", name: "ポニーテール", icon: "🌟" },
   { id: "odango", name: "おだんごツイン", icon: "🍡" },
   { id: "braids", name: "みつあみおさげ", icon: "🌾" },
-  { id: "hime", name: "ひめカットロング", icon: "🎎" },
+  { id: "hime", name: "ひめカット", icon: "🎎" },
   { id: "short", name: "くるくるショート", icon: "🌼" },
   { id: "sidepony", name: "サイドポニー", icon: "💫" },
-  { id: "wave", name: "おひめさまウェーブ", icon: "🌊", unlock: 12 }
+  { id: "wave", name: "おひめウェーブ", icon: "🌊", unlock: 12 }
 ];
 
 const EYE_TYPES = [
   { id: "sparkle", name: "きらきらタレめ", icon: "🥺" },
-  { id: "princess", name: "ぱっちりおひめさま", icon: "✨" },
+  { id: "princess", name: "ぱっちりめ", icon: "✨" },
   { id: "cat", name: "ねこめキュート", icon: "🐱" },
-  { id: "heart", name: "うるうるハートめ", icon: "💖" },
-  { id: "gentle", name: "やさしいおねえさん", icon: "🌷" },
-  { id: "smile", name: "にっこりスマイル", icon: "😊" },
+  { id: "heart", name: "ハートめ", icon: "💖" },
+  { id: "gentle", name: "やさしいめ", icon: "🌷" },
+  { id: "smile", name: "にっこりめ", icon: "😊" },
   { id: "wink", name: "ウインク☆", icon: "😉" },
-  { id: "dreamy", name: "おっとりドリーミー", icon: "☁️" },
-  { id: "cool", name: "クールアイドル", icon: "💎" },
+  { id: "dreamy", name: "おっとりめ", icon: "☁️" },
+  { id: "cool", name: "クールアイ", icon: "💎" },
   { id: "star", name: "ほしぞらアイ", icon: "⭐", unlock: 8 }
 ];
 
 const BROW_TYPES = [
   { id: "soft", name: "やさしいまゆ", icon: "〰️" },
-  { id: "droop", name: "こまりまゆキュート", icon: "🥺" },
+  { id: "droop", name: "こまりまゆ", icon: "🥺" },
   { id: "genki", name: "げんきアーチ", icon: "🌈" },
-  { id: "straight", name: "まっすぐアイドル", icon: "➖" },
-  { id: "thin", name: "ほそめおねえさん", icon: "🌙" },
+  { id: "straight", name: "まっすぐまゆ", icon: "➖" },
+  { id: "thin", name: "ほそめまゆ", icon: "🌙" },
   { id: "round", name: "まるみまゆ", icon: "☁️" },
-  { id: "elegant", name: "エレガントカーブ", icon: "🦢" },
+  { id: "elegant", name: "カーブまゆ", icon: "🦢" },
   { id: "short", name: "ちいさめまゆ", icon: "🌱" },
   { id: "bold", name: "くっきりまゆ", icon: "✨" },
-  { id: "prince", name: "きりっとおうじ", icon: "⚜️" }
+  { id: "prince", name: "きりっとまゆ", icon: "⚜️" }
 ];
 
 const MOUTH_TYPES = [
-  { id: "open_smile", name: "にっこりスマイル", icon: "😄" },
-  { id: "sweet", name: "ふふっほほえみ", icon: "😊" },
+  { id: "open_smile", name: "にっこり笑顔", icon: "😄" },
+  { id: "sweet", name: "ほほえみ", icon: "😊" },
   { id: "cat", name: "ねこくち ω", icon: "🐱" },
-  { id: "oh", name: "あーん！おどろき", icon: "😮" },
+  { id: "oh", name: "あーん！", icon: "😮" },
   { id: "gloss", name: "ぷっくりリップ", icon: "👄" },
   { id: "tehe", name: "てへぺろ♪", icon: "😛" },
   { id: "happy", name: "きらりん笑顔", icon: "😆" },
@@ -746,78 +777,76 @@ const MOUTH_TYPES = [
 ];
 
 const MAKEUPS = [
-  { id: "natural", name: "ナチュラルとうめい", icon: "🌸" },
-  { id: "strawberry", name: "いちごチーク＆ツヤ", icon: "🍓" },
+  { id: "natural", name: "ナチュラル", icon: "🌸" },
+  { id: "strawberry", name: "いちごチーク", icon: "🍓" },
   { id: "glitter", name: "キラキララメ", icon: "✨" },
-  { id: "heart_cheek", name: "ハートほっぺシール", icon: "💕" },
-  { id: "star_cheek", name: "おほしさまシール", icon: "⭐" },
-  { id: "rose", name: "おとなローズ", icon: "🌹" },
-  { id: "peach", name: "ピーチコーラル", icon: "🍑" },
-  { id: "lavender", name: "ゆめかわラベンダー", icon: "🦄" },
-  { id: "freckles", name: "そばかすキュート", icon: "🍪" },
-  { id: "idol_stage", name: "ステージアイドル", icon: "🎤", unlock: 6 }
+  { id: "heart_cheek", name: "ハートシール", icon: "💕" },
+  { id: "star_cheek", name: "ほしシール", icon: "⭐" },
+  { id: "rose", name: "ローズメイク", icon: "🌹" },
+  { id: "peach", name: "ピーチチーク", icon: "🍑" },
+  { id: "lavender", name: "ラベンダー", icon: "🦄" },
+  { id: "freckles", name: "そばかす", icon: "🍪" },
+  { id: "idol_stage", name: "アイドルメイク", icon: "🎤", unlock: 6 }
 ];
 
-// トップス27種類（前開きジャケット・セーラー・着物・パーカー・フリル・レース袖まで本格仕立て！）
 const TOPS = [
   { id: "tweed_pink", name: "ツイード＆ブラウス", icon: "🧥", color: "#fffaf2", sub: "#f9c5d5", trim: "#e6d2b5", pattern: "tweed", type: "jacket", collar: "frill", buttons: "gold" },
-  { id: "sailor_navy", name: "こんいろセーラー服", icon: "⚓", color: "#ffffff", sub: "#2c3e66", trim: "#ffffff", pattern: "none", type: "sailor", collar: "sailor", ribbon: "#e63956" },
+  { id: "sailor_navy", name: "こんいろセーラー", icon: "⚓", color: "#ffffff", sub: "#2c3e66", trim: "#ffffff", pattern: "none", type: "sailor", collar: "sailor", ribbon: "#e63956" },
   { id: "frill_white", name: "ふわふわフリル白", icon: "🤍", color: "#ffffff", sub: "#ffd6e7", trim: "#ffb3d1", pattern: "lace", type: "blouse", collar: "ruffle", ribbon: "#ff75a0" },
   { id: "cardigan_lav", name: "ラベンダーニット", icon: "🧶", color: "#d8c4ff", sub: "#ffffff", trim: "#b79ced", pattern: "knit", type: "jacket", collar: "peter", buttons: "heart" },
   { id: "princess_pink", name: "おひめさまパフ袖", icon: "👑", color: "#ffb3d1", sub: "#fff5f9", trim: "#ffd166", pattern: "satin", type: "corset", collar: "sweetheart", ribbon: "#ff4d88" },
-  { id: "strawberry_top", name: "いちご柄ブラウス", icon: "🍓", color: "#fff5f7", sub: "#ff5c7c", trim: "#ff8fab", pattern: "strawberry", type: "puff", collar: "peter", ribbon: "#e62e53" },
+  { id: "strawberry_top", name: "いちごブラウス", icon: "🍓", color: "#fff5f7", sub: "#ff5c7c", trim: "#ff8fab", pattern: "strawberry", type: "puff", collar: "peter", ribbon: "#e62e53" },
   { id: "idol_blue", name: "アイドルビスチェ青", icon: "🎤", color: "#7cc6fe", sub: "#ffffff", trim: "#ffd166", pattern: "stripe", type: "corset", collar: "idol", ribbon: "#ffd166" },
   { id: "bunny_hoodie", name: "うさみみパーカー", icon: "🐰", color: "#ffe0ec", sub: "#ffffff", trim: "#ffb3d1", pattern: "none", type: "hoodie", collar: "hoodie", ribbon: "#ff85b3" },
   { id: "denim_jacket", name: "デニムジャケット", icon: "👖", color: "#6c9bd1", sub: "#fff0f5", trim: "#ffd166", pattern: "denim", type: "jacket", collar: "lapel", buttons: "gold" },
-  { id: "plaid_vest", name: "チェック柄ベスト", icon: "🏫", color: "#c94a6a", sub: "#ffffff", trim: "#8c2640", pattern: "plaid", type: "vest", collar: "vneck", ribbon: "#8c2640" },
+  { id: "plaid_vest", name: "チェックベスト", icon: "🏫", color: "#c94a6a", sub: "#ffffff", trim: "#8c2640", pattern: "plaid", type: "vest", collar: "vneck", ribbon: "#8c2640" },
   { id: "offshoulder", name: "オフショルリボン", icon: "🎀", color: "#c7e9fb", sub: "#ffffff", trim: "#ffffff", pattern: "dots", type: "offshoulder", collar: "off", ribbon: "#5aa9e6" },
   { id: "gothic_top", name: "ゴスロリレース黒", icon: "🖤", color: "#2e2938", sub: "#ffffff", trim: "#ffffff", pattern: "lace", type: "corset", collar: "ruffle", ribbon: "#9b5de5" },
   { id: "floral_chiffon", name: "はながらシフォン", icon: "🌼", color: "#fffbeb", sub: "#f9a8d4", trim: "#f472b6", pattern: "floral", type: "blouse", collar: "frill", ribbon: "#f472b6" },
-  { id: "stage_napoleon", name: "おうじさまジャケット", icon: "⚜️", color: "#3b4d80", sub: "#ffffff", trim: "#ffd166", pattern: "satin", type: "prince", collar: "prince", buttons: "gold", unlock: 10 },
+  { id: "stage_napoleon", name: "おうじジャケット", icon: "⚜️", color: "#3b4d80", sub: "#ffffff", trim: "#ffd166", pattern: "satin", type: "prince", collar: "prince", buttons: "gold", unlock: 10 },
   { id: "cat_cape", name: "ねこみみケープ", icon: "🐱", color: "#f7ede2", sub: "#f5cac3", trim: "#ffffff", pattern: "fur", type: "cape", collar: "cape", ribbon: "#e07a5f" },
   { id: "marine_border", name: "マリンボーダー", icon: "⛵", color: "#ffffff", sub: "#3a86ff", trim: "#3a86ff", pattern: "border", type: "sailor", collar: "sailor", ribbon: "#ffbe0b" },
-  { id: "heart_knit", name: "ハートくりぬきニット", icon: "💗", color: "#ff9ebb", sub: "#ffffff", trim: "#ffffff", pattern: "knit", type: "blouse", collar: "heartcut", buttons: "pearl" },
+  { id: "heart_knit", name: "ハートニット", icon: "💗", color: "#ff9ebb", sub: "#ffffff", trim: "#ffffff", pattern: "knit", type: "blouse", collar: "heartcut", buttons: "pearl" },
   { id: "ballet_wrap", name: "バレリーナリボン", icon: "🩰", color: "#ffdce8", sub: "#fff5f8", trim: "#ff9ebb", pattern: "satin", type: "blouse", collar: "wrap", ribbon: "#ff7aa8" },
-  { id: "maid_apron", name: "フリルカフェエプロン", icon: "🍰", color: "#4a3531", sub: "#ffffff", trim: "#ffffff", pattern: "lace", type: "apron", collar: "peter", ribbon: "#ff6b8b" },
+  { id: "maid_apron", name: "カフェエプロン", icon: "🍰", color: "#4a3531", sub: "#ffffff", trim: "#ffffff", pattern: "lace", type: "apron", collar: "peter", ribbon: "#ff6b8b" },
   { id: "kimono_top", name: "わふうはながら着物", icon: "👘", color: "#ff758f", sub: "#ffd166", trim: "#ffffff", pattern: "floral", type: "kimono", collar: "kimono", ribbon: "#9b5de5", unlock: 15 },
   { id: "cheer_top", name: "チアリーダー服", icon: "📣", color: "#ff4d6d", sub: "#ffffff", trim: "#ffd166", pattern: "stripe", type: "vest", collar: "vneck", buttons: "star" },
   { id: "trench_cape", name: "ベージュトレンチ", icon: "🧸", color: "#e6ccb2", sub: "#ffffff", trim: "#b08968", pattern: "none", type: "jacket", collar: "lapel", buttons: "gold" },
   { id: "polka_retro", name: "みずたまレトロ", icon: "🔴", color: "#ff5964", sub: "#ffffff", trim: "#ffffff", pattern: "dots", type: "puff", collar: "peter", buttons: "pearl" },
-  { id: "fur_coat", name: "ふわふわファーコート", icon: "❄️", color: "#f3f6ff", sub: "#bde0fe", trim: "#ffffff", pattern: "fur", type: "jacket", collar: "fur", buttons: "pearl" },
+  { id: "fur_coat", name: "ファーコート", icon: "❄️", color: "#f3f6ff", sub: "#bde0fe", trim: "#ffffff", pattern: "fur", type: "jacket", collar: "fur", buttons: "pearl" },
   { id: "yumekawa_t", name: "ゆめかわユニコーン", icon: "🦄", color: "#f3d9fa", sub: "#a5f3fc", trim: "#ffffff", pattern: "gradient", type: "puff", collar: "frill", ribbon: "#f472b6" },
   { id: "mint_blouse", name: "ミントフリルシャツ", icon: "🌿", color: "#b8f2e6", sub: "#ffffff", trim: "#ffffff", pattern: "lace", type: "blouse", collar: "ruffle", ribbon: "#4ea8de" },
-  { id: "gold_dress_top", name: "スターライトドレス上", icon: "🌟", color: "#ffe699", sub: "#ffffff", trim: "#ff9f1c", pattern: "satin", type: "corset", collar: "sweetheart", ribbon: "#ff9f1c", unlock: 20 }
+  { id: "gold_dress_top", name: "スタードレス上", icon: "🌟", color: "#ffe699", sub: "#ffffff", trim: "#ff9f1c", pattern: "satin", type: "corset", collar: "sweetheart", ribbon: "#ff9f1c", unlock: 20 }
 ];
 
-// ボトムス27種類
 const BOTTOMS = [
-  { id: "plaid_pink", name: "ピンクチェックプリーツ", icon: "🩷", color: "#f7c6d4", sub: "#ffffff", style: "pleated", pattern: "plaid", belt: true },
+  { id: "plaid_pink", name: "ピンクチェック", icon: "🩷", color: "#f7c6d4", sub: "#ffffff", style: "pleated", pattern: "plaid", belt: true },
   { id: "tulle_white", name: "ふわふわ白チュール", icon: "🤍", color: "#ffffff", sub: "#ffe5f1", style: "tulle", pattern: "none", belt: true },
   { id: "tier3_pink", name: "3だんフリルミニ", icon: "🎀", color: "#ff9ebb", sub: "#ffffff", style: "tiered", pattern: "lace" },
   { id: "uniform_navy", name: "こんいろプリーツ", icon: "🏫", color: "#2c3e66", sub: "#ffffff", style: "pleated", pattern: "hemstripe" },
   { id: "ballgown_pink", name: "おひめさまロング", icon: "👑", color: "#ffb3d1", sub: "#fff0f6", style: "longdress", pattern: "lace", belt: true, unlock: 7 },
   { id: "idol_plaid_blue", name: "アイドルチェック青", icon: "🎤", color: "#7cc6fe", sub: "#ffffff", style: "idol", pattern: "plaid", belt: true, sideBow: "#ffd166" },
-  { id: "denim_skirt", name: "ハイウエストデニム", icon: "👖", color: "#5c8bc4", sub: "#ffd166", style: "aline", pattern: "denim", belt: true },
-  { id: "balloon_lav", name: "バルーンスカート紫", icon: "🎈", color: "#d8c4ff", sub: "#ffffff", style: "balloon", pattern: "dots" },
-  { id: "suspender_check", name: "サスペンダーつき", icon: "🎀", color: "#c94a6a", sub: "#ffffff", style: "suspender", pattern: "plaid" },
+  { id: "denim_skirt", name: "デニムスカート", icon: "👖", color: "#5c8bc4", sub: "#ffd166", style: "aline", pattern: "denim", belt: true },
+  { id: "balloon_lav", name: "バルーン紫", icon: "🎈", color: "#d8c4ff", sub: "#ffffff", style: "balloon", pattern: "dots" },
+  { id: "suspender_check", name: "サスペンダー", icon: "🎀", color: "#c94a6a", sub: "#ffffff", style: "suspender", pattern: "plaid" },
   { id: "floral_long", name: "はながらフレア", icon: "🌼", color: "#fffbeb", sub: "#f9a8d4", style: "midi", pattern: "floral", belt: true },
   { id: "gothic_panie", name: "ゴスロリレース黒", icon: "🖤", color: "#2e2938", sub: "#ffffff", style: "tiered", pattern: "lace" },
   { id: "culotte_beige", name: "リボンキュロット", icon: "🧸", color: "#e6ccb2", sub: "#ffffff", style: "culotte", pattern: "none", belt: true },
-  { id: "polka_red", name: "みずたまサーキュラー", icon: "🔴", color: "#ff5964", sub: "#ffffff", style: "aline", pattern: "dots", belt: true },
-  { id: "denim_shorts", name: "デニムショートパンツ", icon: "🩳", color: "#6c9bd1", sub: "#ff8fab", style: "shorts", pattern: "denim", belt: true },
+  { id: "polka_red", name: "みずたまスカート", icon: "🔴", color: "#ff5964", sub: "#ffffff", style: "aline", pattern: "dots", belt: true },
+  { id: "denim_shorts", name: "デニムショーパン", icon: "🩳", color: "#6c9bd1", sub: "#ff8fab", style: "shorts", pattern: "denim", belt: true },
   { id: "jumper_tulle", name: "チュールジャンパー", icon: "✨", color: "#e0c3fc", sub: "#ffffff", style: "suspender", pattern: "tulle" },
-  { id: "hakama_red", name: "わふうプリーツはかま", icon: "👘", color: "#9b2242", sub: "#ffd166", style: "longdress", pattern: "hemstripe", belt: true, unlock: 15 },
-  { id: "cheer_skirt", name: "チアプリーツミニ", icon: "📣", color: "#ff4d6d", sub: "#ffffff", style: "pleated", pattern: "hemstripe" },
+  { id: "hakama_red", name: "わふうはかま", icon: "👘", color: "#9b2242", sub: "#ffd166", style: "longdress", pattern: "hemstripe", belt: true, unlock: 15 },
+  { id: "cheer_skirt", name: "チアプリーツ", icon: "📣", color: "#ff4d6d", sub: "#ffffff", style: "pleated", pattern: "hemstripe" },
   { id: "mermaid_lav", name: "マーメイドフリル", icon: "🧜‍♀️", color: "#c8b6ff", sub: "#ffffff", style: "mermaid", pattern: "satin" },
-  { id: "plaid_pants", name: "チェックワイドパンツ", icon: "👖", color: "#b5838d", sub: "#ffffff", style: "widepants", pattern: "plaid", belt: true },
+  { id: "plaid_pants", name: "ワイドパンツ", icon: "👖", color: "#b5838d", sub: "#ffffff", style: "widepants", pattern: "plaid", belt: true },
   { id: "aurora_skirt", name: "オーロラステージ", icon: "🌈", color: "#a5f3fc", sub: "#f9a8d4", style: "idol", pattern: "gradient", belt: true, sideBow: "#ff85b3", unlock: 12 },
-  { id: "bunny_bloomers", name: "うさぎかぼちゃパンツ", icon: "🐰", color: "#ffe0ec", sub: "#ffffff", style: "balloon", pattern: "lace" },
+  { id: "bunny_bloomers", name: "かぼちゃパンツ", icon: "🐰", color: "#ffe0ec", sub: "#ffffff", style: "balloon", pattern: "lace" },
   { id: "mint_pleats", name: "ミントプリーツ", icon: "🌿", color: "#b8f2e6", sub: "#ffffff", style: "pleated", pattern: "none", belt: true },
-  { id: "trench_skirt", name: "ボタンフレアスカート", icon: "🧸", color: "#ddb892", sub: "#ffffff", style: "aline", pattern: "buttons", belt: true },
+  { id: "trench_skirt", name: "ボタンフレア", icon: "🧸", color: "#ddb892", sub: "#ffffff", style: "aline", pattern: "buttons", belt: true },
   { id: "starry_tulle", name: "ほしぞらチュール", icon: "🌌", color: "#3b4d80", sub: "#fde047", style: "midi", pattern: "stars", belt: true },
-  { id: "prince_pants", name: "おうじさまパンツ", icon: "⚜️", color: "#2b3a67", sub: "#ffd166", style: "shorts", pattern: "hemstripe", belt: true },
+  { id: "prince_pants", name: "おうじパンツ", icon: "⚜️", color: "#2b3a67", sub: "#ffd166", style: "shorts", pattern: "hemstripe", belt: true },
   { id: "fishtail_rose", name: "フィッシュテール", icon: "🌹", color: "#ff758f", sub: "#ffe5ec", style: "mermaid", pattern: "lace" },
-  { id: "gold_ballgown", name: "スターライトドレス下", icon: "🌟", color: "#ffe699", sub: "#ffffff", style: "longdress", pattern: "stars", belt: true, unlock: 20 }
+  { id: "gold_ballgown", name: "スタードレス下", icon: "🌟", color: "#ffe699", sub: "#ffffff", style: "longdress", pattern: "stars", belt: true, unlock: 20 }
 ];
 
 const SHOES = [
@@ -825,28 +854,28 @@ const SHOES = [
   { id: "pink_pumps", name: "リボンピンクパンプス", icon: "👠", color: "#ff6fa5", sock: "#ffffff" },
   { id: "loafer_high", name: "ローファー＆ハイソックス", icon: "🧦", color: "#3d2b2b", sock: "#2c3e66" },
   { id: "glass_slipper", name: "ガラスのくつ", icon: "💎", color: "#bde0fe", sock: "none", unlock: 9 },
-  { id: "long_boots", name: "あみあげロングブーツ", icon: "👢", color: "#8c5346", sock: "none" },
-  { id: "fur_boots", name: "ふわふわファーブーツ", icon: "❄️", color: "#fff5f8", sock: "none" },
+  { id: "long_boots", name: "ロングブーツ", icon: "👢", color: "#8c5346", sock: "none" },
+  { id: "fur_boots", name: "ファーブーツ", icon: "❄️", color: "#fff5f8", sock: "none" },
   { id: "ballet_shoes", name: "バレエシューズ", icon: "🩰", color: "#ffb3c6", sock: "#fff0f5" },
-  { id: "idol_boots", name: "アイドルホワイトブーツ", icon: "🎤", color: "#ffffff", sock: "none" },
+  { id: "idol_boots", name: "アイドルブーツ", icon: "🎤", color: "#ffffff", sock: "none" },
   { id: "sneakers", name: "パステルスニーカー", icon: "👟", color: "#a0c4ff", sock: "#ffffff" },
   { id: "cat_pumps", name: "ねこみみパンプス", icon: "🐱", color: "#3b3240", sock: "#ffe5ec" },
-  { id: "gothic_shoes", name: "ゴシックあつぞこくつ", icon: "🖤", color: "#25202b", sock: "#ffffff" },
-  { id: "gold_heels", name: "スターライトパンプス", icon: "🌟", color: "#ffd166", sock: "none", unlock: 18 }
+  { id: "gothic_shoes", name: "ゴシックあつぞこ", icon: "🖤", color: "#25202b", sock: "#ffffff" },
+  { id: "gold_heels", name: "スターパンプス", icon: "🌟", color: "#ffd166", sock: "none", unlock: 18 }
 ];
 
 const HEAD_ACCS = [
   { id: "none", name: "なし", icon: "⭕" },
-  { id: "pearl_ribbon", name: "パールリボンクリップ", icon: "🎀" },
-  { id: "tiara", name: "おひめさまティアラ", icon: "👑" },
-  { id: "catears", name: "ねこみみカチューシャ", icon: "🐱" },
-  { id: "bunnyears", name: "うさみみリボン", icon: "🐰" },
-  { id: "flowercrown", name: "おはなのかんむり", icon: "🌸" },
-  { id: "beret", name: "ふわふわベレーぼう", icon: "🎨" },
-  { id: "bigribbon", name: "おおきなサテンリボン", icon: "🎀" },
-  { id: "minihat", name: "ミニシルクハット", icon: "🎩" },
-  { id: "starpin", name: "キラキラほしピン", icon: "⭐" },
-  { id: "angelhalo", name: "てんしのわっか", icon: "👼", unlock: 14 }
+  { id: "pearl_ribbon", name: "パールリボン", icon: "🎀" },
+  { id: "tiara", name: "ティアラ", icon: "👑" },
+  { id: "catears", name: "ねこみみ", icon: "🐱" },
+  { id: "bunnyears", name: "うさみみ", icon: "🐰" },
+  { id: "flowercrown", name: "はなかんむり", icon: "🌸" },
+  { id: "beret", name: "ベレーぼう", icon: "🎨" },
+  { id: "bigribbon", name: "ビッグリボン", icon: "🎀" },
+  { id: "minihat", name: "ミニハット", icon: "🎩" },
+  { id: "starpin", name: "ほしピン", icon: "⭐" },
+  { id: "angelhalo", name: "てんしのわ", icon: "👼", unlock: 14 }
 ];
 
 const EARRINGS = [
@@ -854,76 +883,76 @@ const EARRINGS = [
   { id: "pearl", name: "しずくパール", icon: "🤍" },
   { id: "heart", name: "ハートジュエル", icon: "💖" },
   { id: "star", name: "おほしさま", icon: "⭐" },
-  { id: "strawberry", name: "いちごチャーム", icon: "🍓" },
+  { id: "strawberry", name: "いちご", icon: "🍓" },
   { id: "ribbon", name: "リボンピアス", icon: "🎀" },
   { id: "flower", name: "おはなパール", icon: "🌼" },
-  { id: "diamond", name: "ダイヤドロップ", icon: "💎" },
+  { id: "diamond", name: "ダイヤ", icon: "💎" },
   { id: "cherry", name: "さくらんぼ", icon: "🍒" },
-  { id: "pompom", name: "ふわふわポンポン", icon: "☁️" }
+  { id: "pompom", name: "ポンポン", icon: "☁️" }
 ];
 
 const NECKLACES = [
   { id: "none", name: "なし", icon: "⭕" },
-  { id: "pearl", name: "パールネックレス", icon: "📿" },
+  { id: "pearl", name: "パール", icon: "📿" },
   { id: "heart", name: "ハートロケット", icon: "💗" },
-  { id: "choker", name: "リボンチョーカー", icon: "🎀" },
-  { id: "star", name: "ほしのペンダント", icon: "🌟" },
+  { id: "choker", name: "チョーカー", icon: "🎀" },
+  { id: "star", name: "ほしペンダント", icon: "🌟" },
   { id: "flower", name: "おはなチェーン", icon: "🌸" },
-  { id: "clover", name: "よつばのクローバー", icon: "🍀" },
-  { id: "bell", name: "すずつきチョーカー", icon: "🔔" },
-  { id: "gem", name: "おひめさまジュエル", icon: "💎", unlock: 11 },
+  { id: "clover", name: "クローバー", icon: "🍀" },
+  { id: "bell", name: "すずチョーカー", icon: "🔔" },
+  { id: "gem", name: "ジュエル", icon: "💎", unlock: 11 },
   { id: "key", name: "ひみつのカギ", icon: "🗝️" }
 ];
 
 const BRACELETS = [
   { id: "none", name: "なし", icon: "⭕" },
-  { id: "watch", name: "ピンクのうでとけい", icon: "⌚" },
+  { id: "watch", name: "うでとけい", icon: "⌚" },
   { id: "pearl", name: "パールブレス", icon: "🤍" },
-  { id: "scrunchie", name: "リボンシュシュ", icon: "🎀" },
+  { id: "scrunchie", name: "シュシュ", icon: "🎀" },
   { id: "heart", name: "ハートチャーム", icon: "💖" },
-  { id: "bangle", name: "キラキラバングル", icon: "✨" },
+  { id: "bangle", name: "バングル", icon: "✨" },
   { id: "flower", name: "おはなブレス", icon: "🌼" },
   { id: "lace", name: "レースカフス", icon: "🕊️" },
-  { id: "star", name: "ほしぞらブレス", icon: "⭐" },
-  { id: "gold", name: "ゴールドウォッチ", icon: "👑" }
+  { id: "star", name: "ほしブレス", icon: "⭐" },
+  { id: "gold", name: "ゴールド時計", icon: "👑" }
 ];
 
 const BAGS = [
   { id: "none", name: "なし", icon: "⭕" },
-  { id: "chain_beige", name: "ベージュチェーンバッグ", icon: "👜" },
+  { id: "chain_beige", name: "チェーンバッグ", icon: "👜" },
   { id: "heart_bag", name: "ハートポシェット", icon: "💗" },
-  { id: "bunny_bag", name: "うさぎぬいぐるみバッグ", icon: "🐰" },
-  { id: "ribbon_tote", name: "リボントートバッグ", icon: "🎀" },
-  { id: "randoseru", name: "ミニピンクリュック", icon: "🎒" },
-  { id: "basket", name: "おはなのかごバッグ", icon: "🧺" },
-  { id: "star_bag", name: "キラキラほしバッグ", icon: "⭐" },
-  { id: "cat_bag", name: "ねこフェイスバッグ", icon: "🐱" },
-  { id: "piano_bag", name: "ピアノけんばんバッグ", icon: "🎹" },
+  { id: "bunny_bag", name: "うさぎバッグ", icon: "🐰" },
+  { id: "ribbon_tote", name: "リボントート", icon: "🎀" },
+  { id: "randoseru", name: "ピンクリュック", icon: "🎒" },
+  { id: "basket", name: "かごバッグ", icon: "🧺" },
+  { id: "star_bag", name: "ほしバッグ", icon: "⭐" },
+  { id: "cat_bag", name: "ねこバッグ", icon: "🐱" },
+  { id: "piano_bag", name: "ピアノバッグ", icon: "🎹" },
   { id: "crown_bag", name: "プリンセスバッグ", icon: "👑", unlock: 16 }
 ];
 
 const PETS = [
   { id: "none", name: "なし", icon: "⭕" },
-  { id: "poodle", name: "トイプードル(リボン)", icon: "🐩" },
-  { id: "whitecat", name: "しろねこちゃん", icon: "🐱" },
+  { id: "poodle", name: "トイプードル", icon: "🐩" },
+  { id: "whitecat", name: "しろねこ", icon: "🐱" },
   { id: "pomeranian", name: "ポメラニアン", icon: "🐶" },
-  { id: "bunny", name: "ふわふわうさぎ", icon: "🐰" },
-  { id: "unicorn", name: "ユニコーンのあかちゃん", icon: "🦄", unlock: 13 },
-  { id: "hamster", name: "ジャンガリアンハムスター", icon: "🐹" },
+  { id: "bunny", name: "うさぎちゃん", icon: "🐰" },
+  { id: "unicorn", name: "ユニコーン", icon: "🦄", unlock: 13 },
+  { id: "hamster", name: "ハムスター", icon: "🐹" },
   { id: "bear", name: "テディベア", icon: "🧸" },
-  { id: "swing", name: "おほしさまのブランコ", icon: "🌙", unlock: 17 },
-  { id: "carriage", name: "おひめさまのばしゃ", icon: "🏰", unlock: 22 }
+  { id: "swing", name: "ほしのブランコ", icon: "🌙", unlock: 17 },
+  { id: "carriage", name: "おひめさまばしゃ", icon: "🏰", unlock: 22 }
 ];
 
 const BACKGROUNDS = [
   { id: "studio", name: "ようかんスタジオ", icon: "🏛️" },
   { id: "garden", name: "フラワーガーデン", icon: "🌷" },
   { id: "stage", name: "アイドルステージ", icon: "🎤" },
-  { id: "room", name: "ゆめかわマイルーム", icon: "🛏️" },
-  { id: "cafe", name: "パリのカフェテラス", icon: "🍰" },
-  { id: "piano_hall", name: "ピアノコンサート", icon: "🎹" },
-  { id: "runway", name: "ファッションショー", icon: "✨" },
-  { id: "starry", name: "ほしぞらファンタジー", icon: "🌌" }
+  { id: "room", name: "マイルーム", icon: "🛏️" },
+  { id: "cafe", name: "カフェテラス", icon: "🍰" },
+  { id: "piano_hall", name: "ピアノホール", icon: "🎹" },
+  { id: "runway", name: "ランウェイ", icon: "✨" },
+  { id: "starry", name: "ほしぞら", icon: "🌌" }
 ];
 
 // ============================================================
@@ -953,17 +982,18 @@ const DEFAULT_STATE = {
 };
 
 let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-let activeCat = "base";
+let activeCat = "face";
 let goodsStyle = "normal";
 let poseMode = 0;
+let zoomFace = false;
 let stars = parseInt(localStorage.getItem("kk_stars") || "0", 10);
 let savedChars = JSON.parse(localStorage.getItem("kk_saved_chars") || "[]");
 
 if (savedChars.length === 0) {
   savedChars = [
-    { name: "ともちゃん（おでかけ）", data: { ...DEFAULT_STATE } },
-    { name: "あいり（アイドル）", data: { ...DEFAULT_STATE, hair: "twintail", hairColorIdx: 3, eye: "heart", eyeColorIdx: 2, top: "idol_blue", bottom: "idol_plaid_blue", shoes: "idol_boots", headAcc: "bigribbon", pet: "whitecat", bg: "stage" } },
-    { name: "ひめか（おひめさま）", data: { ...DEFAULT_STATE, hair: "long", hairColorIdx: 5, eye: "princess", eyeColorIdx: 4, top: "princess_pink", bottom: "tulle_white", shoes: "ballet_shoes", headAcc: "tiara", pet: "bunny", bg: "garden" } }
+    { name: "ともちゃん", data: { ...DEFAULT_STATE } },
+    { name: "あいり", data: { ...DEFAULT_STATE, hair: "twintail", hairColorIdx: 3, eye: "heart", eyeColorIdx: 2, top: "idol_blue", bottom: "idol_plaid_blue", shoes: "idol_boots", headAcc: "bigribbon", pet: "whitecat", bg: "stage" } },
+    { name: "ひめか", data: { ...DEFAULT_STATE, hair: "long", hairColorIdx: 5, eye: "princess", eyeColorIdx: 4, top: "princess_pink", bottom: "tulle_white", shoes: "ballet_shoes", headAcc: "tiara", pet: "bunny", bg: "garden" } }
   ];
   localStorage.setItem("kk_saved_chars", JSON.stringify(savedChars));
 }
@@ -1240,7 +1270,7 @@ function drawBackHair(ctx, hairId, hc, headY, headScale) {
   ctx.lineWidth = 3.8;
   ctx.lineJoin = "round";
 
-  if (hairId === "long" || hairId === "halfup" || hairId === "hime" || hairId === "wave") {
+  if (["long", "halfup", "hime", "wave"].includes(hairId)) {
     const len = hairId === "halfup" ? 360 : 445;
     ctx.beginPath();
     ctx.moveTo(-114, -60);
@@ -1253,7 +1283,6 @@ function drawBackHair(ctx, hairId, hc, headY, headScale) {
     ctx.fill();
     ctx.stroke();
 
-    // 毛先の繊細な内巻きライン
     ctx.strokeStyle = hc.light;
     ctx.globalAlpha = 0.35;
     ctx.lineWidth = 2.5;
@@ -1328,7 +1357,32 @@ function drawBackHair(ctx, hairId, hc, headY, headScale) {
   ctx.restore();
 }
 
-// 素体（首・体・腕・指先・脚）描画
+// ============================================================
+// 脚の共通ジオメトリ計算（素体・靴下・靴が1pxもズレないように統一！）
+// ============================================================
+function getLegCoords(side, pose, hipY, kneeY, ankleY) {
+  const hipX = 400 + side * 30;
+  const kneeX = 400 + side * (pose === 2 ? 23 : 27);
+  const footX = 400 + side * (pose === 2 ? (side === 1 ? 45 : 21) : 31);
+
+  // 高さ y における脚の中心Xと太さ（半径）を返す
+  const atY = (y) => {
+    if (y <= kneeY) {
+      const r = Math.max(0, Math.min(1, (y - (hipY - 10)) / (kneeY - (hipY - 10))));
+      const cx = hipX + (kneeX - hipX) * r;
+      const hw = 23 + (17 - 23) * r;
+      return { cx, hw };
+    } else {
+      const r = Math.max(0, Math.min(1, (y - kneeY) / (ankleY - kneeY)));
+      const cx = kneeX + (footX - kneeX) * r;
+      const hw = 17 + (11 - 17) * r;
+      return { cx, hw };
+    }
+  };
+  return { hipX, kneeX, footX, atY };
+}
+
+// 素体（首・体・腕・脚）描画
 function drawBody(ctx, skin, age, style, pose, t) {
   const ageFactor = (age - 5) / 9;
   const breath = Math.sin(t * 2.2) * 2.0;
@@ -1356,34 +1410,31 @@ function drawBody(ctx, skin, age, style, pose, t) {
   skinGrad.addColorStop(1, skin.shadow);
   ctx.fillStyle = skinGrad;
 
-  // 左脚・右脚
-  const drawLeg = (side) => {
-    const hipX = 400 + side * 30;
-    const kneeX = 400 + side * (pose === 2 ? 23 : 27);
-    const footX = 400 + side * (pose === 2 ? (side === 1 ? 45 : 21) : 31);
+  // 左脚・右脚（共通座標関数を使用）
+  [-1, 1].forEach((side) => {
+    const leg = getLegCoords(side, pose, hipY, kneeY, ankleY);
+    const { hipX, kneeX, footX } = leg;
 
     ctx.beginPath();
     ctx.moveTo(hipX - 23, hipY - 10);
-    ctx.quadraticCurveTo(hipX - 26, (hipY + kneeY) / 2, kneeX - 17, kneeY);
-    ctx.quadraticCurveTo(kneeX - 16, (kneeY + ankleY) / 2, footX - 11, ankleY);
+    ctx.lineTo(kneeX - 17, kneeY);
+    ctx.lineTo(footX - 11, ankleY);
     ctx.lineTo(footX + 11, ankleY);
-    ctx.quadraticCurveTo(kneeX + 16, (kneeY + ankleY) / 2, kneeX + 17, kneeY);
-    ctx.quadraticCurveTo(hipX + 26, (hipY + kneeY) / 2, hipX + 23, hipY - 10);
+    ctx.lineTo(kneeX + 17, kneeY);
+    ctx.lineTo(hipX + 23, hipY - 10);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // 膝のやわらかい陰影とハイライト
+    // 膝のやわらかいチーク
     ctx.fillStyle = skin.blush;
     ctx.globalAlpha = 0.2;
     ctx.beginPath();
-    ctx.ellipse(kneeX, kneeY + 4, 9, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(kneeX, kneeY + 4, 8, 12, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.fillStyle = skinGrad;
-  };
-  drawLeg(-1);
-  drawLeg(1);
+  });
 
   // 首と胴体
   ctx.beginPath();
@@ -1401,7 +1452,7 @@ function drawBody(ctx, skin, age, style, pose, t) {
   ctx.fill();
   ctx.stroke();
 
-  // あご下の首影＆鎖骨
+  // 首影＆鎖骨
   ctx.fillStyle = skin.shadow;
   ctx.globalAlpha = 0.6;
   ctx.beginPath();
@@ -1416,7 +1467,7 @@ function drawBody(ctx, skin, age, style, pose, t) {
   ctx.quadraticCurveTo(415, shoulderY + 21, 406, shoulderY + 18);
   ctx.stroke();
 
-  // 左腕＋繊細な手
+  // 左腕＋手
   ctx.fillStyle = skinGrad;
   ctx.beginPath();
   ctx.moveTo(400 - shoulderW, shoulderY + 6);
@@ -1432,7 +1483,6 @@ function drawBody(ctx, skin, age, style, pose, t) {
   ctx.fill();
   ctx.stroke();
 
-  // 左手
   const lHandX = (state.bag !== "none" || pose === 2) ? (400 - shoulderW - 12) : (400 - shoulderW - 8);
   const lHandY = (state.bag !== "none" || pose === 2) ? (waistY - 6) : (hipY + 28);
   ctx.beginPath();
@@ -1440,7 +1490,7 @@ function drawBody(ctx, skin, age, style, pose, t) {
   ctx.fill();
   ctx.stroke();
 
-  // 右腕＋繊細な手
+  // 右腕＋手
   ctx.beginPath();
   ctx.moveTo(400 + shoulderW, shoulderY + 6);
   if (pose === 1) {
@@ -1467,88 +1517,118 @@ function drawBody(ctx, skin, age, style, pose, t) {
   return { shoulderY, waistY, hipY, kneeY, ankleY, shoulderW, waistW, hipW };
 }
 
-// 靴＆靴下描画
+// 靴＆靴下描画（脚のパスに100%フィット！）
 function drawShoes(ctx, shoeId, geo) {
   const item = SHOES.find((s) => s.id === shoeId) || SHOES[0];
-  const { ankleY } = geo;
+  const { hipY, kneeY, ankleY } = geo;
 
   [-1, 1].forEach((side) => {
-    const fx = 400 + side * (poseMode === 2 ? (side === 1 ? 45 : 21) : 31);
-    ctx.save();
-    ctx.translate(fx, ankleY);
+    const leg = getLegCoords(side, poseMode, hipY, kneeY, ankleY);
+    const { kneeX, footX, atY } = leg;
+    const legAngle = Math.atan2(kneeX - footX, ankleY - kneeY);
 
+    ctx.save();
+
+    // 1. 靴下（脚の輪郭にぴったり沿う多角形パスで描画！）
     if (item.sock && item.sock !== "none") {
-      const sockTop = shoeId === "loafer_high" ? -145 : -68;
+      const sockTopY = shoeId === "loafer_high" ? (kneeY + 18) : (ankleY - 68);
+      const topPt = atY(sockTopY);
+      const botPt = atY(ankleY + 6);
+      const pad = 1.8;
+
       ctx.fillStyle = item.sock;
-      ctx.strokeStyle = "#c2aeb6";
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#b8a2ac";
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.roundRect(-14, sockTop, 28, -sockTop + 12, 8);
+      ctx.moveTo(topPt.cx - topPt.hw - pad, sockTopY);
+      ctx.lineTo(botPt.cx - botPt.hw - pad, ankleY + 6);
+      ctx.lineTo(botPt.cx + botPt.hw + pad, ankleY + 6);
+      ctx.lineTo(topPt.cx + topPt.hw + pad, sockTopY);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
+      // 履き口のフリルレース（靴下のトップ角度に沿って配置）
       ctx.fillStyle = "#ffffff";
-      for (let rx = -12; rx <= 12; rx += 6) {
+      const steps = 5;
+      for (let i = 0; i <= steps; i++) {
+        const rx = (topPt.cx - topPt.hw - pad) + ((topPt.hw + pad) * 2 * (i / steps));
         ctx.beginPath();
-        ctx.arc(rx, sockTop, 4.5, 0, Math.PI * 2);
+        ctx.arc(rx, sockTopY, 4.2, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    if (shoeId === "long_boots" || shoeId === "idol_boots" || shoeId === "fur_boots") {
-      const bootTop = shoeId === "fur_boots" ? -95 : -155;
+    // 2. ブーツ筒（同じく脚の輪郭にぴったりフィット！）
+    if (["long_boots", "idol_boots", "fur_boots"].includes(shoeId)) {
+      const bootTopY = shoeId === "fur_boots" ? (ankleY - 92) : (kneeY + 12);
+      const topPt = atY(bootTopY);
+      const botPt = atY(ankleY + 6);
+      const pad = 3.2;
+
       ctx.fillStyle = item.color;
       ctx.strokeStyle = "#4a3540";
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
-      ctx.roundRect(-16, bootTop, 32, -bootTop + 14, 8);
+      ctx.moveTo(topPt.cx - topPt.hw - pad, bootTopY);
+      ctx.lineTo(botPt.cx - botPt.hw - pad, ankleY + 6);
+      ctx.lineTo(botPt.cx + botPt.hw + pad, ankleY + 6);
+      ctx.lineTo(topPt.cx + topPt.hw + pad, bootTopY);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
       if (shoeId === "fur_boots") {
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.roundRect(-19, bootTop - 8, 38, 18, 9);
+        ctx.roundRect(topPt.cx - topPt.hw - 6, bootTopY - 8, (topPt.hw + 6) * 2, 16, 8);
         ctx.fill();
+        ctx.stroke();
       }
     }
 
+    // 3. 靴本体（足首位置・脚の傾きに合わせてピタッと装着）
+    ctx.translate(footX, ankleY);
+    ctx.rotate(-legAngle * 0.45);
+
     ctx.fillStyle = item.color;
     ctx.strokeStyle = "#3a252d";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.moveTo(-15, -4);
-    ctx.quadraticCurveTo(-18, 22, -14, 34);
-    ctx.quadraticCurveTo(0, 42, 16, 34);
-    ctx.quadraticCurveTo(20, 20, 15, -4);
+    ctx.moveTo(-13, -2);
+    ctx.quadraticCurveTo(-16, 20, -13, 32);
+    ctx.quadraticCurveTo(0, 40, 14, 32);
+    ctx.quadraticCurveTo(17, 20, 13, -2);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
+    // ストラップ・リボン
     if (shoeId === "maryjane" || shoeId === "gothic_shoes") {
       ctx.strokeStyle = "#2b161b";
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.8;
       ctx.beginPath();
-      ctx.moveTo(-15, 6);
-      ctx.lineTo(15, 6);
+      ctx.moveTo(-13, 7);
+      ctx.lineTo(13, 7);
       ctx.stroke();
     } else if (shoeId === "pink_pumps" || shoeId === "ballet_shoes") {
       ctx.fillStyle = "#fff";
       ctx.beginPath();
-      ctx.arc(0, 14, 5, 0, Math.PI * 2);
+      ctx.arc(0, 14, 4.8, 0, Math.PI * 2);
       ctx.fill();
     }
 
+    // ツヤハイライト
     ctx.fillStyle = "rgba(255,255,255,0.45)";
     ctx.beginPath();
-    ctx.ellipse(-4, 20, 5, 9, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(-4, 19, 4.5, 8, -0.2, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
   });
 }
 
-// ボトムス描画（立体プリーツ陰影・段々レース・チュール重ね・サイドリボン）
+// ボトムス描画
 function drawBottoms(ctx, bottomId, geo) {
   const b = BOTTOMS.find((item) => item.id === bottomId) || BOTTOMS[0];
   const { waistY, hipY, kneeY, ankleY, waistW, hipW } = geo;
@@ -1557,6 +1637,9 @@ function drawBottoms(ctx, bottomId, geo) {
   ctx.lineWidth = 3.2;
   ctx.lineJoin = "round";
   ctx.strokeStyle = "#6e4e5c";
+  ctx.shadowColor = "rgba(90, 45, 65, 0.14)";
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 4;
 
   const fillStyle =
     b.pattern && !["none", "lace", "hemstripe", "buttons", "satin", "tulle", "gradient"].includes(b.pattern)
@@ -1589,7 +1672,7 @@ function drawBottoms(ctx, bottomId, geo) {
     flareW = hipW + 34;
   }
 
-  if (b.style === "shorts" || b.style === "widepants" || b.style === "culotte") {
+  if (["shorts", "widepants", "culotte"].includes(b.style)) {
     ctx.beginPath();
     ctx.moveTo(400 - waistW, waistY);
     ctx.quadraticCurveTo(400 - flareW, (waistY + skirtBottomY) / 2, 400 - flareW, skirtBottomY);
@@ -1600,19 +1683,9 @@ function drawBottoms(ctx, bottomId, geo) {
     ctx.quadraticCurveTo(400 + flareW, (waistY + skirtBottomY) / 2, 400 + waistW, waistY);
     ctx.closePath();
     ctx.fill();
+    ctx.shadowBlur = 0;
     ctx.stroke();
-
-    // センタープレス＆ポケットステッチ
-    ctx.strokeStyle = "rgba(80,50,65,0.22)";
-    ctx.lineWidth = 2;
-    [-1, 1].forEach((d) => {
-      ctx.beginPath();
-      ctx.moveTo(400 + d * 24, waistY + 24);
-      ctx.lineTo(400 + d * (flareW * 0.55), skirtBottomY - 8);
-      ctx.stroke();
-    });
   } else {
-    // チュール重ねのふんわりアンダースカート
     if (b.style === "tulle" || b.pattern === "tulle") {
       ctx.fillStyle = b.sub;
       ctx.beginPath();
@@ -1626,7 +1699,6 @@ function drawBottoms(ctx, bottomId, geo) {
       ctx.fillStyle = fillStyle;
     }
 
-    // メインスカートシルエット
     ctx.beginPath();
     ctx.moveTo(400 - waistW, waistY);
     ctx.bezierCurveTo(400 - hipW - 10, hipY, 400 - flareW, skirtBottomY - 35, 400 - flareW, skirtBottomY);
@@ -1640,10 +1712,10 @@ function drawBottoms(ctx, bottomId, geo) {
     ctx.bezierCurveTo(400 + flareW, skirtBottomY - 35, 400 + hipW + 10, hipY, 400 + waistW, waistY);
     ctx.closePath();
     ctx.fill();
+    ctx.shadowBlur = 0;
     ctx.stroke();
 
-    // 立体プリーツ陰影
-    if (b.style === "pleated" || b.style === "idol" || b.style === "suspender") {
+    if (["pleated", "idol", "suspender"].includes(b.style)) {
       for (let p = -3; p <= 3; p++) {
         ctx.fillStyle = p % 2 === 0 ? "rgba(70, 35, 55, 0.14)" : "rgba(255, 255, 255, 0.22)";
         ctx.beginPath();
@@ -1673,7 +1745,6 @@ function drawBottoms(ctx, bottomId, geo) {
       });
     }
 
-    // フロントボタン飾り
     if (b.pattern === "buttons") {
       for (let by = waistY + 24; by < skirtBottomY - 12; by += 28) {
         ctx.fillStyle = "#fff8eb";
@@ -1686,7 +1757,6 @@ function drawBottoms(ctx, bottomId, geo) {
       }
     }
 
-    // スカラップレース裾飾り
     if (b.pattern === "lace" || b.style === "tulle" || b.style === "mermaid") {
       ctx.fillStyle = "rgba(255,255,255,0.9)";
       for (let lx = 400 - flareW + 10; lx <= 400 + flareW - 10; lx += 16) {
@@ -1705,7 +1775,6 @@ function drawBottoms(ctx, bottomId, geo) {
     }
   }
 
-  // ウエストベルト＆バックル
   if (b.belt) {
     ctx.fillStyle = b.sub === "#ffffff" ? "#f5e2e8" : b.sub;
     ctx.strokeStyle = "#6e4e5c";
@@ -1722,7 +1791,6 @@ function drawBottoms(ctx, bottomId, geo) {
     ctx.stroke();
   }
 
-  // アイドルサイドリボン
   if (b.sideBow) {
     ctx.save();
     ctx.translate(400 + waistW - 4, waistY + 12);
@@ -1737,7 +1805,6 @@ function drawBottoms(ctx, bottomId, geo) {
     ctx.restore();
   }
 
-  // サスペンダー紐＋フリル
   if (b.style === "suspender") {
     ctx.strokeStyle = b.color;
     ctx.lineWidth = 10;
@@ -1752,7 +1819,7 @@ function drawBottoms(ctx, bottomId, geo) {
   ctx.restore();
 }
 
-// トップス描画（前開きジャケット・ブレード装飾・ポケット・着物打ち合わせ・セーラー襟）
+// トップス描画
 function drawTops(ctx, topId, geo) {
   const top = TOPS.find((item) => item.id === topId) || TOPS[0];
   const { shoulderY, waistY, shoulderW, waistW } = geo;
@@ -1761,6 +1828,9 @@ function drawTops(ctx, topId, geo) {
   ctx.lineWidth = 3.2;
   ctx.lineJoin = "round";
   ctx.strokeStyle = "#6e4e5c";
+  ctx.shadowColor = "rgba(90, 45, 65, 0.14)";
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetY = 3;
 
   const mainFill =
     top.pattern && !["none", "lace", "satin", "fur", "gradient"].includes(top.pattern)
@@ -1775,7 +1845,6 @@ function drawTops(ctx, topId, geo) {
     ctx.fillStyle = gg;
   }
 
-  // 1. 袖描画（パフ袖・振袖・長袖＋袖口カフス装飾）
   const drawSleeve = (side) => {
     ctx.fillStyle = mainFill;
     ctx.strokeStyle = "#6e4e5c";
@@ -1786,7 +1855,6 @@ function drawTops(ctx, topId, geo) {
       ctx.fill();
       ctx.stroke();
     } else if (top.type === "kimono") {
-      // 華やかな振袖
       ctx.moveTo(400 + side * (shoulderW - 4), shoulderY + 4);
       ctx.lineTo(400 + side * (shoulderW + 46), shoulderY + 38);
       ctx.lineTo(400 + side * (shoulderW + 38), waistY + 75);
@@ -1817,7 +1885,6 @@ function drawTops(ctx, topId, geo) {
   drawSleeve(-1);
   drawSleeve(1);
 
-  // 2. インナーブラウス（ジャケット・ベスト・エプロン・着物用）
   if (["jacket", "vest", "apron", "kimono", "prince"].includes(top.type)) {
     ctx.fillStyle = top.sub;
     ctx.beginPath();
@@ -1830,10 +1897,8 @@ function drawTops(ctx, topId, geo) {
     ctx.stroke();
   }
 
-  // 3. 身頃（前開きジャケット vs プルオーバー vs 着物）
   ctx.fillStyle = mainFill;
   if (top.type === "jacket" || top.type === "prince") {
-    // 左右の前身頃を本格仕立てで描画（前開き＋ブレード縁取り＋ポケット！）
     [-1, 1].forEach((side) => {
       ctx.beginPath();
       ctx.moveTo(400 + side * 14, shoulderY - 2);
@@ -1845,7 +1910,6 @@ function drawTops(ctx, topId, geo) {
       ctx.fill();
       ctx.stroke();
 
-      // ツイード＆ジャケットの縁取りブレード
       if (top.trim) {
         ctx.strokeStyle = top.trim;
         ctx.lineWidth = 4.5;
@@ -1858,7 +1922,6 @@ function drawTops(ctx, topId, geo) {
         ctx.lineWidth = 3.2;
       }
 
-      // 飾りポケット＆金ボタン
       ctx.strokeStyle = top.trim || "#6e4e5c";
       ctx.lineWidth = 2.5;
       ctx.strokeRect(400 + side * 20 - (side === -1 ? 14 : 0), waistY - 26, 14, 14);
@@ -1871,7 +1934,6 @@ function drawTops(ctx, topId, geo) {
       ctx.lineWidth = 3.2;
     });
   } else {
-    // 通常の身頃
     ctx.beginPath();
     ctx.moveTo(374, shoulderY - 4);
     ctx.quadraticCurveTo(400 - shoulderW, shoulderY + 2, 400 - shoulderW - 4, shoulderY + 22);
@@ -1885,7 +1947,8 @@ function drawTops(ctx, topId, geo) {
     ctx.stroke();
   }
 
-  // エプロンフリル（メイドカフェ風）
+  ctx.shadowBlur = 0;
+
   if (top.type === "apron") {
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
@@ -1898,7 +1961,6 @@ function drawTops(ctx, topId, geo) {
     ctx.stroke();
   }
 
-  // 着物の打ち合わせ＆帯
   if (top.type === "kimono") {
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 6;
@@ -1916,7 +1978,6 @@ function drawTops(ctx, topId, geo) {
     ctx.strokeRect(400 - waistW - 1, waistY - 22, (waistW + 1) * 2, 30);
   }
 
-  // 4. 襟デザイン
   if (top.collar === "sailor") {
     ctx.fillStyle = top.sub;
     ctx.beginPath();
@@ -1930,7 +1991,6 @@ function drawTops(ctx, topId, geo) {
     ctx.fill();
     ctx.stroke();
 
-    // セーラー襟の白ライン
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -1955,7 +2015,6 @@ function drawTops(ctx, topId, geo) {
     ctx.stroke();
   }
 
-  // 5. 胸元リボン・ブローチ
   if (top.ribbon) {
     ctx.fillStyle = top.ribbon;
     ctx.strokeStyle = "#5c3342";
@@ -1978,7 +2037,6 @@ function drawTops(ctx, topId, geo) {
     ctx.stroke();
   }
 
-  // ボタン装飾
   if (top.buttons && top.type !== "jacket") {
     for (let by = shoulderY + 38; by <= waistY - 8; by += 26) {
       ctx.fillStyle = top.buttons === "gold" ? "#ffd166" : top.buttons === "heart" ? "#ff6fa5" : "#ffffff";
@@ -2003,7 +2061,7 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
   // 1. 顔の輪郭
   const faceGrad = ctx.createRadialGradient(0, -10, 15, 0, 10, 125);
   faceGrad.addColorStop(0, skin.base);
-  faceGrad.addColorStop(0.82, skin.base);
+  faceGrad.addColorStop(0.84, skin.base);
   faceGrad.addColorStop(1, skin.shadow);
 
   ctx.fillStyle = faceGrad;
@@ -2020,7 +2078,6 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
   ctx.fill();
   ctx.stroke();
 
-  // 耳
   [-1, 1].forEach((dir) => {
     ctx.beginPath();
     ctx.ellipse(dir * 99, 24, 13, 22, dir * 0.12, 0, Math.PI * 2);
@@ -2028,16 +2085,16 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
     ctx.stroke();
   });
 
-  // 前髪がおでこに落とすやわらかい影（立体感アップ！）
+  // 前髪シャドウ
   ctx.fillStyle = skin.shadow;
-  ctx.globalAlpha = 0.35;
+  ctx.globalAlpha = 0.32;
   ctx.beginPath();
   ctx.ellipse(0, -18, 86, 22, 0, 0, Math.PI);
   ctx.fill();
   ctx.globalAlpha = 1;
 
   // 2. チーク＆メイク
-  const blushAlpha = makeupId === "natural" ? 0.34 : 0.54;
+  const blushAlpha = makeupId === "natural" ? 0.36 : 0.56;
   [-1, 1].forEach((dir) => {
     const cg = ctx.createRadialGradient(dir * 54, 48, 2, dir * 54, 48, 30);
     cg.addColorStop(0, skin.blush);
@@ -2049,7 +2106,6 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 可愛い白いほっぺ斜線（///）
     ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -2077,7 +2133,7 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
     }
   });
 
-  // 3. キラキラ宝石アイ（左右）
+  // 3. キラキラ宝石アイ
   const drawSingleEye = (dir) => {
     const ex = dir * 43;
     const ey = 14;
@@ -2087,7 +2143,6 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
     ctx.save();
     ctx.translate(ex, ey);
 
-    // 二重まぶたの線
     ctx.strokeStyle = skin.line;
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -2117,7 +2172,6 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
       ctx.fill();
     }
 
-    // 白目
     const scleraGrad = ctx.createLinearGradient(0, -18, 0, 22);
     scleraGrad.addColorStop(0, "#d8d0e8");
     scleraGrad.addColorStop(0.32, "#fffafc");
@@ -2128,7 +2182,6 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
     ctx.ellipse(0, 2, 23, 21, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 虹彩
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(0, 2, 22, 20, 0, 0, Math.PI * 2);
@@ -2148,13 +2201,11 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
     ctx.ellipse(0, 3, 16.5, 19.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 瞳孔
     ctx.fillStyle = irisTop;
     ctx.beginPath();
     ctx.ellipse(0, 3, 7.5, 9.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 三日月反射光
     ctx.fillStyle = irisBot;
     ctx.globalAlpha = 0.88;
     ctx.beginPath();
@@ -2172,7 +2223,6 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
       ctx.fillText("★", -6, 16);
     }
 
-    // キラキラホワイトハイライト
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
     ctx.ellipse(-6.5, -5.5, 6.0, 4.8, -0.35, 0, Math.PI * 2);
@@ -2188,7 +2238,6 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
 
     ctx.restore();
 
-    // 上まつげ
     ctx.strokeStyle = "#361a26";
     ctx.lineWidth = 6.2;
     ctx.lineCap = "round";
@@ -2198,7 +2247,6 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
     ctx.quadraticCurveTo(0, -23, 24, 1 + tilt * dir);
     ctx.stroke();
 
-    // 目尻まつげ
     ctx.lineWidth = 3.2;
     ctx.beginPath();
     ctx.moveTo(dir * 23, 0);
@@ -2207,14 +2255,12 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
     ctx.lineTo(dir * 26, 2);
     ctx.stroke();
 
-    // 下まつげ
     ctx.strokeStyle = "#7a4956";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(0, 4, 21, Math.PI * 0.22, Math.PI * 0.78);
     ctx.stroke();
 
-    // 涙袋
     ctx.fillStyle = "rgba(255, 145, 175, 0.28)";
     ctx.beginPath();
     ctx.ellipse(0, 25, 14, 3.5, 0, 0, Math.PI * 2);
@@ -2225,7 +2271,7 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
   drawSingleEye(-1);
   drawSingleEye(1);
 
-  // 4. ちいさくて可愛いお鼻
+  // 4. お鼻
   ctx.fillStyle = "#c98585";
   ctx.beginPath();
   ctx.arc(0, 41, 2.1, 0, Math.PI * 2);
@@ -2235,7 +2281,7 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
   ctx.arc(-1.5, 39.5, 1.3, 0, Math.PI * 2);
   ctx.fill();
 
-  // 5. かわいいお口
+  // 5. お口
   ctx.save();
   ctx.translate(0, 68);
   ctx.strokeStyle = "#a84a5c";
@@ -2297,7 +2343,7 @@ function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, 
   }
   ctx.restore();
 
-  // 6. サイドヘア＆前髪（束感・天使の輪・透けまゆげ）
+  // 6. サイドヘア＆前髪
   const hairGrad = ctx.createLinearGradient(0, -145, 0, 60);
   hairGrad.addColorStop(0, hc.main);
   hairGrad.addColorStop(0.6, hc.main);
@@ -2628,7 +2674,7 @@ function drawAccessoriesAndPet(ctx, geo, headY, headScale) {
 }
 
 // ============================================================
-// 6. メイン描画ループ
+// 6. メイン描画ループ（全身＆かおアップ切替対応）
 // ============================================================
 let startTime = performance.now();
 function renderFrame(now) {
@@ -2636,6 +2682,14 @@ function renderFrame(now) {
   const w = canvas.width;
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
+
+  ctx.save();
+  if (zoomFace) {
+    // お顔＆上半身アップモード（メイク・目・髪型が見やすい！）
+    ctx.translate(400, 260);
+    ctx.scale(1.85, 1.85);
+    ctx.translate(-400, -240);
+  }
 
   const cycle = t % 4.2;
   const blink = cycle > 4.02 ? Math.sin(((cycle - 4.02) / 0.18) * Math.PI) : 0;
@@ -2665,6 +2719,8 @@ function renderFrame(now) {
     ctx.font = "20px sans-serif";
     ctx.fillText("✦", sx, sy);
   }
+
+  ctx.restore();
 
   if (goodsStyle === "badge") {
     ctx.save();
@@ -2710,14 +2766,14 @@ function renderFrame(now) {
 requestAnimationFrame(renderFrame);
 
 // ============================================================
-// 7. UI構築＆イベント処理
+// 7. UI構築＆イベント処理（DOM安全生成で全スウォッチ＆アイテム確実動作！）
 // ============================================================
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.style.display = "block";
   clearTimeout(el._timer);
-  el._timer = setTimeout(() => { el.style.display = "none"; }, 2600);
+  el._timer = setTimeout(() => { el.style.display = "none"; }, 2200);
 }
 
 function addStars(n) {
@@ -2738,8 +2794,63 @@ function renderCatBar() {
       activeCat = c.id;
       renderCatBar();
       renderCustomArea();
+      document.getElementById("customArea").scrollTop = 0;
     };
     bar.appendChild(b);
+  });
+}
+
+function addTitle(parent, text) {
+  const h = document.createElement("h3");
+  h.className = "sub-title";
+  h.textContent = text;
+  parent.appendChild(h);
+}
+
+// アイテム名を「ことばのまとまり」に わける（ひらがな・カタカナ・漢字の きりかわり と ＆・ の あと）
+function nameChunks(name) {
+  const kind = (ch) => /[ぁ-ゖ]/.test(ch) ? "h" : /[ァ-ヺー]/.test(ch) ? "k" : /[一-龯々]/.test(ch) ? "j" : "o";
+  const parts = [];
+  let cur = "";
+  let prev = "";
+  for (const ch of name) {
+    const k = kind(ch);
+    const after = /[＆・]/.test(cur.slice(-1));
+    if (cur && (after || (k !== prev && k !== "o" && prev !== "o"))) { parts.push(cur); cur = ""; }
+    cur += ch;
+    prev = k;
+  }
+  if (cur) parts.push(cur);
+  // 1〜2もじだけの まとまりは となりに くっつける（「タレ／め」のような 折りかえしを ふせぐ）
+  const merged = [];
+  parts.forEach((p) => {
+    if (merged.length && ([...p].length <= 2 || [...merged[merged.length - 1]].length <= 1)) merged[merged.length - 1] += p;
+    else merged.push(p);
+  });
+  return merged;
+}
+const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function nameHtml(name) { return nameChunks(name).map((c) => `<span class="nb">${escHtml(c)}</span>`).join("<wbr>"); }
+
+// ボタンに 入りきらない 名前だけ 文字を すこし小さくする
+function fitItemNames(root) {
+  root.querySelectorAll(".item-name").forEach((el) => {
+    // まず 1行に おさまるか ためす（10.5pxまで 小さくしてよい）
+    el.style.whiteSpace = "nowrap";
+    let fs = 12;
+    el.style.fontSize = fs + "px";
+    // 中央ぞろえだと はみ出しが 左右にわかれて 見えにくいので、まとまりの はばの合計で くらべる
+    const total = () => [...el.querySelectorAll(".nb")].reduce((s, n) => s + n.getBoundingClientRect().width, 0);
+    while (fs > 10.5 && total() > el.clientWidth - 1) { fs -= 0.5; el.style.fontSize = fs + "px"; }
+    const oneLine = total() <= el.clientWidth - 1;
+    el.style.whiteSpace = "";
+    if (oneLine) return;
+    // おさまらないときは ことばの きれめで 2行に
+    fs = 12;
+    el.style.fontSize = fs + "px";
+    const tooWide = () => [...el.querySelectorAll(".nb")].some((n) => n.offsetWidth > el.clientWidth + 0.5);
+    const lines = () => Math.round(el.offsetHeight / (fs * 1.2));
+    while (fs > 9.5 && (tooWide() || lines() > 2)) { fs -= 0.5; el.style.fontSize = fs + "px"; }
   });
 }
 
@@ -2752,12 +2863,12 @@ function buildItemGrid(items, stateKey) {
     btn.className = "item-btn" + (state[stateKey] === item.id ? " active" : "") + (locked ? " locked" : "");
     btn.innerHTML = `
       <span class="item-icon">${locked ? "🔒" : item.icon}</span>
-      <span>${item.name}</span>
-      ${locked ? `<span class="lock-tag">⭐${item.unlock}こでかいほう</span>` : ""}
+      <span class="item-name">${nameHtml(item.name)}</span>
+      ${locked ? `<span class="lock-tag">⭐${item.unlock}こ</span>` : ""}
     `;
     btn.onclick = () => {
       if (locked) {
-        showToast(`⭐スターを ${item.unlock}こ あつめるとつかえるよ！（いま ${stars}こ）`);
+        showToast(`⭐スターを ${item.unlock}こ あつめるとつかえるよ！`);
         return;
       }
       state[stateKey] = item.id;
@@ -2779,6 +2890,7 @@ function buildSwatches(colors, stateKey) {
     s.onclick = () => {
       state[stateKey] = idx;
       renderCustomArea();
+      showToast(`✨ ${c.name} にしたよ！`);
     };
     row.appendChild(s);
   });
@@ -2789,61 +2901,64 @@ function renderCustomArea() {
   const area = document.getElementById("customArea");
   area.innerHTML = "";
 
-  if (activeCat === "base") {
-    area.innerHTML += `<h3 class="sub-title">🌷 おはだのいろ</h3>`;
-    area.appendChild(buildSwatches(SKIN_COLORS, "skinIdx"));
-    area.innerHTML += `<h3 class="sub-title">🎂 ねんれい（10しゅるい）</h3>`;
-    area.appendChild(buildItemGrid(AGES, "age"));
-    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">✨ スタイル（10しゅるい）</h3>`;
-    area.appendChild(buildItemGrid(STYLES, "style"));
-  } else if (activeCat === "hair") {
-    area.innerHTML += `<h3 class="sub-title">🎨 かみのいろ（14しょく）</h3>`;
-    area.appendChild(buildSwatches(HAIR_COLORS, "hairColorIdx"));
-    area.innerHTML += `<h3 class="sub-title">💇‍♀️ かみがた（12しゅるい）</h3>`;
-    area.appendChild(buildItemGrid(HAIRSTYLES, "hair"));
-  } else if (activeCat === "face") {
-    area.innerHTML += `<h3 class="sub-title">💎 ひとみのいろ（12しょく）</h3>`;
+  if (activeCat === "face") {
+    addTitle(area, "💎 ひとみのいろ（12しょく）");
     area.appendChild(buildSwatches(EYE_COLORS, "eyeColorIdx"));
-    area.innerHTML += `<h3 class="sub-title">👀 めの形（10しゅるい）</h3>`;
+    addTitle(area, "👀 めの形（10しゅるい）");
     area.appendChild(buildItemGrid(EYE_TYPES, "eye"));
-    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">〰️ まゆげ（10しゅるい）</h3>`;
-    area.appendChild(buildItemGrid(BROW_TYPES, "brow"));
-    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">👄 おくち（10しゅるい）</h3>`;
-    area.appendChild(buildItemGrid(MOUTH_TYPES, "mouth"));
-    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">💄 メイク（10しゅるい）</h3>`;
+    addTitle(area, "💄 メイク（10しゅるい）");
     area.appendChild(buildItemGrid(MAKEUPS, "makeup"));
+    addTitle(area, "👄 おくち（10しゅるい）");
+    area.appendChild(buildItemGrid(MOUTH_TYPES, "mouth"));
+    addTitle(area, "〰️ まゆげ（10しゅるい）");
+    area.appendChild(buildItemGrid(BROW_TYPES, "brow"));
+  } else if (activeCat === "hair") {
+    addTitle(area, "🎨 かみのいろ（14しょく）");
+    area.appendChild(buildSwatches(HAIR_COLORS, "hairColorIdx"));
+    addTitle(area, "💇‍♀️ かみがた（12しゅるい）");
+    area.appendChild(buildItemGrid(HAIRSTYLES, "hair"));
   } else if (activeCat === "tops") {
-    area.innerHTML += `<h3 class="sub-title">👚 うえのようふく（27しゅるい）</h3>`;
+    addTitle(area, "👚 うえのようふく（27しゅるい）");
     area.appendChild(buildItemGrid(TOPS, "top"));
   } else if (activeCat === "bottoms") {
-    area.innerHTML += `<h3 class="sub-title">👗 したのようふく（27しゅるい）</h3>`;
+    addTitle(area, "👗 したのようふく（27しゅるい）");
     area.appendChild(buildItemGrid(BOTTOMS, "bottom"));
   } else if (activeCat === "shoes") {
-    area.innerHTML += `<h3 class="sub-title">👠 くつ・くつした（12しゅるい）</h3>`;
+    addTitle(area, "👠 くつ・くつした（12しゅるい）");
     area.appendChild(buildItemGrid(SHOES, "shoes"));
   } else if (activeCat === "acc1") {
-    area.innerHTML += `<h3 class="sub-title">👑 かみかざり（11しゅるい）</h3>`;
+    addTitle(area, "👑 かみかざり（11しゅるい）");
     area.appendChild(buildItemGrid(HEAD_ACCS, "headAcc"));
-    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">💎 イヤリング（10しゅるい）</h3>`;
+    addTitle(area, "💎 イヤリング（10しゅるい）");
     area.appendChild(buildItemGrid(EARRINGS, "earring"));
-    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">📿 ネックレス（10しゅるい）</h3>`;
+    addTitle(area, "📿 ネックレス（10しゅるい）");
     area.appendChild(buildItemGrid(NECKLACES, "necklace"));
   } else if (activeCat === "acc2") {
-    area.innerHTML += `<h3 class="sub-title">⌚ ブレスレット・うでとけい（10しゅるい）</h3>`;
+    addTitle(area, "⌚ ブレスレット・とけい（10しゅるい）");
     area.appendChild(buildItemGrid(BRACELETS, "bracelet"));
-    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">👜 カバン（11しゅるい）</h3>`;
+    addTitle(area, "👜 カバン（11しゅるい）");
     area.appendChild(buildItemGrid(BAGS, "bag"));
-    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">🐩 ペット・のりもの（10しゅるい）</h3>`;
+    addTitle(area, "🐩 ペット・のりもの（10しゅるい）");
     area.appendChild(buildItemGrid(PETS, "pet"));
+  } else if (activeCat === "base") {
+    addTitle(area, "🌷 おはだのいろ（6しょく）");
+    area.appendChild(buildSwatches(SKIN_COLORS, "skinIdx"));
+    addTitle(area, "🎂 ねんれい（10しゅるい）");
+    area.appendChild(buildItemGrid(AGES, "age"));
+    addTitle(area, "✨ スタイル（10しゅるい）");
+    area.appendChild(buildItemGrid(STYLES, "style"));
   } else if (activeCat === "bg") {
-    area.innerHTML += `<h3 class="sub-title">🌈 はいけい（8しゅるい）</h3>`;
+    addTitle(area, "🌈 はいけい（8しゅるい）");
     area.appendChild(buildItemGrid(BACKGROUNDS, "bg"));
   }
+  fitItemNames(area);
 }
+window.addEventListener("resize", () => fitItemNames(document.getElementById("customArea")));
 
 renderCatBar();
 renderCustomArea();
 
+// ナビゲーション切替
 document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
   btn.onclick = () => {
     document.querySelectorAll(".nav-btn[data-view]").forEach((b) => b.classList.remove("active"));
@@ -2853,6 +2968,14 @@ document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
     if (btn.dataset.view === "save") renderSavedGrid();
   };
 });
+
+// ズーム・おまかせ・ポーズ・リセット
+const zoomBtn = document.getElementById("btnZoom");
+zoomBtn.onclick = () => {
+  zoomFace = !zoomFace;
+  zoomBtn.classList.toggle("active", zoomFace);
+  zoomBtn.innerHTML = zoomFace ? "🧍‍♀️<br>ぜんしん" : "🔍<br>かおアップ";
+};
 
 const pickUnlocked = (arr) => {
   const valid = arr.filter((i) => !i.unlock || stars >= i.unlock);
@@ -2872,7 +2995,7 @@ document.getElementById("btnRandom").onclick = () => {
   state.bag = pickUnlocked(BAGS);
   state.pet = pickUnlocked(PETS);
   renderCustomArea();
-  showToast("🎲 ランダムでおしゃれコーデにしたよ！");
+  showToast("🎲 おまかせコーデにしたよ！");
 };
 document.getElementById("btnPose").onclick = () => {
   poseMode = (poseMode + 1) % 3;
@@ -2881,10 +3004,14 @@ document.getElementById("btnPose").onclick = () => {
 document.getElementById("btnReset").onclick = () => {
   state = JSON.parse(JSON.stringify(DEFAULT_STATE));
   goodsStyle = "normal";
+  zoomFace = false;
+  zoomBtn.classList.remove("active");
+  zoomBtn.innerHTML = "🔍<br>かおアップ";
   renderCustomArea();
-  showToast("🔄 さいしょのコーデにもどしたよ！");
+  showToast("🔄 さいしょにもどしたよ！");
 };
 
+// グッズスタイル＆ダウンロード
 document.querySelectorAll(".goods-style-btn").forEach((btn) => {
   btn.onclick = () => {
     document.querySelectorAll(".goods-style-btn").forEach((b) => b.classList.remove("active"));
@@ -2907,34 +3034,46 @@ document.getElementById("dlPngBtn").onclick = () => {
   showToast("📥 PNGがぞうをほぞんしたよ！");
 };
 
+// まいキャラ保存
 function renderSavedGrid() {
   const grid = document.getElementById("savedGrid");
   grid.innerHTML = "";
   savedChars.forEach((entry, idx) => {
     const card = document.createElement("div");
     card.className = "saved-card";
-    card.innerHTML = `
-      <div class="saved-name">🎀 ${String(entry.name).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))}</div>
-      <div style="display:flex; gap:6px; justify-content:center; margin-top:8px;">
-        <button class="mini-btn" data-load="${idx}">きせかえる</button>
-        <button class="mini-btn" data-del="${idx}">けす</button>
-      </div>
-    `;
     if (entry.thumb) {
       const img = document.createElement("img");
       img.src = entry.thumb;
-      card.prepend(img);
+      card.appendChild(img);
     }
-    card.querySelector("[data-load]").onclick = () => {
+    const nm = document.createElement("div");
+    nm.className = "saved-name";
+    nm.textContent = "🎀 " + entry.name;
+    card.appendChild(nm);
+
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex; gap:4px; justify-content:center;";
+    const loadBtn = document.createElement("button");
+    loadBtn.className = "side-btn";
+    loadBtn.style.padding = "4px 6px";
+    loadBtn.textContent = "きせる";
+    loadBtn.onclick = () => {
       state = JSON.parse(JSON.stringify(entry.data));
       renderCustomArea();
       showToast(`💖 「${entry.name}」をよびだしたよ！`);
     };
-    card.querySelector("[data-del]").onclick = () => {
+    const delBtn = document.createElement("button");
+    delBtn.className = "side-btn";
+    delBtn.style.padding = "4px 6px";
+    delBtn.textContent = "けす";
+    delBtn.onclick = () => {
       savedChars.splice(idx, 1);
       localStorage.setItem("kk_saved_chars", JSON.stringify(savedChars));
       renderSavedGrid();
     };
+    row.appendChild(loadBtn);
+    row.appendChild(delBtn);
+    card.appendChild(row);
     grid.appendChild(card);
   });
 }
@@ -2978,24 +3117,22 @@ function startDanceGame() {
   let timeLeft = 20;
   const labels = ["🩷", "⭐", "💎", "🎀"];
   arena.innerHTML = `
-    <h3 style="margin:0;color:var(--pink-dark);">💃 ダンスたいかい！</h3>
-    <p style="margin:4px 0;">まるいマークがしたのわっかにきたらタップしてね！のこり <b id="dTime">20</b>びょう ／ スコア: <b id="dScore">0</b></p>
+    <div><b>💃 ダンスたいかい</b> のこり <b id="dTime">20</b>びょう ／ <b id="dScore">0</b>てん</div>
     <div class="dance-lanes" id="danceLanes">
       ${labels.map((lb, i) => `<div class="lane" data-lane="${i}"><div class="target-zone" data-hit="${i}">${lb}</div></div>`).join("")}
     </div>
   `;
-
   const lanes = Array.from(arena.querySelectorAll(".lane"));
   let notes = [];
 
   const hitLane = (idx) => {
-    const targetIdx = notes.findIndex((n) => n.lane === idx && n.y >= 120 && n.y <= 205);
+    const targetIdx = notes.findIndex((n) => n.lane === idx && n.y >= 80 && n.y <= 145);
     if (targetIdx !== -1) {
       notes[targetIdx].el.remove();
       notes.splice(targetIdx, 1);
       score += 10;
+      poseMode = (poseMode + 1) % 3;
       document.getElementById("dScore").textContent = score;
-      showToast("✨ ナイスダンス！ +10てん");
     }
   };
   arena.querySelectorAll(".target-zone").forEach((tz) => {
@@ -3010,19 +3147,18 @@ function startDanceGame() {
       const dot = document.createElement("div");
       dot.className = "note-dot";
       dot.textContent = labels[l];
-      dot.style.top = "-40px";
+      dot.style.top = "-36px";
       lanes[l].appendChild(dot);
-      notes.push({ lane: l, y: -40, el: dot });
+      notes.push({ lane: l, y: -36, el: dot });
     }
     notes.forEach((n) => {
-      n.y += 4.5;
+      n.y += 4.0;
       n.el.style.top = n.y + "px";
     });
     notes = notes.filter((n) => {
-      if (n.y > 225) { n.el.remove(); return false; }
+      if (n.y > 155) { n.el.remove(); return false; }
       return true;
     });
-
     if (tick % 20 === 0) {
       timeLeft--;
       const tEl = document.getElementById("dTime");
@@ -3031,7 +3167,7 @@ function startDanceGame() {
         stopMiniGame();
         const earned = Math.max(2, Math.floor(score / 25));
         addStars(earned);
-        arena.innerHTML = `<h3>🎉 ダンスたいかい けっか！</h3><p style="font-size:1.2rem;font-weight:900;">スコア：${score}てん！ ⭐スターを ${earned}こ もらったよ！</p>`;
+        arena.innerHTML = `<h3>🎉 けっか：${score}てん！</h3><p>⭐スターを <b>${earned}こ</b> もらったよ！</p>`;
       }
     }
   }, 50);
@@ -3040,27 +3176,23 @@ function startDanceGame() {
 function startFashionShow() {
   const themes = [
     { title: "👑 キラキラおひめさまコーデ", check: () => (state.headAcc === "tiara" || state.top.includes("princess") || state.bottom.includes("ballgown") ? 3 : 1) },
-    { title: "🎀 ふわふわピンクガーリーコーデ", check: () => (state.top.includes("pink") || state.bottom.includes("pink") || state.hairColorIdx === 3 ? 3 : 1) },
-    { title: "🎤 げんきいっぱいアイドルコーデ", check: () => (state.top.includes("idol") || state.bottom.includes("idol") || state.bg === "stage" ? 3 : 1) },
-    { title: "🐩 かわいいペットとおさんぽコーデ", check: () => (state.pet !== "none" && state.bag !== "none" ? 3 : 1) }
+    { title: "🎀 ピンクガーリーコーデ", check: () => (state.top.includes("pink") || state.bottom.includes("pink") || state.hairColorIdx === 3 ? 3 : 1) },
+    { title: "🎤 アイドルコーデ", check: () => (state.top.includes("idol") || state.bottom.includes("idol") || state.bg === "stage" ? 3 : 1) },
+    { title: "🐩 ペットとおさんぽコーデ", check: () => (state.pet !== "none" && state.bag !== "none" ? 3 : 1) }
   ];
   const th = themes[Math.floor(Math.random() * themes.length)];
   const arena = document.getElementById("gameArena");
   arena.innerHTML = `
-    <h3 style="margin:0;color:var(--pink-dark);">👑 ファッションショー</h3>
-    <p>こんかいのテーマ：<b>${th.title}</b></p>
-    <p style="font-size:0.86rem;">ひだりの「きせかえ」でテーマにあうふくをきせてから、ランウェイをあるこう！</p>
+    <div>テーマ：<b>${th.title}</b></div>
+    <p style="margin:4px 0;font-size:0.76rem;">ふくをきせてからボタンをおしてね！</p>
     <button class="big-action-btn" id="runwayGoBtn">✨ ランウェイをあるく！</button>
   `;
   document.getElementById("runwayGoBtn").onclick = () => {
     const bonus = th.check();
     const earned = bonus + 2;
     addStars(earned);
-    arena.innerHTML = `
-      <h3>👏 だいせいこう！</h3>
-      <p style="font-size:1.15rem;font-weight:900;">しんさいんから <b>${bonus === 3 ? "100てんまんてん！" : "85てん！"}</b></p>
-      <p>⭐スターを <b>${earned}こ</b> ゲットしたよ！</p>
-    `;
+    poseMode = 2;
+    arena.innerHTML = `<h3>👏 ${bonus === 3 ? "100てんまんてん！" : "85てん！"}</h3><p>⭐スターを <b>${earned}こ</b> ゲットしたよ！</p>`;
   };
 }
 
@@ -3068,19 +3200,18 @@ function startIdolGame() {
   const arena = document.getElementById("gameArena");
   let score = 0;
   let timeLeft = 18;
-  let bx = 220;
+  let bx = 160;
   arena.innerHTML = `
-    <h3 style="margin:0;color:var(--pink-dark);">🎤 アイドルオーディション！</h3>
-    <p style="margin:4px 0;">ゆびやマウスでカゴをうごかして 💖 と ⭐ をキャッチ！のこり <b id="iTime">18</b>びょう ／ <b><span id="iScore">0</span>てん</b></p>
+    <div><b>🎤 アイドルキャッチ</b> のこり <b id="iTime">18</b>びょう ／ <b id="iScore">0</b>てん</div>
     <div class="catch-area" id="catchArea">
-      <div class="basket" id="basket" style="left:220px;">🎀 キャッチ</div>
+      <div class="basket" id="basket" style="left:160px;">🎀 キャッチ</div>
     </div>
   `;
   const area = document.getElementById("catchArea");
   const basket = document.getElementById("basket");
   const moveBasket = (clientX) => {
     const rect = area.getBoundingClientRect();
-    bx = Math.max(40, Math.min(rect.width - 40, clientX - rect.left));
+    bx = Math.max(36, Math.min(rect.width - 36, clientX - rect.left));
     basket.style.left = bx + "px";
   };
   area.onmousemove = (e) => moveBasket(e.clientX);
@@ -3094,26 +3225,26 @@ function startIdolGame() {
       const isStar = Math.random() < 0.35;
       const el = document.createElement("div");
       el.style.position = "absolute";
-      el.style.fontSize = "28px";
+      el.style.fontSize = "24px";
       el.textContent = isStar ? "⭐" : "💖";
-      const ix = 30 + Math.random() * (area.clientWidth - 60);
+      const ix = 24 + Math.random() * (area.clientWidth - 48);
       el.style.left = ix + "px";
-      el.style.top = "-30px";
+      el.style.top = "-26px";
       area.appendChild(el);
-      items.push({ x: ix, y: -30, pts: isStar ? 20 : 10, el });
+      items.push({ x: ix, y: -26, pts: isStar ? 20 : 10, el });
     }
     items.forEach((it) => {
-      it.y += 5.5;
+      it.y += 4.5;
       it.el.style.top = it.y + "px";
     });
     items = items.filter((it) => {
-      if (it.y > 190 && it.y < 230 && Math.abs(it.x - bx) < 48) {
+      if (it.y > 125 && it.y < 160 && Math.abs(it.x - bx) < 42) {
         score += it.pts;
         document.getElementById("iScore").textContent = score;
         it.el.remove();
         return false;
       }
-      if (it.y > 245) { it.el.remove(); return false; }
+      if (it.y > 165) { it.el.remove(); return false; }
       return true;
     });
     if (tick % 20 === 0) {
@@ -3124,7 +3255,7 @@ function startIdolGame() {
         stopMiniGame();
         const earned = Math.max(2, Math.floor(score / 35));
         addStars(earned);
-        arena.innerHTML = `<h3>🌟 アイドルごうかく！</h3><p style="font-size:1.2rem;font-weight:900;">スコア：${score}てん！ ⭐スターを ${earned}こ もらったよ！</p>`;
+        arena.innerHTML = `<h3>🌟 ごうかく：${score}てん！</h3><p>⭐スターを <b>${earned}こ</b> もらったよ！</p>`;
       }
     }
   }, 50);
@@ -3165,8 +3296,7 @@ function startPianoGame() {
   const renderPiano = () => {
     const targetIdx = song[step];
     arena.innerHTML = `
-      <h3 style="margin:0;color:var(--pink-dark);">🎹 ピアノのはっぴょうかい「きらきらぼし」</h3>
-      <p style="margin:4px 0;">きいろくひかっている けんばん を おしてね！（あと ${song.length - step}かい）</p>
+      <div><b>🎹 きらきらぼし</b>（あと ${song.length - step}かい）</div>
       <div class="piano-keys">
         ${notes.map((n, i) => `<div class="pkey ${i === targetIdx ? "guide" : ""}" data-k="${i}">${n.label}</div>`).join("")}
       </div>
@@ -3179,7 +3309,7 @@ function startPianoGame() {
           step++;
           if (step >= song.length) {
             addStars(4);
-            arena.innerHTML = `<h3>👏 じょうずにひけたね！</h3><p style="font-size:1.2rem;font-weight:900;">「きらきらぼし」かんそう！ ⭐スターを 4こ もらったよ！</p>`;
+            arena.innerHTML = `<h3>👏 じょうずにひけたね！</h3><p>⭐スターを <b>4こ</b> もらったよ！</p>`;
           } else {
             renderPiano();
           }

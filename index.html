@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>わくわくゲームひろば｜守備マスタークイズ・プロ野球クイズ 2026・みんなでクイズ大会・サイバー野球・エアホッケー・杉並区民マラソン・丹後大学駅伝・カートレース・放課後ダッシュ！・ぷにぷにブロック・ともちゃんを探せ・クリスタル・デュエル・きらきら☆ドリームきせかえ</title>
+  <title>わくわくゲームひろば｜守備マスタークイズ・プロ野球クイズ2026・みんなでクイズ大会・サイバー野球・エアホッケー・杉並区民マラソン・丹後大学駅伝・カートレース・放課後ダッシュ！・ぷにぷにブロック・ともちゃんを探せ・クリスタル・デュエル・きらきら☆ドリームきせかえ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -15,11 +15,14 @@
       background: radial-gradient(rgba(255,255,255,.2) 1.5px, transparent 1.6px) 0 0 / 22px 22px,
                   linear-gradient(165deg, #38bdf8 0%, #818cf8 48%, #f472b6 100%); }
     ruby rt { font-size: .5em; font-weight: 700; }
+    /* ことばの まとまり（.nb）の とちゅうでは 改行しない */
+    .nb { display: inline-block; white-space: nowrap; }
+    .site-title { white-space: nowrap; font-size: clamp(22px, 7.2vw, 48px); line-height: 1.2; }
     /* ジャンルの切りかえボタン */
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; padding: 2px; }
     .chips::-webkit-scrollbar { display: none; }
     .chip { flex-shrink: 0; border: 2px solid rgba(255,255,255,.85); background: rgba(255,255,255,.22); color: #fff; font-weight: 900;
-      font-size: 13px; padding: 7px 13px; border-radius: 999px; white-space: nowrap; backdrop-filter: blur(4px); }
+      font-size: 12.5px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; backdrop-filter: blur(4px); }
     .chip.active { background: #fff; color: #4f46e5; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
     .chip-vs.active { color: #db2777; }
     /* ジャンルの見出し */
@@ -36,21 +39,21 @@
     .game:active { transform: translateY(3px) scale(.985); }
     @media (hover: hover) { .game:hover { transform: translateY(-4px); box-shadow: 0 16px 28px rgba(30, 27, 75, .28); } }
     .thumb { position: relative; aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; }
-    .thumb .icon { font-size: clamp(2.4rem, 11vw, 3.4rem); filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
-    .badges { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
-    .tag { font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
-    .body { padding: 9px 10px 10px; display: flex; flex-direction: column; flex: 1; }
+    .thumb .icon { font-size: clamp(2.4rem, 11vw, 3.4rem); line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+    .thumb .icon svg { width: 1.15em; height: 1.15em; display: block; }
+    .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+    .tag { font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .body { padding: 9px 10px 11px; display: flex; flex-direction: column; flex: 1; }
     .body h3 { font-weight: 900; color: #1e293b; font-size: 14px; line-height: 1.35; }
     .body p { font-weight: 700; color: #64748b; font-size: 11px; line-height: 1.5; margin-top: 3px; flex: 1; }
-    .play { margin-top: 8px; text-align: center; font-size: 12px; font-weight: 900; color: #fff; background: #334155; border-radius: 10px; padding: 5px 0; }
     .hidden-by-filter { display: none !important; }
   </style>
 </head>
 <body>
   <main class="relative max-w-5xl mx-auto px-3 sm:px-5 pb-10">
     <header class="pt-6 sm:pt-10 text-center text-white">
-      <h1 class="text-[25px] min-[360px]:text-3xl sm:text-5xl font-black tracking-wide drop-shadow-lg">🎮 わくわくゲームひろば</h1>
-      <p class="mt-2 font-bold text-white/95 text-sm sm:text-base">クイズも スポーツも レースも！ あそびたい ゲームを えらんでね</p>
+      <h1 class="site-title font-black tracking-wide drop-shadow-lg">🎮 わくわくゲームひろば</h1>
+      <p class="mt-2 font-bold text-white/95 text-[13px] sm:text-base leading-relaxed"><span class="nb">クイズも スポーツも レースも！</span><wbr><span class="nb">あそびたい ゲームを えらんでね</span></p>
     </header>
 
 
@@ -73,16 +76,16 @@
       <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-amber-400 to-orange-500">🧠</span>クイズ<span class="count">3</span></h2>
       <div class="grid-games">
         <a href="defense.html" class="game card" data-genre="quiz">
-          <div class="thumb bg-gradient-to-br from-sky-500 to-emerald-500"><span class="icon">🧤</span><div class="badges"></div></div>
-          <div class="body"><h3><ruby>守備<rt>しゅび</rt></ruby>マスタークイズ</h3><p><ruby>試合<rt>しあい</rt></ruby>の<ruby>場面<rt>ばめん</rt></ruby>で「どこへ<ruby>動<rt>うご</rt></ruby>く？」を<ruby>考<rt>かんが</rt></ruby>えよう（70<ruby>問<rt>もん</rt></ruby>）</p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-sky-500 to-emerald-500"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">  <defs><clipPath id="gw"><path d="M14 22 C14 14 20 9 26 12 L27 31 L19 32 Z"/></clipPath></defs>  <g stroke="#7c2d12" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">   <path d="M17 40 C8 36 5 26 9 20 C12 16 17 18 19 24 L24 36 Z" fill="#c2621a"/>   <path d="M14 22 C14 14 20 9 26 12 L27 31 L19 32 Z" fill="#a14f14"/>   <g clip-path="url(#gw)" stroke="#fcd34d" stroke-width="1.4">    <path d="M19 6 L19 34 M23 6 L23 34 M10 18 L30 18 M10 24 L30 24"/>   </g>   <path d="M14 22 C14 14 20 9 26 12 L27 31 L19 32 Z" fill="none"/>   <path d="M24 56 C17 52 16 42 20 34 L24 14 C25 9 31 9 31 14 L32 12 C33 6 39 6 39 12 L40 13 C41 8 47 8 47 14 L47 17 C49 13 55 14 54 20 L52 38 C51 50 44 57 34 58 C30 58 27 58 24 56 Z" fill="#d97706"/>   <path d="M31 14 L30 28 M39 12 L38 28 M47 16 L45.5 29" stroke="#92400e" stroke-width="1.6" fill="none"/>   <path d="M25 48 C23 41 26 33 33 32 C41 31 46 37 45 44 C44 51 37 54 31 53 C28 52 26 51 25 48 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>   <path d="M23 55 C29 60 41 60 47 54 L48 59 C42 64 28 64 22 60 Z" fill="#92400e"/>  </g>  <!-- ポケットの ボール -->  <circle cx="35" cy="43" r="8.5" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>  <path d="M29 37.5 C32 41 32 45 29 48.5 M41 37.5 C38 41 38 45 41 48.5" fill="none" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="1.6 1.4"/> </svg> </span></div>
+          <div class="body"><h3><span class="nb"><ruby>守備<rt>しゅび</rt></ruby></span><wbr><span class="nb">マスター</span><wbr><span class="nb">クイズ</span></h3><p><span class="nb"><ruby>試合<rt>しあい</rt></ruby>の<ruby>場面<rt>ばめん</rt></ruby>で</span><wbr><span class="nb">「どこへ<ruby>動<rt>うご</rt></ruby>く？」を</span><wbr><span class="nb"><ruby>考<rt>かんが</rt></ruby>えよう</span><wbr><span class="nb">（70<ruby>問<rt>もん</rt></ruby>）</span></p></div>
         </a>
         <a href="pro.html" class="game card" data-genre="quiz">
-          <div class="thumb bg-gradient-to-br from-orange-500 to-rose-600"><span class="icon">🏟️</span><div class="badges"></div></div>
-          <div class="body"><h3>プロ<ruby>野球<rt>やきゅう</rt></ruby>クイズ 2026</h3><p>4<ruby>択<rt>たく</rt></ruby>574<ruby>問<rt>もん</rt></ruby>・<ruby>解説<rt>かいせつ</rt></ruby>と よみあげつき</p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-orange-500 to-rose-600"><span class="icon">🏟️</span></div>
+          <div class="body"><h3><span class="nb">プロ<ruby>野球<rt>やきゅう</rt></ruby>クイズ</span><wbr><span class="nb">2026</span></h3><p><span class="nb">4<ruby>択<rt>たく</rt></ruby>574<ruby>問<rt>もん</rt></ruby>・</span><wbr><span class="nb"><ruby>解説<rt>かいせつ</rt></ruby>と</span><wbr><span class="nb">よみあげつき</span></p></div>
         </a>
         <a href="party.html" class="game card" data-genre="quiz">
-          <div class="thumb bg-gradient-to-br from-violet-600 to-pink-500"><span class="icon">🎉</span><div class="badges"><span class="tag bg-white/90 text-violet-700">👥 1〜8人</span></div></div>
-          <div class="body"><h3>みんなでクイズ<ruby>大会<rt>たいかい</rt></ruby></h3><p>17ジャンル918<ruby>問<rt>もん</rt></ruby>・<ruby>早押<rt>はやお</rt></ruby>しモードも</p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-violet-600 to-pink-500"><span class="icon">🎉</span></div>
+          <div class="body"><h3><span class="nb">みんなで</span><wbr><span class="nb">クイズ<ruby>大会<rt>たいかい</rt></ruby></span></h3><p><span class="nb">17ジャンル</span><wbr><span class="nb">918<ruby>問<rt>もん</rt></ruby>・</span><wbr><span class="nb"><ruby>早押<rt>はやお</rt></ruby>しモードも</span></p><div class="badges"><span class="tag bg-violet-50 text-violet-700 ring-1 ring-violet-200">👥 1〜8人</span></div></div>
         </a>
       </div>
     </section>
@@ -90,20 +93,20 @@
       <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-emerald-400 to-teal-600">⚾</span>スポーツ<span class="count">4</span></h2>
       <div class="grid-games">
         <a href="baseball.html" class="game card" data-genre="sports" data-vs="1">
-          <div class="thumb bg-gradient-to-br from-cyan-500 to-blue-700"><span class="icon">⚾</span><div class="badges"><span class="tag bg-white/90 text-indigo-700">📱 2台たいせん</span></div></div>
-          <div class="body"><h3>サイバー<ruby>野球<rt>やきゅう</rt></ruby></h3><p><ruby>近未来<rt>きんみらい</rt></ruby>スタジアムで やきゅう<ruby>対決<rt>たいけつ</rt></ruby></p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-cyan-500 to-blue-700"><span class="icon">⚾</span></div>
+          <div class="body"><h3><span class="nb">サイバー<ruby>野球<rt>やきゅう</rt></ruby></span></h3><p><span class="nb"><ruby>近未来<rt>きんみらい</rt></ruby></span><wbr><span class="nb">スタジアムで</span><wbr><span class="nb">やきゅう<ruby>対決<rt>たいけつ</rt></ruby></span></p><div class="badges"><span class="tag bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">📱 2台たいせん</span></div></div>
         </a>
         <a href="airhockey.html" class="game card" data-genre="sports" data-vs="1">
-          <div class="thumb bg-gradient-to-br from-cyan-400 to-fuchsia-500"><span class="icon">🏒</span><div class="badges"><span class="tag bg-white/90 text-cyan-700">👥 1台でふたり</span><span class="tag bg-white/90 text-indigo-700">📱 2台たいせん</span></div></div>
-          <div class="body"><h3>エアホッケー</h3><p>ネオンの<ruby>台<rt>だい</rt></ruby>で パックを はじけ！</p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-cyan-400 to-fuchsia-500"><span class="icon">🏒</span></div>
+          <div class="body"><h3><span class="nb">エアホッケー</span></h3><p><span class="nb">ネオンの<ruby>台<rt>だい</rt></ruby>で</span><wbr><span class="nb">パックを</span><wbr><span class="nb">はじけ！</span></p><div class="badges"><span class="tag bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200">👥 1台でふたり</span><span class="tag bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">📱 2台たいせん</span></div></div>
         </a>
         <a href="marathon.html" class="game card" data-genre="sports">
-          <div class="thumb bg-gradient-to-br from-amber-400 to-red-500"><span class="icon">🏃</span><div class="badges"></div></div>
-          <div class="body"><h3><ruby>杉並区民<rt>すぎなみくみん</rt></ruby>マラソン</h3><p>30<ruby>日<rt>にち</rt></ruby>の<ruby>練習<rt>れんしゅう</rt></ruby>で 3kmレースに<ruby>挑戦<rt>ちょうせん</rt></ruby></p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-amber-400 to-red-500"><span class="icon">🏃</span></div>
+          <div class="body"><h3><span class="nb"><ruby>杉並区民<rt>すぎなみくみん</rt></ruby></span><wbr><span class="nb">マラソン</span></h3><p><span class="nb">30<ruby>日<rt>にち</rt></ruby>の<ruby>練習<rt>れんしゅう</rt></ruby>で</span><wbr><span class="nb">3kmレースに<ruby>挑戦<rt>ちょうせん</rt></ruby></span></p></div>
         </a>
         <a href="tango_ekiden.html" class="game card" data-genre="sports">
-          <div class="thumb bg-gradient-to-br from-sky-400 to-indigo-600"><span class="icon">🎽</span><div class="badges"></div></div>
-          <div class="body"><h3><ruby>丹後<rt>たんご</rt></ruby><ruby>大学<rt>だいがく</rt></ruby><ruby>駅伝<rt>えきでん</rt></ruby></h3><p><ruby>監督<rt>かんとく</rt></ruby>になって タスキを つなげ</p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-sky-400 to-indigo-600"><span class="icon">🎽</span></div>
+          <div class="body"><h3><span class="nb"><ruby>丹後<rt>たんご</rt></ruby></span><wbr><span class="nb"><ruby>大学<rt>だいがく</rt></ruby><ruby>駅伝<rt>えきでん</rt></ruby></span></h3><p><span class="nb"><ruby>監督<rt>かんとく</rt></ruby>になって</span><wbr><span class="nb">タスキを</span><wbr><span class="nb">つなげ</span></p></div>
         </a>
       </div>
     </section>
@@ -111,12 +114,12 @@
       <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-rose-400 to-fuchsia-600">🏎️</span>レース・アクション<span class="count">2</span></h2>
       <div class="grid-games">
         <a href="kart.html" class="game card" data-genre="race" data-vs="1">
-          <div class="thumb bg-gradient-to-br from-fuchsia-500 to-orange-400"><span class="icon">🏎️</span><div class="badges"><span class="tag bg-white/90 text-indigo-700">📱 4人たいせん</span></div></div>
-          <div class="body"><h3>カートレース</h3><p><ruby>世界<rt>せかい</rt></ruby>の14コースを かけぬけろ</p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-fuchsia-500 to-orange-400"><span class="icon">🏎️</span></div>
+          <div class="body"><h3><span class="nb">カートレース</span></h3><p><span class="nb"><ruby>世界<rt>せかい</rt></ruby>の</span><wbr><span class="nb">14コースを</span><wbr><span class="nb">かけぬけろ</span></p><div class="badges"><span class="tag bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">📱 4人たいせん</span></div></div>
         </a>
         <a href="afterschool_dash.html" class="game card" data-genre="race">
-          <div class="thumb bg-gradient-to-br from-orange-400 to-yellow-400"><span class="icon">👟</span><div class="badges"></div></div>
-          <div class="body"><h3><ruby>放課後<rt>ほうかご</rt></ruby>ダッシュ！</h3><p>なかまを ふやして<ruby>町<rt>まち</rt></ruby>を かけぬけろ</p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-orange-400 to-yellow-400"><span class="icon">👟</span></div>
+          <div class="body"><h3><span class="nb"><ruby>放課後<rt>ほうかご</rt></ruby></span><wbr><span class="nb">ダッシュ！</span></h3><p><span class="nb">なかまを</span><wbr><span class="nb">ふやして</span><wbr><span class="nb"><ruby>町<rt>まち</rt></ruby>を</span><wbr><span class="nb">かけぬけろ</span></p></div>
         </a>
       </div>
     </section>
@@ -124,16 +127,16 @@
       <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-sky-400 to-indigo-600">🧩</span>パズル・カード<span class="count">3</span></h2>
       <div class="grid-games">
         <a href="puni_block.html" class="game card" data-genre="puzzle" data-vs="1">
-          <div class="thumb bg-gradient-to-br from-pink-400 to-purple-500"><span class="icon">🍓</span><div class="badges"><span class="tag bg-white/90 text-indigo-700">📱 2台たいせん</span></div></div>
-          <div class="body"><h3>ぷにぷにブロック</h3><p>ならべて<ruby>消<rt>け</rt></ruby>そう！ スコア<ruby>対決<rt>たいけつ</rt></ruby>も</p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-pink-400 to-purple-500"><span class="icon">🍓</span></div>
+          <div class="body"><h3><span class="nb">ぷにぷに</span><wbr><span class="nb">ブロック</span></h3><p><span class="nb">ならべて</span><wbr><span class="nb"><ruby>消<rt>け</rt></ruby>そう！</span><wbr><span class="nb">スコア<ruby>対決<rt>たいけつ</rt></ruby>も</span></p><div class="badges"><span class="tag bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">📱 2台たいせん</span></div></div>
         </a>
         <a href="tomochan.html" class="game card" data-genre="puzzle">
-          <div class="thumb bg-gradient-to-br from-rose-400 to-amber-400"><span class="icon">🎀</span><div class="badges"></div></div>
-          <div class="body"><h3>ともちゃんを<ruby>探<rt>さが</rt></ruby>せ</h3><p><ruby>人<rt>ひと</rt></ruby>ごみの<ruby>中<rt>なか</rt></ruby>から<ruby>見<rt>み</rt></ruby>つけよう</p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-rose-400 to-amber-400"><span class="icon">🎀</span></div>
+          <div class="body"><h3><span class="nb">ともちゃんを</span><wbr><span class="nb"><ruby>探<rt>さが</rt></ruby>せ</span></h3><p><span class="nb"><ruby>人<rt>ひと</rt></ruby>ごみの</span><wbr><span class="nb"><ruby>中<rt>なか</rt></ruby>から</span><wbr><span class="nb"><ruby>見<rt>み</rt></ruby>つけよう</span></p></div>
         </a>
         <a href="crystal_duel.html" class="game card" data-genre="puzzle">
-          <div class="thumb bg-gradient-to-br from-amber-400 to-violet-600"><span class="icon">💎</span><div class="badges"></div></div>
-          <div class="body"><h3>クリスタル・デュエル</h3><p><ruby>火<rt>ひ</rt></ruby>・<ruby>水<rt>みず</rt></ruby>・<ruby>草<rt>くさ</rt></ruby>のモンスターで カードバトル</p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-amber-400 to-violet-600"><span class="icon">💎</span></div>
+          <div class="body"><h3><span class="nb">クリスタル・</span><wbr><span class="nb">デュエル</span></h3><p><span class="nb"><ruby>火<rt>ひ</rt></ruby>・<ruby>水<rt>みず</rt></ruby>・<ruby>草<rt>くさ</rt></ruby>の</span><wbr><span class="nb">モンスターで</span><wbr><span class="nb">カードバトル</span></p></div>
         </a>
       </div>
     </section>
@@ -141,8 +144,8 @@
       <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-pink-400 to-purple-500">👗</span>きせかえ<span class="count">1</span></h2>
       <div class="grid-games">
         <a href="kisekae.html" class="game card" data-genre="dress">
-          <div class="thumb bg-gradient-to-br from-pink-400 to-violet-500"><span class="icon">👗</span><div class="badges"></div></div>
-          <div class="body"><h3>きらきら☆ドリームきせかえ</h3><p>ふく54しゅるい！ ミニゲームで スターを あつめよう</p><span class="play">あそぶ ▶</span></div>
+          <div class="thumb bg-gradient-to-br from-pink-400 to-violet-500"><span class="icon">👗</span></div>
+          <div class="body"><h3><span class="nb">きらきら☆</span><wbr><span class="nb">ドリーム</span><wbr><span class="nb">きせかえ</span></h3><p><span class="nb">ふく54しゅるい！</span><wbr><span class="nb">ミニゲームで</span><wbr><span class="nb">スターを</span><wbr><span class="nb">あつめよう</span></p></div>
         </a>
       </div>
     </section>
@@ -150,8 +153,8 @@
     <p id="empty-msg" class="hidden-by-filter mt-10 text-center text-white font-black">このジャンルの ゲームは まだ ないよ</p>
 
     <footer class="mt-12 text-center text-white/90 text-xs font-bold space-y-1">
-      <p>🔊 クイズは 問題を 声で よみあげます（声は 端末によって ちがいます）</p>
-      <p>📱 スマホでたいせん は インターネットに つながっている ひつようが あります</p>
+      <p><span class="nb">🔊 クイズは 問題を 声で よみあげます</span><wbr><span class="nb">（声は 端末によって ちがいます）</span></p>
+      <p><span class="nb">📱 スマホでたいせんは</span><wbr><span class="nb">インターネットが ひつようです</span></p>
     </footer>
   </main>
 
