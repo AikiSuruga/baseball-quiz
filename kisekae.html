@@ -1,0 +1,3194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>きらきら☆ドリームきせかえ</title>
+<style>
+  :root {
+    --bg1: #fff3f8;
+    --bg2: #f4f0ff;
+    --card: #ffffff;
+    --pink: #ff6fa5;
+    --pink-dark: #e04882;
+    --pink-soft: #ffe4ef;
+    --lav: #9b7ede;
+    --lav-soft: #efeaff;
+    --mint: #4ecdc4;
+    --gold: #ffb703;
+    --text: #4a3540;
+    --muted: #8c7280;
+    --border: #f5d5e3;
+    --shadow: 0 8px 24px rgba(224, 72, 130, 0.12);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic", sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ヘッダー */
+  header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 3px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--pink-dark);
+    letter-spacing: 0.03em;
+  }
+  .logo-badge {
+    background: linear-gradient(135deg, #ff7eb3, #ff758c);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+  }
+  .star-pill {
+    background: linear-gradient(135deg, #fff5cc, #ffe082);
+    border: 2px solid #ffd166;
+    color: #8a5a00;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 3px 8px rgba(255, 183, 3, 0.2);
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .nav-btn:hover { transform: translateY(-1px); }
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+    color: #fff;
+    border-color: var(--pink-dark);
+    box-shadow: 0 4px 12px rgba(224, 72, 130, 0.3);
+  }
+
+  /* メインレイアウト */
+  .container {
+    max-width: 1240px;
+    margin: 16px auto;
+    padding: 0 14px 40px;
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .container { grid-template-columns: 1fr; }
+  }
+  .container > * { min-width: 0; }
+
+  .card {
+    background: var(--card);
+    border: 3px solid var(--border);
+    border-radius: 24px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ステージ（キャンバス） */
+  .stage-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 8 / 11;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 3px solid #ffe0ec;
+    background: #fff8fb;
+  }
+  #charCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .stage-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .mini-btn {
+    border: 2px solid var(--border);
+    background: #fff8fb;
+    color: var(--text);
+    padding: 9px 6px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .mini-btn:hover { background: var(--pink-soft); border-color: var(--pink); }
+  .mini-btn.active {
+    background: var(--pink);
+    color: #fff;
+    border-color: var(--pink-dark);
+  }
+
+  /* カテゴリタブ */
+  .cat-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    border-bottom: 2px dashed var(--border);
+  }
+  .cat-btn {
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 16px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .cat-btn.active {
+    background: linear-gradient(135deg, #a78bfa, #7c5dfa);
+    color: #fff;
+    border-color: #6d4aff;
+  }
+
+  /* サブグループ・カラー・アイテム */
+  .sub-title {
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: var(--pink-dark);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .color-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .swatch {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #e5c6d4;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.active {
+    box-shadow: 0 0 0 3px var(--pink-dark);
+    transform: scale(1.15);
+  }
+
+  .item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 8px;
+    max-height: 450px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .item-btn {
+    border: 2px solid var(--border);
+    background: #fff;
+    border-radius: 16px;
+    padding: 10px 8px;
+    text-align: center;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.84rem;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: 0.12s;
+  }
+  .item-btn:hover {
+    border-color: var(--pink);
+    background: #fff7fa;
+    transform: translateY(-2px);
+  }
+  .item-btn.active {
+    background: linear-gradient(135deg, #ffe3ef, #f3e8ff);
+    border-color: var(--pink-dark);
+    color: var(--pink-dark);
+    box-shadow: 0 4px 10px rgba(224, 72, 130, 0.18);
+  }
+  .item-btn.locked {
+    background: #f5f3f7;
+    color: #9e95a3;
+    border-color: #e2dce8;
+  }
+  .item-icon { font-size: 1.45rem; line-height: 1.1; }
+  .lock-tag {
+    font-size: 0.72rem;
+    background: #ffe082;
+    color: #7a5200;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  /* ビュー切替 */
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .big-action-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #ff6fa5, #ff477e);
+    color: #fff;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(255, 71, 126, 0.3);
+    margin-top: 10px;
+  }
+  .big-action-btn.blue {
+    background: linear-gradient(135deg, #64b5f6, #5c6bc0);
+    box-shadow: 0 6px 16px rgba(92, 107, 192, 0.3);
+  }
+
+  .save-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .save-input-row input {
+    flex: 1;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .saved-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .saved-card {
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 10px;
+    text-align: center;
+    background: #fffafd;
+  }
+  .saved-card img {
+    width: 100%;
+    aspect-ratio: 8 / 11;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .saved-name {
+    font-weight: 900;
+    margin: 6px 0;
+    font-size: 0.92rem;
+  }
+
+  /* ミニゲーム */
+  .game-menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .game-card {
+    border: 3px solid var(--border);
+    border-radius: 20px;
+    padding: 14px;
+    background: linear-gradient(180deg, #ffffff, #fff5fa);
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .game-card:hover { transform: translateY(-3px); border-color: var(--pink); }
+  .game-card h3 { margin: 6px 0 4px; color: var(--pink-dark); font-size: 1.05rem; }
+  .game-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+
+  .game-arena {
+    border: 3px solid #e3d5ff;
+    border-radius: 20px;
+    padding: 16px;
+    background: #faf7ff;
+    text-align: center;
+  }
+  .dance-lanes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 420px;
+    margin: 12px auto;
+  }
+  .lane {
+    height: 220px;
+    background: #fff;
+    border: 2px solid #e0d4fc;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .target-zone {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 3px dashed var(--pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: var(--pink);
+    cursor: pointer;
+    user-select: none;
+  }
+  .note-dot {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff7eb3, #ff477e);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 900;
+    box-shadow: 0 4px 10px rgba(255, 71, 126, 0.35);
+  }
+
+  .piano-keys {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 14px auto;
+    max-width: 480px;
+  }
+  .pkey {
+    flex: 1;
+    height: 130px;
+    background: #fff;
+    border: 2px solid #d8c8e8;
+    border-radius: 0 0 14px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 10px;
+    font-weight: 900;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 4px 0 #d8c8e8;
+  }
+  .pkey.guide {
+    background: #fff0a8;
+    border-color: #ffb703;
+    transform: translateY(2px);
+  }
+  .pkey:active {
+    background: #ffe0ec;
+    transform: translateY(4px);
+  }
+
+  .catch-area {
+    position: relative;
+    height: 240px;
+    max-width: 440px;
+    margin: 12px auto;
+    background: linear-gradient(180deg, #e0f2fe, #fce7f3);
+    border-radius: 18px;
+    border: 2px solid #f5d0fe;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .basket {
+    position: absolute;
+    bottom: 10px;
+    width: 78px;
+    height: 36px;
+    background: var(--pink);
+    color: #fff;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.85rem;
+    transform: translateX(-50%);
+    box-shadow: 0 4px 10px rgba(224, 72, 130, 0.3);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #ff6fa5, #9b7ede);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-weight: 900;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    z-index: 200;
+    display: none;
+  }
+  .home-link { text-decoration: none; background: #fff; border: 2px solid var(--border); border-radius: 999px; padding: 3px 9px; font-size: 1rem; }
+  /* 幅のせまいスマホ（320px前後）向け */
+  @media (max-width: 480px) {
+    header { padding: 8px 10px; gap: 6px; }
+    .logo { font-size: 1.02rem; gap: 6px; }
+    .logo-badge { display: none; }
+    .star-pill { padding: 4px 10px; font-size: 0.85rem; }
+    .nav-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .nav-btn { padding: 7px 6px; font-size: 0.8rem; }
+    .container { padding: 0 8px 30px; margin-top: 10px; gap: 12px; }
+    .card { padding: 10px; border-radius: 18px; }
+    .mini-btn { font-size: 0.74rem; padding: 8px 3px; }
+    .item-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+    .item-btn { font-size: 0.76rem; padding: 8px 4px; }
+    .save-input-row { flex-direction: column; }
+    .dance-lanes { gap: 6px; }
+    .target-zone { width: 46px; height: 46px; }
+    .pkey { font-size: 0.75rem; }
+    .piano-keys { gap: 3px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <a href="index.html" class="home-link" title="ゲームいちらんへ">🏠</a>
+    <span>🎀 きらきら☆ドリームきせかえ</span>
+    <span class="logo-badge">おしゃれ＆ステージ</span>
+  </div>
+  <div class="star-pill">⭐ スター：<span id="starCount">0</span>こ</div>
+  <nav class="nav-tabs">
+    <button class="nav-btn active" data-view="dressup">👗 きせかえ</button>
+    <button class="nav-btn" data-view="studio">📸 しゃしん・グッズ</button>
+    <button class="nav-btn" data-view="save">💖 まいキャラほぞん</button>
+    <button class="nav-btn" data-view="games">🎵 ステージ・ゲーム</button>
+  </nav>
+</header>
+
+<div class="container">
+  <!-- ひだり：キャラクター表示 -->
+  <div class="card">
+    <div class="stage-box">
+      <canvas id="charCanvas" width="800" height="1100"></canvas>
+    </div>
+    <div class="stage-actions">
+      <button class="mini-btn" id="btnRandom">🎲 おまかせ</button>
+      <button class="mini-btn" id="btnPose">💃 ポーズかえる</button>
+      <button class="mini-btn" id="btnReset">🔄 さいしょにもどす</button>
+    </div>
+  </div>
+
+  <!-- みぎ：そうさパネル -->
+  <div class="card">
+    <!-- 1. きせかえパネル -->
+    <div id="view-dressup" class="view-panel active">
+      <div class="cat-bar" id="catBar"></div>
+      <div id="customArea"></div>
+    </div>
+
+    <!-- 2. しゃしん・グッズパネル -->
+    <div id="view-studio" class="view-panel">
+      <h2 class="sub-title">📸 グッズのスタイルをえらぼう！</h2>
+      <div class="stage-actions" style="margin-bottom: 14px;">
+        <button class="mini-btn active goods-style-btn" data-gstyle="normal">🖼️ ふつうのしゃしん</button>
+        <button class="mini-btn goods-style-btn" data-gstyle="badge">📛 かんバッジふう</button>
+        <button class="mini-btn goods-style-btn" data-gstyle="stand">✨ アクスタふう</button>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--muted); line-height: 1.6;">
+        つくったかわいいキャラクターを、しゃしんやグッズにしてほぞんできるよ！<br>
+        おうちのプリンターでいんさつして、じぶんだけのグッズをつくってみてね♪
+      </p>
+      <button class="big-action-btn" id="dlJpgBtn">📥 JPG（しゃしん）でダウンロード</button>
+      <button class="big-action-btn blue" id="dlPngBtn">📥 PNG（きれい）でダウンロード</button>
+    </div>
+
+    <!-- 3. まいキャラほぞんパネル -->
+    <div id="view-save" class="view-panel">
+      <h2 class="sub-title">💖 まいキャラにおなまえをつけてほぞんしよう！</h2>
+      <div class="save-input-row">
+        <input type="text" id="charNameInput" placeholder="れい：ともちゃん、さくらちゃん" maxlength="16" />
+        <button class="nav-btn active" id="saveCharBtn">ほぞんする</button>
+      </div>
+      <h3 class="sub-title">📚 ほぞんしたキャラクター（タップでよびだし）</h3>
+      <div class="saved-grid" id="savedGrid"></div>
+    </div>
+
+    <!-- 4. ステージ・ミニゲームパネル -->
+    <div id="view-games" class="view-panel">
+      <h2 class="sub-title">🎵 ステージであそんでスターをあつめよう！</h2>
+      <p style="font-size: 0.88rem; color: var(--muted); margin-top: 0;">
+        スターがふえると、とくべつな「レアようふく」や「アクセサリー」がどんどんつかえるようになるよ！
+      </p>
+      <div class="game-menu">
+        <div class="game-card" data-game="dance">
+          <div style="font-size:2rem;">💃</div>
+          <h3>ダンスたいかい</h3>
+          <p>リズムにあわせてボタンを押そう！</p>
+        </div>
+        <div class="game-card" data-game="fashion">
+          <div style="font-size:2rem;">👑</div>
+          <h3>ファッションショー</h3>
+          <p>おだいにあったコーデでランウェイ！</p>
+        </div>
+        <div class="game-card" data-game="idol">
+          <div style="font-size:2rem;">🎤</div>
+          <h3>アイドルオーディション</h3>
+          <p>ハートとスターをキャッチしよう！</p>
+        </div>
+        <div class="game-card" data-game="piano">
+          <div style="font-size:2rem;">🎹</div>
+          <h3>ピアノのはっぴょうかい</h3>
+          <p>ひかるけんばんで「きらきらぼし」♪</p>
+        </div>
+      </div>
+      <div id="gameArena" class="game-arena">
+        うえの4つからあそびたいステージをえらんでね！✨
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================
+// 1. データ定義（全カテゴリ10種以上・ようふく上下計54種！）
+// ============================================================
+const CATEGORIES = [
+  { id: "base", label: "🎀 ねんれい・スタイル" },
+  { id: "hair", label: "💇‍♀️ かみがた" },
+  { id: "face", label: "👀 かお・メイク" },
+  { id: "tops", label: "👚 うえのふく(27)" },
+  { id: "bottoms", label: "👗 したのふく(27)" },
+  { id: "shoes", label: "👠 くつ(12)" },
+  { id: "acc1", label: "👑 かみ・みみ・くび" },
+  { id: "acc2", label: "👜 ブレス・カバン・ペット" },
+  { id: "bg", label: "🌈 はいけい" }
+];
+
+const SKIN_COLORS = [
+  { name: "まっしろミルキー", base: "#fff1ea", shadow: "#f0c8ba", line: "#a86b6e", blush: "#ff9bb5" },
+  { name: "さくらピンクはだ", base: "#ffe9e0", shadow: "#ebbdb0", line: "#a36368", blush: "#ff8fab" },
+  { name: "ナチュラルピーチ", base: "#ffe2d1", shadow: "#e8b49e", line: "#9c5e5d", blush: "#ff88a4" },
+  { name: "ほんのりクリーム", base: "#ffdfbe", shadow: "#e3b086", line: "#965c4e", blush: "#ff8a9b" },
+  { name: "げんきハニー", base: "#f6cca8", shadow: "#d49a70", line: "#8a5240", blush: "#f57c8e" },
+  { name: "こむぎいろタン", base: "#e2ad84", shadow: "#ba7e54", line: "#784432", blush: "#e06d7d" }
+];
+
+const HAIR_COLORS = [
+  { name: "チョコブラウン", main: "#5c3a32", dark: "#381e19", light: "#966456" },
+  { name: "ミルクティー", main: "#b88e72", dark: "#825c43", light: "#e6c9b2" },
+  { name: "くろかみツヤツヤ", main: "#2f2b3b", dark: "#171421", light: "#645d7a" },
+  { name: "さくらピンク", main: "#f598b6", dark: "#c45e80", light: "#ffd1e0" },
+  { name: "いちごミルク", main: "#ff85a2", dark: "#cc4e6e", light: "#ffc2d1" },
+  { name: "ハニーゴールド", main: "#f2c45a", dark: "#bf8c24", light: "#ffeba8" },
+  { name: "ラベンダー", main: "#a98ee0", dark: "#7257b0", light: "#dfd1ff" },
+  { name: "スカイブルー", main: "#72bce8", dark: "#3f87b3", light: "#bfe7ff" },
+  { name: "ミントグリーン", main: "#6ed1b5", dark: "#3b997e", light: "#bdf7e6" },
+  { name: "キャラメルオレンジ", main: "#e0874c", dark: "#a85620", light: "#ffc299" },
+  { name: "ルビーレッド", main: "#c94458", dark: "#8a2030", light: "#f78395" },
+  { name: "プラチナシルバー", main: "#cfd4e6", dark: "#9199b5", light: "#f5f7ff" },
+  { name: "マロンアッシュ", main: "#7d6864", dark: "#4f3e3b", light: "#b39c98" },
+  { name: "ゆめかわグラデ", main: "#e88cd4", dark: "#9850b3", light: "#a8ecff" }
+];
+
+const EYE_COLORS = [
+  { name: "ショコラブラウン", top: "#381d18", mid: "#7d493d", bot: "#e0a594" },
+  { name: "ルビーピンク", top: "#821842", mid: "#eb4987", bot: "#ffc2db" },
+  { name: "サファイアブルー", top: "#173978", mid: "#3b82f6", bot: "#bae0ff" },
+  { name: "エメラルドグリーン", top: "#115441", mid: "#2ec496", bot: "#b5f7d8" },
+  { name: "アメジストパープル", top: "#451e73", mid: "#8b5cf6", bot: "#e4ddff" },
+  { name: "アンバーゴールド", top: "#734408", mid: "#f59e0b", bot: "#fef08a" },
+  { name: "アクアミント", top: "#12545e", mid: "#22b8cf", bot: "#c7ecff" },
+  { name: "チェリーレッド", top: "#751717", mid: "#ef4444", bot: "#fecaca" },
+  { name: "ミスティックグレー", top: "#2d3a4d", mid: "#64748b", bot: "#dce3ed" },
+  { name: "ピーチコーラル", top: "#822632", mid: "#fb7185", bot: "#fed7aa" },
+  { name: "オッドアイ(青×金)", top: "#173978", mid: "#3b82f6", bot: "#fde68a", odd: true },
+  { name: "ほしぞらバイオレット", top: "#290e5c", mid: "#7e22ce", bot: "#f472b6" }
+];
+
+const AGES = [
+  { id: 5, name: "5さい", icon: "🧸" },
+  { id: 6, name: "6さい(1ねんせい)", icon: "🎒" },
+  { id: 7, name: "7さい", icon: "🌸" },
+  { id: 8, name: "8さい", icon: "🎀" },
+  { id: 9, name: "9さい", icon: "🍓" },
+  { id: 10, name: "10さい", icon: "✨" },
+  { id: 11, name: "11さい", icon: "💎" },
+  { id: 12, name: "12さい", icon: "👑" },
+  { id: 13, name: "13さい", icon: "🌷" },
+  { id: 14, name: "14さい", icon: "🌟" }
+];
+
+const STYLES = [
+  { id: "idol", name: "おうどうアイドル", icon: "🎤" },
+  { id: "girly", name: "ガーリースイート", icon: "🎀" },
+  { id: "princess", name: "おひめさま", icon: "👑" },
+  { id: "genki", name: "げんきキッズ", icon: "🌻" },
+  { id: "elegant", name: "おねえさん", icon: "🌹" },
+  { id: "yumekawa", name: "ゆめかわ", icon: "🦄" },
+  { id: "sporty", name: "スポーティ", icon: "👟" },
+  { id: "prince", name: "おうじさまふう", icon: "⚜️" },
+  { id: "gothic", name: "ゴシックドール", icon: "🖤" },
+  { id: "natural", name: "ナチュラル", icon: "🍀" }
+];
+
+const HAIRSTYLES = [
+  { id: "halfup", name: "ゆるふわハーフアップ", icon: "🎀" },
+  { id: "long", name: "さらさらロング", icon: "✨" },
+  { id: "twintail", name: "ふわふわツインテール", icon: "💕" },
+  { id: "drill", name: "プリンセス縦ロール", icon: "👑", unlock: 5 },
+  { id: "bob", name: "まるっこボブ", icon: "🍄" },
+  { id: "ponytail", name: "げんきポニーテール", icon: "🌟" },
+  { id: "odango", name: "おだんごツイン", icon: "🍡" },
+  { id: "braids", name: "みつあみおさげ", icon: "🌾" },
+  { id: "hime", name: "ひめカットロング", icon: "🎎" },
+  { id: "short", name: "くるくるショート", icon: "🌼" },
+  { id: "sidepony", name: "サイドポニー", icon: "💫" },
+  { id: "wave", name: "おひめさまウェーブ", icon: "🌊", unlock: 12 }
+];
+
+const EYE_TYPES = [
+  { id: "sparkle", name: "きらきらタレめ", icon: "🥺" },
+  { id: "princess", name: "ぱっちりおひめさま", icon: "✨" },
+  { id: "cat", name: "ねこめキュート", icon: "🐱" },
+  { id: "heart", name: "うるうるハートめ", icon: "💖" },
+  { id: "gentle", name: "やさしいおねえさん", icon: "🌷" },
+  { id: "smile", name: "にっこりスマイル", icon: "😊" },
+  { id: "wink", name: "ウインク☆", icon: "😉" },
+  { id: "dreamy", name: "おっとりドリーミー", icon: "☁️" },
+  { id: "cool", name: "クールアイドル", icon: "💎" },
+  { id: "star", name: "ほしぞらアイ", icon: "⭐", unlock: 8 }
+];
+
+const BROW_TYPES = [
+  { id: "soft", name: "やさしいまゆ", icon: "〰️" },
+  { id: "droop", name: "こまりまゆキュート", icon: "🥺" },
+  { id: "genki", name: "げんきアーチ", icon: "🌈" },
+  { id: "straight", name: "まっすぐアイドル", icon: "➖" },
+  { id: "thin", name: "ほそめおねえさん", icon: "🌙" },
+  { id: "round", name: "まるみまゆ", icon: "☁️" },
+  { id: "elegant", name: "エレガントカーブ", icon: "🦢" },
+  { id: "short", name: "ちいさめまゆ", icon: "🌱" },
+  { id: "bold", name: "くっきりまゆ", icon: "✨" },
+  { id: "prince", name: "きりっとおうじ", icon: "⚜️" }
+];
+
+const MOUTH_TYPES = [
+  { id: "open_smile", name: "にっこりスマイル", icon: "😄" },
+  { id: "sweet", name: "ふふっほほえみ", icon: "😊" },
+  { id: "cat", name: "ねこくち ω", icon: "🐱" },
+  { id: "oh", name: "あーん！おどろき", icon: "😮" },
+  { id: "gloss", name: "ぷっくりリップ", icon: "👄" },
+  { id: "tehe", name: "てへぺろ♪", icon: "😛" },
+  { id: "happy", name: "きらりん笑顔", icon: "😆" },
+  { id: "serene", name: "すましがお", icon: "😌" },
+  { id: "pout", name: "むにゅっ", icon: "😗" },
+  { id: "sing", name: "うたごえ♪", icon: "🎶" }
+];
+
+const MAKEUPS = [
+  { id: "natural", name: "ナチュラルとうめい", icon: "🌸" },
+  { id: "strawberry", name: "いちごチーク＆ツヤ", icon: "🍓" },
+  { id: "glitter", name: "キラキララメ", icon: "✨" },
+  { id: "heart_cheek", name: "ハートほっぺシール", icon: "💕" },
+  { id: "star_cheek", name: "おほしさまシール", icon: "⭐" },
+  { id: "rose", name: "おとなローズ", icon: "🌹" },
+  { id: "peach", name: "ピーチコーラル", icon: "🍑" },
+  { id: "lavender", name: "ゆめかわラベンダー", icon: "🦄" },
+  { id: "freckles", name: "そばかすキュート", icon: "🍪" },
+  { id: "idol_stage", name: "ステージアイドル", icon: "🎤", unlock: 6 }
+];
+
+// トップス27種類（前開きジャケット・セーラー・着物・パーカー・フリル・レース袖まで本格仕立て！）
+const TOPS = [
+  { id: "tweed_pink", name: "ツイード＆ブラウス", icon: "🧥", color: "#fffaf2", sub: "#f9c5d5", trim: "#e6d2b5", pattern: "tweed", type: "jacket", collar: "frill", buttons: "gold" },
+  { id: "sailor_navy", name: "こんいろセーラー服", icon: "⚓", color: "#ffffff", sub: "#2c3e66", trim: "#ffffff", pattern: "none", type: "sailor", collar: "sailor", ribbon: "#e63956" },
+  { id: "frill_white", name: "ふわふわフリル白", icon: "🤍", color: "#ffffff", sub: "#ffd6e7", trim: "#ffb3d1", pattern: "lace", type: "blouse", collar: "ruffle", ribbon: "#ff75a0" },
+  { id: "cardigan_lav", name: "ラベンダーニット", icon: "🧶", color: "#d8c4ff", sub: "#ffffff", trim: "#b79ced", pattern: "knit", type: "jacket", collar: "peter", buttons: "heart" },
+  { id: "princess_pink", name: "おひめさまパフ袖", icon: "👑", color: "#ffb3d1", sub: "#fff5f9", trim: "#ffd166", pattern: "satin", type: "corset", collar: "sweetheart", ribbon: "#ff4d88" },
+  { id: "strawberry_top", name: "いちご柄ブラウス", icon: "🍓", color: "#fff5f7", sub: "#ff5c7c", trim: "#ff8fab", pattern: "strawberry", type: "puff", collar: "peter", ribbon: "#e62e53" },
+  { id: "idol_blue", name: "アイドルビスチェ青", icon: "🎤", color: "#7cc6fe", sub: "#ffffff", trim: "#ffd166", pattern: "stripe", type: "corset", collar: "idol", ribbon: "#ffd166" },
+  { id: "bunny_hoodie", name: "うさみみパーカー", icon: "🐰", color: "#ffe0ec", sub: "#ffffff", trim: "#ffb3d1", pattern: "none", type: "hoodie", collar: "hoodie", ribbon: "#ff85b3" },
+  { id: "denim_jacket", name: "デニムジャケット", icon: "👖", color: "#6c9bd1", sub: "#fff0f5", trim: "#ffd166", pattern: "denim", type: "jacket", collar: "lapel", buttons: "gold" },
+  { id: "plaid_vest", name: "チェック柄ベスト", icon: "🏫", color: "#c94a6a", sub: "#ffffff", trim: "#8c2640", pattern: "plaid", type: "vest", collar: "vneck", ribbon: "#8c2640" },
+  { id: "offshoulder", name: "オフショルリボン", icon: "🎀", color: "#c7e9fb", sub: "#ffffff", trim: "#ffffff", pattern: "dots", type: "offshoulder", collar: "off", ribbon: "#5aa9e6" },
+  { id: "gothic_top", name: "ゴスロリレース黒", icon: "🖤", color: "#2e2938", sub: "#ffffff", trim: "#ffffff", pattern: "lace", type: "corset", collar: "ruffle", ribbon: "#9b5de5" },
+  { id: "floral_chiffon", name: "はながらシフォン", icon: "🌼", color: "#fffbeb", sub: "#f9a8d4", trim: "#f472b6", pattern: "floral", type: "blouse", collar: "frill", ribbon: "#f472b6" },
+  { id: "stage_napoleon", name: "おうじさまジャケット", icon: "⚜️", color: "#3b4d80", sub: "#ffffff", trim: "#ffd166", pattern: "satin", type: "prince", collar: "prince", buttons: "gold", unlock: 10 },
+  { id: "cat_cape", name: "ねこみみケープ", icon: "🐱", color: "#f7ede2", sub: "#f5cac3", trim: "#ffffff", pattern: "fur", type: "cape", collar: "cape", ribbon: "#e07a5f" },
+  { id: "marine_border", name: "マリンボーダー", icon: "⛵", color: "#ffffff", sub: "#3a86ff", trim: "#3a86ff", pattern: "border", type: "sailor", collar: "sailor", ribbon: "#ffbe0b" },
+  { id: "heart_knit", name: "ハートくりぬきニット", icon: "💗", color: "#ff9ebb", sub: "#ffffff", trim: "#ffffff", pattern: "knit", type: "blouse", collar: "heartcut", buttons: "pearl" },
+  { id: "ballet_wrap", name: "バレリーナリボン", icon: "🩰", color: "#ffdce8", sub: "#fff5f8", trim: "#ff9ebb", pattern: "satin", type: "blouse", collar: "wrap", ribbon: "#ff7aa8" },
+  { id: "maid_apron", name: "フリルカフェエプロン", icon: "🍰", color: "#4a3531", sub: "#ffffff", trim: "#ffffff", pattern: "lace", type: "apron", collar: "peter", ribbon: "#ff6b8b" },
+  { id: "kimono_top", name: "わふうはながら着物", icon: "👘", color: "#ff758f", sub: "#ffd166", trim: "#ffffff", pattern: "floral", type: "kimono", collar: "kimono", ribbon: "#9b5de5", unlock: 15 },
+  { id: "cheer_top", name: "チアリーダー服", icon: "📣", color: "#ff4d6d", sub: "#ffffff", trim: "#ffd166", pattern: "stripe", type: "vest", collar: "vneck", buttons: "star" },
+  { id: "trench_cape", name: "ベージュトレンチ", icon: "🧸", color: "#e6ccb2", sub: "#ffffff", trim: "#b08968", pattern: "none", type: "jacket", collar: "lapel", buttons: "gold" },
+  { id: "polka_retro", name: "みずたまレトロ", icon: "🔴", color: "#ff5964", sub: "#ffffff", trim: "#ffffff", pattern: "dots", type: "puff", collar: "peter", buttons: "pearl" },
+  { id: "fur_coat", name: "ふわふわファーコート", icon: "❄️", color: "#f3f6ff", sub: "#bde0fe", trim: "#ffffff", pattern: "fur", type: "jacket", collar: "fur", buttons: "pearl" },
+  { id: "yumekawa_t", name: "ゆめかわユニコーン", icon: "🦄", color: "#f3d9fa", sub: "#a5f3fc", trim: "#ffffff", pattern: "gradient", type: "puff", collar: "frill", ribbon: "#f472b6" },
+  { id: "mint_blouse", name: "ミントフリルシャツ", icon: "🌿", color: "#b8f2e6", sub: "#ffffff", trim: "#ffffff", pattern: "lace", type: "blouse", collar: "ruffle", ribbon: "#4ea8de" },
+  { id: "gold_dress_top", name: "スターライトドレス上", icon: "🌟", color: "#ffe699", sub: "#ffffff", trim: "#ff9f1c", pattern: "satin", type: "corset", collar: "sweetheart", ribbon: "#ff9f1c", unlock: 20 }
+];
+
+// ボトムス27種類
+const BOTTOMS = [
+  { id: "plaid_pink", name: "ピンクチェックプリーツ", icon: "🩷", color: "#f7c6d4", sub: "#ffffff", style: "pleated", pattern: "plaid", belt: true },
+  { id: "tulle_white", name: "ふわふわ白チュール", icon: "🤍", color: "#ffffff", sub: "#ffe5f1", style: "tulle", pattern: "none", belt: true },
+  { id: "tier3_pink", name: "3だんフリルミニ", icon: "🎀", color: "#ff9ebb", sub: "#ffffff", style: "tiered", pattern: "lace" },
+  { id: "uniform_navy", name: "こんいろプリーツ", icon: "🏫", color: "#2c3e66", sub: "#ffffff", style: "pleated", pattern: "hemstripe" },
+  { id: "ballgown_pink", name: "おひめさまロング", icon: "👑", color: "#ffb3d1", sub: "#fff0f6", style: "longdress", pattern: "lace", belt: true, unlock: 7 },
+  { id: "idol_plaid_blue", name: "アイドルチェック青", icon: "🎤", color: "#7cc6fe", sub: "#ffffff", style: "idol", pattern: "plaid", belt: true, sideBow: "#ffd166" },
+  { id: "denim_skirt", name: "ハイウエストデニム", icon: "👖", color: "#5c8bc4", sub: "#ffd166", style: "aline", pattern: "denim", belt: true },
+  { id: "balloon_lav", name: "バルーンスカート紫", icon: "🎈", color: "#d8c4ff", sub: "#ffffff", style: "balloon", pattern: "dots" },
+  { id: "suspender_check", name: "サスペンダーつき", icon: "🎀", color: "#c94a6a", sub: "#ffffff", style: "suspender", pattern: "plaid" },
+  { id: "floral_long", name: "はながらフレア", icon: "🌼", color: "#fffbeb", sub: "#f9a8d4", style: "midi", pattern: "floral", belt: true },
+  { id: "gothic_panie", name: "ゴスロリレース黒", icon: "🖤", color: "#2e2938", sub: "#ffffff", style: "tiered", pattern: "lace" },
+  { id: "culotte_beige", name: "リボンキュロット", icon: "🧸", color: "#e6ccb2", sub: "#ffffff", style: "culotte", pattern: "none", belt: true },
+  { id: "polka_red", name: "みずたまサーキュラー", icon: "🔴", color: "#ff5964", sub: "#ffffff", style: "aline", pattern: "dots", belt: true },
+  { id: "denim_shorts", name: "デニムショートパンツ", icon: "🩳", color: "#6c9bd1", sub: "#ff8fab", style: "shorts", pattern: "denim", belt: true },
+  { id: "jumper_tulle", name: "チュールジャンパー", icon: "✨", color: "#e0c3fc", sub: "#ffffff", style: "suspender", pattern: "tulle" },
+  { id: "hakama_red", name: "わふうプリーツはかま", icon: "👘", color: "#9b2242", sub: "#ffd166", style: "longdress", pattern: "hemstripe", belt: true, unlock: 15 },
+  { id: "cheer_skirt", name: "チアプリーツミニ", icon: "📣", color: "#ff4d6d", sub: "#ffffff", style: "pleated", pattern: "hemstripe" },
+  { id: "mermaid_lav", name: "マーメイドフリル", icon: "🧜‍♀️", color: "#c8b6ff", sub: "#ffffff", style: "mermaid", pattern: "satin" },
+  { id: "plaid_pants", name: "チェックワイドパンツ", icon: "👖", color: "#b5838d", sub: "#ffffff", style: "widepants", pattern: "plaid", belt: true },
+  { id: "aurora_skirt", name: "オーロラステージ", icon: "🌈", color: "#a5f3fc", sub: "#f9a8d4", style: "idol", pattern: "gradient", belt: true, sideBow: "#ff85b3", unlock: 12 },
+  { id: "bunny_bloomers", name: "うさぎかぼちゃパンツ", icon: "🐰", color: "#ffe0ec", sub: "#ffffff", style: "balloon", pattern: "lace" },
+  { id: "mint_pleats", name: "ミントプリーツ", icon: "🌿", color: "#b8f2e6", sub: "#ffffff", style: "pleated", pattern: "none", belt: true },
+  { id: "trench_skirt", name: "ボタンフレアスカート", icon: "🧸", color: "#ddb892", sub: "#ffffff", style: "aline", pattern: "buttons", belt: true },
+  { id: "starry_tulle", name: "ほしぞらチュール", icon: "🌌", color: "#3b4d80", sub: "#fde047", style: "midi", pattern: "stars", belt: true },
+  { id: "prince_pants", name: "おうじさまパンツ", icon: "⚜️", color: "#2b3a67", sub: "#ffd166", style: "shorts", pattern: "hemstripe", belt: true },
+  { id: "fishtail_rose", name: "フィッシュテール", icon: "🌹", color: "#ff758f", sub: "#ffe5ec", style: "mermaid", pattern: "lace" },
+  { id: "gold_ballgown", name: "スターライトドレス下", icon: "🌟", color: "#ffe699", sub: "#ffffff", style: "longdress", pattern: "stars", belt: true, unlock: 20 }
+];
+
+const SHOES = [
+  { id: "maryjane", name: "メリージェーン＆くつした", icon: "👞", color: "#6b2d2d", sock: "#fffaf5" },
+  { id: "pink_pumps", name: "リボンピンクパンプス", icon: "👠", color: "#ff6fa5", sock: "#ffffff" },
+  { id: "loafer_high", name: "ローファー＆ハイソックス", icon: "🧦", color: "#3d2b2b", sock: "#2c3e66" },
+  { id: "glass_slipper", name: "ガラスのくつ", icon: "💎", color: "#bde0fe", sock: "none", unlock: 9 },
+  { id: "long_boots", name: "あみあげロングブーツ", icon: "👢", color: "#8c5346", sock: "none" },
+  { id: "fur_boots", name: "ふわふわファーブーツ", icon: "❄️", color: "#fff5f8", sock: "none" },
+  { id: "ballet_shoes", name: "バレエシューズ", icon: "🩰", color: "#ffb3c6", sock: "#fff0f5" },
+  { id: "idol_boots", name: "アイドルホワイトブーツ", icon: "🎤", color: "#ffffff", sock: "none" },
+  { id: "sneakers", name: "パステルスニーカー", icon: "👟", color: "#a0c4ff", sock: "#ffffff" },
+  { id: "cat_pumps", name: "ねこみみパンプス", icon: "🐱", color: "#3b3240", sock: "#ffe5ec" },
+  { id: "gothic_shoes", name: "ゴシックあつぞこくつ", icon: "🖤", color: "#25202b", sock: "#ffffff" },
+  { id: "gold_heels", name: "スターライトパンプス", icon: "🌟", color: "#ffd166", sock: "none", unlock: 18 }
+];
+
+const HEAD_ACCS = [
+  { id: "none", name: "なし", icon: "⭕" },
+  { id: "pearl_ribbon", name: "パールリボンクリップ", icon: "🎀" },
+  { id: "tiara", name: "おひめさまティアラ", icon: "👑" },
+  { id: "catears", name: "ねこみみカチューシャ", icon: "🐱" },
+  { id: "bunnyears", name: "うさみみリボン", icon: "🐰" },
+  { id: "flowercrown", name: "おはなのかんむり", icon: "🌸" },
+  { id: "beret", name: "ふわふわベレーぼう", icon: "🎨" },
+  { id: "bigribbon", name: "おおきなサテンリボン", icon: "🎀" },
+  { id: "minihat", name: "ミニシルクハット", icon: "🎩" },
+  { id: "starpin", name: "キラキラほしピン", icon: "⭐" },
+  { id: "angelhalo", name: "てんしのわっか", icon: "👼", unlock: 14 }
+];
+
+const EARRINGS = [
+  { id: "none", name: "なし", icon: "⭕" },
+  { id: "pearl", name: "しずくパール", icon: "🤍" },
+  { id: "heart", name: "ハートジュエル", icon: "💖" },
+  { id: "star", name: "おほしさま", icon: "⭐" },
+  { id: "strawberry", name: "いちごチャーム", icon: "🍓" },
+  { id: "ribbon", name: "リボンピアス", icon: "🎀" },
+  { id: "flower", name: "おはなパール", icon: "🌼" },
+  { id: "diamond", name: "ダイヤドロップ", icon: "💎" },
+  { id: "cherry", name: "さくらんぼ", icon: "🍒" },
+  { id: "pompom", name: "ふわふわポンポン", icon: "☁️" }
+];
+
+const NECKLACES = [
+  { id: "none", name: "なし", icon: "⭕" },
+  { id: "pearl", name: "パールネックレス", icon: "📿" },
+  { id: "heart", name: "ハートロケット", icon: "💗" },
+  { id: "choker", name: "リボンチョーカー", icon: "🎀" },
+  { id: "star", name: "ほしのペンダント", icon: "🌟" },
+  { id: "flower", name: "おはなチェーン", icon: "🌸" },
+  { id: "clover", name: "よつばのクローバー", icon: "🍀" },
+  { id: "bell", name: "すずつきチョーカー", icon: "🔔" },
+  { id: "gem", name: "おひめさまジュエル", icon: "💎", unlock: 11 },
+  { id: "key", name: "ひみつのカギ", icon: "🗝️" }
+];
+
+const BRACELETS = [
+  { id: "none", name: "なし", icon: "⭕" },
+  { id: "watch", name: "ピンクのうでとけい", icon: "⌚" },
+  { id: "pearl", name: "パールブレス", icon: "🤍" },
+  { id: "scrunchie", name: "リボンシュシュ", icon: "🎀" },
+  { id: "heart", name: "ハートチャーム", icon: "💖" },
+  { id: "bangle", name: "キラキラバングル", icon: "✨" },
+  { id: "flower", name: "おはなブレス", icon: "🌼" },
+  { id: "lace", name: "レースカフス", icon: "🕊️" },
+  { id: "star", name: "ほしぞらブレス", icon: "⭐" },
+  { id: "gold", name: "ゴールドウォッチ", icon: "👑" }
+];
+
+const BAGS = [
+  { id: "none", name: "なし", icon: "⭕" },
+  { id: "chain_beige", name: "ベージュチェーンバッグ", icon: "👜" },
+  { id: "heart_bag", name: "ハートポシェット", icon: "💗" },
+  { id: "bunny_bag", name: "うさぎぬいぐるみバッグ", icon: "🐰" },
+  { id: "ribbon_tote", name: "リボントートバッグ", icon: "🎀" },
+  { id: "randoseru", name: "ミニピンクリュック", icon: "🎒" },
+  { id: "basket", name: "おはなのかごバッグ", icon: "🧺" },
+  { id: "star_bag", name: "キラキラほしバッグ", icon: "⭐" },
+  { id: "cat_bag", name: "ねこフェイスバッグ", icon: "🐱" },
+  { id: "piano_bag", name: "ピアノけんばんバッグ", icon: "🎹" },
+  { id: "crown_bag", name: "プリンセスバッグ", icon: "👑", unlock: 16 }
+];
+
+const PETS = [
+  { id: "none", name: "なし", icon: "⭕" },
+  { id: "poodle", name: "トイプードル(リボン)", icon: "🐩" },
+  { id: "whitecat", name: "しろねこちゃん", icon: "🐱" },
+  { id: "pomeranian", name: "ポメラニアン", icon: "🐶" },
+  { id: "bunny", name: "ふわふわうさぎ", icon: "🐰" },
+  { id: "unicorn", name: "ユニコーンのあかちゃん", icon: "🦄", unlock: 13 },
+  { id: "hamster", name: "ジャンガリアンハムスター", icon: "🐹" },
+  { id: "bear", name: "テディベア", icon: "🧸" },
+  { id: "swing", name: "おほしさまのブランコ", icon: "🌙", unlock: 17 },
+  { id: "carriage", name: "おひめさまのばしゃ", icon: "🏰", unlock: 22 }
+];
+
+const BACKGROUNDS = [
+  { id: "studio", name: "ようかんスタジオ", icon: "🏛️" },
+  { id: "garden", name: "フラワーガーデン", icon: "🌷" },
+  { id: "stage", name: "アイドルステージ", icon: "🎤" },
+  { id: "room", name: "ゆめかわマイルーム", icon: "🛏️" },
+  { id: "cafe", name: "パリのカフェテラス", icon: "🍰" },
+  { id: "piano_hall", name: "ピアノコンサート", icon: "🎹" },
+  { id: "runway", name: "ファッションショー", icon: "✨" },
+  { id: "starry", name: "ほしぞらファンタジー", icon: "🌌" }
+];
+
+// ============================================================
+// 2. ゲーム状態
+// ============================================================
+const DEFAULT_STATE = {
+  age: 10,
+  style: "girly",
+  skinIdx: 1,
+  hair: "halfup",
+  hairColorIdx: 0,
+  eye: "sparkle",
+  eyeColorIdx: 0,
+  brow: "soft",
+  mouth: "open_smile",
+  makeup: "strawberry",
+  top: "tweed_pink",
+  bottom: "plaid_pink",
+  shoes: "maryjane",
+  headAcc: "pearl_ribbon",
+  earring: "pearl",
+  necklace: "heart",
+  bracelet: "watch",
+  bag: "chain_beige",
+  pet: "poodle",
+  bg: "studio"
+};
+
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+let activeCat = "base";
+let goodsStyle = "normal";
+let poseMode = 0;
+let stars = parseInt(localStorage.getItem("kk_stars") || "0", 10);
+let savedChars = JSON.parse(localStorage.getItem("kk_saved_chars") || "[]");
+
+if (savedChars.length === 0) {
+  savedChars = [
+    { name: "ともちゃん（おでかけ）", data: { ...DEFAULT_STATE } },
+    { name: "あいり（アイドル）", data: { ...DEFAULT_STATE, hair: "twintail", hairColorIdx: 3, eye: "heart", eyeColorIdx: 2, top: "idol_blue", bottom: "idol_plaid_blue", shoes: "idol_boots", headAcc: "bigribbon", pet: "whitecat", bg: "stage" } },
+    { name: "ひめか（おひめさま）", data: { ...DEFAULT_STATE, hair: "long", hairColorIdx: 5, eye: "princess", eyeColorIdx: 4, top: "princess_pink", bottom: "tulle_white", shoes: "ballet_shoes", headAcc: "tiara", pet: "bunny", bg: "garden" } }
+  ];
+  localStorage.setItem("kk_saved_chars", JSON.stringify(savedChars));
+}
+
+// ============================================================
+// 3. 高精細2D美少女イラスト描画エンジン（HTML5 Canvas）
+// ============================================================
+const canvas = document.getElementById("charCanvas");
+const ctx = canvas.getContext("2d");
+
+const patternCache = {};
+function getFabricPattern(type, c1, c2) {
+  const key = `${type}_${c1}_${c2}`;
+  if (patternCache[key]) return patternCache[key];
+
+  const pCanvas = document.createElement("canvas");
+  pCanvas.width = 48;
+  pCanvas.height = 48;
+  const pCtx = pCanvas.getContext("2d");
+
+  pCtx.fillStyle = c1;
+  pCtx.fillRect(0, 0, 48, 48);
+
+  if (type === "plaid") {
+    pCtx.fillStyle = c2;
+    pCtx.globalAlpha = 0.45;
+    pCtx.fillRect(0, 8, 48, 10);
+    pCtx.fillRect(8, 0, 10, 48);
+    pCtx.fillStyle = "#ffffff";
+    pCtx.globalAlpha = 0.6;
+    pCtx.fillRect(0, 28, 48, 4);
+    pCtx.fillRect(28, 0, 4, 48);
+    pCtx.strokeStyle = "#d97b93";
+    pCtx.lineWidth = 1;
+    pCtx.strokeRect(0, 0, 48, 48);
+  } else if (type === "tweed") {
+    pCtx.globalAlpha = 0.4;
+    for (let y = 0; y < 48; y += 6) {
+      for (let x = 0; x < 48; x += 6) {
+        pCtx.fillStyle = (x + y) % 12 === 0 ? c2 : "#e0ccb0";
+        pCtx.fillRect(x, y, 4, 2);
+        pCtx.fillRect(x + 2, y + 2, 2, 4);
+      }
+    }
+  } else if (type === "dots") {
+    pCtx.fillStyle = c2;
+    pCtx.beginPath();
+    pCtx.arc(12, 12, 4.5, 0, Math.PI * 2);
+    pCtx.arc(36, 36, 4.5, 0, Math.PI * 2);
+    pCtx.fill();
+  } else if (type === "stripe" || type === "border") {
+    pCtx.fillStyle = c2;
+    pCtx.globalAlpha = 0.55;
+    if (type === "stripe") {
+      pCtx.fillRect(0, 0, 8, 48);
+      pCtx.fillRect(24, 0, 8, 48);
+    } else {
+      pCtx.fillRect(0, 0, 48, 8);
+      pCtx.fillRect(0, 24, 48, 8);
+    }
+  } else if (type === "floral") {
+    const drawMiniFlower = (fx, fy) => {
+      pCtx.fillStyle = c2;
+      for (let a = 0; a < 5; a++) {
+        const ang = (a * Math.PI * 2) / 5;
+        pCtx.beginPath();
+        pCtx.arc(fx + Math.cos(ang) * 4, fy + Math.sin(ang) * 4, 3, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+      pCtx.fillStyle = "#fde047";
+      pCtx.beginPath();
+      pCtx.arc(fx, fy, 2.5, 0, Math.PI * 2);
+      pCtx.fill();
+    };
+    drawMiniFlower(14, 14);
+    drawMiniFlower(38, 36);
+  } else if (type === "strawberry") {
+    const drawBerry = (bx, by) => {
+      pCtx.fillStyle = "#ff4d6d";
+      pCtx.beginPath();
+      pCtx.moveTo(bx - 5, by - 3);
+      pCtx.quadraticCurveTo(bx, by + 8, bx + 5, by - 3);
+      pCtx.quadraticCurveTo(bx, by - 6, bx - 5, by - 3);
+      pCtx.fill();
+      pCtx.fillStyle = "#52b788";
+      pCtx.beginPath();
+      pCtx.arc(bx, by - 4, 3, 0, Math.PI * 2);
+      pCtx.fill();
+    };
+    drawBerry(14, 15);
+    drawBerry(38, 38);
+  } else if (type === "stars") {
+    pCtx.fillStyle = c2;
+    pCtx.font = "14px sans-serif";
+    pCtx.fillText("✦", 8, 18);
+    pCtx.fillText("★", 28, 40);
+  } else if (type === "denim") {
+    pCtx.strokeStyle = "rgba(255,255,255,0.25)";
+    pCtx.lineWidth = 1;
+    for (let i = -48; i < 96; i += 6) {
+      pCtx.beginPath();
+      pCtx.moveTo(i, 0);
+      pCtx.lineTo(i + 48, 48);
+      pCtx.stroke();
+    }
+  } else if (type === "knit") {
+    pCtx.strokeStyle = "rgba(255,255,255,0.48)";
+    pCtx.lineWidth = 1.5;
+    for (let x = 6; x < 48; x += 12) {
+      for (let y = 0; y < 48; y += 8) {
+        pCtx.beginPath();
+        pCtx.moveTo(x - 3, y);
+        pCtx.lineTo(x, y + 5);
+        pCtx.lineTo(x + 3, y);
+        pCtx.stroke();
+      }
+    }
+  }
+
+  const pat = ctx.createPattern(pCanvas, "repeat");
+  patternCache[key] = pat;
+  return pat;
+}
+
+// 背景描画
+function drawBackground(ctx, bgId, w, h) {
+  ctx.save();
+  if (bgId === "studio") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#f7f3ec");
+    g.addColorStop(0.82, "#efe8dc");
+    g.addColorStop(1, "#d8c3a5");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "#dfd5c5";
+    ctx.lineWidth = 5;
+    ctx.strokeRect(48, 40, 210, 560);
+    ctx.strokeRect(542, 40, 210, 560);
+    ctx.strokeRect(48, 630, 210, 240);
+    ctx.strokeRect(542, 630, 210, 240);
+
+    const floorY = 910;
+    const fg = ctx.createLinearGradient(0, floorY, 0, h);
+    fg.addColorStop(0, "#c8a986");
+    fg.addColorStop(1, "#a6825c");
+    ctx.fillStyle = fg;
+    ctx.fillRect(0, floorY, w, h - floorY);
+    ctx.strokeStyle = "rgba(90, 60, 30, 0.2)";
+    ctx.lineWidth = 2;
+    for (let y = floorY + 28; y < h; y += 34) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+  } else if (bgId === "garden") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#e0f7fa");
+    g.addColorStop(0.65, "#fff5f8");
+    g.addColorStop(1, "#d8f3dc");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 24; i++) {
+      const fx = (i * 137) % w;
+      const fy = 860 + ((i * 73) % 210);
+      ctx.fillStyle = i % 2 === 0 ? "#ff9ebb" : "#ffe066";
+      ctx.beginPath();
+      ctx.arc(fx, fy, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(fx, fy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (bgId === "stage") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#2b194d");
+    g.addColorStop(0.7, "#6d3b9c");
+    g.addColorStop(1, "#ff85b3");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255, 255, 220, 0.14)";
+    ctx.beginPath();
+    ctx.moveTo(150, 0); ctx.lineTo(50, h); ctx.lineTo(420, h); ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(650, 0); ctx.lineTo(380, h); ctx.lineTo(750, h); ctx.closePath();
+    ctx.fill();
+  } else if (bgId === "room") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#ffe8f3");
+    g.addColorStop(0.8, "#f5ebff");
+    g.addColorStop(1, "#ffd6e7");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    for (let x = 0; x < w; x += 60) ctx.fillRect(x, 0, 26, 910);
+  } else if (bgId === "cafe") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#fff1e6");
+    g.addColorStop(0.78, "#fde2e4");
+    g.addColorStop(1, "#eddcd2");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "#ff8fab" : "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(i * 100, 0, 100, 95, [0, 0, 35, 35]);
+      ctx.fill();
+    }
+  } else if (bgId === "piano_hall") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#3d1e36");
+    g.addColorStop(0.75, "#7b3f61");
+    g.addColorStop(1, "#d4a373");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#9e2a47";
+    ctx.beginPath();
+    ctx.arc(0, 0, 240, 0, Math.PI * 0.5);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(w, 0, 240, Math.PI * 0.5, Math.PI);
+    ctx.fill();
+  } else if (bgId === "runway") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#fdf2f8");
+    g.addColorStop(0.75, "#fae8ff");
+    g.addColorStop(1, "#f472b6");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    ctx.beginPath();
+    ctx.moveTo(260, 880); ctx.lineTo(540, 880); ctx.lineTo(720, h); ctx.lineTo(80, h);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#1e1b4b");
+    g.addColorStop(0.6, "#4c1d95");
+    g.addColorStop(1, "#a855f7");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.arc(640, 160, 56, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const sh = ctx.createRadialGradient(400, 965, 10, 400, 965, 190);
+  sh.addColorStop(0, "rgba(120, 70, 95, 0.25)");
+  sh.addColorStop(1, "rgba(120, 70, 95, 0)");
+  ctx.fillStyle = sh;
+  ctx.beginPath();
+  ctx.ellipse(400, 965, 190, 28, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// 後ろ髪描画
+function drawBackHair(ctx, hairId, hc, headY, headScale) {
+  ctx.save();
+  ctx.translate(400, headY);
+  ctx.scale(headScale, headScale);
+
+  const grad = ctx.createLinearGradient(0, -140, 0, 460);
+  grad.addColorStop(0, hc.main);
+  grad.addColorStop(0.55, hc.main);
+  grad.addColorStop(1, hc.dark);
+
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = hc.dark;
+  ctx.lineWidth = 3.8;
+  ctx.lineJoin = "round";
+
+  if (hairId === "long" || hairId === "halfup" || hairId === "hime" || hairId === "wave") {
+    const len = hairId === "halfup" ? 360 : 445;
+    ctx.beginPath();
+    ctx.moveTo(-114, -60);
+    ctx.bezierCurveTo(-175, 40, -185, 220, -145, len);
+    ctx.quadraticCurveTo(-95, len + 25, -55, len - 15);
+    ctx.quadraticCurveTo(0, len + 20, 55, len - 15);
+    ctx.quadraticCurveTo(95, len + 25, 145, len);
+    ctx.bezierCurveTo(185, 220, 175, 40, 114, -60);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 毛先の繊細な内巻きライン
+    ctx.strokeStyle = hc.light;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 2.5;
+    [-95, -35, 35, 95].forEach((lx) => {
+      ctx.beginPath();
+      ctx.moveTo(lx, 120);
+      ctx.quadraticCurveTo(lx * 1.15, len - 80, lx * 0.95, len - 15);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  } else if (hairId === "twintail" || hairId === "drill") {
+    [-1, 1].forEach((dir) => {
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = hc.dark;
+      ctx.beginPath();
+      ctx.moveTo(dir * 94, -75);
+      if (hairId === "drill") {
+        ctx.bezierCurveTo(dir * 210, -40, dir * 210, 90, dir * 155, 160);
+        ctx.bezierCurveTo(dir * 220, 210, dir * 200, 320, dir * 135, 380);
+        ctx.bezierCurveTo(dir * 105, 320, dir * 115, 210, dir * 135, 160);
+        ctx.bezierCurveTo(dir * 105, 90, dir * 95, 10, dir * 88, -50);
+      } else {
+        ctx.bezierCurveTo(dir * 205, -55, dir * 225, 140, dir * 165, 360);
+        ctx.quadraticCurveTo(dir * 135, 385, dir * 115, 340);
+        ctx.bezierCurveTo(dir * 130, 170, dir * 115, 30, dir * 85, -45);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+  } else if (hairId === "ponytail" || hairId === "sidepony") {
+    const px = hairId === "sidepony" ? 130 : 45;
+    const py = hairId === "sidepony" ? 40 : -110;
+    ctx.beginPath();
+    ctx.moveTo(px - 20, py);
+    ctx.bezierCurveTo(px + 120, py - 20, px + 145, py + 180, px + 75, py + 340);
+    ctx.quadraticCurveTo(px + 35, py + 310, px + 35, py + 230);
+    ctx.bezierCurveTo(px + 45, py + 120, px + 10, py + 40, px - 25, py + 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (hairId === "odango") {
+    [-1, 1].forEach((dir) => {
+      ctx.beginPath();
+      ctx.arc(dir * 108, -98, 46, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+  } else if (hairId === "braids") {
+    [-1, 1].forEach((dir) => {
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.ellipse(dir * (102 + i * 3), 45 + i * 48, 22, 28, dir * 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#ff6fa5";
+      ctx.beginPath();
+      ctx.arc(dir * 116, 285, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = grad;
+    });
+  } else if (hairId === "bob" || hairId === "short") {
+    ctx.beginPath();
+    ctx.arc(0, -15, 134, Math.PI * 0.85, Math.PI * 2.15);
+    ctx.quadraticCurveTo(135, 115, 95, 125);
+    ctx.lineTo(-95, 125);
+    ctx.quadraticCurveTo(-135, 115, -134, -15);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// 素体（首・体・腕・指先・脚）描画
+function drawBody(ctx, skin, age, style, pose, t) {
+  const ageFactor = (age - 5) / 9;
+  const breath = Math.sin(t * 2.2) * 2.0;
+
+  const neckTopY = 325;
+  const shoulderY = 368 + breath * 0.5;
+  const waistY = 515 + breath * 0.6;
+  const hipY = 580 + breath * 0.4;
+  const kneeY = 755 - (1 - ageFactor) * 18;
+  const ankleY = 935 - (1 - ageFactor) * 35;
+
+  const shoulderW = 66 + ageFactor * 14 + (style === "prince" ? 8 : 0);
+  const waistW = 45 + ageFactor * 6;
+  const hipW = 63 + ageFactor * 12;
+
+  ctx.save();
+  ctx.strokeStyle = skin.line;
+  ctx.lineWidth = 3.2;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+
+  const skinGrad = ctx.createLinearGradient(320, 320, 480, 940);
+  skinGrad.addColorStop(0, skin.base);
+  skinGrad.addColorStop(0.75, skin.base);
+  skinGrad.addColorStop(1, skin.shadow);
+  ctx.fillStyle = skinGrad;
+
+  // 左脚・右脚
+  const drawLeg = (side) => {
+    const hipX = 400 + side * 30;
+    const kneeX = 400 + side * (pose === 2 ? 23 : 27);
+    const footX = 400 + side * (pose === 2 ? (side === 1 ? 45 : 21) : 31);
+
+    ctx.beginPath();
+    ctx.moveTo(hipX - 23, hipY - 10);
+    ctx.quadraticCurveTo(hipX - 26, (hipY + kneeY) / 2, kneeX - 17, kneeY);
+    ctx.quadraticCurveTo(kneeX - 16, (kneeY + ankleY) / 2, footX - 11, ankleY);
+    ctx.lineTo(footX + 11, ankleY);
+    ctx.quadraticCurveTo(kneeX + 16, (kneeY + ankleY) / 2, kneeX + 17, kneeY);
+    ctx.quadraticCurveTo(hipX + 26, (hipY + kneeY) / 2, hipX + 23, hipY - 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 膝のやわらかい陰影とハイライト
+    ctx.fillStyle = skin.blush;
+    ctx.globalAlpha = 0.2;
+    ctx.beginPath();
+    ctx.ellipse(kneeX, kneeY + 4, 9, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = skinGrad;
+  };
+  drawLeg(-1);
+  drawLeg(1);
+
+  // 首と胴体
+  ctx.beginPath();
+  ctx.moveTo(379, neckTopY);
+  ctx.lineTo(379, shoulderY - 12);
+  ctx.quadraticCurveTo(400 - shoulderW, shoulderY, 400 - shoulderW - 6, shoulderY + 18);
+  ctx.quadraticCurveTo(400 - waistW, (shoulderY + waistY) / 2, 400 - waistW, waistY);
+  ctx.quadraticCurveTo(400 - hipW, (waistY + hipY) / 2, 400 - hipW + 4, hipY + 18);
+  ctx.quadraticCurveTo(400, hipY + 34, 400 + hipW - 4, hipY + 18);
+  ctx.quadraticCurveTo(400 + hipW, (waistY + hipY) / 2, 400 + waistW, waistY);
+  ctx.quadraticCurveTo(400 + waistW, (shoulderY + waistY) / 2, 400 + shoulderW + 6, shoulderY + 18);
+  ctx.quadraticCurveTo(400 + shoulderW, shoulderY, 421, shoulderY - 12);
+  ctx.lineTo(421, neckTopY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // あご下の首影＆鎖骨
+  ctx.fillStyle = skin.shadow;
+  ctx.globalAlpha = 0.6;
+  ctx.beginPath();
+  ctx.ellipse(400, neckTopY + 16, 21, 14, 0, 0, Math.PI);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.beginPath();
+  ctx.moveTo(366, shoulderY + 16);
+  ctx.quadraticCurveTo(385, shoulderY + 21, 394, shoulderY + 18);
+  ctx.moveTo(434, shoulderY + 16);
+  ctx.quadraticCurveTo(415, shoulderY + 21, 406, shoulderY + 18);
+  ctx.stroke();
+
+  // 左腕＋繊細な手
+  ctx.fillStyle = skinGrad;
+  ctx.beginPath();
+  ctx.moveTo(400 - shoulderW, shoulderY + 6);
+  if (state.bag !== "none" || pose === 2) {
+    ctx.quadraticCurveTo(400 - shoulderW - 26, shoulderY + 85, 400 - shoulderW - 14, waistY - 10);
+    ctx.quadraticCurveTo(400 - shoulderW + 8, waistY - 52, 400 - shoulderW + 18, shoulderY + 55);
+  } else {
+    ctx.quadraticCurveTo(400 - shoulderW - 22, shoulderY + 95, 400 - shoulderW - 18, hipY + 22);
+    ctx.lineTo(400 - shoulderW + 2, hipY + 22);
+    ctx.quadraticCurveTo(400 - shoulderW - 2, shoulderY + 95, 400 - shoulderW + 14, shoulderY + 28);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // 左手
+  const lHandX = (state.bag !== "none" || pose === 2) ? (400 - shoulderW - 12) : (400 - shoulderW - 8);
+  const lHandY = (state.bag !== "none" || pose === 2) ? (waistY - 6) : (hipY + 28);
+  ctx.beginPath();
+  ctx.ellipse(lHandX, lHandY, 8, 12, -0.15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 右腕＋繊細な手
+  ctx.beginPath();
+  ctx.moveTo(400 + shoulderW, shoulderY + 6);
+  if (pose === 1) {
+    ctx.quadraticCurveTo(400 + shoulderW + 46, shoulderY + 45, 400 + shoulderW + 64, shoulderY - 36);
+    ctx.arc(400 + shoulderW + 62, shoulderY - 46, 11, 0, Math.PI * 2);
+    ctx.quadraticCurveTo(400 + shoulderW + 26, shoulderY + 25, 400 + shoulderW - 10, shoulderY + 34);
+  } else {
+    ctx.quadraticCurveTo(400 + shoulderW + 22, shoulderY + 95, 400 + shoulderW + 18, hipY + 22);
+    ctx.lineTo(400 + shoulderW - 2, hipY + 22);
+    ctx.quadraticCurveTo(400 + shoulderW + 2, shoulderY + 95, 400 + shoulderW - 14, shoulderY + 28);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  if (pose !== 1) {
+    ctx.beginPath();
+    ctx.ellipse(400 + shoulderW + 8, hipY + 28, 8, 12, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.restore();
+  return { shoulderY, waistY, hipY, kneeY, ankleY, shoulderW, waistW, hipW };
+}
+
+// 靴＆靴下描画
+function drawShoes(ctx, shoeId, geo) {
+  const item = SHOES.find((s) => s.id === shoeId) || SHOES[0];
+  const { ankleY } = geo;
+
+  [-1, 1].forEach((side) => {
+    const fx = 400 + side * (poseMode === 2 ? (side === 1 ? 45 : 21) : 31);
+    ctx.save();
+    ctx.translate(fx, ankleY);
+
+    if (item.sock && item.sock !== "none") {
+      const sockTop = shoeId === "loafer_high" ? -145 : -68;
+      ctx.fillStyle = item.sock;
+      ctx.strokeStyle = "#c2aeb6";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-14, sockTop, 28, -sockTop + 12, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      for (let rx = -12; rx <= 12; rx += 6) {
+        ctx.beginPath();
+        ctx.arc(rx, sockTop, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (shoeId === "long_boots" || shoeId === "idol_boots" || shoeId === "fur_boots") {
+      const bootTop = shoeId === "fur_boots" ? -95 : -155;
+      ctx.fillStyle = item.color;
+      ctx.strokeStyle = "#4a3540";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-16, bootTop, 32, -bootTop + 14, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      if (shoeId === "fur_boots") {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.roundRect(-19, bootTop - 8, 38, 18, 9);
+        ctx.fill();
+      }
+    }
+
+    ctx.fillStyle = item.color;
+    ctx.strokeStyle = "#3a252d";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-15, -4);
+    ctx.quadraticCurveTo(-18, 22, -14, 34);
+    ctx.quadraticCurveTo(0, 42, 16, 34);
+    ctx.quadraticCurveTo(20, 20, 15, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (shoeId === "maryjane" || shoeId === "gothic_shoes") {
+      ctx.strokeStyle = "#2b161b";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-15, 6);
+      ctx.lineTo(15, 6);
+      ctx.stroke();
+    } else if (shoeId === "pink_pumps" || shoeId === "ballet_shoes") {
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(0, 14, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    ctx.beginPath();
+    ctx.ellipse(-4, 20, 5, 9, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  });
+}
+
+// ボトムス描画（立体プリーツ陰影・段々レース・チュール重ね・サイドリボン）
+function drawBottoms(ctx, bottomId, geo) {
+  const b = BOTTOMS.find((item) => item.id === bottomId) || BOTTOMS[0];
+  const { waistY, hipY, kneeY, ankleY, waistW, hipW } = geo;
+
+  ctx.save();
+  ctx.lineWidth = 3.2;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#6e4e5c";
+
+  const fillStyle =
+    b.pattern && !["none", "lace", "hemstripe", "buttons", "satin", "tulle", "gradient"].includes(b.pattern)
+      ? getFabricPattern(b.pattern, b.color, b.sub)
+      : b.color;
+
+  ctx.fillStyle = fillStyle;
+  if (b.pattern === "gradient") {
+    const gg = ctx.createLinearGradient(300, waistY, 500, kneeY);
+    gg.addColorStop(0, "#a5f3fc");
+    gg.addColorStop(0.5, "#f9a8d4");
+    gg.addColorStop(1, "#fde047");
+    ctx.fillStyle = gg;
+  }
+
+  let skirtBottomY = kneeY - 36;
+  let flareW = hipW + 60;
+
+  if (b.style === "longdress") {
+    skirtBottomY = ankleY - 12;
+    flareW = hipW + 118;
+  } else if (b.style === "midi" || b.style === "mermaid") {
+    skirtBottomY = kneeY + 48;
+    flareW = hipW + 80;
+  } else if (b.style === "shorts" || b.style === "culotte") {
+    skirtBottomY = hipY + 55;
+    flareW = hipW + 24;
+  } else if (b.style === "widepants") {
+    skirtBottomY = ankleY - 15;
+    flareW = hipW + 34;
+  }
+
+  if (b.style === "shorts" || b.style === "widepants" || b.style === "culotte") {
+    ctx.beginPath();
+    ctx.moveTo(400 - waistW, waistY);
+    ctx.quadraticCurveTo(400 - flareW, (waistY + skirtBottomY) / 2, 400 - flareW, skirtBottomY);
+    ctx.lineTo(400 - 6, skirtBottomY);
+    ctx.lineTo(400, hipY + 26);
+    ctx.lineTo(400 + 6, skirtBottomY);
+    ctx.lineTo(400 + flareW, skirtBottomY);
+    ctx.quadraticCurveTo(400 + flareW, (waistY + skirtBottomY) / 2, 400 + waistW, waistY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // センタープレス＆ポケットステッチ
+    ctx.strokeStyle = "rgba(80,50,65,0.22)";
+    ctx.lineWidth = 2;
+    [-1, 1].forEach((d) => {
+      ctx.beginPath();
+      ctx.moveTo(400 + d * 24, waistY + 24);
+      ctx.lineTo(400 + d * (flareW * 0.55), skirtBottomY - 8);
+      ctx.stroke();
+    });
+  } else {
+    // チュール重ねのふんわりアンダースカート
+    if (b.style === "tulle" || b.pattern === "tulle") {
+      ctx.fillStyle = b.sub;
+      ctx.beginPath();
+      ctx.moveTo(400 - waistW, waistY + 4);
+      ctx.quadraticCurveTo(400 - flareW - 14, skirtBottomY - 10, 400 - flareW - 12, skirtBottomY + 12);
+      ctx.quadraticCurveTo(400, skirtBottomY + 24, 400 + flareW + 12, skirtBottomY + 12);
+      ctx.quadraticCurveTo(400 + flareW + 14, skirtBottomY - 10, 400 + waistW, waistY + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = fillStyle;
+    }
+
+    // メインスカートシルエット
+    ctx.beginPath();
+    ctx.moveTo(400 - waistW, waistY);
+    ctx.bezierCurveTo(400 - hipW - 10, hipY, 400 - flareW, skirtBottomY - 35, 400 - flareW, skirtBottomY);
+    const waves = 6;
+    for (let i = 0; i < waves; i++) {
+      const x1 = 400 - flareW + ((flareW * 2) / waves) * i;
+      const x2 = 400 - flareW + ((flareW * 2) / waves) * (i + 1);
+      const xm = (x1 + x2) / 2;
+      ctx.quadraticCurveTo(xm, skirtBottomY + (i % 2 === 0 ? 12 : -4), x2, skirtBottomY);
+    }
+    ctx.bezierCurveTo(400 + flareW, skirtBottomY - 35, 400 + hipW + 10, hipY, 400 + waistW, waistY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 立体プリーツ陰影
+    if (b.style === "pleated" || b.style === "idol" || b.style === "suspender") {
+      for (let p = -3; p <= 3; p++) {
+        ctx.fillStyle = p % 2 === 0 ? "rgba(70, 35, 55, 0.14)" : "rgba(255, 255, 255, 0.22)";
+        ctx.beginPath();
+        ctx.moveTo(400 + p * 11, waistY + 12);
+        ctx.lineTo(400 + p * 27 - 8, skirtBottomY + 2);
+        ctx.lineTo(400 + p * 27 + 8, skirtBottomY + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(80, 50, 65, 0.34)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(400 + p * 11, waistY + 12);
+        ctx.lineTo(400 + p * 27, skirtBottomY + 2);
+        ctx.stroke();
+      }
+    } else if (b.style === "tiered") {
+      [0.36, 0.68].forEach((ratio) => {
+        const ty = waistY + (skirtBottomY - waistY) * ratio;
+        const tw = waistW + (flareW - waistW) * ratio;
+        ctx.strokeStyle = b.sub;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(400 - tw, ty);
+        ctx.quadraticCurveTo(400, ty + 16, 400 + tw, ty);
+        ctx.stroke();
+      });
+    }
+
+    // フロントボタン飾り
+    if (b.pattern === "buttons") {
+      for (let by = waistY + 24; by < skirtBottomY - 12; by += 28) {
+        ctx.fillStyle = "#fff8eb";
+        ctx.strokeStyle = "#8c6239";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(400, by, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    // スカラップレース裾飾り
+    if (b.pattern === "lace" || b.style === "tulle" || b.style === "mermaid") {
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      for (let lx = 400 - flareW + 10; lx <= 400 + flareW - 10; lx += 16) {
+        ctx.beginPath();
+        ctx.arc(lx, skirtBottomY + 4, 7.5, 0, Math.PI);
+        ctx.fill();
+      }
+    }
+    if (b.pattern === "hemstripe") {
+      ctx.strokeStyle = b.sub;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(400 - flareW + 8, skirtBottomY - 14);
+      ctx.quadraticCurveTo(400, skirtBottomY - 4, 400 + flareW - 8, skirtBottomY - 14);
+      ctx.stroke();
+    }
+  }
+
+  // ウエストベルト＆バックル
+  if (b.belt) {
+    ctx.fillStyle = b.sub === "#ffffff" ? "#f5e2e8" : b.sub;
+    ctx.strokeStyle = "#6e4e5c";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.roundRect(400 - waistW - 1, waistY - 2, (waistW + 1) * 2, 14, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath();
+    ctx.roundRect(391, waistY - 1, 18, 12, 4);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // アイドルサイドリボン
+  if (b.sideBow) {
+    ctx.save();
+    ctx.translate(400 + waistW - 4, waistY + 12);
+    ctx.fillStyle = b.sideBow;
+    ctx.strokeStyle = "#6e4e5c";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(-18, -12); ctx.lineTo(-14, 12); ctx.closePath();
+    ctx.moveTo(0, 0); ctx.lineTo(18, -12); ctx.lineTo(14, 12); ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // サスペンダー紐＋フリル
+  if (b.style === "suspender") {
+    ctx.strokeStyle = b.color;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(372, waistY);
+    ctx.lineTo(368, geo.shoulderY + 4);
+    ctx.moveTo(428, waistY);
+    ctx.lineTo(432, geo.shoulderY + 4);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+// トップス描画（前開きジャケット・ブレード装飾・ポケット・着物打ち合わせ・セーラー襟）
+function drawTops(ctx, topId, geo) {
+  const top = TOPS.find((item) => item.id === topId) || TOPS[0];
+  const { shoulderY, waistY, shoulderW, waistW } = geo;
+
+  ctx.save();
+  ctx.lineWidth = 3.2;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#6e4e5c";
+
+  const mainFill =
+    top.pattern && !["none", "lace", "satin", "fur", "gradient"].includes(top.pattern)
+      ? getFabricPattern(top.pattern, top.color, top.sub)
+      : top.color;
+
+  ctx.fillStyle = mainFill;
+  if (top.pattern === "gradient") {
+    const gg = ctx.createLinearGradient(330, shoulderY, 470, waistY);
+    gg.addColorStop(0, "#f3d9fa");
+    gg.addColorStop(1, "#a5f3fc");
+    ctx.fillStyle = gg;
+  }
+
+  // 1. 袖描画（パフ袖・振袖・長袖＋袖口カフス装飾）
+  const drawSleeve = (side) => {
+    ctx.fillStyle = mainFill;
+    ctx.strokeStyle = "#6e4e5c";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    if (top.type === "puff" || top.collar === "off" || top.type === "corset") {
+      ctx.ellipse(400 + side * (shoulderW + 8), shoulderY + 34, 24, 34, side * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (top.type === "kimono") {
+      // 華やかな振袖
+      ctx.moveTo(400 + side * (shoulderW - 4), shoulderY + 4);
+      ctx.lineTo(400 + side * (shoulderW + 46), shoulderY + 38);
+      ctx.lineTo(400 + side * (shoulderW + 38), waistY + 75);
+      ctx.lineTo(400 + side * (shoulderW - 4), waistY + 45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (top.type !== "vest" && topId !== "idol_blue") {
+      ctx.moveTo(400 + side * (shoulderW - 4), shoulderY + 4);
+      if (side === -1 && (state.bag !== "none" || poseMode === 2)) {
+        ctx.quadraticCurveTo(400 - shoulderW - 28, shoulderY + 85, 400 - shoulderW - 15, waistY - 12);
+        ctx.lineTo(400 - shoulderW + 6, waistY - 22);
+        ctx.quadraticCurveTo(400 - shoulderW + 4, shoulderY + 55, 400 - shoulderW + 16, shoulderY + 42);
+      } else if (side === 1 && poseMode === 1) {
+        ctx.quadraticCurveTo(400 + shoulderW + 46, shoulderY + 42, 400 + shoulderW + 58, shoulderY - 26);
+        ctx.lineTo(400 + shoulderW + 40, shoulderY - 32);
+        ctx.quadraticCurveTo(400 + shoulderW + 24, shoulderY + 25, 400 + shoulderW - 8, shoulderY + 34);
+      } else {
+        ctx.quadraticCurveTo(400 + side * (shoulderW + 23), shoulderY + 92, 400 + side * (shoulderW + 19), waistY + 22);
+        ctx.lineTo(400 + side * (shoulderW - 2), waistY + 22);
+        ctx.quadraticCurveTo(400 + side * (shoulderW + 1), shoulderY + 90, 400 + side * (shoulderW - 14), shoulderY + 32);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  };
+  drawSleeve(-1);
+  drawSleeve(1);
+
+  // 2. インナーブラウス（ジャケット・ベスト・エプロン・着物用）
+  if (["jacket", "vest", "apron", "kimono", "prince"].includes(top.type)) {
+    ctx.fillStyle = top.sub;
+    ctx.beginPath();
+    ctx.moveTo(376, shoulderY - 2);
+    ctx.lineTo(424, shoulderY - 2);
+    ctx.lineTo(400 + waistW, waistY + 8);
+    ctx.lineTo(400 - waistW, waistY + 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 3. 身頃（前開きジャケット vs プルオーバー vs 着物）
+  ctx.fillStyle = mainFill;
+  if (top.type === "jacket" || top.type === "prince") {
+    // 左右の前身頃を本格仕立てで描画（前開き＋ブレード縁取り＋ポケット！）
+    [-1, 1].forEach((side) => {
+      ctx.beginPath();
+      ctx.moveTo(400 + side * 14, shoulderY - 2);
+      ctx.lineTo(400 + side * shoulderW, shoulderY + 4);
+      ctx.lineTo(400 + side * (waistW + 3), waistY + 10);
+      ctx.lineTo(400 + side * 6, waistY + 10);
+      ctx.lineTo(400 + side * 12, shoulderY + 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // ツイード＆ジャケットの縁取りブレード
+      if (top.trim) {
+        ctx.strokeStyle = top.trim;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(400 + side * 12, shoulderY + 24);
+        ctx.lineTo(400 + side * 6, waistY + 9);
+        ctx.lineTo(400 + side * (waistW + 2), waistY + 9);
+        ctx.stroke();
+        ctx.strokeStyle = "#6e4e5c";
+        ctx.lineWidth = 3.2;
+      }
+
+      // 飾りポケット＆金ボタン
+      ctx.strokeStyle = top.trim || "#6e4e5c";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(400 + side * 20 - (side === -1 ? 14 : 0), waistY - 26, 14, 14);
+      ctx.fillStyle = "#ffd166";
+      ctx.beginPath();
+      ctx.arc(400 + side * 27, waistY - 22, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = mainFill;
+      ctx.strokeStyle = "#6e4e5c";
+      ctx.lineWidth = 3.2;
+    });
+  } else {
+    // 通常の身頃
+    ctx.beginPath();
+    ctx.moveTo(374, shoulderY - 4);
+    ctx.quadraticCurveTo(400 - shoulderW, shoulderY + 2, 400 - shoulderW - 4, shoulderY + 22);
+    ctx.lineTo(400 - waistW - 2, waistY + 8);
+    ctx.quadraticCurveTo(400, waistY + 18, 400 + waistW + 2, waistY + 8);
+    ctx.lineTo(400 + shoulderW + 4, shoulderY + 22);
+    ctx.quadraticCurveTo(400 + shoulderW, shoulderY + 2, 426, shoulderY - 4);
+    ctx.quadraticCurveTo(400, shoulderY + 16, 374, shoulderY - 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // エプロンフリル（メイドカフェ風）
+  if (top.type === "apron") {
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(380, shoulderY + 10);
+    ctx.lineTo(420, shoulderY + 10);
+    ctx.lineTo(414, waistY + 8);
+    ctx.lineTo(386, waistY + 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 着物の打ち合わせ＆帯
+  if (top.type === "kimono") {
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(382, shoulderY);
+    ctx.lineTo(406, shoulderY + 46);
+    ctx.moveTo(418, shoulderY);
+    ctx.lineTo(394, shoulderY + 46);
+    ctx.stroke();
+
+    ctx.fillStyle = top.sub;
+    ctx.strokeStyle = "#6e4e5c";
+    ctx.lineWidth = 2.8;
+    ctx.fillRect(400 - waistW - 1, waistY - 22, (waistW + 1) * 2, 30);
+    ctx.strokeRect(400 - waistW - 1, waistY - 22, (waistW + 1) * 2, 30);
+  }
+
+  // 4. 襟デザイン
+  if (top.collar === "sailor") {
+    ctx.fillStyle = top.sub;
+    ctx.beginPath();
+    ctx.moveTo(368, shoulderY);
+    ctx.lineTo(400, shoulderY + 56);
+    ctx.lineTo(432, shoulderY);
+    ctx.lineTo(418, shoulderY - 4);
+    ctx.lineTo(400, shoulderY + 36);
+    ctx.lineTo(382, shoulderY - 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // セーラー襟の白ライン
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(374, shoulderY + 2);
+    ctx.lineTo(400, shoulderY + 48);
+    ctx.lineTo(426, shoulderY + 2);
+    ctx.stroke();
+  } else if (["peter", "ruffle", "frill"].includes(top.collar)) {
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#6e4e5c";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(383, shoulderY + 10, 19, 10, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(417, shoulderY + 10, 19, 10, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (top.collar === "fur") {
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.ellipse(400, shoulderY + 10, 44, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 5. 胸元リボン・ブローチ
+  if (top.ribbon) {
+    ctx.fillStyle = top.ribbon;
+    ctx.strokeStyle = "#5c3342";
+    ctx.lineWidth = 2.2;
+    const ry = shoulderY + 28;
+    ctx.beginPath();
+    ctx.moveTo(400, ry);
+    ctx.lineTo(380, ry - 11);
+    ctx.lineTo(384, ry + 11);
+    ctx.closePath();
+    ctx.moveTo(400, ry);
+    ctx.lineTo(420, ry - 11);
+    ctx.lineTo(416, ry + 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(400, ry, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // ボタン装飾
+  if (top.buttons && top.type !== "jacket") {
+    for (let by = shoulderY + 38; by <= waistY - 8; by += 26) {
+      ctx.fillStyle = top.buttons === "gold" ? "#ffd166" : top.buttons === "heart" ? "#ff6fa5" : "#ffffff";
+      ctx.beginPath();
+      ctx.arc(400, by, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
+
+// ============================================================
+// 4. 最高にかわいいアニメ顔・キラキラ瞳・前髪描画
+// ============================================================
+function drawCuteAnimeHead(ctx, skin, hc, ec, eyeId, browId, mouthId, makeupId, headY, headScale, blinkAmount) {
+  ctx.save();
+  ctx.translate(400, headY);
+  ctx.scale(headScale, headScale);
+
+  // 1. 顔の輪郭
+  const faceGrad = ctx.createRadialGradient(0, -10, 15, 0, 10, 125);
+  faceGrad.addColorStop(0, skin.base);
+  faceGrad.addColorStop(0.82, skin.base);
+  faceGrad.addColorStop(1, skin.shadow);
+
+  ctx.fillStyle = faceGrad;
+  ctx.strokeStyle = skin.line;
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.moveTo(-98, -22);
+  ctx.bezierCurveTo(-102, 42, -74, 96, -24, 114);
+  ctx.quadraticCurveTo(0, 122, 24, 114);
+  ctx.bezierCurveTo(74, 96, 102, 42, 98, -22);
+  ctx.bezierCurveTo(96, -102, 54, -132, 0, -132);
+  ctx.bezierCurveTo(-54, -132, -96, -102, -98, -22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // 耳
+  [-1, 1].forEach((dir) => {
+    ctx.beginPath();
+    ctx.ellipse(dir * 99, 24, 13, 22, dir * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // 前髪がおでこに落とすやわらかい影（立体感アップ！）
+  ctx.fillStyle = skin.shadow;
+  ctx.globalAlpha = 0.35;
+  ctx.beginPath();
+  ctx.ellipse(0, -18, 86, 22, 0, 0, Math.PI);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // 2. チーク＆メイク
+  const blushAlpha = makeupId === "natural" ? 0.34 : 0.54;
+  [-1, 1].forEach((dir) => {
+    const cg = ctx.createRadialGradient(dir * 54, 48, 2, dir * 54, 48, 30);
+    cg.addColorStop(0, skin.blush);
+    cg.addColorStop(1, "rgba(255, 140, 170, 0)");
+    ctx.fillStyle = cg;
+    ctx.globalAlpha = blushAlpha;
+    ctx.beginPath();
+    ctx.ellipse(dir * 54, 48, 30, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // 可愛い白いほっぺ斜線（///）
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(dir * 46 - 4, 52);
+    ctx.lineTo(dir * 46 + 2, 43);
+    ctx.moveTo(dir * 56 - 4, 52);
+    ctx.lineTo(dir * 56 + 2, 43);
+    ctx.stroke();
+
+    if (makeupId === "heart_cheek") {
+      ctx.fillStyle = "#ff4d88";
+      ctx.font = "16px sans-serif";
+      ctx.fillText("♥", dir * 58 - 7, 56);
+    } else if (makeupId === "star_cheek") {
+      ctx.fillStyle = "#ffb703";
+      ctx.font = "16px sans-serif";
+      ctx.fillText("★", dir * 58 - 7, 56);
+    } else if (makeupId === "freckles") {
+      ctx.fillStyle = "#b57463";
+      [[-6, 44], [2, 47], [8, 43]].forEach(([fx, fy]) => {
+        ctx.beginPath();
+        ctx.arc(dir * 50 + fx, fy, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+  });
+
+  // 3. キラキラ宝石アイ（左右）
+  const drawSingleEye = (dir) => {
+    const ex = dir * 43;
+    const ey = 14;
+    const isWink = eyeId === "wink" && dir === 1;
+    const isSmile = eyeId === "smile";
+
+    ctx.save();
+    ctx.translate(ex, ey);
+
+    // 二重まぶたの線
+    ctx.strokeStyle = skin.line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -4, 27, Math.PI * 1.18, Math.PI * 1.82);
+    ctx.stroke();
+
+    if (isWink || isSmile || blinkAmount > 0.75) {
+      ctx.strokeStyle = "#3b1e2b";
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, 8, 22, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(dir * 21, 0);
+      ctx.lineTo(dir * 27, -6);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    if (["glitter", "lavender", "rose", "idol_stage"].includes(makeupId)) {
+      ctx.fillStyle = makeupId === "lavender" ? "rgba(180,140,255,0.38)" : "rgba(255,120,170,0.38)";
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 27, 16, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 白目
+    const scleraGrad = ctx.createLinearGradient(0, -18, 0, 22);
+    scleraGrad.addColorStop(0, "#d8d0e8");
+    scleraGrad.addColorStop(0.32, "#fffafc");
+    scleraGrad.addColorStop(1, "#ffffff");
+
+    ctx.fillStyle = scleraGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 23, 21, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 虹彩
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 22, 20, 0, 0, Math.PI * 2);
+    ctx.clip();
+
+    const irisTop = ec.odd && dir === 1 ? "#7a4b0b" : ec.top;
+    const irisMid = ec.odd && dir === 1 ? "#f59e0b" : ec.mid;
+    const irisBot = ec.odd && dir === 1 ? "#fde68a" : ec.bot;
+
+    const irisGrad = ctx.createLinearGradient(0, -18, 0, 22);
+    irisGrad.addColorStop(0, irisTop);
+    irisGrad.addColorStop(0.55, irisMid);
+    irisGrad.addColorStop(1, irisBot);
+
+    ctx.fillStyle = irisGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 16.5, 19.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 瞳孔
+    ctx.fillStyle = irisTop;
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 7.5, 9.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 三日月反射光
+    ctx.fillStyle = irisBot;
+    ctx.globalAlpha = 0.88;
+    ctx.beginPath();
+    ctx.arc(0, 11, 10, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    if (eyeId === "heart") {
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("♥", -5, 16);
+    } else if (eyeId === "star") {
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "13px sans-serif";
+      ctx.fillText("★", -6, 16);
+    }
+
+    // キラキラホワイトハイライト
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.ellipse(-6.5, -5.5, 6.0, 4.8, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(7, 7, 2.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(-8, 5, 1.7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // 上まつげ
+    ctx.strokeStyle = "#361a26";
+    ctx.lineWidth = 6.2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    const tilt = eyeId === "cat" ? -4 : eyeId === "sparkle" ? 3 : 0;
+    ctx.moveTo(-24, 1 - tilt * dir);
+    ctx.quadraticCurveTo(0, -23, 24, 1 + tilt * dir);
+    ctx.stroke();
+
+    // 目尻まつげ
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(dir * 23, 0);
+    ctx.lineTo(dir * 29, -6);
+    ctx.moveTo(dir * 21, 5);
+    ctx.lineTo(dir * 26, 2);
+    ctx.stroke();
+
+    // 下まつげ
+    ctx.strokeStyle = "#7a4956";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 4, 21, Math.PI * 0.22, Math.PI * 0.78);
+    ctx.stroke();
+
+    // 涙袋
+    ctx.fillStyle = "rgba(255, 145, 175, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(0, 25, 14, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  };
+  drawSingleEye(-1);
+  drawSingleEye(1);
+
+  // 4. ちいさくて可愛いお鼻
+  ctx.fillStyle = "#c98585";
+  ctx.beginPath();
+  ctx.arc(0, 41, 2.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(-1.5, 39.5, 1.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 5. かわいいお口
+  ctx.save();
+  ctx.translate(0, 68);
+  ctx.strokeStyle = "#a84a5c";
+  ctx.lineWidth = 2.8;
+  ctx.lineCap = "round";
+
+  if (["open_smile", "happy", "sing"].includes(mouthId)) {
+    const mw = mouthId === "happy" ? 16 : mouthId === "sing" ? 11 : 13;
+    const mh = mouthId === "happy" ? 14 : mouthId === "sing" ? 15 : 11;
+    ctx.fillStyle = "#ff758f";
+    ctx.beginPath();
+    ctx.moveTo(-mw, -2);
+    ctx.quadraticCurveTo(0, 2, mw, -2);
+    ctx.quadraticCurveTo(mw - 2, mh, 0, mh);
+    ctx.quadraticCurveTo(-mw + 2, mh, -mw, -2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#ff9ebb";
+    ctx.beginPath();
+    ctx.ellipse(0, mh - 3, mw * 0.55, mh * 0.35, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (mouthId === "cat") {
+    ctx.beginPath();
+    ctx.moveTo(-13, -1);
+    ctx.quadraticCurveTo(-6, 6, 0, 0);
+    ctx.quadraticCurveTo(6, 6, 13, -1);
+    ctx.stroke();
+  } else if (mouthId === "oh") {
+    ctx.fillStyle = "#ff85a1";
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 6, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (mouthId === "tehe") {
+    ctx.beginPath();
+    ctx.arc(0, -2, 12, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+    ctx.fillStyle = "#ff8fab";
+    ctx.beginPath();
+    ctx.ellipse(4, 7, 5, 6, 0.2, 0, Math.PI);
+    ctx.fill();
+    ctx.stroke();
+  } else if (mouthId === "pout") {
+    ctx.beginPath();
+    ctx.moveTo(-7, 2);
+    ctx.quadraticCurveTo(0, -2, 7, 2);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(0, -4, 13, 0.18 * Math.PI, 0.82 * Math.PI);
+    ctx.stroke();
+    if (mouthId === "gloss") {
+      ctx.fillStyle = "rgba(255, 130, 165, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(0, 6, 8, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // 6. サイドヘア＆前髪（束感・天使の輪・透けまゆげ）
+  const hairGrad = ctx.createLinearGradient(0, -145, 0, 60);
+  hairGrad.addColorStop(0, hc.main);
+  hairGrad.addColorStop(0.6, hc.main);
+  hairGrad.addColorStop(1, hc.dark);
+
+  ctx.fillStyle = hairGrad;
+  ctx.strokeStyle = hc.dark;
+  ctx.lineWidth = 3.2;
+
+  [-1, 1].forEach((dir) => {
+    ctx.beginPath();
+    ctx.moveTo(dir * 75, -95);
+    ctx.bezierCurveTo(dir * 116, -45, dir * 115, 55, dir * 78, 125);
+    ctx.quadraticCurveTo(dir * 72, 65, dir * 82, -15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  ctx.beginPath();
+  ctx.moveTo(-104, -22);
+  ctx.bezierCurveTo(-108, -110, -58, -144, 0, -144);
+  ctx.bezierCurveTo(58, -144, 108, -110, 104, -22);
+  ctx.quadraticCurveTo(84, -10, 74, -4);
+  ctx.quadraticCurveTo(64, -28, 52, -4);
+  ctx.quadraticCurveTo(38, -24, 24, -2);
+  ctx.quadraticCurveTo(10, -28, 0, -2);
+  ctx.quadraticCurveTo(-12, -26, -26, -4);
+  ctx.quadraticCurveTo(-40, -28, -54, -4);
+  ctx.quadraticCurveTo(-68, -24, -78, -6);
+  ctx.quadraticCurveTo(-92, -14, -104, -22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // 天使の輪
+  ctx.fillStyle = hc.light;
+  ctx.globalAlpha = 0.74;
+  [-62, -32, 0, 32, 62].forEach((hx, idx) => {
+    ctx.beginPath();
+    ctx.ellipse(hx, -66 + (idx % 2) * 5, 11, 5, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // 透けまゆげ
+  [-1, 1].forEach((dir) => {
+    ctx.strokeStyle = hc.dark;
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = browId === "bold" ? 4.2 : 3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    const by = -18;
+    if (browId === "droop") {
+      ctx.moveTo(dir * 26, by - 3);
+      ctx.quadraticCurveTo(dir * 42, by - 2, dir * 58, by + 5);
+    } else if (browId === "genki" || browId === "prince") {
+      ctx.moveTo(dir * 26, by + 3);
+      ctx.quadraticCurveTo(dir * 42, by - 4, dir * 58, by - 4);
+    } else {
+      ctx.moveTo(dir * 26, by);
+      ctx.quadraticCurveTo(dir * 42, by - 6, dir * 58, by);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
+  ctx.restore();
+}
+
+// ============================================================
+// 5. アクセサリー6種＋ペット描画
+// ============================================================
+function drawAccessoriesAndPet(ctx, geo, headY, headScale) {
+  const { shoulderY, waistY, shoulderW } = geo;
+
+  if (state.earring !== "none") {
+    [-1, 1].forEach((dir) => {
+      const ex = 400 + dir * 100 * headScale;
+      const ey = headY + 46 * headScale;
+      ctx.save();
+      ctx.fillStyle = state.earring === "heart" ? "#ff4d88" : state.earring === "star" ? "#ffd166" : state.earring === "strawberry" ? "#ff3b5c" : "#ffffff";
+      ctx.strokeStyle = "#b5838d";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  if (state.necklace !== "none") {
+    ctx.save();
+    ctx.strokeStyle = state.necklace === "choker" ? "#ff6fa5" : "#ffd166";
+    ctx.lineWidth = state.necklace === "choker" ? 6 : 3;
+    ctx.beginPath();
+    ctx.arc(400, shoulderY - 8, 26, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+
+    ctx.fillStyle = state.necklace === "heart" ? "#ff4d88" : state.necklace === "star" ? "#ffd166" : "#ffffff";
+    ctx.beginPath();
+    ctx.arc(400, shoulderY + 20, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (state.bracelet !== "none") {
+    ctx.save();
+    const bx = 400 - shoulderW - 14;
+    const by = waistY - 12;
+    ctx.fillStyle = state.bracelet === "watch" ? "#ff8fab" : "#ffd166";
+    ctx.strokeStyle = "#6e4e5c";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx - 10, by - 5, 20, 10, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (state.bag !== "none") {
+    ctx.save();
+    const bagX = 400 - shoulderW - 22;
+    const bagY = waistY + 48;
+    ctx.strokeStyle = "#d4a373";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(400 - shoulderW + 6, shoulderY + 4);
+    ctx.lineTo(bagX, bagY - 22);
+    ctx.stroke();
+
+    ctx.fillStyle =
+      state.bag === "heart_bag" ? "#ff759f" :
+      state.bag === "bunny_bag" ? "#ffffff" :
+      state.bag === "cat_bag" ? "#3b3240" :
+      state.bag === "star_bag" ? "#ffe066" : "#e8cbb1";
+    ctx.strokeStyle = "#6e4e5c";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(bagX - 28, bagY - 22, 56, 46, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(bagX - 28, bagY - 8);
+    ctx.quadraticCurveTo(bagX, bagY + 6, bagX + 28, bagY - 8);
+    ctx.stroke();
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath();
+    ctx.arc(bagX, bagY - 1, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (state.headAcc !== "none") {
+    ctx.save();
+    ctx.translate(400, headY);
+    ctx.scale(headScale, headScale);
+
+    if (state.headAcc === "tiara") {
+      ctx.fillStyle = "#ffd166";
+      ctx.strokeStyle = "#b58300";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-42, -118);
+      ctx.lineTo(-26, -146);
+      ctx.lineTo(-10, -126);
+      ctx.lineTo(0, -158);
+      ctx.lineTo(10, -126);
+      ctx.lineTo(26, -146);
+      ctx.lineTo(42, -118);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ff4d88";
+      ctx.beginPath();
+      ctx.arc(0, -134, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (state.headAcc === "catears" || state.headAcc === "bunnyears") {
+      const earH = state.headAcc === "bunnyears" ? 72 : 42;
+      [-1, 1].forEach((dir) => {
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#8c5e6c";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(dir * 34, -116);
+        ctx.quadraticCurveTo(dir * 65, -116 - earH, dir * 82, -100);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffb3c6";
+        ctx.beginPath();
+        ctx.moveTo(dir * 42, -115);
+        ctx.quadraticCurveTo(dir * 62, -112 - earH * 0.65, dir * 72, -102);
+        ctx.closePath();
+        ctx.fill();
+      });
+    } else if (state.headAcc === "beret") {
+      ctx.fillStyle = "#ff8fab";
+      ctx.strokeStyle = "#8c3b53";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(24, -126, 78, 34, 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (state.headAcc === "flowercrown") {
+      [-55, -28, 0, 28, 55].forEach((fx, i) => {
+        ctx.fillStyle = i % 2 === 0 ? "#ff9ebb" : "#fff0a8";
+        ctx.beginPath();
+        ctx.arc(fx, -118 + Math.abs(fx) * 0.12, 13, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else {
+      const scaleR = state.headAcc === "bigribbon" ? 1.45 : 1;
+      const rx = state.headAcc === "bigribbon" ? 0 : -68;
+      const ry = state.headAcc === "bigribbon" ? -136 : -106;
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(state.headAcc === "bigribbon" ? 0 : -0.35);
+      ctx.scale(scaleR, scaleR);
+      ctx.fillStyle = "#f7c6d4";
+      ctx.strokeStyle = "#8c4a5e";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-26, -16);
+      ctx.lineTo(-22, 16);
+      ctx.closePath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(26, -16);
+      ctx.lineTo(22, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  if (state.pet !== "none") {
+    ctx.save();
+    const px = 615;
+    const py = 895;
+
+    if (["poodle", "pomeranian", "bear"].includes(state.pet)) {
+      const furColor = state.pet === "poodle" ? "#d9a77c" : state.pet === "pomeranian" ? "#ffe5b4" : "#b07d56";
+      ctx.fillStyle = furColor;
+      ctx.strokeStyle = "#6e472b";
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      ctx.ellipse(px, py + 24, 34, 44, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(px - 32, py - 24, 15, 0, Math.PI * 2);
+      ctx.arc(px + 32, py - 24, 15, 0, Math.PI * 2);
+      ctx.arc(px, py - 28, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#2b1810";
+      ctx.beginPath();
+      ctx.arc(px - 11, py - 30, 4.5, 0, Math.PI * 2);
+      ctx.arc(px + 11, py - 30, 4.5, 0, Math.PI * 2);
+      ctx.arc(px, py - 20, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ff8fab";
+      ctx.beginPath();
+      ctx.moveTo(px, py - 2);
+      ctx.lineTo(px - 14, py - 9);
+      ctx.lineTo(px - 14, py + 5);
+      ctx.closePath();
+      ctx.moveTo(px, py - 2);
+      ctx.lineTo(px + 14, py - 9);
+      ctx.lineTo(px + 14, py + 5);
+      ctx.closePath();
+      ctx.fill();
+    } else if (["whitecat", "bunny", "unicorn"].includes(state.pet)) {
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#8c7280";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(px, py + 24, 32, 42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(px, py - 26, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      const eh = state.pet === "bunny" ? 42 : 22;
+      [-1, 1].forEach((d) => {
+        ctx.beginPath();
+        ctx.ellipse(px + d * 15, py - 48 - eh * 0.3, 8, eh * 0.6, d * 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      if (state.pet === "unicorn") {
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.moveTo(px - 5, py - 52);
+        ctx.lineTo(px, py - 78);
+        ctx.lineTo(px + 5, py - 52);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = "#3b232b";
+      ctx.beginPath();
+      ctx.arc(px - 10, py - 28, 4, 0, Math.PI * 2);
+      ctx.arc(px + 10, py - 28, 4, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.font = "72px sans-serif";
+      const emojiMap = { hamster: "🐹", swing: "🌙", carriage: "🏰" };
+      ctx.fillText(emojiMap[state.pet] || "🐾", px - 36, py + 36);
+    }
+    ctx.restore();
+  }
+}
+
+// ============================================================
+// 6. メイン描画ループ
+// ============================================================
+let startTime = performance.now();
+function renderFrame(now) {
+  const t = (now - startTime) / 1000;
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const cycle = t % 4.2;
+  const blink = cycle > 4.02 ? Math.sin(((cycle - 4.02) / 0.18) * Math.PI) : 0;
+
+  const skin = SKIN_COLORS[state.skinIdx] || SKIN_COLORS[1];
+  const hc = HAIR_COLORS[state.hairColorIdx] || HAIR_COLORS[0];
+  const ec = EYE_COLORS[state.eyeColorIdx] || EYE_COLORS[0];
+
+  const ageFactor = (state.age - 5) / 9;
+  const headScale = 1.07 - ageFactor * 0.09;
+  const headY = 216 + Math.sin(t * 2.2) * 2.0 + (1 - ageFactor) * 10;
+
+  drawBackground(ctx, state.bg, w, h);
+  drawBackHair(ctx, state.hair, hc, headY, headScale);
+  const geo = drawBody(ctx, skin, state.age, state.style, poseMode, t);
+  drawShoes(ctx, state.shoes, geo);
+  drawBottoms(ctx, state.bottom, geo);
+  drawTops(ctx, state.top, geo);
+  drawCuteAnimeHead(ctx, skin, hc, ec, state.eye, state.brow, state.mouth, state.makeup, headY, headScale, blink);
+  drawAccessoriesAndPet(ctx, geo, headY, headScale);
+
+  for (let i = 0; i < 8; i++) {
+    const sx = 120 + ((i * 97 + t * 18) % 560);
+    const sy = 100 + ((i * 131 + Math.sin(t + i) * 30) % 780);
+    const alpha = 0.35 + Math.sin(t * 3 + i) * 0.3;
+    ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, alpha)})`;
+    ctx.font = "20px sans-serif";
+    ctx.fillText("✦", sx, sy);
+  }
+
+  if (goodsStyle === "badge") {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.arc(400, 440, 340, 0, Math.PI * 2, true);
+    ctx.fillStyle = "#ffeaf2";
+    ctx.fill();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.arc(400, 440, 340, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const gloss = ctx.createLinearGradient(120, 120, 660, 740);
+    gloss.addColorStop(0, "rgba(255,255,255,0.42)");
+    gloss.addColorStop(0.45, "rgba(255,255,255,0)");
+    gloss.addColorStop(1, "rgba(180,100,140,0.18)");
+    ctx.fillStyle = gloss;
+    ctx.beginPath();
+    ctx.arc(400, 440, 340, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else if (goodsStyle === "stand") {
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 182, 213, 0.55)";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.ellipse(400, 995, 230, 46, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.lineWidth = 12;
+    ctx.strokeRect(46, 36, w - 92, h - 140);
+    ctx.restore();
+  }
+
+  requestAnimationFrame(renderFrame);
+}
+requestAnimationFrame(renderFrame);
+
+// ============================================================
+// 7. UI構築＆イベント処理
+// ============================================================
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+
+function addStars(n) {
+  stars += n;
+  localStorage.setItem("kk_stars", String(stars));
+  document.getElementById("starCount").textContent = stars;
+}
+document.getElementById("starCount").textContent = stars;
+
+function renderCatBar() {
+  const bar = document.getElementById("catBar");
+  bar.innerHTML = "";
+  CATEGORIES.forEach((c) => {
+    const b = document.createElement("button");
+    b.className = "cat-btn" + (activeCat === c.id ? " active" : "");
+    b.textContent = c.label;
+    b.onclick = () => {
+      activeCat = c.id;
+      renderCatBar();
+      renderCustomArea();
+    };
+    bar.appendChild(b);
+  });
+}
+
+function buildItemGrid(items, stateKey) {
+  const grid = document.createElement("div");
+  grid.className = "item-grid";
+  items.forEach((item) => {
+    const locked = item.unlock && stars < item.unlock;
+    const btn = document.createElement("button");
+    btn.className = "item-btn" + (state[stateKey] === item.id ? " active" : "") + (locked ? " locked" : "");
+    btn.innerHTML = `
+      <span class="item-icon">${locked ? "🔒" : item.icon}</span>
+      <span>${item.name}</span>
+      ${locked ? `<span class="lock-tag">⭐${item.unlock}こでかいほう</span>` : ""}
+    `;
+    btn.onclick = () => {
+      if (locked) {
+        showToast(`⭐スターを ${item.unlock}こ あつめるとつかえるよ！（いま ${stars}こ）`);
+        return;
+      }
+      state[stateKey] = item.id;
+      renderCustomArea();
+    };
+    grid.appendChild(btn);
+  });
+  return grid;
+}
+
+function buildSwatches(colors, stateKey) {
+  const row = document.createElement("div");
+  row.className = "color-row";
+  colors.forEach((c, idx) => {
+    const s = document.createElement("div");
+    s.className = "swatch" + (state[stateKey] === idx ? " active" : "");
+    s.style.background = c.main || c.mid || c.base;
+    s.title = c.name;
+    s.onclick = () => {
+      state[stateKey] = idx;
+      renderCustomArea();
+    };
+    row.appendChild(s);
+  });
+  return row;
+}
+
+function renderCustomArea() {
+  const area = document.getElementById("customArea");
+  area.innerHTML = "";
+
+  if (activeCat === "base") {
+    area.innerHTML += `<h3 class="sub-title">🌷 おはだのいろ</h3>`;
+    area.appendChild(buildSwatches(SKIN_COLORS, "skinIdx"));
+    area.innerHTML += `<h3 class="sub-title">🎂 ねんれい（10しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(AGES, "age"));
+    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">✨ スタイル（10しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(STYLES, "style"));
+  } else if (activeCat === "hair") {
+    area.innerHTML += `<h3 class="sub-title">🎨 かみのいろ（14しょく）</h3>`;
+    area.appendChild(buildSwatches(HAIR_COLORS, "hairColorIdx"));
+    area.innerHTML += `<h3 class="sub-title">💇‍♀️ かみがた（12しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(HAIRSTYLES, "hair"));
+  } else if (activeCat === "face") {
+    area.innerHTML += `<h3 class="sub-title">💎 ひとみのいろ（12しょく）</h3>`;
+    area.appendChild(buildSwatches(EYE_COLORS, "eyeColorIdx"));
+    area.innerHTML += `<h3 class="sub-title">👀 めの形（10しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(EYE_TYPES, "eye"));
+    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">〰️ まゆげ（10しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(BROW_TYPES, "brow"));
+    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">👄 おくち（10しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(MOUTH_TYPES, "mouth"));
+    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">💄 メイク（10しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(MAKEUPS, "makeup"));
+  } else if (activeCat === "tops") {
+    area.innerHTML += `<h3 class="sub-title">👚 うえのようふく（27しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(TOPS, "top"));
+  } else if (activeCat === "bottoms") {
+    area.innerHTML += `<h3 class="sub-title">👗 したのようふく（27しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(BOTTOMS, "bottom"));
+  } else if (activeCat === "shoes") {
+    area.innerHTML += `<h3 class="sub-title">👠 くつ・くつした（12しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(SHOES, "shoes"));
+  } else if (activeCat === "acc1") {
+    area.innerHTML += `<h3 class="sub-title">👑 かみかざり（11しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(HEAD_ACCS, "headAcc"));
+    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">💎 イヤリング（10しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(EARRINGS, "earring"));
+    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">📿 ネックレス（10しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(NECKLACES, "necklace"));
+  } else if (activeCat === "acc2") {
+    area.innerHTML += `<h3 class="sub-title">⌚ ブレスレット・うでとけい（10しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(BRACELETS, "bracelet"));
+    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">👜 カバン（11しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(BAGS, "bag"));
+    area.innerHTML += `<h3 class="sub-title" style="margin-top:12px;">🐩 ペット・のりもの（10しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(PETS, "pet"));
+  } else if (activeCat === "bg") {
+    area.innerHTML += `<h3 class="sub-title">🌈 はいけい（8しゅるい）</h3>`;
+    area.appendChild(buildItemGrid(BACKGROUNDS, "bg"));
+  }
+}
+
+renderCatBar();
+renderCustomArea();
+
+document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".nav-btn[data-view]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".view-panel").forEach((p) => p.classList.remove("active"));
+    document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    if (btn.dataset.view === "save") renderSavedGrid();
+  };
+});
+
+const pickUnlocked = (arr) => {
+  const valid = arr.filter((i) => !i.unlock || stars >= i.unlock);
+  return valid[Math.floor(Math.random() * valid.length)].id;
+};
+document.getElementById("btnRandom").onclick = () => {
+  state.hair = pickUnlocked(HAIRSTYLES);
+  state.hairColorIdx = Math.floor(Math.random() * HAIR_COLORS.length);
+  state.eye = pickUnlocked(EYE_TYPES);
+  state.eyeColorIdx = Math.floor(Math.random() * EYE_COLORS.length);
+  state.mouth = pickUnlocked(MOUTH_TYPES);
+  state.makeup = pickUnlocked(MAKEUPS);
+  state.top = pickUnlocked(TOPS);
+  state.bottom = pickUnlocked(BOTTOMS);
+  state.shoes = pickUnlocked(SHOES);
+  state.headAcc = pickUnlocked(HEAD_ACCS);
+  state.bag = pickUnlocked(BAGS);
+  state.pet = pickUnlocked(PETS);
+  renderCustomArea();
+  showToast("🎲 ランダムでおしゃれコーデにしたよ！");
+};
+document.getElementById("btnPose").onclick = () => {
+  poseMode = (poseMode + 1) % 3;
+  showToast("💃 ポーズをかえたよ！");
+};
+document.getElementById("btnReset").onclick = () => {
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  goodsStyle = "normal";
+  renderCustomArea();
+  showToast("🔄 さいしょのコーデにもどしたよ！");
+};
+
+document.querySelectorAll(".goods-style-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".goods-style-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    goodsStyle = btn.dataset.gstyle;
+  };
+});
+document.getElementById("dlJpgBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.download = `kirakira-chara-${goodsStyle}.jpg`;
+  a.href = canvas.toDataURL("image/jpeg", 0.94);
+  a.click();
+  showToast("📥 JPGしゃしんをほぞんしたよ！");
+};
+document.getElementById("dlPngBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.download = `kirakira-chara-${goodsStyle}.png`;
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+  showToast("📥 PNGがぞうをほぞんしたよ！");
+};
+
+function renderSavedGrid() {
+  const grid = document.getElementById("savedGrid");
+  grid.innerHTML = "";
+  savedChars.forEach((entry, idx) => {
+    const card = document.createElement("div");
+    card.className = "saved-card";
+    card.innerHTML = `
+      <div class="saved-name">🎀 ${String(entry.name).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))}</div>
+      <div style="display:flex; gap:6px; justify-content:center; margin-top:8px;">
+        <button class="mini-btn" data-load="${idx}">きせかえる</button>
+        <button class="mini-btn" data-del="${idx}">けす</button>
+      </div>
+    `;
+    if (entry.thumb) {
+      const img = document.createElement("img");
+      img.src = entry.thumb;
+      card.prepend(img);
+    }
+    card.querySelector("[data-load]").onclick = () => {
+      state = JSON.parse(JSON.stringify(entry.data));
+      renderCustomArea();
+      showToast(`💖 「${entry.name}」をよびだしたよ！`);
+    };
+    card.querySelector("[data-del]").onclick = () => {
+      savedChars.splice(idx, 1);
+      localStorage.setItem("kk_saved_chars", JSON.stringify(savedChars));
+      renderSavedGrid();
+    };
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById("saveCharBtn").onclick = () => {
+  const input = document.getElementById("charNameInput");
+  const name = input.value.trim() || `まいキャラ ${savedChars.length + 1}`;
+  const thumb = canvas.toDataURL("image/jpeg", 0.7);
+  savedChars.unshift({ name, thumb, data: JSON.parse(JSON.stringify(state)) });
+  localStorage.setItem("kk_saved_chars", JSON.stringify(savedChars));
+  input.value = "";
+  renderSavedGrid();
+  showToast(`💖 「${name}」をほぞんしたよ！`);
+};
+
+// ============================================================
+// 8. 4つのステージ・ミニゲーム
+// ============================================================
+let activeGameInterval = null;
+function stopMiniGame() {
+  if (activeGameInterval) {
+    clearInterval(activeGameInterval);
+    activeGameInterval = null;
+  }
+}
+
+document.querySelectorAll(".game-card").forEach((card) => {
+  card.onclick = () => {
+    stopMiniGame();
+    const g = card.dataset.game;
+    if (g === "dance") startDanceGame();
+    else if (g === "fashion") startFashionShow();
+    else if (g === "idol") startIdolGame();
+    else if (g === "piano") startPianoGame();
+  };
+});
+
+function startDanceGame() {
+  const arena = document.getElementById("gameArena");
+  let score = 0;
+  let timeLeft = 20;
+  const labels = ["🩷", "⭐", "💎", "🎀"];
+  arena.innerHTML = `
+    <h3 style="margin:0;color:var(--pink-dark);">💃 ダンスたいかい！</h3>
+    <p style="margin:4px 0;">まるいマークがしたのわっかにきたらタップしてね！のこり <b id="dTime">20</b>びょう ／ スコア: <b id="dScore">0</b></p>
+    <div class="dance-lanes" id="danceLanes">
+      ${labels.map((lb, i) => `<div class="lane" data-lane="${i}"><div class="target-zone" data-hit="${i}">${lb}</div></div>`).join("")}
+    </div>
+  `;
+
+  const lanes = Array.from(arena.querySelectorAll(".lane"));
+  let notes = [];
+
+  const hitLane = (idx) => {
+    const targetIdx = notes.findIndex((n) => n.lane === idx && n.y >= 120 && n.y <= 205);
+    if (targetIdx !== -1) {
+      notes[targetIdx].el.remove();
+      notes.splice(targetIdx, 1);
+      score += 10;
+      document.getElementById("dScore").textContent = score;
+      showToast("✨ ナイスダンス！ +10てん");
+    }
+  };
+  arena.querySelectorAll(".target-zone").forEach((tz) => {
+    tz.onclick = () => hitLane(parseInt(tz.dataset.hit, 10));
+  });
+
+  let tick = 0;
+  activeGameInterval = setInterval(() => {
+    tick++;
+    if (tick % 18 === 0) {
+      const l = Math.floor(Math.random() * 4);
+      const dot = document.createElement("div");
+      dot.className = "note-dot";
+      dot.textContent = labels[l];
+      dot.style.top = "-40px";
+      lanes[l].appendChild(dot);
+      notes.push({ lane: l, y: -40, el: dot });
+    }
+    notes.forEach((n) => {
+      n.y += 4.5;
+      n.el.style.top = n.y + "px";
+    });
+    notes = notes.filter((n) => {
+      if (n.y > 225) { n.el.remove(); return false; }
+      return true;
+    });
+
+    if (tick % 20 === 0) {
+      timeLeft--;
+      const tEl = document.getElementById("dTime");
+      if (tEl) tEl.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        stopMiniGame();
+        const earned = Math.max(2, Math.floor(score / 25));
+        addStars(earned);
+        arena.innerHTML = `<h3>🎉 ダンスたいかい けっか！</h3><p style="font-size:1.2rem;font-weight:900;">スコア：${score}てん！ ⭐スターを ${earned}こ もらったよ！</p>`;
+      }
+    }
+  }, 50);
+}
+
+function startFashionShow() {
+  const themes = [
+    { title: "👑 キラキラおひめさまコーデ", check: () => (state.headAcc === "tiara" || state.top.includes("princess") || state.bottom.includes("ballgown") ? 3 : 1) },
+    { title: "🎀 ふわふわピンクガーリーコーデ", check: () => (state.top.includes("pink") || state.bottom.includes("pink") || state.hairColorIdx === 3 ? 3 : 1) },
+    { title: "🎤 げんきいっぱいアイドルコーデ", check: () => (state.top.includes("idol") || state.bottom.includes("idol") || state.bg === "stage" ? 3 : 1) },
+    { title: "🐩 かわいいペットとおさんぽコーデ", check: () => (state.pet !== "none" && state.bag !== "none" ? 3 : 1) }
+  ];
+  const th = themes[Math.floor(Math.random() * themes.length)];
+  const arena = document.getElementById("gameArena");
+  arena.innerHTML = `
+    <h3 style="margin:0;color:var(--pink-dark);">👑 ファッションショー</h3>
+    <p>こんかいのテーマ：<b>${th.title}</b></p>
+    <p style="font-size:0.86rem;">ひだりの「きせかえ」でテーマにあうふくをきせてから、ランウェイをあるこう！</p>
+    <button class="big-action-btn" id="runwayGoBtn">✨ ランウェイをあるく！</button>
+  `;
+  document.getElementById("runwayGoBtn").onclick = () => {
+    const bonus = th.check();
+    const earned = bonus + 2;
+    addStars(earned);
+    arena.innerHTML = `
+      <h3>👏 だいせいこう！</h3>
+      <p style="font-size:1.15rem;font-weight:900;">しんさいんから <b>${bonus === 3 ? "100てんまんてん！" : "85てん！"}</b></p>
+      <p>⭐スターを <b>${earned}こ</b> ゲットしたよ！</p>
+    `;
+  };
+}
+
+function startIdolGame() {
+  const arena = document.getElementById("gameArena");
+  let score = 0;
+  let timeLeft = 18;
+  let bx = 220;
+  arena.innerHTML = `
+    <h3 style="margin:0;color:var(--pink-dark);">🎤 アイドルオーディション！</h3>
+    <p style="margin:4px 0;">ゆびやマウスでカゴをうごかして 💖 と ⭐ をキャッチ！のこり <b id="iTime">18</b>びょう ／ <b><span id="iScore">0</span>てん</b></p>
+    <div class="catch-area" id="catchArea">
+      <div class="basket" id="basket" style="left:220px;">🎀 キャッチ</div>
+    </div>
+  `;
+  const area = document.getElementById("catchArea");
+  const basket = document.getElementById("basket");
+  const moveBasket = (clientX) => {
+    const rect = area.getBoundingClientRect();
+    bx = Math.max(40, Math.min(rect.width - 40, clientX - rect.left));
+    basket.style.left = bx + "px";
+  };
+  area.onmousemove = (e) => moveBasket(e.clientX);
+  area.ontouchmove = (e) => { if (e.touches[0]) moveBasket(e.touches[0].clientX); };
+
+  let items = [];
+  let tick = 0;
+  activeGameInterval = setInterval(() => {
+    tick++;
+    if (tick % 12 === 0) {
+      const isStar = Math.random() < 0.35;
+      const el = document.createElement("div");
+      el.style.position = "absolute";
+      el.style.fontSize = "28px";
+      el.textContent = isStar ? "⭐" : "💖";
+      const ix = 30 + Math.random() * (area.clientWidth - 60);
+      el.style.left = ix + "px";
+      el.style.top = "-30px";
+      area.appendChild(el);
+      items.push({ x: ix, y: -30, pts: isStar ? 20 : 10, el });
+    }
+    items.forEach((it) => {
+      it.y += 5.5;
+      it.el.style.top = it.y + "px";
+    });
+    items = items.filter((it) => {
+      if (it.y > 190 && it.y < 230 && Math.abs(it.x - bx) < 48) {
+        score += it.pts;
+        document.getElementById("iScore").textContent = score;
+        it.el.remove();
+        return false;
+      }
+      if (it.y > 245) { it.el.remove(); return false; }
+      return true;
+    });
+    if (tick % 20 === 0) {
+      timeLeft--;
+      const tEl = document.getElementById("iTime");
+      if (tEl) tEl.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        stopMiniGame();
+        const earned = Math.max(2, Math.floor(score / 35));
+        addStars(earned);
+        arena.innerHTML = `<h3>🌟 アイドルごうかく！</h3><p style="font-size:1.2rem;font-weight:900;">スコア：${score}てん！ ⭐スターを ${earned}こ もらったよ！</p>`;
+      }
+    }
+  }, 50);
+}
+
+function startPianoGame() {
+  const notes = [
+    { label: "ド", freq: 261.63 },
+    { label: "レ", freq: 293.66 },
+    { label: "ミ", freq: 329.63 },
+    { label: "ファ", freq: 349.23 },
+    { label: "ソ", freq: 392.00 },
+    { label: "ラ", freq: 440.00 },
+    { label: "シ", freq: 493.88 },
+    { label: "ド↑", freq: 523.25 }
+  ];
+  const song = [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0];
+  let step = 0;
+  let audioCtx = null;
+
+  const playTone = (freq) => {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.55);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.55);
+    } catch (e) {}
+  };
+
+  const arena = document.getElementById("gameArena");
+  const renderPiano = () => {
+    const targetIdx = song[step];
+    arena.innerHTML = `
+      <h3 style="margin:0;color:var(--pink-dark);">🎹 ピアノのはっぴょうかい「きらきらぼし」</h3>
+      <p style="margin:4px 0;">きいろくひかっている けんばん を おしてね！（あと ${song.length - step}かい）</p>
+      <div class="piano-keys">
+        ${notes.map((n, i) => `<div class="pkey ${i === targetIdx ? "guide" : ""}" data-k="${i}">${n.label}</div>`).join("")}
+      </div>
+    `;
+    arena.querySelectorAll(".pkey").forEach((kEl) => {
+      kEl.onclick = () => {
+        const k = parseInt(kEl.dataset.k, 10);
+        playTone(notes[k].freq);
+        if (k === song[step]) {
+          step++;
+          if (step >= song.length) {
+            addStars(4);
+            arena.innerHTML = `<h3>👏 じょうずにひけたね！</h3><p style="font-size:1.2rem;font-weight:900;">「きらきらぼし」かんそう！ ⭐スターを 4こ もらったよ！</p>`;
+          } else {
+            renderPiano();
+          }
+        }
+      };
+    });
+  };
+  renderPiano();
+}
+</script>
+</body>
+</html>

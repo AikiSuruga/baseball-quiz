@@ -1,185 +1,181 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>野球クイズ｜守備マスタークイズ・プロ野球クイズ・サイバー野球・カートレース・ともちゃんを探せ・クリスタル・デュエル・杉並区民マラソン・放課後ダッシュ・丹後大学駅伝・ぷにぷにブロック・エアホッケー</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        ruby { ruby-align: center; }
-        html, body { font-family: 'M PLUS Rounded 1c', sans-serif; margin: 0; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
-        body { background: radial-gradient(circle at 50% 120%, #4ade80 0%, #16a34a 45%, #14532d 100%); }
-        ruby rt { font-size: 0.5em; font-weight: 700; }
-        .card { transition: transform .15s ease, box-shadow .15s ease; }
-        .card:active { transform: translateY(4px) scale(.99); }
-        @media (hover: hover) { .card:hover { transform: translateY(-3px); box-shadow: 0 18px 30px rgba(0,0,0,.25); } }
-        .diamond { position: absolute; inset: 0; pointer-events: none; opacity: .14; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>わくわくゲームひろば｜守備マスタークイズ・プロ野球クイズ 2026・みんなでクイズ大会・サイバー野球・エアホッケー・杉並区民マラソン・丹後大学駅伝・カートレース・放課後ダッシュ！・ぷにぷにブロック・ともちゃんを探せ・クリスタル・デュエル・きらきら☆ドリームきせかえ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    html, body { font-family: 'M PLUS Rounded 1c', sans-serif; margin: 0; -webkit-tap-highlight-color: transparent; }
+    html { background: #818cf8; }
+    body { min-height: 100dvh; position: relative; }
+    /* 背景：画面いっぱいに固定した グラデーション＋水玉（iPhoneでも ずれない方法） */
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: radial-gradient(rgba(255,255,255,.2) 1.5px, transparent 1.6px) 0 0 / 22px 22px,
+                  linear-gradient(165deg, #38bdf8 0%, #818cf8 48%, #f472b6 100%); }
+    ruby rt { font-size: .5em; font-weight: 700; }
+    /* ジャンルの切りかえボタン */
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; border: 2px solid rgba(255,255,255,.85); background: rgba(255,255,255,.22); color: #fff; font-weight: 900;
+      font-size: 13px; padding: 7px 13px; border-radius: 999px; white-space: nowrap; backdrop-filter: blur(4px); }
+    .chip.active { background: #fff; color: #4f46e5; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+    .chip-vs.active { color: #db2777; }
+    /* ジャンルの見出し */
+    .genre { margin-top: 26px; }
+    .genre-title { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 900; font-size: 1.15rem; margin-bottom: 10px; text-shadow: 0 2px 6px rgba(0,0,0,.18); }
+    .genre-icon { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 3px 8px rgba(0,0,0,.18); border: 2px solid #fff; }
+    .count { font-size: 12px; background: rgba(255,255,255,.3); border-radius: 999px; padding: 1px 9px; }
+    /* ゲームカード */
+    .grid-games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 640px) { .grid-games { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+    @media (min-width: 960px) { .grid-games { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .game { display: flex; flex-direction: column; background: #fff; border-radius: 20px; overflow: hidden; text-decoration: none;
+      box-shadow: 0 8px 20px rgba(30, 27, 75, .18); transition: transform .15s ease, box-shadow .15s ease; }
+    .game:active { transform: translateY(3px) scale(.985); }
+    @media (hover: hover) { .game:hover { transform: translateY(-4px); box-shadow: 0 16px 28px rgba(30, 27, 75, .28); } }
+    .thumb { position: relative; aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; }
+    .thumb .icon { font-size: clamp(2.4rem, 11vw, 3.4rem); filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+    .badges { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+    .tag { font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+    .body { padding: 9px 10px 10px; display: flex; flex-direction: column; flex: 1; }
+    .body h3 { font-weight: 900; color: #1e293b; font-size: 14px; line-height: 1.35; }
+    .body p { font-weight: 700; color: #64748b; font-size: 11px; line-height: 1.5; margin-top: 3px; flex: 1; }
+    .play { margin-top: 8px; text-align: center; font-size: 12px; font-weight: 900; color: #fff; background: #334155; border-radius: 10px; padding: 5px 0; }
+    .hidden-by-filter { display: none !important; }
+  </style>
 </head>
 <body>
-    <svg class="diamond" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <path d="M200 360 L320 240 L200 120 L80 240 Z" fill="none" stroke="#fff" stroke-width="4"/>
-        <path d="M200 360 L10 170 M200 360 L390 170" stroke="#fff" stroke-width="3"/>
-        <circle cx="200" cy="240" r="16" fill="#fff"/>
-    </svg>
+  <main class="relative max-w-5xl mx-auto px-3 sm:px-5 pb-10">
+    <header class="pt-6 sm:pt-10 text-center text-white">
+      <h1 class="text-[25px] min-[360px]:text-3xl sm:text-5xl font-black tracking-wide drop-shadow-lg">🎮 わくわくゲームひろば</h1>
+      <p class="mt-2 font-bold text-white/95 text-sm sm:text-base">クイズも スポーツも レースも！ あそびたい ゲームを えらんでね</p>
+    </header>
 
-    <main class="relative min-h-[100dvh] max-w-3xl mx-auto px-4 py-8 sm:py-12 flex flex-col">
-        <header class="text-center text-white mb-8">
-            <p class="inline-block bg-amber-300 text-slate-900 font-black text-xs px-3 py-1 rounded-full mb-3">⚾ 学童野球のための</p>
-            <h1 class="text-3xl sm:text-5xl font-black tracking-wide drop-shadow">野球クイズ</h1>
-            <p class="mt-3 font-bold text-white/90 text-sm sm:text-base">
-                あそびたい クイズや ゲームを えらんでね！
-            </p>
-        </header>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <a href="defense.html" class="card block bg-white rounded-3xl overflow-hidden shadow-xl border-4 border-sky-300">
-                <div class="bg-gradient-to-br from-sky-500 to-emerald-500 p-5 text-white text-center">
-                    <div class="text-5xl mb-1">🧤</div>
-                    <h2 class="text-2xl font-black">守備マスター<br>クイズ</h2>
-                </div>
-                <div class="p-5 space-y-2">
-                    <p class="font-black text-slate-800">
-                        <ruby>試合<rt>しあい</rt></ruby>の <ruby>場面<rt>ばめん</rt></ruby>で「どこへ <ruby>動<rt>うご</rt></ruby>く？」を <ruby>考<rt>かんが</rt></ruby>えよう
-                    </p>
-                    <ul class="text-sm font-bold text-slate-600 space-y-1">
-                        <li>▶ グラウンドのアニメーションで <ruby>出題<rt>しゅつだい</rt></ruby></li>
-                        <li>▶ <ruby>矢印<rt>やじるし</rt></ruby>を タップして こたえられる</li>
-                        <li>▶ <ruby>全<rt>ぜん</rt></ruby>70<ruby>問<rt>もん</rt></ruby>・コーチ<ruby>用<rt>よう</rt></ruby>の <ruby>分析<rt>ぶんせき</rt></ruby>つき</li>
-                    </ul>
-                    <div class="pt-2">
-                        <span class="block text-center bg-sky-600 text-white font-black py-3 rounded-2xl shadow">スタート ▶</span>
-                    </div>
-                </div>
-            </a>
+    <!-- ジャンルで しぼりこみ -->
+    <nav class="chips mt-5" aria-label="ジャンル">
+      <button class="chip active" data-filter="all">すべて</button>
+      <button class="chip" data-filter="quiz">🧠 クイズ</button>
+      <button class="chip" data-filter="sports">⚾ スポーツ</button>
+      <button class="chip" data-filter="race">🏎️ レース・アクション</button>
+      <button class="chip" data-filter="puzzle">🧩 パズル・カード</button>
+      <button class="chip" data-filter="dress">👗 きせかえ</button>
+      <button class="chip chip-vs" data-filter="vs">📱 スマホでたいせん</button>
+    </nav>
 
-            <a href="pro.html" class="card block bg-white rounded-3xl overflow-hidden shadow-xl border-4 border-rose-300">
-                <div class="bg-gradient-to-br from-orange-500 to-rose-600 p-5 text-white text-center">
-                    <div class="text-5xl mb-1">🏟️</div>
-                    <h2 class="text-2xl font-black">プロ野球<br>クイズ 2026</h2>
-                </div>
-                <div class="p-5 space-y-2">
-                    <p class="font-black text-slate-800">
-                        2026<ruby>年<rt>ねん</rt></ruby>の <ruby>日本<rt>にっぽん</rt></ruby>の プロ<ruby>野球<rt>やきゅう</rt></ruby>を どれだけ <ruby>知<rt>し</rt></ruby>ってる？
-                    </p>
-                    <ul class="text-sm font-bold text-slate-600 space-y-1">
-                        <li>▶ <ruby>日本<rt>にっぽん</rt></ruby>シリーズ・タイトル・MVP</li>
-                        <li>▶ WBC・ドラフト・メジャー・<ruby>歴代<rt>れきだい</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby></li>
-                        <li>▶ 4<ruby>択<rt>たく</rt></ruby>574<ruby>問<rt>もん</rt></ruby>・<ruby>解説<rt>かいせつ</rt></ruby>と よみあげつき</li>
-                    </ul>
-                    <div class="pt-2">
-                        <span class="block text-center bg-rose-600 text-white font-black py-3 rounded-2xl shadow">スタート ▶</span>
-                    </div>
-                </div>
-            </a>
-            <a href="party.html" class="card block bg-white rounded-3xl overflow-hidden shadow-xl border-4 border-violet-300 sm:col-span-2">
-                <div class="bg-gradient-to-br from-violet-600 to-pink-500 p-5 text-white text-center">
-                    <div class="text-5xl mb-1">🎉</div>
-                    <h2 class="text-2xl font-black">みんなでクイズ大会</h2>
-                </div>
-                <div class="p-5 space-y-2">
-                    <p class="font-black text-slate-800">
-                        <ruby>家族<rt>かぞく</rt></ruby>や <ruby>友<rt>とも</rt></ruby>だちと <ruby>対戦<rt>たいせん</rt></ruby>！だれが <ruby>優勝<rt>ゆうしょう</rt></ruby>するかな？
-                    </p>
-                    <ul class="text-sm font-bold text-slate-600 space-y-1">
-                        <li>▶ <ruby>日本史<rt>にほんし</rt></ruby>・<ruby>地図<rt>ちず</rt></ruby>・<ruby>英語<rt>えいご</rt></ruby>・ポケモン・サンリオ・プリキュア・アニメ・スポーツ・なぞなぞなど17ジャンル918<ruby>問<rt>もん</rt></ruby></li>
-                        <li>▶ 1〜8<ruby>人<rt>にん</rt></ruby>で あそべる・3〜5<ruby>択<rt>たく</rt></ruby>・<ruby>年齢<rt>ねんれい</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わせて<ruby>出題<rt>しゅつだい</rt></ruby></li>
-                        <li>▶ ⚡ <ruby>早押<rt>はやお</rt></ruby>しモードで ドキドキの<ruby>対戦<rt>たいせん</rt></ruby></li>
-                    </ul>
-                    <div class="pt-2">
-                        <span class="block text-center bg-violet-600 text-white font-black py-3 rounded-2xl shadow">スタート ▶</span>
-                    </div>
-                </div>
-            </a>
-        </div>
+    <!-- ===== ゲームを追加するとき =====
+         入れたいジャンルの <section> の中で、<a href="…" class="game card" …>〜</a> を1つコピーして
+         href（ファイル名）・絵文字・名前・説明を書きかえます。
+         スマホ対戦できるゲームは data-vs="1" を付けると「📱 スマホでたいせん」で しぼりこめます。 -->
+    <section class="genre" data-genre="quiz">
+      <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-amber-400 to-orange-500">🧠</span>クイズ<span class="count">3</span></h2>
+      <div class="grid-games">
+        <a href="defense.html" class="game card" data-genre="quiz">
+          <div class="thumb bg-gradient-to-br from-sky-500 to-emerald-500"><span class="icon">🧤</span><div class="badges"></div></div>
+          <div class="body"><h3><ruby>守備<rt>しゅび</rt></ruby>マスタークイズ</h3><p><ruby>試合<rt>しあい</rt></ruby>の<ruby>場面<rt>ばめん</rt></ruby>で「どこへ<ruby>動<rt>うご</rt></ruby>く？」を<ruby>考<rt>かんが</rt></ruby>えよう（70<ruby>問<rt>もん</rt></ruby>）</p><span class="play">あそぶ ▶</span></div>
+        </a>
+        <a href="pro.html" class="game card" data-genre="quiz">
+          <div class="thumb bg-gradient-to-br from-orange-500 to-rose-600"><span class="icon">🏟️</span><div class="badges"></div></div>
+          <div class="body"><h3>プロ<ruby>野球<rt>やきゅう</rt></ruby>クイズ 2026</h3><p>4<ruby>択<rt>たく</rt></ruby>574<ruby>問<rt>もん</rt></ruby>・<ruby>解説<rt>かいせつ</rt></ruby>と よみあげつき</p><span class="play">あそぶ ▶</span></div>
+        </a>
+        <a href="party.html" class="game card" data-genre="quiz">
+          <div class="thumb bg-gradient-to-br from-violet-600 to-pink-500"><span class="icon">🎉</span><div class="badges"><span class="tag bg-white/90 text-violet-700">👥 1〜8人</span></div></div>
+          <div class="body"><h3>みんなでクイズ<ruby>大会<rt>たいかい</rt></ruby></h3><p>17ジャンル918<ruby>問<rt>もん</rt></ruby>・<ruby>早押<rt>はやお</rt></ruby>しモードも</p><span class="play">あそぶ ▶</span></div>
+        </a>
+      </div>
+    </section>
+    <section class="genre" data-genre="sports">
+      <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-emerald-400 to-teal-600">⚾</span>スポーツ<span class="count">4</span></h2>
+      <div class="grid-games">
+        <a href="baseball.html" class="game card" data-genre="sports" data-vs="1">
+          <div class="thumb bg-gradient-to-br from-cyan-500 to-blue-700"><span class="icon">⚾</span><div class="badges"><span class="tag bg-white/90 text-indigo-700">📱 2台たいせん</span></div></div>
+          <div class="body"><h3>サイバー<ruby>野球<rt>やきゅう</rt></ruby></h3><p><ruby>近未来<rt>きんみらい</rt></ruby>スタジアムで やきゅう<ruby>対決<rt>たいけつ</rt></ruby></p><span class="play">あそぶ ▶</span></div>
+        </a>
+        <a href="airhockey.html" class="game card" data-genre="sports" data-vs="1">
+          <div class="thumb bg-gradient-to-br from-cyan-400 to-fuchsia-500"><span class="icon">🏒</span><div class="badges"><span class="tag bg-white/90 text-cyan-700">👥 1台でふたり</span><span class="tag bg-white/90 text-indigo-700">📱 2台たいせん</span></div></div>
+          <div class="body"><h3>エアホッケー</h3><p>ネオンの<ruby>台<rt>だい</rt></ruby>で パックを はじけ！</p><span class="play">あそぶ ▶</span></div>
+        </a>
+        <a href="marathon.html" class="game card" data-genre="sports">
+          <div class="thumb bg-gradient-to-br from-amber-400 to-red-500"><span class="icon">🏃</span><div class="badges"></div></div>
+          <div class="body"><h3><ruby>杉並区民<rt>すぎなみくみん</rt></ruby>マラソン</h3><p>30<ruby>日<rt>にち</rt></ruby>の<ruby>練習<rt>れんしゅう</rt></ruby>で 3kmレースに<ruby>挑戦<rt>ちょうせん</rt></ruby></p><span class="play">あそぶ ▶</span></div>
+        </a>
+        <a href="tango_ekiden.html" class="game card" data-genre="sports">
+          <div class="thumb bg-gradient-to-br from-sky-400 to-indigo-600"><span class="icon">🎽</span><div class="badges"></div></div>
+          <div class="body"><h3><ruby>丹後<rt>たんご</rt></ruby><ruby>大学<rt>だいがく</rt></ruby><ruby>駅伝<rt>えきでん</rt></ruby></h3><p><ruby>監督<rt>かんとく</rt></ruby>になって タスキを つなげ</p><span class="play">あそぶ ▶</span></div>
+        </a>
+      </div>
+    </section>
+    <section class="genre" data-genre="race">
+      <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-rose-400 to-fuchsia-600">🏎️</span>レース・アクション<span class="count">2</span></h2>
+      <div class="grid-games">
+        <a href="kart.html" class="game card" data-genre="race" data-vs="1">
+          <div class="thumb bg-gradient-to-br from-fuchsia-500 to-orange-400"><span class="icon">🏎️</span><div class="badges"><span class="tag bg-white/90 text-indigo-700">📱 4人たいせん</span></div></div>
+          <div class="body"><h3>カートレース</h3><p><ruby>世界<rt>せかい</rt></ruby>の14コースを かけぬけろ</p><span class="play">あそぶ ▶</span></div>
+        </a>
+        <a href="afterschool_dash.html" class="game card" data-genre="race">
+          <div class="thumb bg-gradient-to-br from-orange-400 to-yellow-400"><span class="icon">👟</span><div class="badges"></div></div>
+          <div class="body"><h3><ruby>放課後<rt>ほうかご</rt></ruby>ダッシュ！</h3><p>なかまを ふやして<ruby>町<rt>まち</rt></ruby>を かけぬけろ</p><span class="play">あそぶ ▶</span></div>
+        </a>
+      </div>
+    </section>
+    <section class="genre" data-genre="puzzle">
+      <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-sky-400 to-indigo-600">🧩</span>パズル・カード<span class="count">3</span></h2>
+      <div class="grid-games">
+        <a href="puni_block.html" class="game card" data-genre="puzzle" data-vs="1">
+          <div class="thumb bg-gradient-to-br from-pink-400 to-purple-500"><span class="icon">🍓</span><div class="badges"><span class="tag bg-white/90 text-indigo-700">📱 2台たいせん</span></div></div>
+          <div class="body"><h3>ぷにぷにブロック</h3><p>ならべて<ruby>消<rt>け</rt></ruby>そう！ スコア<ruby>対決<rt>たいけつ</rt></ruby>も</p><span class="play">あそぶ ▶</span></div>
+        </a>
+        <a href="tomochan.html" class="game card" data-genre="puzzle">
+          <div class="thumb bg-gradient-to-br from-rose-400 to-amber-400"><span class="icon">🎀</span><div class="badges"></div></div>
+          <div class="body"><h3>ともちゃんを<ruby>探<rt>さが</rt></ruby>せ</h3><p><ruby>人<rt>ひと</rt></ruby>ごみの<ruby>中<rt>なか</rt></ruby>から<ruby>見<rt>み</rt></ruby>つけよう</p><span class="play">あそぶ ▶</span></div>
+        </a>
+        <a href="crystal_duel.html" class="game card" data-genre="puzzle">
+          <div class="thumb bg-gradient-to-br from-amber-400 to-violet-600"><span class="icon">💎</span><div class="badges"></div></div>
+          <div class="body"><h3>クリスタル・デュエル</h3><p><ruby>火<rt>ひ</rt></ruby>・<ruby>水<rt>みず</rt></ruby>・<ruby>草<rt>くさ</rt></ruby>のモンスターで カードバトル</p><span class="play">あそぶ ▶</span></div>
+        </a>
+      </div>
+    </section>
+    <section class="genre" data-genre="dress">
+      <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-pink-400 to-purple-500">👗</span>きせかえ<span class="count">1</span></h2>
+      <div class="grid-games">
+        <a href="kisekae.html" class="game card" data-genre="dress">
+          <div class="thumb bg-gradient-to-br from-pink-400 to-violet-500"><span class="icon">👗</span><div class="badges"></div></div>
+          <div class="body"><h3>きらきら☆ドリームきせかえ</h3><p>ふく54しゅるい！ ミニゲームで スターを あつめよう</p><span class="play">あそぶ ▶</span></div>
+        </a>
+      </div>
+    </section>
 
-        <!-- ===== 番外編ゲーム（追加するときは、下の <a>…</a> を1つコピーして href・絵文字・名前・説明を書きかえる） ===== -->
-        <section class="mt-10">
-            <div class="flex items-center gap-3 text-white mb-3">
-                <span class="h-px flex-1 bg-white/40"></span>
-                <h2 class="font-black text-base sm:text-lg whitespace-nowrap">🎮 <ruby>番外編<rt>ばんがいへん</rt></ruby>ゲーム</h2>
-                <span class="h-px flex-1 bg-white/40"></span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <a href="baseball.html" class="card flex flex-col bg-white rounded-2xl overflow-hidden shadow-lg border-2 border-cyan-300">
-                <div class="bg-gradient-to-br from-cyan-500 to-fuchsia-600 py-2.5 text-center text-3xl">⚾</div>
-                <div class="p-2.5 flex-1 flex flex-col">
-                    <h3 class="font-black text-slate-800 text-sm leading-tight">サイバー<ruby>野球<rt>やきゅう</rt></ruby></h3>
-                    <p class="text-[11px] font-bold text-slate-500 mt-1 leading-snug flex-1">CPUや スマホ2<ruby>台<rt>だい</rt></ruby>で やきゅう<ruby>対決<rt>たいけつ</rt></ruby></p>
-                    <span class="mt-2 text-center text-[11px] font-black text-white bg-slate-700 rounded-lg py-1">あそぶ ▶</span>
-                </div>
-            </a>
-            <a href="kart.html" class="card flex flex-col bg-white rounded-2xl overflow-hidden shadow-lg border-2 border-fuchsia-300">
-                <div class="bg-gradient-to-br from-indigo-600 to-fuchsia-500 py-2.5 text-center text-3xl">🏎️</div>
-                <div class="p-2.5 flex-1 flex flex-col">
-                    <h3 class="font-black text-slate-800 text-sm leading-tight">カートレース</h3>
-                    <p class="text-[11px] font-bold text-slate-500 mt-1 leading-snug flex-1">14コース！スマホ4<ruby>台<rt>だい</rt></ruby>まで たいせんも</p>
-                    <span class="mt-2 text-center text-[11px] font-black text-white bg-slate-700 rounded-lg py-1">あそぶ ▶</span>
-                </div>
-            </a>
-            <a href="tomochan.html" class="card flex flex-col bg-white rounded-2xl overflow-hidden shadow-lg border-2 border-rose-300">
-                <div class="bg-gradient-to-br from-pink-500 to-amber-400 py-2.5 text-center text-3xl">🎀</div>
-                <div class="p-2.5 flex-1 flex flex-col">
-                    <h3 class="font-black text-slate-800 text-sm leading-tight">ともちゃんを<ruby>探<rt>さが</rt></ruby>せ</h3>
-                    <p class="text-[11px] font-bold text-slate-500 mt-1 leading-snug flex-1"><ruby>人<rt>ひと</rt></ruby>ごみの<ruby>中<rt>なか</rt></ruby>から ともちゃんを <ruby>見<rt>み</rt></ruby>つけよう</p>
-                    <span class="mt-2 text-center text-[11px] font-black text-white bg-slate-700 rounded-lg py-1">あそぶ ▶</span>
-                </div>
-            </a>
-            <a href="crystal_duel.html" class="card flex flex-col bg-white rounded-2xl overflow-hidden shadow-lg border-2 border-amber-300">
-                <div class="bg-gradient-to-br from-indigo-700 to-amber-500 py-2.5 text-center text-3xl">💎</div>
-                <div class="p-2.5 flex-1 flex flex-col">
-                    <h3 class="font-black text-slate-800 text-sm leading-tight">クリスタル・デュエル</h3>
-                    <p class="text-[11px] font-bold text-slate-500 mt-1 leading-snug flex-1"><ruby>火<rt>ひ</rt></ruby>・<ruby>水<rt>みず</rt></ruby>・<ruby>草<rt>くさ</rt></ruby>のモンスターで カードバトル</p>
-                    <span class="mt-2 text-center text-[11px] font-black text-white bg-slate-700 rounded-lg py-1">あそぶ ▶</span>
-                </div>
-            </a>
-            <a href="marathon.html" class="card flex flex-col bg-white rounded-2xl overflow-hidden shadow-lg border-2 border-amber-300">
-                <div class="bg-gradient-to-br from-amber-400 to-rose-500 py-2.5 text-center text-3xl">🏃</div>
-                <div class="p-2.5 flex-1 flex flex-col">
-                    <h3 class="font-black text-slate-800 text-sm leading-tight"><ruby>杉並区民<rt>すぎなみくみん</rt></ruby>マラソン</h3>
-                    <p class="text-[11px] font-bold text-slate-500 mt-1 leading-snug flex-1">30<ruby>日<rt>にち</rt></ruby>の<ruby>練習<rt>れんしゅう</rt></ruby>で きたえて 3kmレースに<ruby>挑戦<rt>ちょうせん</rt></ruby></p>
-                    <span class="mt-2 text-center text-[11px] font-black text-white bg-slate-700 rounded-lg py-1">あそぶ ▶</span>
-                </div>
-            </a>
-            <a href="afterschool_dash.html" class="card flex flex-col bg-white rounded-2xl overflow-hidden shadow-lg border-2 border-orange-300">
-                <div class="bg-gradient-to-br from-orange-500 to-purple-700 py-2.5 text-center text-3xl">👟</div>
-                <div class="p-2.5 flex-1 flex flex-col">
-                    <h3 class="font-black text-slate-800 text-sm leading-tight"><ruby>放課後<rt>ほうかご</rt></ruby>ダッシュ！</h3>
-                    <p class="text-[11px] font-bold text-slate-500 mt-1 leading-snug flex-1">なかまを ふやして <ruby>町<rt>まち</rt></ruby>を かけぬけろ</p>
-                    <span class="mt-2 text-center text-[11px] font-black text-white bg-slate-700 rounded-lg py-1">あそぶ ▶</span>
-                </div>
-            </a>
-            <a href="tango_ekiden.html" class="card flex flex-col bg-white rounded-2xl overflow-hidden shadow-lg border-2 border-sky-300">
-                <div class="bg-gradient-to-br from-sky-600 to-slate-900 py-2.5 text-center text-3xl">🎽</div>
-                <div class="p-2.5 flex-1 flex flex-col">
-                    <h3 class="font-black text-slate-800 text-sm leading-tight"><ruby>丹後<rt>たんご</rt></ruby><ruby>大学<rt>だいがく</rt></ruby><ruby>駅伝<rt>えきでん</rt></ruby></h3>
-                    <p class="text-[11px] font-bold text-slate-500 mt-1 leading-snug flex-1"><ruby>監督<rt>かんとく</rt></ruby>になって タスキを つなげ</p>
-                    <span class="mt-2 text-center text-[11px] font-black text-white bg-slate-700 rounded-lg py-1">あそぶ ▶</span>
-                </div>
-            </a>
-            <a href="puni_block.html" class="card flex flex-col bg-white rounded-2xl overflow-hidden shadow-lg border-2 border-pink-300">
-                <div class="bg-gradient-to-br from-pink-400 to-purple-400 py-2.5 text-center text-3xl">🍓</div>
-                <div class="p-2.5 flex-1 flex flex-col">
-                    <h3 class="font-black text-slate-800 text-sm leading-tight">ぷにぷにブロック</h3>
-                    <p class="text-[11px] font-bold text-slate-500 mt-1 leading-snug flex-1">ならべて<ruby>消<rt>け</rt></ruby>そう！2<ruby>台<rt>だい</rt></ruby>で スコア<ruby>対決<rt>たいけつ</rt></ruby>も</p>
-                    <span class="mt-2 text-center text-[11px] font-black text-white bg-slate-700 rounded-lg py-1">あそぶ ▶</span>
-                </div>
-            </a>
-            <a href="airhockey.html" class="card flex flex-col bg-white rounded-2xl overflow-hidden shadow-lg border-2 border-cyan-300">
-                <div class="bg-gradient-to-br from-cyan-400 to-fuchsia-500 py-2.5 text-center text-3xl">🏒</div>
-                <div class="p-2.5 flex-1 flex flex-col">
-                    <h3 class="font-black text-slate-800 text-sm leading-tight">エアホッケー</h3>
-                    <p class="text-[11px] font-bold text-slate-500 mt-1 leading-snug flex-1">1<ruby>台<rt>だい</rt></ruby>でも 2<ruby>台<rt>だい</rt></ruby>でも たいせん</p>
-                    <span class="mt-2 text-center text-[11px] font-black text-white bg-slate-700 rounded-lg py-1">あそぶ ▶</span>
-                </div>
-            </a>
-            </div>
-        </section>
+    <p id="empty-msg" class="hidden-by-filter mt-10 text-center text-white font-black">このジャンルの ゲームは まだ ないよ</p>
 
-        <footer class="mt-auto pt-10 text-center text-white/80 text-xs font-bold space-y-1">
-            <p>🔊 どのクイズも 問題を 声で よみあげます（声は 端末によって ちがいます）</p>
-        </footer>
-    </main>
+    <footer class="mt-12 text-center text-white/90 text-xs font-bold space-y-1">
+      <p>🔊 クイズは 問題を 声で よみあげます（声は 端末によって ちがいます）</p>
+      <p>📱 スマホでたいせん は インターネットに つながっている ひつようが あります</p>
+    </footer>
+  </main>
+
+  <script>
+    // ジャンルボタンで ゲームを しぼりこむ（えらんだジャンルは このスマホに おぼえておく）
+    const chips = document.querySelectorAll('.chip');
+    function applyFilter(f) {
+      chips.forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+      let shown = 0;
+      document.querySelectorAll('.genre').forEach(sec => {
+        let n = 0;
+        sec.querySelectorAll('.game').forEach(card => {
+          const ok = f === 'all' || (f === 'vs' ? card.dataset.vs === '1' : card.dataset.genre === f);
+          card.classList.toggle('hidden-by-filter', !ok);
+          if (ok) n++;
+        });
+        sec.classList.toggle('hidden-by-filter', n === 0);
+        shown += n;
+      });
+      document.getElementById('empty-msg').classList.toggle('hidden-by-filter', shown > 0);
+      try { sessionStorage.setItem('gameFilter', f); } catch (e) {}
+    }
+    chips.forEach(c => c.addEventListener('click', () => applyFilter(c.dataset.filter)));
+    try { const f = sessionStorage.getItem('gameFilter'); if (f && document.querySelector(`.chip[data-filter="${f}"]`)) applyFilter(f); } catch (e) {}
+  </script>
 </body>
 </html>
