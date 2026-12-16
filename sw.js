@@ -2,13 +2,13 @@
    ・このサイトの ファイルは「さいしんを とりにいく → つながらないときは 保存しておいたもの」
      → GitHubで ファイルを 更新したら、つぎに ひらいたときに すぐ さいしんになります
    ・Tailwind・フォント・PeerJS などの 外部ファイルは「保存しておいたものを すぐ使い、うらで 更新」 */
-const VERSION = 'hiroba-v2';
+const VERSION = 'hiroba-v3';
 const CORE = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png',
   './defense.html', './pro.html', './party.html', './baseball.html', './airhockey.html', './marathon.html', './tango_ekiden.html',
-  './kart.html', './afterschool_dash.html', './puni_block.html', './tomochan.html', './crystal_duel.html', './kisekae.html'
+  './kart.html', './afterschool_dash.html', './sled.html', './puni_block.html', './tomochan.html', './crystal_duel.html', './kisekae.html'
 ];
-const CDN = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com'];
+const CDN = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com', 'cdnjs.cloudflare.com'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));

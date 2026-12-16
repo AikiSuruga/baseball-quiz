@@ -1,0 +1,3135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- アプリ化（PWA）：ゲームひろば 共通の設定 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#7dd3fc">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ゲームひろば">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon-32.png">
+  <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+  <title>ゆきやま ソリ・サーファーズ！</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet" />
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(145deg, #0c4a6e 0%, #0284c7 55%, #38bdf8 100%);
+      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* スマホ縦画面フレーム（PC等でも縦長スマホ比率で美しく中央表示） */
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      background: #7dd3fc;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 520px) {
+      #app-shell {
+        height: 96dvh;
+        max-height: 920px;
+        border-radius: 36px;
+        border: 6px solid #ffffff;
+      }
+    }
+
+    /* Three.js 3Dキャンバスとスピード線・2Dエフェクトキャンバス */
+    #three-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    #three-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* ポップアップ文字レイヤー */
+    #popup-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .pop-text {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-weight: 900;
+      white-space: nowrap;
+      font-size: clamp(18px, 5vw, 24px);
+      text-shadow:
+        0 3px 0 #0f172a,
+        -2px -2px 0 #0f172a,
+        2px -2px 0 #0f172a,
+        -2px 2px 0 #0f172a,
+        2px 2px 0 #0f172a,
+        0 6px 12px rgba(0,0,0,0.35);
+      animation: popUpAnim 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes popUpAnim {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.5); }
+      22% { opacity: 1; transform: translate(-50%, -60%) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -150%) scale(0.95); }
+    }
+
+    /* 共通オーバーレイ */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + var(--safe-top)) calc(14px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .overlay > * {
+      pointer-events: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ぷっくりツヤツヤのバッジ・ピル型UI（段落ち防止 nowrap 徹底） */
+    .pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+      border: 3px solid #ffffff;
+      outline: 2px solid #38bdf8;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 900;
+      color: #0369a1;
+      box-shadow: 0 4px 0 #0284c7, 0 6px 14px rgba(2, 132, 199, 0.28);
+      font-size: clamp(12px, 3.5vw, 15px);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 0 #075985, 0 8px 16px rgba(0, 0, 0, 0.25), inset 0 3px 4px rgba(255,255,255,0.55);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .icon-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #075985;
+    }
+
+    /* 任天堂風のぷっくりツヤツヤ立体ボタン（段落ち防止 nowrap + clamp） */
+    .big-btn {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: 4px solid #ffffff;
+      font-family: inherit;
+      font-size: clamp(18px, 5.2vw, 22px);
+      font-weight: 900;
+      color: #ffffff;
+      white-space: nowrap;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      overflow: hidden;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    /* ボタン上部のツヤハイライト */
+    .big-btn::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 14px;
+      right: 14px;
+      height: 38%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.05) 100%);
+      pointer-events: none;
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #fb923c 0%, #f97316 50%, #ea580c 100%);
+      box-shadow: 0 7px 0 #9a3412, 0 12px 24px rgba(234, 88, 12, 0.45);
+    }
+    .btn-orange:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #9a3412;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 50%, #0284c7 100%);
+      box-shadow: 0 6px 0 #075985, 0 10px 20px rgba(2, 132, 199, 0.4);
+      font-size: clamp(16px, 4.5vw, 19px);
+      padding: 11px 18px;
+    }
+    .btn-blue:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #075985;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 50%, #16a34a 100%);
+      box-shadow: 0 7px 0 #166534, 0 12px 24px rgba(22, 163, 74, 0.4);
+    }
+    .btn-green:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #166534;
+    }
+
+    /* トップ画面のレスポンシブSVGロゴバナー（絶対に段落ちしない設計） */
+    .title-banner-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      pointer-events: none;
+      animation: floatBanner 2.8s ease-in-out infinite;
+    }
+
+    @keyframes floatBanner {
+      0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
+      50% { transform: translateY(-7px) rotate(0.6deg); }
+    }
+
+    .logo-svg {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 10px 18px rgba(3, 105, 161, 0.38));
+    }
+
+    /* 選択中キャラバッジ（トップ画面3Dキャラ上部に可愛く表示） */
+    .current-char-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(12px, 3.4vw, 14px);
+      padding: 4px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .toggle-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 2.5px solid #ffffff;
+      outline: 2px solid #7dd3fc;
+      box-shadow: 0 4px 0 #0284c7, 0 6px 12px rgba(0,0,0,0.18);
+      font-family: inherit;
+      font-size: clamp(11px, 3.2vw, 13px);
+      font-weight: 900;
+      color: #0369a1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+
+    .toggle-row:active {
+      transform: translateY(3px);
+    }
+
+    /* ゲーム中HUD */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) 8px calc(12px + var(--safe-left));
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-pill {
+      background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(224,242,254,0.96) 100%);
+      border: 2.5px solid #ffffff;
+      outline: 2px solid #38bdf8;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: clamp(13px, 3.6vw, 15px);
+      font-weight: 900;
+      color: #0c4a6e;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 #0284c7, 0 5px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    /* パワーアップゲージ */
+    #powerup-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: flex-start;
+    }
+
+    .pu-bar-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 3px 10px 3px 7px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+    }
+
+    .pu-track {
+      width: 72px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .pu-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    /* 小さい子向けオンスクリーン操作パッド */
+    #touch-pad {
+      position: absolute;
+      bottom: calc(12px + var(--safe-bottom));
+      left: 10px;
+      right: 10px;
+      z-index: 16;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1.15fr 1fr;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .pad-btn {
+      height: 58px;
+      border-radius: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.75) 0%, rgba(2, 132, 199, 0.82) 100%);
+      backdrop-filter: blur(4px);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      box-shadow: 0 4px 0 #075985, 0 6px 14px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .pad-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #075985;
+    }
+
+    /* モーダルパネル */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 395px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+      border: 5px solid #ffffff;
+      outline: 3px solid #38bdf8;
+      border-radius: 30px;
+      padding: 18px 16px;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+
+    .modal-title {
+      margin: 0 0 10px 0;
+      font-size: clamp(19px, 5.2vw, 23px);
+      font-weight: 900;
+      color: #0369a1;
+      white-space: nowrap;
+    }
+
+    /* キャラ選択グリッド */
+    .char-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .char-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 3px solid #bae6fd;
+      border-radius: 22px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .char-card:active {
+      transform: scale(0.96);
+    }
+
+    .char-card.selected {
+      border-color: #f97316;
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+      box-shadow: 0 5px 0 #ea580c, 0 8px 16px rgba(249, 115, 22, 0.25);
+    }
+
+    .char-card.locked {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .char-name {
+      font-size: clamp(13px, 3.8vw, 15px);
+      font-weight: 900;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    .char-desc {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      line-height: 1.25;
+    }
+
+    .char-desc { text-wrap: balance; }
+    .char-desc .nb { display: inline-block; white-space: nowrap; }
+
+    .char-status {
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-selected {
+      background: linear-gradient(180deg, #fb923c, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 2px 0 #9a3412;
+    }
+    .status-owned {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 2px 0 #075985;
+    }
+    .status-buy {
+      background: linear-gradient(180deg, #fde047, #eab308);
+      color: #713f12;
+      box-shadow: 0 2px 0 #a16207;
+    }
+
+    /* チュートリアルヒント */
+    #tutorial-toast {
+      position: absolute;
+      bottom: 24%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 18;
+      background: rgba(15, 23, 42, 0.86);
+      border: 3px solid #fde047;
+      border-radius: 24px;
+      padding: 11px 20px;
+      color: #ffffff;
+      text-align: center;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
+      animation: pulseHint 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.05); }
+    }
+
+    /* リザルトカード */
+    .result-box {
+      width: 100%;
+      max-width: 345px;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+      border: 5px solid #ffffff;
+      outline: 3px solid #38bdf8;
+      border-radius: 32px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+    }
+
+    .new-record-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      color: #ffffff;
+      font-size: clamp(12px, 3.6vw, 14px);
+      font-weight: 900;
+      white-space: nowrap;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      box-shadow: 0 3px 8px rgba(239, 68, 68, 0.4);
+      animation: bounceBadge 0.7s infinite alternate;
+    }
+
+    @keyframes bounceBadge {
+      from { transform: scale(0.96); }
+      to { transform: scale(1.06); }
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 8px 14px;
+      margin: 6px 0;
+      font-weight: 900;
+      color: #0369a1;
+      font-size: clamp(14px, 4vw, 16px);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Three.js リアルタイム3Dレンダリング領域 -->
+    <div id="three-container"></div>
+
+    <!-- スピード集中線・無敵オーラ用2Dエフェクトキャンバス -->
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- 「+1」「ナイス！」「スーパージャンプ！」ポップアップ文字 -->
+    <div id="popup-layer"></div>
+
+    <!-- プレイ中HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-row">
+        <div class="hud-stats">
+          <div class="hud-pill">⭐ スコア: <span id="hud-score">0</span></div>
+          <div class="hud-pill">🪙 コイン: <span id="hud-coins">0</span></div>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-mute-hud" class="icon-btn" aria-label="おとのオンオフ">🔊</button>
+          <button id="btn-pause" class="icon-btn" aria-label="いちじていし">⏸️</button>
+        </div>
+      </div>
+      <div id="powerup-bars"></div>
+    </div>
+
+    <!-- 初回スワイプガイド -->
+    <div id="tutorial-toast" class="hidden">
+      <div style="font-size: 20px; margin-bottom: 2px;">👆 ⬅️ ⬆️ ⬇️ ➡️</div>
+      <div id="tutorial-text" style="font-size: 15px; font-weight: 900; color: #fde047;">スワイプで ソリを うごかそう！</div>
+    </div>
+
+    <!-- 小さい子供向けオンスクリーンボタン -->
+    <div id="touch-pad" class="hidden">
+      <button class="pad-btn" id="pad-left">◀<span style="font-size:11px;">ひだり</span></button>
+      <button class="pad-btn" id="pad-up">▲<span style="font-size:11px;">とぶ</span></button>
+      <button class="pad-btn" id="pad-down">▼<span style="font-size:11px;">くぐる</span></button>
+      <button class="pad-btn" id="pad-right">▶<span style="font-size:11px;">みぎ</span></button>
+    </div>
+
+    <!-- トップ画面（背後で3Dロッジ＆選択キャラがリアルタイムに動く！） -->
+    <div id="screen-title" class="overlay">
+      <!-- 上段ステータスバー（段落ちしないコンパクト配置） -->
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <div class="pill">🪙 <span id="title-coins">0</span></div>
+        <div class="pill">👑 ハイスコア: <span id="title-highscore">0</span></div>
+        <button id="btn-mute-title" class="icon-btn" aria-label="おとのオンオフ">🔊</button>
+      </div>
+
+      <!-- 絶対に段落ちしないレスポンシブSVGポップロゴバナー（viewBox="0 0 480 155"） -->
+      <div class="title-banner-wrap">
+        <svg class="logo-svg" viewBox="0 0 480 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ゆきやま ソリ・サーファーズ！">
+          <defs>
+            <!-- 1段目バッジグラデーション -->
+            <linearGradient id="subPillGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#0284c7" />
+            </linearGradient>
+            <!-- 2段目メイン文字ツヤグラデーション -->
+            <linearGradient id="mainTextGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fffbeb" />
+              <stop offset="38%" stop-color="#fde047" />
+              <stop offset="78%" stop-color="#fb923c" />
+              <stop offset="100%" stop-color="#ea580c" />
+            </linearGradient>
+            <!-- リボンプレート背景 -->
+            <linearGradient id="plateGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.92)" />
+              <stop offset="100%" stop-color="rgba(224,242,254,0.92)" />
+            </linearGradient>
+          </defs>
+
+          <!-- 背面の雲型スノープレート -->
+          <rect x="18" y="54" width="444" height="84" rx="42" fill="url(#plateGrad)" stroke="#ffffff" stroke-width="5" />
+          <rect x="23" y="59" width="434" height="74" rx="37" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="10 7" />
+
+          <!-- キラキラ星＆雪の結晶デコレーション -->
+          <g fill="#fde047" stroke="#ea580c" stroke-width="2">
+            <polygon points="46,42 50,51 60,52 52,59 54,69 46,64 38,69 40,59 32,52 42,51" />
+            <polygon points="436,38 439,46 448,47 441,53 443,61 436,57 429,61 431,53 424,47 433,46" />
+          </g>
+          <circle cx="82" cy="34" r="5" fill="#ffffff" opacity="0.95" />
+          <circle cx="402" cy="30" r="6" fill="#ffffff" opacity="0.95" />
+          <circle cx="452" cy="120" r="4.5" fill="#bae6fd" />
+          <circle cx="32" cy="118" r="4.5" fill="#bae6fd" />
+
+          <!-- 1段目：「❄️ ゆきやま ❄️」ぷっくりリボンカプセル -->
+          <rect x="130" y="10" width="220" height="44" rx="22" fill="#0369a1" transform="translate(0, 4)" />
+          <rect x="130" y="10" width="220" height="44" rx="22" fill="url(#subPillGrad)" stroke="#ffffff" stroke-width="4.5" />
+          <path d="M148 18 H332" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round" />
+          <text x="240" y="40"
+                text-anchor="middle"
+                font-family="'M PLUS Rounded 1c', sans-serif"
+                font-weight="900"
+                font-size="23"
+                fill="#ffffff"
+                stroke="#075985"
+                stroke-width="4"
+                paint-order="stroke fill"
+                letter-spacing="1.5">❄️ ゆきやま ❄️</text>
+
+          <!-- 2段目：「ソリ・サーファーズ！」絶対に1行で収まる多重フチドリ立体ロゴ -->
+          <!-- 最背面の立体ドロップシャドウ層 -->
+          <text x="240" y="116"
+                text-anchor="middle"
+                font-family="'M PLUS Rounded 1c', sans-serif"
+                font-weight="900"
+                font-size="37"
+                fill="#7c2d12"
+                stroke="#7c2d12"
+                stroke-width="14"
+                stroke-linejoin="round"
+                paint-order="stroke fill">ソリ・サーファーズ！</text>
+
+          <!-- 白の外フチ層 -->
+          <text x="240" y="110"
+                text-anchor="middle"
+                font-family="'M PLUS Rounded 1c', sans-serif"
+                font-weight="900"
+                font-size="37"
+                fill="#ffffff"
+                stroke="#ffffff"
+                stroke-width="15"
+                stroke-linejoin="round"
+                paint-order="stroke fill">ソリ・サーファーズ！</text>
+
+          <!-- 濃いオレンジブラウンの中フチ＋ツヤグラデーション塗り -->
+          <text x="240" y="110"
+                text-anchor="middle"
+                font-family="'M PLUS Rounded 1c', sans-serif"
+                font-weight="900"
+                font-size="37"
+                fill="url(#mainTextGrad)"
+                stroke="#9a3412"
+                stroke-width="8"
+                stroke-linejoin="round"
+                paint-order="stroke fill">ソリ・サーファーズ！</text>
+        </svg>
+      </div>
+
+      <!-- 中央はライブ3Dキャラクターを見せるためのスペース -->
+      <div style="flex: 1; display:flex; align-items:flex-end; justify-content:center; padding-bottom: 8px; pointer-events:none;">
+        <div class="current-char-tag">
+          🛷 のっているキャラ: <span id="title-char-name" style="color:#fde047;">ともちゃん</span>
+        </div>
+      </div>
+
+      <!-- 下段アクションボタン群（すべて nowrap & clamp で段落ちゼロ） -->
+      <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:9px;">
+        <button id="btn-start" class="big-btn btn-orange">🛷 スタート！</button>
+        <button id="btn-chars" class="big-btn btn-blue">🧣 キャラ・ソリをえらぶ</button>
+
+        <div style="display:flex; gap:8px; justify-content:center; width:100%;">
+          <button id="btn-toggle-pad" class="toggle-row">
+            🎮 ボタンそうさ: <span id="pad-state-label">OFF</span>
+          </button>
+          <a href="index.html" class="toggle-row" style="text-decoration:none;">
+            🏠 メニュー
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 一時停止モーダル -->
+    <div id="screen-pause" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <h2 class="modal-title">⏸️ いちじていし</h2>
+        <p style="font-weight:800; color:#475569; margin:0 0 16px 0; font-size:14px;">ちょっと きゅうけい中だよ！</p>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:11px;">
+          <button id="btn-resume" class="big-btn btn-green">▶️ つづける</button>
+          <button id="btn-quit-title" class="big-btn btn-blue">🏠 タイトルにもどる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ゲームオーバー画面 -->
+    <div id="screen-gameover" class="overlay hidden" style="justify-content:center; background:rgba(15,23,42,0.5); backdrop-filter:blur(4px);">
+      <div class="result-box">
+        <div id="new-record-badge" class="new-record-badge hidden">🎉 しんきろく！おめでとう！ 🎉</div>
+        <h2 id="go-praise" style="margin:2px 0 10px 0; font-size:clamp(20px, 5.6vw, 24px); font-weight:900; color:#ea580c; white-space:nowrap;">すごい！がんばったね！</h2>
+
+        <div class="stat-row">
+          <span>⭐ こんかいのスコア</span>
+          <span id="go-score" style="font-size:20px; color:#0284c7;">0</span>
+        </div>
+        <div class="stat-row">
+          <span>👑 ハイスコア</span>
+          <span id="go-highscore">0</span>
+        </div>
+        <div class="stat-row">
+          <span>🪙 あつめたコイン</span>
+          <span style="color:#d97706;">+<span id="go-run-coins">0</span></span>
+        </div>
+        <div class="stat-row">
+          <span>💰 ぜんぶのコイン</span>
+          <span style="color:#d97706;"><span id="go-total-coins">0</span></span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:14px;">
+          <button id="btn-retry" class="big-btn btn-orange">🛷 もういちどあそぶ！</button>
+          <div style="display:flex; gap:8px; width:100%; justify-content:center;">
+            <button id="btn-go-chars" class="big-btn btn-blue" style="flex:1; padding:10px 12px; font-size:15px;">🧣 キャラ・ソリ</button>
+            <button id="btn-go-title" class="big-btn btn-green" style="flex:1; padding:10px 12px; font-size:15px;">🏠 タイトルへ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- キャラ・ソリ選択モーダル -->
+    <div id="modal-chars" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h2 class="modal-title" style="margin:0;">🧣 キャラ・ソリ</h2>
+          <div class="pill" style="padding:4px 10px; font-size:13px;">🪙 <span id="modal-coins">0</span></div>
+        </div>
+        <p id="char-msg" style="font-size:13px; font-weight:800; color:#0284c7; margin:0 0 10px 0;">
+          すきな キャラと ソリを えらんでね！
+        </p>
+        <div id="char-grid" class="char-grid"></div>
+        <button id="btn-close-chars" class="big-btn btn-green" style="font-size:18px; padding:11px; margin:0 auto;">🆗 けってい！</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. PWA Manifest & Canvas動的アプリアイコン & 安全なService Worker登録
+     * =========================================================================
+     */
+    // アプリ化（PWA）は ゲームひろば 共通の manifest.webmanifest / sw.js で おこなう
+
+    /**
+     * =========================================================================
+     * 2. Web Audio API サウンドエンジン（冬の軽快なグロッケン＆シロフォン風BGM）
+     * =========================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = localStorage.getItem('sled3d_muted') === '1';
+        this.bgmTimer = null;
+        this.step = 0;
+        this.isPlaying = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        localStorage.setItem('sled3d_muted', this.muted ? '1' : '0');
+        if (this.muted) {
+          this.stopBgm();
+        } else if (game && game.state === 'PLAYING') {
+          this.startBgm();
+        }
+        return this.muted;
+      }
+
+      playTone(freq, type, duration, vol = 0.14, slideTo = null, delay = 0) {
+        if (this.muted || !freq) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      // 効果音
+      sfxLane() {
+        this.playTone(300, 'triangle', 0.09, 0.14, 480);
+      }
+
+      sfxJump() {
+        this.playTone(290, 'sine', 0.22, 0.18, 720);
+      }
+
+      sfxSuperJump() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+          this.playTone(f, 'triangle', 0.16, 0.18, null, i * 0.045);
+        });
+      }
+
+      sfxDuck() {
+        this.playTone(380, 'triangle', 0.14, 0.15, 170);
+      }
+
+      sfxCoin() {
+        this.playTone(1046.5, 'sine', 0.08, 0.13);
+        this.playTone(1567.98, 'sine', 0.16, 0.13, null, 0.055);
+      }
+
+      sfxStar() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((n, i) => {
+          this.playTone(n, 'triangle', 0.16, 0.17, null, i * 0.055);
+        });
+      }
+
+      sfxPowerup() {
+        [440, 554.37, 659.25, 880].forEach((n, i) => {
+          this.playTone(n, 'sine', 0.15, 0.16, null, i * 0.06);
+        });
+      }
+
+      sfxHeartGuard() {
+        this.playTone(330, 'sine', 0.22, 0.2, 660);
+        this.playTone(880, 'triangle', 0.25, 0.18, 1174.66, 0.08);
+      }
+
+      sfxSmash() {
+        this.playTone(190, 'sawtooth', 0.16, 0.16, 75);
+        this.playTone(784, 'sine', 0.14, 0.14, 1174, 0.03);
+      }
+
+      sfxCrash() {
+        this.playTone(220, 'sawtooth', 0.24, 0.2, 90);
+        this.playTone(145, 'triangle', 0.32, 0.2, 65, 0.1);
+      }
+
+      // シロフォン＆グロッケン風の明るい冬メロディ
+      startBgm() {
+        if (this.muted || this.isPlaying) return;
+        this.init();
+        this.isPlaying = true;
+        this.step = 0;
+
+        const lead = [
+          523.25, 659.25, 783.99, 1046.50,  880.00, 783.99, 659.25, 523.25,
+          587.33, 698.46, 880.00, 1174.66,  987.77, 880.00, 783.99, 659.25,
+          523.25, 659.25, 783.99, 1046.50,  1174.66, 1046.50, 880.00, 698.46,
+          783.99, 1046.50, 987.77, 783.99,  1046.50, 0, 783.99, 0
+        ];
+        const bell = [
+          1046.50, 0, 1567.98, 0,  1760.00, 0, 1567.98, 0,
+          1174.66, 0, 1760.00, 0,  1567.98, 0, 1318.51, 0,
+          1046.50, 0, 1567.98, 0,  1760.00, 0, 1396.91, 0,
+          1567.98, 0, 1975.53, 0,  2093.00, 0, 0, 0
+        ];
+        const bass = [
+          261.63, 0, 196.00, 0,  220.00, 0, 196.00, 0,
+          293.66, 0, 220.00, 0,  196.00, 0, 246.94, 0,
+          261.63, 0, 196.00, 0,  174.61, 0, 220.00, 0,
+          196.00, 0, 246.94, 0,  261.63, 0, 196.00, 0
+        ];
+
+        this.bgmTimer = setInterval(() => {
+          if (this.muted || !this.isPlaying) return;
+          const isStar = game && game.starTimer > 0;
+          const idx = this.step % lead.length;
+          const pitchMul = isStar ? 1.122 : 1.0; // スター中は1音上がってワクワク感アップ！
+
+          if (lead[idx] > 0) this.playTone(lead[idx] * pitchMul, 'triangle', 0.14, 0.075);
+          if (bell[idx] > 0) this.playTone(bell[idx] * pitchMul, 'sine', 0.11, 0.035);
+          if (bass[idx] > 0) this.playTone(bass[idx] * pitchMul, 'sine', 0.18, 0.07);
+
+          this.step++;
+        }, 185);
+      }
+
+      stopBgm() {
+        this.isPlaying = false;
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /**
+     * =========================================================================
+     * 3. キャラクター＆ソリ定義（ご要望の4キャラクター完全再現）
+     * =========================================================================
+     */
+    const CHARACTERS = [
+      {
+        id: 'tomo',
+        name: 'ともちゃん',
+        desc: 'あかいニット帽＆|きいろマフラー・|木製ソリ',
+        price: 0,
+        jacketColor: 0xf472b6,
+        hatColor: 0xef4444,
+        pomColor: 0xffffff,
+        scarfColor: 0xfacc15,
+        sledColor: 0xdc2626,
+        sledWood: 0xd97706,
+        runnerColor: 0x94a3b8
+      },
+      {
+        id: 'kenta',
+        name: 'けんたくん',
+        desc: 'ゴーグルつき|青ヘルメット・|レーシングソリ',
+        price: 80,
+        jacketColor: 0x38bdf8,
+        hatColor: 0x2563eb,
+        pomColor: 0xfacc15,
+        scarfColor: 0x1d4ed8,
+        sledColor: 0x1d4ed8,
+        sledWood: 0x38bdf8,
+        runnerColor: 0xe2e8f0
+      },
+      {
+        id: 'usagi',
+        name: 'ゆきうさぎ',
+        desc: 'ぴょこぴょこ動く|白うさぎ・|いちごソリ',
+        price: 200,
+        jacketColor: 0xffffff,
+        hatColor: 0xffffff,
+        pomColor: 0xfbcfe8,
+        scarfColor: 0xf43f5e,
+        sledColor: 0xec4899,
+        sledWood: 0xfbcfe8,
+        runnerColor: 0xfef08a
+      },
+      {
+        id: 'penguin',
+        name: 'ペンギン丸',
+        desc: 'みどりマフラー・|氷の|クリスタルソリ',
+        price: 400,
+        jacketColor: 0x1e293b,
+        hatColor: 0x1e293b,
+        pomColor: 0x22c55e,
+        scarfColor: 0x22c55e,
+        sledColor: 0x22d3ee,
+        sledWood: 0xe0f2fe,
+        runnerColor: 0x67e8f9
+      }
+    ];
+
+    const SaveData = {
+      coins: parseInt(localStorage.getItem('sled3d_coins') || '0', 10),
+      highScore: parseInt(localStorage.getItem('sled3d_highscore') || '0', 10),
+      unlocked: JSON.parse(localStorage.getItem('sled3d_unlocked') || '["tomo"]'),
+      selected: localStorage.getItem('sled3d_selected') || 'tomo',
+      touchPad: localStorage.getItem('sled3d_touchpad') === '1',
+      tutorialDone: localStorage.getItem('sled3d_tutorial') === '1',
+
+      save() {
+        localStorage.setItem('sled3d_coins', String(this.coins));
+        localStorage.setItem('sled3d_highscore', String(this.highScore));
+        localStorage.setItem('sled3d_unlocked', JSON.stringify(this.unlocked));
+        localStorage.setItem('sled3d_selected', this.selected);
+        localStorage.setItem('sled3d_touchpad', this.touchPad ? '1' : '0');
+        localStorage.setItem('sled3d_tutorial', this.tutorialDone ? '1' : '0');
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 4. Three.js トゥーンマテリアル＆3Dキャラクター・ギミックビルダー（r128完全互換）
+     * =========================================================================
+     */
+    // トゥーンシェーディング用の3階調グラデーションマップ生成
+    function createToonGradientMap() {
+      const data = new Uint8Array([95, 185, 255]);
+      const tex = new THREE.DataTexture(data, 3, 1, THREE.LuminanceFormat);
+      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = THREE.NearestFilter;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const TOON_GRAD = createToonGradientMap();
+
+    function toonMat(color, opts = {}) {
+      return new THREE.MeshToonMaterial({
+        color,
+        gradientMap: TOON_GRAD,
+        ...opts
+      });
+    }
+
+    // 「くぐろう！」看板テクスチャ動的生成
+    function createGateSignTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 80;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(0, 0, 256, 80);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 248, 72);
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 36px "M PLUS Rounded 1c", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⬇ くぐろう！', 128, 42);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // レインボージャンプ台テクスチャ生成
+    function createRainbowTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const colors = ['#ef4444', '#fb923c', '#fde047', '#4ade80', '#38bdf8', '#a855f7'];
+      const stripeH = 256 / colors.length;
+      colors.forEach((col, idx) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(0, idx * stripeH, 128, stripeH + 1);
+      });
+      // 白い上矢印シェブロン
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      [75, 165].forEach(y => {
+        ctx.beginPath();
+        ctx.moveTo(26, y + 28);
+        ctx.lineTo(64, y - 10);
+        ctx.lineTo(102, y + 28);
+        ctx.stroke();
+      });
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const GATE_SIGN_TEX = createGateSignTexture();
+    const RAINBOW_TEX = createRainbowTexture();
+
+    /**
+     * 選択中キャラクター＆専用ソリの3Dモデル組み立て（r128互換プリミティブのみ使用）
+     */
+    function buildPlayer3D(charId) {
+      const root = new THREE.Group();
+      const charGroup = new THREE.Group();
+      const sledGroup = new THREE.Group();
+
+      const info = CHARACTERS.find(c => c.id === charId) || CHARACTERS[0];
+
+      // --- 1. ソリの組み立て ---
+      if (charId === 'tomo') {
+        // クラシックな赤い木製ソリ
+        const runnerMat = toonMat(0xcbd5e1);
+        [-0.58, 0.58].forEach(rx => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 2.0), runnerMat);
+          rail.position.set(rx, 0.06, 0);
+          sledGroup.add(rail);
+
+          // 前方のカール部分
+          const curl = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.055, 10, 16, Math.PI), runnerMat);
+          curl.rotation.y = Math.PI / 2;
+          curl.position.set(rx, 0.23, -0.95);
+          sledGroup.add(curl);
+
+          // 支柱
+          [-0.55, 0.45].forEach(rz => {
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 8), runnerMat);
+            post.position.set(rx, 0.16, rz);
+            sledGroup.add(post);
+          });
+        });
+
+        // 赤と木目のスラット板
+        const plankColors = [0xdc2626, 0xf59e0b, 0xdc2626, 0xf59e0b, 0xdc2626];
+        plankColors.forEach((col, idx) => {
+          const plank = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 1.75), toonMat(col));
+          plank.position.set((idx - 2) * 0.25, 0.26, 0.02);
+          plank.castShadow = true;
+          sledGroup.add(plank);
+        });
+        const frontBar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.32, 12), toonMat(0xdc2626));
+        frontBar.rotation.z = Math.PI / 2;
+        frontBar.position.set(0, 0.34, -0.88);
+        sledGroup.add(frontBar);
+
+      } else if (charId === 'kenta') {
+        // スポーティな青いレーシングソリ
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.24, 1.95), toonMat(0x1d4ed8));
+        body.position.set(0, 0.2, 0);
+        sledGroup.add(body);
+
+        const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.66, 0.24, 16), toonMat(0x2563eb));
+        nose.position.set(0, 0.2, -0.85);
+        sledGroup.add(nose);
+
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, 1.85), toonMat(0xfacc15));
+        stripe.position.set(0, 0.21, -0.02);
+        sledGroup.add(stripe);
+
+        // リアウイング
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.08, 0.28), toonMat(0x38bdf8));
+        wing.position.set(0, 0.48, 0.85);
+        sledGroup.add(wing);
+        [-0.5, 0.5].forEach(wx => {
+          const strut = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.25, 0.16), toonMat(0x0f172a));
+          strut.position.set(wx, 0.34, 0.85);
+          sledGroup.add(strut);
+        });
+
+      } else if (charId === 'usagi') {
+        // いちご色のマジカルソリ
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.65, 0.28, 20), toonMat(0xec4899));
+        base.scale.set(1, 1, 1.38);
+        base.position.set(0, 0.22, 0);
+        sledGroup.add(base);
+
+        const creamRim = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.09, 10, 24), toonMat(0xfff1f2));
+        creamRim.rotation.x = Math.PI / 2;
+        creamRim.scale.set(1, 1.36, 1);
+        creamRim.position.set(0, 0.34, 0);
+        sledGroup.add(creamRim);
+
+        // 金色のランナー
+        [-0.58, 0.58].forEach(rx => {
+          const r = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1.9), toonMat(0xfde047));
+          r.position.set(rx, 0.06, 0);
+          sledGroup.add(r);
+        });
+
+      } else {
+        // ペンギン丸：キラキラ氷のクリスタルソリ
+        const iceMat = new THREE.MeshPhongMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.25,
+          shininess: 120,
+          transparent: true,
+          opacity: 0.88
+        });
+        const crystalBase = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.62, 0.28, 6), iceMat);
+        crystalBase.scale.set(1, 1, 1.45);
+        crystalBase.position.set(0, 0.21, 0);
+        sledGroup.add(crystalBase);
+
+        const iceTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.78, 0.08, 6), toonMat(0xe0f2fe));
+        iceTrim.scale.set(1, 1, 1.45);
+        iceTrim.position.set(0, 0.34, 0);
+        sledGroup.add(iceTrim);
+      }
+
+      root.add(sledGroup);
+
+      // --- 2. キャラクター本体の組み立て ---
+      let earsGroup = null;
+      let scarfTail = null;
+
+      if (charId === 'tomo' || charId === 'kenta') {
+        // 人間の子供キャラ（ともちゃん・けんたくん）
+        // 冬ジャケット胴体
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.46, 0.72, 16), toonMat(info.jacketColor));
+        torso.position.set(0, 0.66, 0.05);
+        charGroup.add(torso);
+
+        // 両腕＆手袋ミトン
+        [-0.44, 0.44].forEach(ax => {
+          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.48, 10), toonMat(info.jacketColor));
+          arm.position.set(ax, 0.68, -0.08);
+          arm.rotation.x = 0.65;
+          arm.rotation.z = ax > 0 ? -0.25 : 0.25;
+          charGroup.add(arm);
+
+          const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), toonMat(info.hatColor));
+          mitten.position.set(ax * 0.96, 0.54, -0.3);
+          charGroup.add(mitten);
+        });
+
+        // ちょこんと座った足＆ブーツ
+        [-0.22, 0.22].forEach(lx => {
+          const boot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), toonMat(0x7c2d12));
+          boot.scale.set(1, 0.85, 1.35);
+          boot.position.set(lx, 0.38, -0.45);
+          charGroup.add(boot);
+        });
+
+        // 可愛い丸顔
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 20), toonMat(0xffe0bd));
+        head.position.set(0, 1.25, 0.02);
+        charGroup.add(head);
+
+        // ピンクのほっぺ（前からも斜め後ろからも可愛く見える位置）
+        [-0.27, 0.27].forEach(cx => {
+          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), toonMat(0xfb7185));
+          cheek.position.set(cx, 1.19, -0.28);
+          charGroup.add(cheek);
+        });
+
+        // つぶらな瞳（トップ画面で正面〜斜め前から見える！）
+        [-0.15, 0.15].forEach(ex => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), toonMat(0x0f172a));
+          eye.position.set(ex, 1.27, -0.37);
+          charGroup.add(eye);
+
+          const shine = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          shine.position.set(ex + 0.02, 1.29, -0.415);
+          charGroup.add(shine);
+        });
+
+        // にっこり口元
+        const smile = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.018, 8, 12, Math.PI), toonMat(0xe11d48));
+        smile.rotation.x = Math.PI;
+        smile.position.set(0, 1.17, -0.39);
+        charGroup.add(smile);
+
+        if (charId === 'tomo') {
+          // ともちゃん：赤いポンポン付きニット帽＋白い折り返しリブ
+          const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.44, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), toonMat(0xef4444));
+          beanie.position.set(0, 1.27, 0.02);
+          charGroup.add(beanie);
+
+          const brim = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.08, 10, 24), toonMat(0xffffff));
+          brim.rotation.x = Math.PI / 2;
+          brim.position.set(0, 1.33, 0.02);
+          charGroup.add(brim);
+
+          const pom = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), toonMat(0xffffff));
+          pom.position.set(0, 1.76, 0.06);
+          charGroup.add(pom);
+        } else {
+          // けんたくん：青いヘルメット＆オレンジレンズのスキーゴーグル
+          const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.6), toonMat(0x2563eb));
+          helmet.position.set(0, 1.27, 0.02);
+          charGroup.add(helmet);
+
+          // ヘルメット上のゴーグル
+          const strap = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.045, 8, 24), toonMat(0x0f172a));
+          strap.rotation.x = Math.PI / 2 - 0.18;
+          strap.position.set(0, 1.42, 0.02);
+          charGroup.add(strap);
+
+          [-0.15, 0.15].forEach(gx => {
+            const goggle = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.1, 14), toonMat(0xf97316));
+            goggle.rotation.x = Math.PI / 2;
+            goggle.position.set(gx, 1.48, -0.4);
+            charGroup.add(goggle);
+          });
+        }
+
+      } else if (charId === 'usagi') {
+        // ゆきうさぎ：ふわふわ白ボディ＋ジャンプで動く長いお耳
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 18), toonMat(0xffffff));
+        body.scale.set(1, 0.95, 1.05);
+        body.position.set(0, 0.68, 0.05);
+        charGroup.add(body);
+
+        // まんまる尻尾
+        const tail = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), toonMat(0xffffff));
+        tail.position.set(0, 0.52, 0.52);
+        charGroup.add(tail);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.41, 20, 20), toonMat(0xffffff));
+        head.position.set(0, 1.24, 0);
+        charGroup.add(head);
+
+        // うさぎの目（ルビーレッド風ダークピンク）とほっぺ
+        [-0.15, 0.15].forEach(ex => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), toonMat(0x881337));
+          eye.position.set(ex, 1.27, -0.36);
+          charGroup.add(eye);
+        });
+        [-0.26, 0.26].forEach(cx => {
+          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), toonMat(0xf472b6));
+          cheek.position.set(cx, 1.19, -0.28);
+          charGroup.add(cheek);
+        });
+
+        // ぴょこぴょこ動く耳グループ
+        earsGroup = new THREE.Group();
+        earsGroup.position.set(0, 1.56, 0.02);
+        [-0.16, 0.16].forEach(ex => {
+          const earHolder = new THREE.Group();
+          earHolder.position.set(ex, 0, 0);
+          earHolder.rotation.z = ex < 0 ? 0.12 : -0.12;
+
+          const outerEar = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 14), toonMat(0xffffff));
+          outerEar.scale.set(0.85, 2.7, 0.55);
+          outerEar.position.set(0, 0.26, 0);
+          earHolder.add(outerEar);
+
+          const innerEar = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 12), toonMat(0xf9a8d4));
+          innerEar.scale.set(0.8, 2.3, 0.5);
+          innerEar.position.set(0, 0.25, -0.035);
+          earHolder.add(innerEar);
+
+          earsGroup.add(earHolder);
+        });
+        charGroup.add(earsGroup);
+
+      } else {
+        // ペンギン丸：ころんと丸いペンギン＋緑マフラー
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.48, 20, 20), toonMat(0x1e293b));
+        body.scale.set(0.96, 1.18, 0.95);
+        body.position.set(0, 0.82, 0.04);
+        charGroup.add(body);
+
+        // 白いおなか
+        const belly = new THREE.Mesh(new THREE.SphereGeometry(0.39, 18, 18), toonMat(0xffffff));
+        belly.scale.set(0.88, 1.05, 0.7);
+        belly.position.set(0, 0.78, -0.15);
+        charGroup.add(belly);
+
+        // 頭
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.39, 20, 20), toonMat(0x1e293b));
+        head.position.set(0, 1.28, 0.02);
+        charGroup.add(head);
+
+        // 黄色いくちばし
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.24, 12), toonMat(0xf59e0b));
+        beak.rotation.x = -Math.PI / 2;
+        beak.position.set(0, 1.24, -0.42);
+        charGroup.add(beak);
+
+        // 目＆ピンクほっぺ
+        [-0.15, 0.15].forEach(ex => {
+          const whiteEye = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), toonMat(0xffffff));
+          whiteEye.position.set(ex, 1.32, -0.31);
+          charGroup.add(whiteEye);
+          const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), toonMat(0x0f172a));
+          pupil.position.set(ex, 1.32, -0.37);
+          charGroup.add(pupil);
+        });
+
+        // パタパタ翼フリッパー
+        [-0.46, 0.46].forEach(fx => {
+          const wing = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 12), toonMat(0x1e293b));
+          wing.scale.set(0.45, 1.9, 0.85);
+          wing.position.set(fx, 0.82, 0.04);
+          wing.rotation.z = fx < 0 ? 0.35 : -0.35;
+          charGroup.add(wing);
+        });
+      }
+
+      // --- 3. 全キャラ共通：風になびくマフラー ---
+      const neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.09, 10, 20), toonMat(info.scarfColor));
+      neckRing.rotation.x = Math.PI / 2;
+      neckRing.position.set(0, 1.0, 0.02);
+      charGroup.add(neckRing);
+
+      scarfTail = new THREE.Group();
+      scarfTail.position.set(0.16, 0.98, 0.28);
+      const tailCloth = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.07, 0.68), toonMat(info.scarfColor));
+      tailCloth.position.set(0, -0.05, 0.32);
+      scarfTail.add(tailCloth);
+      charGroup.add(scarfTail);
+
+      root.add(charGroup);
+
+      // おまもりハートのバリア球（発動中のみ表示）
+      const shieldSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.28, 20, 20),
+        new THREE.MeshPhongMaterial({
+          color: 0xf472b6,
+          emissive: 0xec4899,
+          emissiveIntensity: 0.35,
+          transparent: true,
+          opacity: 0.28,
+          shininess: 100
+        })
+      );
+      shieldSphere.position.set(0, 0.95, 0);
+      shieldSphere.visible = false;
+      root.add(shieldSphere);
+
+      root.userData = {
+        charGroup,
+        sledGroup,
+        earsGroup,
+        scarfTail,
+        shieldSphere
+      };
+
+      return root;
+    }
+
+    /**
+     * 障害物・ジャンプ台・アイテム3Dメッシュ生成ファクトリー
+     */
+    function buildObstacleMesh(type) {
+      const g = new THREE.Group();
+
+      if (type === 'log') {
+        // 【とぶ！】雪が積もった丸太（オレンジのジャンプサインカラー意識）
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 1.95, 14), toonMat(0x92400e));
+        log.rotation.z = Math.PI / 2;
+        log.position.y = 0.38;
+        g.add(log);
+
+        [-0.98, 0.98].forEach(lx => {
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.04, 14), toonMat(0xfde68a));
+          cap.rotation.z = Math.PI / 2;
+          cap.position.set(lx, 0.38, 0);
+          g.add(cap);
+        });
+
+        const snowTop = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.14, 0.42), toonMat(0xffffff));
+        snowTop.position.set(0, 0.74, 0);
+        g.add(snowTop);
+
+      } else if (type === 'mini_snowman') {
+        // 【とぶ！】ちび雪だるま（赤いバケツ帽子・低くて飛び越えやすい）
+        const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.46, 14, 14), toonMat(0xffffff));
+        b1.position.y = 0.42;
+        g.add(b1);
+        const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), toonMat(0xffffff));
+        b2.position.y = 0.98;
+        g.add(b2);
+        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.26, 12), toonMat(0xf97316));
+        hat.position.y = 1.32;
+        g.add(hat);
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.26, 8), toonMat(0xf97316));
+        nose.rotation.x = Math.PI / 2;
+        nose.position.set(0, 0.98, 0.34);
+        g.add(nose);
+
+      } else if (type === 'rock') {
+        // 【とぶ！】雪かぶり岩
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.58, 0), toonMat(0x64748b));
+        rock.scale.set(1.25, 0.85, 0.95);
+        rock.position.y = 0.44;
+        g.add(rock);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.44, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), toonMat(0xffffff));
+        cap.scale.set(1.2, 0.6, 0.9);
+        cap.position.y = 0.72;
+        g.add(cap);
+
+      } else if (type === 'ski_gate') {
+        // 【くぐる！】「⬇ くぐろう！」フラッグゲート（下方が広く空いている）
+        [-1.02, 1.02].forEach(px => {
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.7, 10), toonMat(0xef4444));
+          pole.position.set(px, 1.35, 0);
+          g.add(pole);
+        });
+        const banner = new THREE.Mesh(
+          new THREE.BoxGeometry(2.16, 0.78, 0.14),
+          new THREE.MeshBasicMaterial({ map: GATE_SIGN_TEX })
+        );
+        banner.position.set(0, 2.15, 0);
+        g.add(banner);
+
+      } else if (type === 'ice_arch') {
+        // 【くぐる！】キラキラ氷のアーチ（下をしゃがんで通過！）
+        const iceMat = toonMat(0x38bdf8);
+        [-1.0, 1.0].forEach(px => {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.3, 0.42), iceMat);
+          pillar.position.set(px, 1.15, 0);
+          g.add(pillar);
+        });
+        const topBeam = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.82, 0.48), toonMat(0x0ea5e9));
+        topBeam.position.set(0, 2.22, 0);
+        g.add(topBeam);
+        const snowCap = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.18, 0.52), toonMat(0xffffff));
+        snowCap.position.set(0, 2.68, 0);
+        g.add(snowCap);
+
+      } else if (type === 'giant_snowman') {
+        // 【よける！】巨大雪だるま（背が高くてジャンプ不可→左右によける）
+        const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.88, 16, 16), toonMat(0xffffff));
+        b1.position.y = 0.82;
+        g.add(b1);
+        const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 16), toonMat(0xffffff));
+        b2.position.y = 2.02;
+        g.add(b2);
+        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.11, 8, 18), toonMat(0xef4444));
+        scarf.rotation.x = Math.PI / 2;
+        scarf.position.y = 1.56;
+        g.add(scarf);
+        const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 0.52, 14), toonMat(0xdc2626));
+        bucket.position.y = 2.72;
+        g.add(bucket);
+        [-0.2, 0.2].forEach(ex => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), toonMat(0x0f172a));
+          eye.position.set(ex, 2.1, 0.56);
+          g.add(eye);
+        });
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.45, 10), toonMat(0xf97316));
+        nose.rotation.x = Math.PI / 2;
+        nose.position.set(0, 1.98, 0.72);
+        g.add(nose);
+
+      } else if (type === 'big_tree') {
+        // 【よける！】大きな雪化粧モミの木
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.9, 10), toonMat(0x78350f));
+        trunk.position.y = 0.45;
+        g.add(trunk);
+
+        [
+          { y: 1.35, r: 1.05, h: 1.35 },
+          { y: 2.15, r: 0.82, h: 1.2 },
+          { y: 2.85, r: 0.56, h: 1.0 }
+        ].forEach(l => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(l.r, l.h, 12), toonMat(0x15803d));
+          cone.position.y = l.y;
+          g.add(cone);
+          const snow = new THREE.Mesh(new THREE.ConeGeometry(l.r * 0.68, l.h * 0.45, 12), toonMat(0xffffff));
+          snow.position.y = l.y + l.h * 0.28;
+          g.add(snow);
+        });
+      }
+
+      return g;
+    }
+
+    // レインボージャンプ台3Dメッシュ
+    function buildRainbowRampMesh() {
+      const g = new THREE.Group();
+      const rampPlane = new THREE.Mesh(
+        new THREE.BoxGeometry(2.05, 0.14, 3.2),
+        new THREE.MeshBasicMaterial({ map: RAINBOW_TEX })
+      );
+      rampPlane.rotation.x = 0.36; // 手前が低く奥が高いジャンプスロープ角度
+      rampPlane.position.set(0, 0.55, 0);
+      g.add(rampPlane);
+
+      // 左右の白いガイドレール
+      [-1.06, 1.06].forEach(sx => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.26, 3.25), toonMat(0xffffff));
+        rail.rotation.x = 0.36;
+        rail.position.set(sx, 0.6, 0);
+        g.add(rail);
+      });
+      return g;
+    }
+
+    // キラキラ回転コイン3Dメッシュ
+    function buildCoinMesh() {
+      const g = new THREE.Group();
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.13, 18), toonMat(0xfacc15));
+      disc.rotation.x = Math.PI / 2;
+      g.add(disc);
+
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), toonMat(0xfef08a));
+      core.scale.set(1, 1, 0.65);
+      g.add(core);
+      return g;
+    }
+
+    // パワーアップアイテム3Dメッシュ（star / magnet / heart）
+    function buildPowerupMesh(type) {
+      const g = new THREE.Group();
+
+      // 光るリング台座
+      const ringColors = { star: 0xfde047, magnet: 0x38bdf8, heart: 0xf472b6 };
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.06, 8, 24), new THREE.MeshBasicMaterial({ color: ringColors[type] }));
+      g.add(ring);
+
+      if (type === 'star') {
+        // 🌟 無敵スーパースター（立体5角星風パーツ組み合わせ）
+        const starMat = toonMat(0xfacc15, { emissive: 0xf59e0b, emissiveIntensity: 0.35 });
+        const center = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), starMat);
+        g.add(center);
+        for (let i = 0; i < 5; i++) {
+          const angle = (i / 5) * Math.PI * 2;
+          const tip = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.44, 8), starMat);
+          tip.position.set(Math.sin(angle) * 0.34, Math.cos(angle) * 0.34, 0);
+          tip.rotation.z = -angle;
+          g.add(tip);
+        }
+      } else if (type === 'magnet') {
+        // 🧲 U字型コインマグネット
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.11, 10, 18, Math.PI), toonMat(0xef4444));
+        arch.position.y = 0.08;
+        g.add(arch);
+        [-0.28, 0.28].forEach(mx => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.24, 10), toonMat(0xef4444));
+          leg.position.set(mx, -0.04, 0);
+          g.add(leg);
+          const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.14, 10), toonMat(0xe2e8f0));
+          tip.position.set(mx, -0.21, 0);
+          g.add(tip);
+        });
+      } else {
+        // ❤️ おまもりハート（2球＋逆円錐でぷっくり立体ハート）
+        const hMat = toonMat(0xf43f5e, { emissive: 0xe11d48, emissiveIntensity: 0.25 });
+        [-0.17, 0.17].forEach(hx => {
+          const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.23, 14, 14), hMat);
+          lobe.position.set(hx, 0.12, 0);
+          g.add(lobe);
+        });
+        const bottom = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.46, 16), hMat);
+        bottom.rotation.x = Math.PI;
+        bottom.scale.set(1, 1, 0.68);
+        bottom.position.set(0, -0.14, 0);
+        g.add(bottom);
+      }
+
+      return g;
+    }
+
+    // 暖かい窓明かりが灯る山小屋ロッジ3Dモデル
+    function buildWarmCabinMesh(scale = 1) {
+      const cabin = new THREE.Group();
+      const walls = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.2, 2.8), toonMat(0x92400e));
+      walls.position.y = 1.1;
+      cabin.add(walls);
+
+      // 屋根と厚い雪
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(2.75, 1.65, 4), toonMat(0x7f1d1d));
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = 2.95;
+      cabin.add(roof);
+
+      const snowRoof = new THREE.Mesh(new THREE.ConeGeometry(2.82, 1.4, 4), toonMat(0xffffff));
+      snowRoof.rotation.y = Math.PI / 4;
+      snowRoof.position.y = 3.16;
+      cabin.add(snowRoof);
+
+      // 煙突
+      const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.1, 0.45), toonMat(0x64748b));
+      chimney.position.set(0.95, 3.3, -0.4);
+      cabin.add(chimney);
+
+      // ぽかぽか光るオレンジ色の窓
+      const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+      [
+        { x: -0.85, y: 1.25, z: 1.42 },
+        { x: 0.85, y: 1.25, z: 1.42 },
+        { x: 1.72, y: 1.25, z: 0, ry: Math.PI / 2 },
+        { x: -1.72, y: 1.25, z: 0, ry: Math.PI / 2 }
+      ].forEach(w => {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.06), glowMat);
+        frame.position.set(w.x, w.y, w.z);
+        if (w.ry) frame.rotation.y = w.ry;
+        cabin.add(frame);
+
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 0.08), winMat);
+        pane.position.set(w.x, w.y, w.z);
+        if (w.ry) pane.rotation.y = w.ry;
+        cabin.add(pane);
+      });
+
+      cabin.scale.setScalar(scale);
+      return cabin;
+    }
+
+    /**
+     * =========================================================================
+     * 5. メイン3Dゲームクラス（Three.js雪山ワールド＆エンドレスランナー制御）
+     * =========================================================================
+     */
+    const LANE_WIDTH = 2.6; // -2.6 (左), 0 (中央), +2.6 (右)
+
+    class Yukiyama3DGame {
+      constructor() {
+        this.container = document.getElementById('three-container');
+        this.fxCanvas = document.getElementById('fxCanvas');
+        this.fxCtx = this.fxCanvas.getContext('2d');
+
+        this.state = 'TITLE'; // 'TITLE' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'
+        this.time = 0;
+
+        // プレイヤー物理・レーン
+        this.lane = 0; // -1, 0, 1
+        this.playerX = 0;
+        this.playerY = 0;
+        this.vy = 0;
+        this.isJumping = false;
+        this.isSuperJump = false;
+        this.duckTimer = 0;
+        this.bankAngle = 0;
+        this.invincibleFlash = 0;
+
+        // パワーアップ
+        this.starTimer = 0;
+        this.magnetTimer = 0;
+        this.hasHeart = false;
+
+        // スコア・速度
+        this.score = 0;
+        this.runCoins = 0;
+        this.distance = 0;
+        this.baseSpeed = 24;
+        this.maxSpeed = 45;
+        this.speed = 24;
+
+        // エンティティリスト
+        this.obstacles = [];
+        this.ramps = [];
+        this.coins = [];
+        this.powerups = [];
+        this.scenery = [];
+        this.burstParticles = [];
+        this.sprayParticles = [];
+
+        this.spawnZCursor = 0;
+        this.spawnTimer = 0;
+        this.tutorialTimer = 0;
+        this.shakeTimer = 0;
+
+        this.initThree();
+        this.buildEnvironment();
+        this.rebuildPlayerCharacter();
+        this.resize();
+      }
+
+      initThree() {
+        this.scene = new THREE.Scene();
+        this.scene.background = new THREE.Color(0x7dd3fc);
+        this.scene.fog = new THREE.Fog(0xbbe6ff, 48, 128);
+
+        const rect = this.container.getBoundingClientRect();
+        this.camera = new THREE.PerspectiveCamera(58, rect.width / rect.height, 0.1, 220);
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.setSize(rect.width, rect.height);
+        this.container.appendChild(this.renderer.domElement);
+
+        // 明るく爽やかな冬のライティング
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0xbae6fd, 0.88);
+        this.scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.82);
+        dirLight.position.set(18, 34, 22);
+        this.scene.add(dirLight);
+      }
+
+      buildEnvironment() {
+        // 1. パステル冬の太陽と光輪ハロー
+        const sunGroup = new THREE.Group();
+        sunGroup.position.set(22, 36, -110);
+        const sunCore = new THREE.Mesh(new THREE.SphereGeometry(5.5, 18, 18), new THREE.MeshBasicMaterial({ color: 0xfef9c3 }));
+        sunGroup.add(sunCore);
+        const halo1 = new THREE.Mesh(
+          new THREE.RingGeometry(6.2, 9.5, 32),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+        );
+        sunGroup.add(halo1);
+        const halo2 = new THREE.Mesh(
+          new THREE.RingGeometry(10.0, 14.5, 32),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+        );
+        sunGroup.add(halo2);
+        this.scene.add(sunGroup);
+        this.sunGroup = sunGroup;
+
+        // 2. 遠くに連なる立体的な雪山連峰
+        const mountainPeaks = [
+          { x: -38, z: -115, r: 28, h: 38, col: 0x60a5fa },
+          { x: -12, z: -122, r: 34, h: 48, col: 0x3b82f6 },
+          { x: 22, z: -118, r: 32, h: 44, col: 0x60a5fa },
+          { x: 50, z: -112, r: 26, h: 35, col: 0x93c5fd }
+        ];
+        mountainPeaks.forEach(m => {
+          const mt = new THREE.Group();
+          mt.position.set(m.x, -2, m.z);
+          const rock = new THREE.Mesh(new THREE.ConeGeometry(m.r, m.h, 7), toonMat(m.col));
+          rock.position.y = m.h * 0.5;
+          mt.add(rock);
+
+          const snowCap = new THREE.Mesh(new THREE.ConeGeometry(m.r * 0.46, m.h * 0.46, 7), toonMat(0xffffff));
+          snowCap.position.y = m.h * 0.77 + 0.05;
+          mt.add(snowCap);
+          this.scene.add(mt);
+        });
+
+        // 3. 広大な雪原地面＆3レーンコース＋シュプール（轍）
+        const snowField = new THREE.Mesh(
+          new THREE.PlaneGeometry(240, 260),
+          toonMat(0xf0f9ff)
+        );
+        snowField.rotation.x = -Math.PI / 2;
+        snowField.position.set(0, -0.05, -60);
+        this.scene.add(snowField);
+
+        // 3レーン圧雪コース面
+        const trackMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(LANE_WIDTH * 3.35, 220),
+          toonMat(0xdbeafe)
+        );
+        trackMesh.rotation.x = -Math.PI / 2;
+        trackMesh.position.set(0, -0.01, -60);
+        this.scene.add(trackMesh);
+
+        // コース両脇の雪堤（スノーバンク）
+        [-5.2, 5.2].forEach(bx => {
+          const bank = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.2, 220, 10), toonMat(0xffffff));
+          bank.rotation.x = Math.PI / 2;
+          bank.position.set(bx, 0.1, -60);
+          this.scene.add(bank);
+        });
+
+        // 3レーンがひと目で分かる雪のシュプール（ソリの轍ライン）
+        this.trackGrooves = [];
+        [-LANE_WIDTH, 0, LANE_WIDTH].forEach(lx => {
+          [-0.52, 0.52].forEach(rx => {
+            const groove = new THREE.Mesh(
+              new THREE.PlaneGeometry(0.13, 210),
+              new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.55 })
+            );
+            groove.rotation.x = -Math.PI / 2;
+            groove.position.set(lx + rx, 0.01, -60);
+            this.scene.add(groove);
+          });
+        });
+
+        // プレイヤー足元の丸い影
+        this.shadowMesh = new THREE.Mesh(
+          new THREE.CircleGeometry(0.85, 20),
+          new THREE.MeshBasicMaterial({ color: 0x0c4a6e, transparent: true, opacity: 0.24 })
+        );
+        this.shadowMesh.rotation.x = -Math.PI / 2;
+        this.shadowMesh.position.set(0, 0.02, 0);
+        this.scene.add(this.shadowMesh);
+
+        // 4. トップ画面専用：すぐ後ろで暖かく明かりが灯る山小屋ロッジ
+        this.titleLodge = buildWarmCabinMesh(1.35);
+        this.titleLodge.position.set(-4.6, 0, -9.5);
+        this.titleLodge.rotation.y = 0.42;
+        this.scene.add(this.titleLodge);
+
+        // 5. コース脇を流れていく木々・ログハウス・カラフルなスキーフラッグ（オブジェクトプール配置）
+        this.scenery = [];
+        const flagColors = [0xef4444, 0xfacc15, 0x22c55e, 0x38bdf8, 0xf97316];
+        for (let i = 0; i < 26; i++) {
+          const z = 10 - i * 5.2;
+          [-1, 1].forEach((side, sIdx) => {
+            // カラフルなスキーフラッグ（コースすぐ脇）
+            if (i % 2 === 0) {
+              const flagGroup = new THREE.Group();
+              const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.8, 8), toonMat(0xffffff));
+              pole.position.y = 0.9;
+              flagGroup.add(pole);
+              const cloth = new THREE.Mesh(
+                new THREE.ConeGeometry(0.28, 0.72, 3),
+                toonMat(flagColors[(i + sIdx) % flagColors.length])
+              );
+              cloth.rotation.z = side < 0 ? -Math.PI / 2 : Math.PI / 2;
+              cloth.position.set(side < 0 ? 0.32 : -0.32, 1.48, 0);
+              flagGroup.add(cloth);
+              flagGroup.position.set(side * 4.7, 0, z);
+              this.scene.add(flagGroup);
+              this.scenery.push(flagGroup);
+            }
+
+            // 雪化粧のモミの木または暖かい山小屋ログハウス
+            let prop;
+            if (i % 7 === 3) {
+              prop = buildWarmCabinMesh(0.88);
+              prop.position.set(side * (9.5 + (i % 3)), 0, z);
+              prop.rotation.y = side < 0 ? 0.45 : -0.45;
+            } else {
+              prop = buildObstacleMesh('big_tree');
+              const sc = 0.9 + ((i * 7 + sIdx) % 5) * 0.14;
+              prop.scale.setScalar(sc);
+              prop.position.set(side * (6.8 + ((i * 3 + sIdx) % 5) * 1.3), 0, z);
+            }
+            this.scene.add(prop);
+            this.scenery.push(prop);
+          });
+        }
+
+        // 6. 空から舞い落ちる3D雪パーティクル
+        const snowCount = 220;
+        const snowGeo = new THREE.BufferGeometry();
+        const snowPos = new Float32Array(snowCount * 3);
+        for (let i = 0; i < snowCount; i++) {
+          snowPos[i * 3] = (Math.random() - 0.5) * 34;
+          snowPos[i * 3 + 1] = Math.random() * 22;
+          snowPos[i * 3 + 2] = 10 - Math.random() * 85;
+        }
+        snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+        const snowMat = new THREE.PointsMaterial({
+          color: 0xffffff,
+          size: 0.34,
+          transparent: true,
+          opacity: 0.88
+        });
+        this.snowPoints = new THREE.Points(snowGeo, snowMat);
+        this.scene.add(this.snowPoints);
+
+        // 7. ソリの左右の刃から舞い上がる雪しぶきパーティクルプール
+        this.sprayParticles = [];
+        const sprayGeo = new THREE.SphereGeometry(0.11, 6, 6);
+        const sprayMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+        for (let i = 0; i < 38; i++) {
+          const m = new THREE.Mesh(sprayGeo, sprayMat.clone());
+          m.visible = false;
+          this.scene.add(m);
+          this.sprayParticles.push({ mesh: m, life: 0, vx: 0, vy: 0, vz: 0 });
+        }
+
+        // 8. コイン獲得・クラッシュ時のキラキラ星バーストプール
+        this.burstParticles = [];
+        const starGeo = new THREE.OctahedronGeometry(0.16, 0);
+        for (let i = 0; i < 40; i++) {
+          const m = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+          m.visible = false;
+          this.scene.add(m);
+          this.burstParticles.push({ mesh: m, life: 0, vx: 0, vy: 0, vz: 0 });
+        }
+      }
+
+      rebuildPlayerCharacter() {
+        if (this.playerMesh) {
+          this.scene.remove(this.playerMesh);
+        }
+        this.playerMesh = buildPlayer3D(SaveData.selected);
+        this.playerMesh.position.set(this.playerX, this.playerY, 0);
+        this.scene.add(this.playerMesh);
+
+        const cInfo = CHARACTERS.find(c => c.id === SaveData.selected) || CHARACTERS[0];
+        const nameEl = document.getElementById('title-char-name');
+        if (nameEl) nameEl.textContent = cInfo.name;
+      }
+
+      resize() {
+        const rect = this.container.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        this.camera.aspect = rect.width / rect.height;
+        // 縦長画面で左右レーンがしっかり収まるようFOV自動調整
+        this.camera.fov = this.camera.aspect < 0.56 ? 64 : 58;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(rect.width, rect.height);
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.fxCanvas.width = Math.round(rect.width * dpr);
+        this.fxCanvas.height = Math.round(rect.height * dpr);
+        this.fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.screenW = rect.width;
+        this.screenH = rect.height;
+      }
+
+      // 3Dワールド座標から画面上の2Dポップアップ文字を出す
+      spawnPopupText(text, worldPos, color = '#fde047') {
+        const v = worldPos.clone().project(this.camera);
+        const sx = (v.x * 0.5 + 0.5) * this.screenW;
+        const sy = (-v.y * 0.5 + 0.5) * this.screenH;
+
+        const layer = document.getElementById('popup-layer');
+        const div = document.createElement('div');
+        div.className = 'pop-text';
+        div.style.left = `${Math.max(48, Math.min(this.screenW - 48, sx))}px`;
+        div.style.top = `${Math.max(70, Math.min(this.screenH - 80, sy))}px`;
+        div.style.color = color;
+        div.textContent = text;
+        layer.appendChild(div);
+        setTimeout(() => div.remove(), 900);
+      }
+
+      emitStarBurst(pos, count = 10, colorHex = 0xfde047) {
+        let spawned = 0;
+        for (let i = 0; i < this.burstParticles.length && spawned < count; i++) {
+          const p = this.burstParticles[i];
+          if (p.life <= 0) {
+            p.life = 0.52;
+            p.mesh.visible = true;
+            p.mesh.material.color.setHex(colorHex);
+            p.mesh.position.copy(pos);
+            p.vx = (Math.random() - 0.5) * 9;
+            p.vy = 2.5 + Math.random() * 6.5;
+            p.vz = (Math.random() - 0.5) * 6;
+            spawned++;
+          }
+        }
+      }
+
+      emitRunnerSpray(isRainbow = false) {
+        if (this.isJumping) return;
+        const rainbowCols = [0xef4444, 0xf97316, 0xfde047, 0x4ade80, 0x38bdf8, 0xc084fc];
+        [-0.58, 0.58].forEach(rx => {
+          for (let i = 0; i < this.sprayParticles.length; i++) {
+            const sp = this.sprayParticles[i];
+            if (sp.life <= 0) {
+              sp.life = 0.34;
+              sp.mesh.visible = true;
+              sp.mesh.material.color.setHex(
+                isRainbow ? rainbowCols[Math.floor(Math.random() * rainbowCols.length)] : 0xffffff
+              );
+              sp.mesh.position.set(this.playerX + rx, 0.12, 0.85);
+              sp.vx = rx * (1.2 + Math.random() * 1.8);
+              sp.vy = 1.4 + Math.random() * 2.2;
+              sp.vz = 4.5 + Math.random() * 4;
+              break;
+            }
+          }
+        });
+      }
+
+      clearEntities() {
+        [this.obstacles, this.ramps, this.coins, this.powerups].forEach(arr => {
+          arr.forEach(item => this.scene.remove(item.mesh));
+          arr.length = 0;
+        });
+      }
+
+      startNewGame() {
+        sound.init();
+        this.clearEntities();
+
+        this.state = 'PLAYING';
+        this.lane = 0;
+        this.playerX = 0;
+        this.playerY = 0;
+        this.vy = 0;
+        this.isJumping = false;
+        this.isSuperJump = false;
+        this.duckTimer = 0;
+        this.bankAngle = 0;
+        this.invincibleFlash = 0;
+
+        this.starTimer = 0;
+        this.magnetTimer = 0;
+        this.hasHeart = false;
+
+        this.score = 0;
+        this.runCoins = 0;
+        this.distance = 0;
+        this.baseSpeed = 24;
+        this.speed = 24;
+        this.spawnTimer = 0.35;
+        this.shakeTimer = 0;
+
+        this.titleLodge.visible = false;
+        this.playerMesh.rotation.set(0, 0, 0);
+
+        // スタート直後から楽しいコイン列を前方に配置
+        this.spawnCoinLine(0, -22, 5, 0.7);
+        this.spawnWaveAt(-48);
+        this.spawnWaveAt(-76);
+
+        if (!SaveData.tutorialDone) {
+          this.tutorialTimer = 4.5;
+          showTutorialToast('スワイプで ソリを うごかそう！');
+          SaveData.tutorialDone = true;
+          SaveData.save();
+        } else {
+          hideTutorialToast();
+        }
+
+        updateUIState();
+        updateHUD();
+        sound.startBgm();
+      }
+
+      pauseGame() {
+        if (this.state !== 'PLAYING') return;
+        this.state = 'PAUSED';
+        sound.stopBgm();
+        updateUIState();
+      }
+
+      resumeGame() {
+        if (this.state !== 'PAUSED') return;
+        this.state = 'PLAYING';
+        sound.startBgm();
+        updateUIState();
+      }
+
+      quitToTitle() {
+        this.clearEntities();
+        this.state = 'TITLE';
+        sound.stopBgm();
+        this.lane = 0;
+        this.playerX = 0;
+        this.playerY = 0;
+        this.duckTimer = 0;
+        this.starTimer = 0;
+        this.magnetTimer = 0;
+        this.hasHeart = false;
+        this.titleLodge.visible = true;
+        updateUIState();
+      }
+
+      // プレイヤーアクション
+      moveLeft() {
+        if (this.state !== 'PLAYING') return;
+        if (this.lane > -1) {
+          this.lane--;
+          this.bankAngle = 0.36;
+          sound.sfxLane();
+          this.emitRunnerSpray(this.starTimer > 0);
+        }
+      }
+
+      moveRight() {
+        if (this.state !== 'PLAYING') return;
+        if (this.lane < 1) {
+          this.lane++;
+          this.bankAngle = -0.36;
+          sound.sfxLane();
+          this.emitRunnerSpray(this.starTimer > 0);
+        }
+      }
+
+      jump() {
+        if (this.state !== 'PLAYING') return;
+        if (!this.isJumping) {
+          this.isJumping = true;
+          this.isSuperJump = false;
+          this.duckTimer = 0;
+          this.vy = 14.8;
+          sound.sfxJump();
+          this.emitStarBurst(new THREE.Vector3(this.playerX, 0.3, 0), 6, 0xffffff);
+        }
+      }
+
+      triggerSuperJump() {
+        this.isJumping = true;
+        this.isSuperJump = true;
+        this.duckTimer = 0;
+        this.vy = 23.5; // 空高く大ジャンプ！
+        this.score += 30;
+        sound.sfxSuperJump();
+        this.spawnPopupText('🌈 スーパージャンプ！', new THREE.Vector3(this.playerX, 2.2, 0), '#fde047');
+        this.emitStarBurst(new THREE.Vector3(this.playerX, 0.8, 0), 14, 0xfde047);
+      }
+
+      duck() {
+        if (this.state !== 'PLAYING') return;
+        if (this.isJumping) {
+          // 空中からの急降下
+          this.vy = Math.min(this.vy, -26);
+        }
+        this.duckTimer = 0.72;
+        sound.sfxDuck();
+      }
+
+      /**
+       * フェアネス保証付きの3Dコースウェーブ生成
+       * 必ず通過できるルート（空きレーン・ジャンプ・しゃがみ・レインボージャンプ台）を配置
+       */
+      spawnWaveAt(zPos) {
+        const lanes = [-1, 0, 1];
+        const lowTypes = ['log', 'mini_snowman', 'rock'];
+        const highGateTypes = ['ski_gate', 'ice_arch'];
+        const tallBlockTypes = ['giant_snowman', 'big_tree'];
+
+        const roll = Math.random();
+
+        // 約20%の確率で爽快な「レインボージャンプ台＋空中ボーナスコインアーチ」ウェーブ！
+        if (roll < 0.20) {
+          const rampLane = lanes[Math.floor(Math.random() * 3)];
+          const rampMesh = buildRainbowRampMesh();
+          rampMesh.position.set(rampLane * LANE_WIDTH, 0, zPos);
+          this.scene.add(rampMesh);
+          this.ramps.push({ lane: rampLane, z: zPos, mesh: rampMesh, used: false });
+
+          // ジャンプ台の先、空高く並ぶボーナスコイン8枚！
+          const arcHeights = [2.6, 4.2, 5.4, 6.0, 6.0, 5.3, 4.0, 2.4];
+          arcHeights.forEach((h, idx) => {
+            this.spawnSingleCoin(rampLane, zPos - 4.0 - idx * 2.5, h);
+          });
+
+          // 他の2レーンのうち1レーンにだけ障害物（もう1レーンは地上も安全）
+          const otherLanes = lanes.filter(l => l !== rampLane);
+          this.spawnObstacle(otherLanes[0], zPos - 6, tallBlockTypes[Math.floor(Math.random() * tallBlockTypes.length)]);
+          return;
+        }
+
+        const safeLane = lanes[Math.floor(Math.random() * 3)];
+
+        if (roll < 0.52) {
+          // 1〜2レーンのみ障害物（子供が気持ちよく避けられる）
+          const obsLane = lanes.filter(l => l !== safeLane)[0];
+          const kindRoll = Math.random();
+          let type;
+          if (kindRoll < 0.42) {
+            type = lowTypes[Math.floor(Math.random() * lowTypes.length)];
+            // 飛び越える障害物の上にジャンプ誘導コインアーチ
+            this.spawnJumpCoinArc(obsLane, zPos);
+          } else if (kindRoll < 0.75) {
+            type = highGateTypes[Math.floor(Math.random() * highGateTypes.length)];
+            // くぐるゲートの下に地上コイン列
+            this.spawnCoinLine(obsLane, zPos + 3, 4, 0.65);
+          } else {
+            type = tallBlockTypes[Math.floor(Math.random() * tallBlockTypes.length)];
+            this.spawnCoinLine(safeLane, zPos + 3, 5, 0.7);
+          }
+          this.spawnObstacle(obsLane, zPos, type);
+
+        } else if (roll < 0.84) {
+          // 2レーンに障害物＋1レーン完全空き
+          const blocked = lanes.filter(l => l !== safeLane);
+          blocked.forEach((bl, idx) => {
+            const pool = idx === 0 ? [...lowTypes, ...highGateTypes] : [...tallBlockTypes, ...lowTypes];
+            const t = pool[Math.floor(Math.random() * pool.length)];
+            this.spawnObstacle(bl, zPos, t);
+          });
+          this.spawnCoinLine(safeLane, zPos + 4, 5, 0.7);
+
+        } else {
+          // 3レーンバラエティ（「とぶ」「くぐる」「あき」が1つずつ並ぶ楽しいウェーブ）
+          const shuffled = [...lanes].sort(() => Math.random() - 0.5);
+          const lowT = lowTypes[Math.floor(Math.random() * lowTypes.length)];
+          const gateT = highGateTypes[Math.floor(Math.random() * highGateTypes.length)];
+          this.spawnObstacle(shuffled[0], zPos, lowT);
+          this.spawnObstacle(shuffled[1], zPos, gateT);
+          this.spawnJumpCoinArc(shuffled[0], zPos);
+        }
+
+        // パワーアップアイテム出現（🌟スーパースター / 🧲マグネット / ❤️おまもりハート）
+        if (Math.random() < 0.22) {
+          const pTypes = ['star', 'magnet', 'heart'];
+          const pType = pTypes[Math.floor(Math.random() * pTypes.length)];
+          const puMesh = buildPowerupMesh(pType);
+          puMesh.position.set(safeLane * LANE_WIDTH, 1.15, zPos - 8);
+          this.scene.add(puMesh);
+          this.powerups.push({ lane: safeLane, z: zPos - 8, type: pType, mesh: puMesh });
+        }
+      }
+
+      spawnObstacle(lane, z, type) {
+        const cat = (type === 'log' || type === 'mini_snowman' || type === 'rock')
+          ? 'low'
+          : (type === 'ski_gate' || type === 'ice_arch') ? 'high_gate' : 'tall';
+        const mesh = buildObstacleMesh(type);
+        mesh.position.set(lane * LANE_WIDTH, 0, z);
+        this.scene.add(mesh);
+        this.obstacles.push({ lane, z, type, cat, mesh, hit: false });
+      }
+
+      spawnSingleCoin(lane, z, y = 0.7) {
+        const mesh = buildCoinMesh();
+        mesh.position.set(lane * LANE_WIDTH, y, z);
+        this.scene.add(mesh);
+        this.coins.push({ lane, x: lane * LANE_WIDTH, y, z, mesh });
+      }
+
+      spawnCoinLine(lane, startZ, count, y = 0.7) {
+        for (let i = 0; i < count; i++) {
+          this.spawnSingleCoin(lane, startZ - i * 2.4, y);
+        }
+      }
+
+      spawnJumpCoinArc(lane, centerZ) {
+        const dzList = [4.0, 2.0, 0, -2.0, -4.0];
+        const hList = [1.1, 2.3, 2.9, 2.3, 1.1];
+        dzList.forEach((dz, i) => {
+          this.spawnSingleCoin(lane, centerZ + dz, hList[i]);
+        });
+      }
+
+      update(dt) {
+        this.time += dt;
+
+        // 1. 空から舞う雪パーティクルの常時アニメーション
+        const snowAttr = this.snowPoints.geometry.attributes.position;
+        const forwardSnow = this.state === 'PLAYING' ? this.speed * 0.65 : 2.5;
+        for (let i = 0; i < snowAttr.count; i++) {
+          let sx = snowAttr.getX(i) + Math.sin(this.time * 1.8 + i) * 0.02;
+          let sy = snowAttr.getY(i) - 3.6 * dt;
+          let sz = snowAttr.getZ(i) + forwardSnow * dt;
+          if (sy < 0) sy = 20;
+          if (sz > 12) sz -= 90;
+          snowAttr.setXYZ(i, sx, sy, sz);
+        }
+        snowAttr.needsUpdate = true;
+
+        // 2. トップ画面のライブ3Dロッジ＆キャラクター揺れアニメーション
+        if (this.state === 'TITLE') {
+          this.titleLodge.visible = true;
+          // カメラが選択中キャラクターを斜め前から可愛く映し、後ろに雪山と山小屋が見える！
+          // 横はばの せまいスマホでも キャラが きれずに まんなかに 見えるよう、すこし はなれて 映す
+          const camSwayX = Math.sin(this.time * 0.7) * 0.3;
+          const shortScreen = (this.screenW / this.screenH) > 0.5; // たてが みじかい画面は キャラを 上めに
+          this.camera.position.set(1.3 + camSwayX, 2.0, -5.6);
+          this.camera.lookAt(0, shortScreen ? 0.55 : 0.95, 0);
+
+          // ソリとキャラが雪の上でご機嫌にゆらゆら揺れる
+          this.playerMesh.position.set(0, Math.abs(Math.sin(this.time * 2.4)) * 0.06, 0);
+          this.playerMesh.rotation.y = 0.25 + Math.sin(this.time * 1.4) * 0.14;
+          this.playerMesh.rotation.z = Math.sin(this.time * 2.4) * 0.05;
+
+          this.animateCharacterParts(dt, true);
+          this.clearFxCanvas();
+          return;
+        }
+
+        if (this.state === 'PAUSED' || this.state === 'GAMEOVER') {
+          this.updateParticles(dt);
+          if (this.state === 'GAMEOVER') this.clearFxCanvas();
+          return;
+        }
+
+        // --- 以下 PLAYING 状態 ---
+        if (this.tutorialTimer > 0) {
+          this.tutorialTimer -= dt;
+          if (this.tutorialTimer <= 0) hideTutorialToast();
+        }
+
+        if (this.shakeTimer > 0) this.shakeTimer -= dt;
+        if (this.invincibleFlash > 0) this.invincibleFlash -= dt;
+
+        // パワーアップ残り時間更新
+        if (this.starTimer > 0) this.starTimer = Math.max(0, this.starTimer - dt);
+        if (this.magnetTimer > 0) this.magnetTimer = Math.max(0, this.magnetTimer - dt);
+
+        // スピード＆距離＆スコア更新
+        this.distance += this.speed * dt;
+        this.baseSpeed = Math.min(this.maxSpeed, 24 + this.distance * 0.011);
+        this.speed = this.starTimer > 0 ? this.baseSpeed * 1.42 : this.baseSpeed;
+        this.score += Math.floor(this.speed * dt * 1.6);
+
+        // 左右移動のスムーズ補間＆ソリの傾き（バンキング）
+        const targetX = this.lane * LANE_WIDTH;
+        const dx = targetX - this.playerX;
+        this.playerX += dx * Math.min(1, dt * 15);
+        this.bankAngle += (-dx * 0.22 - this.bankAngle) * Math.min(1, dt * 14);
+
+        // ジャンプ物理と回転・ストレッチ演出
+        if (this.isJumping) {
+          this.playerY += this.vy * dt;
+          const gravity = this.isSuperJump ? 36 : 42;
+          this.vy -= gravity * dt;
+          if (this.playerY <= 0) {
+            this.playerY = 0;
+            this.vy = 0;
+            this.isJumping = false;
+            this.isSuperJump = false;
+            this.emitRunnerSpray(this.starTimer > 0);
+          }
+        }
+
+        if (this.duckTimer > 0) {
+          this.duckTimer = Math.max(0, this.duckTimer - dt);
+        }
+
+        // プレイヤー姿勢更新
+        this.playerMesh.position.set(this.playerX, this.playerY, 0);
+        this.playerMesh.rotation.y = -dx * 0.1;
+        this.playerMesh.rotation.z = this.bankAngle;
+        this.playerMesh.rotation.x = this.isJumping ? Math.max(-0.35, Math.min(0.35, this.vy * 0.02)) : 0;
+
+        // しゃがみ時の潰れ＆ジャンプ時の伸び縮みアニメーション
+        const charGroup = this.playerMesh.userData.charGroup;
+        const isDucking = this.duckTimer > 0 && !this.isJumping;
+        if (isDucking) {
+          charGroup.scale.set(1.18, 0.52, 1.12);
+        } else if (this.isJumping) {
+          const stretch = 1 + Math.min(0.16, Math.abs(this.vy) * 0.008);
+          charGroup.scale.set(1 / Math.sqrt(stretch), stretch, 1);
+        } else {
+          charGroup.scale.set(1, 1, 1);
+        }
+
+        // おまもりハートバリア表示＆点滅無敵表示
+        const shieldMesh = this.playerMesh.userData.shieldSphere;
+        shieldMesh.visible = this.hasHeart;
+        if (this.hasHeart) {
+          const s = 1 + Math.sin(this.time * 6) * 0.05;
+          shieldMesh.scale.setScalar(s);
+        }
+        this.playerMesh.visible = !(this.invincibleFlash > 0 && Math.floor(this.invincibleFlash * 16) % 2 === 0);
+
+        // 足元の影の追従
+        const shadowScale = Math.max(0.35, 1 - this.playerY * 0.11);
+        this.shadowMesh.position.x = this.playerX;
+        this.shadowMesh.scale.setScalar(shadowScale);
+
+        this.animateCharacterParts(dt, false);
+
+        // ソリの左右の刃から雪しぶき発生
+        if (Math.random() < 0.72) {
+          this.emitRunnerSpray(this.starTimer > 0);
+        }
+
+        // 追従3Dチェイスカメラ（スーパージャンプ時も気持ちよく見渡せる！）
+        let camX = this.playerX * 0.52;
+        let camY = 4.35 + this.playerY * 0.45;
+        let camZ = 7.4;
+        if (this.shakeTimer > 0) {
+          camX += (Math.random() - 0.5) * this.shakeTimer * 2.2;
+          camY += (Math.random() - 0.5) * this.shakeTimer * 2.2;
+        }
+        this.camera.position.set(camX, camY, camZ);
+        this.camera.lookAt(this.playerX * 0.35, 1.35 + this.playerY * 0.35, -12);
+
+        // コース脇の木・山小屋・フラッグの循環スクロール
+        this.scenery.forEach(prop => {
+          prop.position.z += this.speed * dt;
+          if (prop.position.z > 14) {
+            prop.position.z -= 26 * 5.2;
+          }
+        });
+
+        // 新規ウェーブのスポーン
+        this.spawnTimer -= dt * (this.speed / 24);
+        if (this.spawnTimer <= 0) {
+          this.spawnWaveAt(-102);
+          this.spawnTimer = 1.18;
+        }
+
+        // レインボージャンプ台判定
+        for (let i = this.ramps.length - 1; i >= 0; i--) {
+          const r = this.ramps[i];
+          r.z += this.speed * dt;
+          r.mesh.position.z = r.z;
+
+          if (!r.used && Math.abs(r.z) < 1.7 && Math.abs(this.playerX - r.lane * LANE_WIDTH) < 1.15 && this.playerY < 1.3) {
+            r.used = true;
+            this.triggerSuperJump();
+          }
+
+          if (r.z > 14) {
+            this.scene.remove(r.mesh);
+            this.ramps.splice(i, 1);
+          }
+        }
+
+        // 障害物の移動＆当たり判定
+        for (let i = this.obstacles.length - 1; i >= 0; i--) {
+          const obs = this.obstacles[i];
+          obs.z += this.speed * dt;
+          obs.mesh.position.z = obs.z;
+
+          if (!obs.hit && obs.z > -1.05 && obs.z < 1.05) {
+            const sameLane = Math.abs(this.playerX - obs.lane * LANE_WIDTH) < 1.08;
+            if (sameLane) {
+              let safe = false;
+              if (obs.cat === 'low' && this.playerY > 1.02) {
+                safe = true; // ジャンプで飛び越えた！
+                if (!obs.scoredJump) {
+                  obs.scoredJump = true;
+                  this.score += 15;
+                  this.spawnPopupText('ナイス！', new THREE.Vector3(this.playerX, this.playerY + 1.5, 0), '#38bdf8');
+                }
+              } else if (obs.cat === 'high_gate' && this.duckTimer > 0 && this.playerY < 0.45) {
+                safe = true; // しゃがんでくぐった！
+                if (!obs.scoredDuck) {
+                  obs.scoredDuck = true;
+                  this.score += 15;
+                  this.spawnPopupText('くぐった！', new THREE.Vector3(this.playerX, 1.2, 0), '#4ade80');
+                }
+              }
+
+              if (!safe) {
+                obs.hit = true;
+                if (this.starTimer > 0) {
+                  // 🌟無敵スーパースター中：障害物を豪快に弾き飛ばす！
+                  sound.sfxSmash();
+                  this.score += 50;
+                  this.shakeTimer = 0.14;
+                  this.emitStarBurst(obs.mesh.position.clone().add(new THREE.Vector3(0, 1, 0)), 14, 0xfde047);
+                  this.spawnPopupText('🌟 ドカーン！+50', obs.mesh.position, '#fb923c');
+                  this.scene.remove(obs.mesh);
+                  this.obstacles.splice(i, 1);
+                  continue;
+                } else if (this.hasHeart) {
+                  // ❤️おまもりハート発動：1回ぶつかってもセーフ！
+                  this.hasHeart = false;
+                  this.invincibleFlash = 1.3;
+                  this.shakeTimer = 0.22;
+                  sound.sfxHeartGuard();
+                  this.emitStarBurst(new THREE.Vector3(this.playerX, 1.2, 0), 16, 0xf472b6);
+                  this.spawnPopupText('❤️ おまもり発動！', new THREE.Vector3(this.playerX, 2.0, 0), '#f472b6');
+                  this.scene.remove(obs.mesh);
+                  this.obstacles.splice(i, 1);
+                  continue;
+                } else if (this.invincibleFlash <= 0) {
+                  this.triggerGameOver();
+                  return;
+                }
+              }
+            }
+          }
+
+          if (obs.z > 14) {
+            this.scene.remove(obs.mesh);
+            this.obstacles.splice(i, 1);
+          }
+        }
+
+        // コイン回転・マグネット吸い寄せ・獲得判定
+        for (let i = this.coins.length - 1; i >= 0; i--) {
+          const c = this.coins[i];
+          c.z += this.speed * dt;
+          c.mesh.rotation.y += dt * 4.2;
+
+          // 🧲 コインマグネット吸い寄せ
+          if (this.magnetTimer > 0 && c.z > -24 && c.z < 3) {
+            c.x += (this.playerX - c.x) * Math.min(1, dt * 11);
+            c.y += ((this.playerY + 0.85) - c.y) * Math.min(1, dt * 11);
+            c.z += dt * 14;
+          }
+
+          c.mesh.position.set(c.x, c.y, c.z);
+
+          if (Math.abs(c.z) < 1.35 && Math.abs(this.playerX - c.x) < 1.22 && Math.abs((this.playerY + 0.75) - c.y) < 1.45) {
+            this.runCoins++;
+            this.score += 10;
+            sound.sfxCoin();
+            this.emitStarBurst(c.mesh.position, 6, 0xfde047);
+            this.spawnPopupText('+1', c.mesh.position, '#fde047');
+            this.scene.remove(c.mesh);
+            this.coins.splice(i, 1);
+            continue;
+          }
+
+          if (c.z > 12) {
+            this.scene.remove(c.mesh);
+            this.coins.splice(i, 1);
+          }
+        }
+
+        // パワーアップアイテム更新＆獲得
+        for (let i = this.powerups.length - 1; i >= 0; i--) {
+          const pu = this.powerups[i];
+          pu.z += this.speed * dt;
+          pu.mesh.position.z = pu.z;
+          pu.mesh.position.y = 1.15 + Math.sin(this.time * 5 + i) * 0.22;
+          pu.mesh.rotation.y += dt * 2.8;
+
+          if (Math.abs(pu.z) < 1.4 && Math.abs(this.playerX - pu.lane * LANE_WIDTH) < 1.25 && this.playerY < 2.2) {
+            if (pu.type === 'star') {
+              this.starTimer = 6.5;
+              sound.sfxStar();
+              this.spawnPopupText('🌟 むてきスター！', pu.mesh.position, '#fde047');
+              this.emitStarBurst(pu.mesh.position, 16, 0xfde047);
+            } else if (pu.type === 'magnet') {
+              this.magnetTimer = 8.5;
+              sound.sfxPowerup();
+              this.spawnPopupText('🧲 マグネット！', pu.mesh.position, '#38bdf8');
+              this.emitStarBurst(pu.mesh.position, 14, 0x38bdf8);
+            } else if (pu.type === 'heart') {
+              this.hasHeart = true;
+              sound.sfxPowerup();
+              this.spawnPopupText('❤️ おまもりゲット！', pu.mesh.position, '#f472b6');
+              this.emitStarBurst(pu.mesh.position, 14, 0xf472b6);
+            }
+            this.scene.remove(pu.mesh);
+            this.powerups.splice(i, 1);
+            continue;
+          }
+
+          if (pu.z > 12) {
+            this.scene.remove(pu.mesh);
+            this.powerups.splice(i, 1);
+          }
+        }
+
+        this.updateParticles(dt);
+        this.drawSpeedEffects();
+        updateHUD();
+      }
+
+      animateCharacterParts(dt, isIdle) {
+        if (!this.playerMesh) return;
+        const { earsGroup, scarfTail } = this.playerMesh.userData;
+
+        // マフラーが風になびくアニメーション
+        if (scarfTail) {
+          const windFreq = isIdle ? 4 : 16;
+          scarfTail.rotation.x = 0.2 + Math.sin(this.time * windFreq) * (isIdle ? 0.1 : 0.28);
+          scarfTail.rotation.y = Math.cos(this.time * (windFreq * 0.7)) * 0.18;
+        }
+
+        // ゆきうさぎの耳がジャンプでぴょこっと動く！
+        if (earsGroup) {
+          const targetEarPitch = this.isJumping
+            ? Math.max(-0.55, Math.min(0.45, -this.vy * 0.035))
+            : Math.sin(this.time * 5) * 0.08;
+          earsGroup.rotation.x += (targetEarPitch - earsGroup.rotation.x) * Math.min(1, dt * 14);
+        }
+      }
+
+      updateParticles(dt) {
+        this.sprayParticles.forEach(sp => {
+          if (sp.life > 0) {
+            sp.life -= dt;
+            sp.mesh.position.x += sp.vx * dt;
+            sp.mesh.position.y += sp.vy * dt;
+            sp.mesh.position.z += sp.vz * dt;
+            sp.mesh.scale.setScalar(Math.max(0.1, sp.life * 3));
+            if (sp.life <= 0) sp.mesh.visible = false;
+          }
+        });
+
+        this.burstParticles.forEach(bp => {
+          if (bp.life > 0) {
+            bp.life -= dt;
+            bp.vy -= 14 * dt;
+            bp.mesh.position.x += bp.vx * dt;
+            bp.mesh.position.y += bp.vy * dt;
+            bp.mesh.position.z += bp.vz * dt;
+            bp.mesh.rotation.x += dt * 8;
+            bp.mesh.rotation.y += dt * 8;
+            bp.mesh.scale.setScalar(Math.max(0.1, bp.life * 2.2));
+            if (bp.life <= 0) bp.mesh.visible = false;
+          }
+        });
+      }
+
+      clearFxCanvas() {
+        if (!this.screenW) return;
+        this.fxCtx.clearRect(0, 0, this.screenW, this.screenH);
+      }
+
+      // スピードアップ時・無敵スター中・スーパージャンプ時の爽快な集中線＆虹色エフェクト
+      drawSpeedEffects() {
+        const ctx = this.fxCtx;
+        const w = this.screenW;
+        const h = this.screenH;
+        if (!w || !h) return;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const speedFactor = Math.max(0, (this.speed - 29) / 16);
+        const isStar = this.starTimer > 0;
+        const intensity = isStar ? 1.0 : (this.isSuperJump ? 0.85 : speedFactor);
+
+        if (intensity <= 0.05) return;
+
+        // 無敵スター中は画面端にキラキラ虹色グロー
+        if (isStar) {
+          const hue = (this.time * 240) % 360;
+          const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.28, w / 2, h / 2, h * 0.65);
+          grad.addColorStop(0, 'rgba(255,255,255,0)');
+          grad.addColorStop(1, `hsla(${hue}, 95%, 60%, 0.24)`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // 集中線
+        const cx = w * 0.5;
+        const cy = h * 0.42;
+        const lineCount = isStar ? 20 : 12;
+        ctx.save();
+        for (let i = 0; i < lineCount; i++) {
+          const angle = (i / lineCount) * Math.PI * 2 + Math.sin(this.time * 18 + i) * 0.06;
+          const innerR = Math.min(w, h) * (0.36 + ((i * 19 + Math.floor(this.time * 30)) % 10) * 0.015);
+          const outerR = Math.max(w, h) * 0.85;
+
+          ctx.strokeStyle = isStar
+            ? `hsla(${(i * 35 + this.time * 300) % 360}, 95%, 72%, ${0.38 * intensity})`
+            : `rgba(255, 255, 255, ${0.28 * intensity})`;
+          ctx.lineWidth = isStar ? 3.5 : 2.2;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(angle) * innerR, cy + Math.sin(angle) * innerR);
+          ctx.lineTo(cx + Math.cos(angle) * outerR, cy + Math.sin(angle) * outerR);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      triggerGameOver() {
+        this.state = 'GAMEOVER';
+        this.shakeTimer = 0.35;
+        this.playerMesh.visible = true;
+        sound.stopBgm();
+        sound.sfxCrash();
+        this.emitStarBurst(new THREE.Vector3(this.playerX, 1.0, 0), 20, 0xffffff);
+
+        const isNewRecord = this.score > SaveData.highScore;
+        if (isNewRecord) SaveData.highScore = this.score;
+        SaveData.coins += this.runCoins;
+        SaveData.save();
+
+        document.getElementById('go-score').textContent = this.score;
+        document.getElementById('go-highscore').textContent = SaveData.highScore;
+        document.getElementById('go-run-coins').textContent = this.runCoins;
+        document.getElementById('go-total-coins').textContent = SaveData.coins;
+
+        const badge = document.getElementById('new-record-badge');
+        badge.classList.toggle('hidden', !(isNewRecord && this.score > 0));
+
+        const praises = [
+          'すごい！がんばったね！',
+          'とっても じょうずだったよ！',
+          'ナイス ソリすべり！',
+          'つぎは もっと いけるよ！'
+        ];
+        document.getElementById('go-praise').textContent =
+          isNewRecord ? 'ヤッター！しんきろく！' : praises[Math.floor(Math.random() * praises.length)];
+
+        updateUIState();
+      }
+
+      render() {
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. UI更新・キャラクター選択プレビュー・スワイプ＆ボタンイベント制御
+     * =========================================================================
+     */
+    const game = new Yukiyama3DGame();
+
+    function showTutorialToast(text) {
+      const el = document.getElementById('tutorial-toast');
+      document.getElementById('tutorial-text').textContent = text;
+      el.classList.remove('hidden');
+    }
+
+    function hideTutorialToast() {
+      document.getElementById('tutorial-toast').classList.add('hidden');
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = game.score;
+      document.getElementById('hud-coins').textContent = game.runCoins;
+
+      const barsEl = document.getElementById('powerup-bars');
+      let html = '';
+      if (game.starTimer > 0) {
+        const pct = Math.min(100, (game.starTimer / 6.5) * 100);
+        html += `<div class="pu-bar-wrap">🌟 むてきスター <div class="pu-track"><div class="pu-fill" style="width:${pct}%; background:linear-gradient(90deg,#fde047,#f97316);"></div></div></div>`;
+      }
+      if (game.magnetTimer > 0) {
+        const pct = Math.min(100, (game.magnetTimer / 8.5) * 100);
+        html += `<div class="pu-bar-wrap">🧲 マグネット <div class="pu-track"><div class="pu-fill" style="width:${pct}%; background:#38bdf8;"></div></div></div>`;
+      }
+      if (game.hasHeart) {
+        html += `<div class="pu-bar-wrap">❤️ おまもりハート <span style="color:#f9a8d4;">OK!</span></div>`;
+      }
+      barsEl.innerHTML = html;
+    }
+
+    function updateUIState() {
+      document.getElementById('screen-title').classList.toggle('hidden', game.state !== 'TITLE');
+      document.getElementById('hud').classList.toggle('hidden', game.state !== 'PLAYING' && game.state !== 'PAUSED');
+      document.getElementById('screen-pause').classList.toggle('hidden', game.state !== 'PAUSED');
+      document.getElementById('screen-gameover').classList.toggle('hidden', game.state !== 'GAMEOVER');
+
+      const pad = document.getElementById('touch-pad');
+      if (game.state === 'PLAYING' && SaveData.touchPad) {
+        pad.classList.remove('hidden');
+      } else {
+        pad.classList.add('hidden');
+      }
+
+      document.getElementById('title-coins').textContent = SaveData.coins;
+      document.getElementById('title-highscore').textContent = SaveData.highScore;
+      document.getElementById('pad-state-label').textContent = SaveData.touchPad ? 'ON' : 'OFF';
+
+      const cInfo = CHARACTERS.find(c => c.id === SaveData.selected) || CHARACTERS[0];
+      document.getElementById('title-char-name').textContent = cInfo.name;
+
+      const muteIcon = sound.muted ? '🔇' : '🔊';
+      document.getElementById('btn-mute-title').textContent = muteIcon;
+      document.getElementById('btn-mute-hud').textContent = muteIcon;
+    }
+
+    // 各キャラクターの特徴がひと目で分かる可愛いリッチSVGイラスト生成
+    function getCharRichPreviewSVG(id) {
+      if (id === 'tomo') {
+        return `<svg width="74" height="74" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#e0f2fe"/>
+          <rect x="18" y="76" width="64" height="12" rx="6" fill="#dc2626"/>
+          <rect x="24" y="79" width="52" height="4" rx="2" fill="#f59e0b"/>
+          <rect x="31" y="54" width="38" height="24" rx="10" fill="#f472b6"/>
+          <rect x="28" y="51" width="44" height="9" rx="4.5" fill="#facc15"/>
+          <circle cx="50" cy="39" r="17" fill="#ffe0bd"/>
+          <circle cx="39" cy="42" r="3.5" fill="#fb7185"/>
+          <circle cx="61" cy="42" r="3.5" fill="#fb7185"/>
+          <circle cx="44" cy="38" r="2.5" fill="#0f172a"/>
+          <circle cx="56" cy="38" r="2.5" fill="#0f172a"/>
+          <path d="M33 34 A17 17 0 0 1 67 34 Z" fill="#ef4444"/>
+          <rect x="32" y="31" width="36" height="6" rx="3" fill="#ffffff"/>
+          <circle cx="50" cy="14" r="6" fill="#ffffff"/>
+        </svg>`;
+      } else if (id === 'kenta') {
+        return `<svg width="74" height="74" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#dbeafe"/>
+          <rect x="16" y="75" width="68" height="13" rx="6" fill="#1d4ed8"/>
+          <rect x="32" y="78" width="36" height="4" rx="2" fill="#facc15"/>
+          <rect x="31" y="54" width="38" height="24" rx="10" fill="#38bdf8"/>
+          <rect x="29" y="51" width="42" height="8" rx="4" fill="#1e40af"/>
+          <circle cx="50" cy="39" r="17" fill="#ffe0bd"/>
+          <circle cx="44" cy="40" r="2.5" fill="#0f172a"/>
+          <circle cx="56" cy="40" r="2.5" fill="#0f172a"/>
+          <path d="M32 36 A18 18 0 0 1 68 36 Z" fill="#2563eb"/>
+          <rect x="35" y="25" width="13" height="8" rx="4" fill="#f97316" stroke="#ffffff" stroke-width="1.5"/>
+          <rect x="52" y="25" width="13" height="8" rx="4" fill="#f97316" stroke="#ffffff" stroke-width="1.5"/>
+        </svg>`;
+      } else if (id === 'usagi') {
+        return `<svg width="74" height="74" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#fce7f3"/>
+          <rect x="18" y="76" width="64" height="12" rx="6" fill="#ec4899"/>
+          <rect x="24" y="75" width="52" height="4" rx="2" fill="#fff1f2"/>
+          <ellipse cx="40" cy="20" rx="5.5" ry="14" fill="#ffffff" stroke="#fbcfe8" stroke-width="2"/>
+          <ellipse cx="40" cy="21" rx="3" ry="10" fill="#f9a8d4"/>
+          <ellipse cx="60" cy="20" rx="5.5" ry="14" fill="#ffffff" stroke="#fbcfe8" stroke-width="2"/>
+          <ellipse cx="60" cy="21" rx="3" ry="10" fill="#f9a8d4"/>
+          <rect x="32" y="54" width="36" height="23" rx="11" fill="#ffffff"/>
+          <rect x="29" y="51" width="42" height="8" rx="4" fill="#f43f5e"/>
+          <circle cx="50" cy="41" r="16" fill="#ffffff"/>
+          <circle cx="44" cy="40" r="2.5" fill="#9f1239"/>
+          <circle cx="56" cy="40" r="2.5" fill="#9f1239"/>
+          <circle cx="38" cy="44" r="3.5" fill="#f472b6"/>
+          <circle cx="62" cy="44" r="3.5" fill="#f472b6"/>
+        </svg>`;
+      } else {
+        return `<svg width="74" height="74" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#cffafe"/>
+          <polygon points="16,86 24,74 76,74 84,86" fill="#22d3ee" stroke="#e0f2fe" stroke-width="2"/>
+          <ellipse cx="50" cy="58" rx="20" ry="20" fill="#1e293b"/>
+          <ellipse cx="50" cy="61" rx="13" ry="15" fill="#ffffff"/>
+          <rect x="30" y="48" width="40" height="8" rx="4" fill="#22c55e"/>
+          <circle cx="50" cy="36" r="16" fill="#1e293b"/>
+          <circle cx="44" cy="35" r="4" fill="#ffffff"/>
+          <circle cx="56" cy="35" r="4" fill="#ffffff"/>
+          <circle cx="44" cy="35" r="2" fill="#0f172a"/>
+          <circle cx="56" cy="35" r="2" fill="#0f172a"/>
+          <polygon points="45,40 55,40 50,46" fill="#f59e0b"/>
+        </svg>`;
+      }
+    }
+
+    function renderCharModal() {
+      document.getElementById('modal-coins').textContent = SaveData.coins;
+      const grid = document.getElementById('char-grid');
+      grid.innerHTML = '';
+
+      CHARACTERS.forEach(c => {
+        const isUnlocked = SaveData.unlocked.includes(c.id);
+        const isSelected = SaveData.selected === c.id;
+
+        const card = document.createElement('div');
+        card.className = 'char-card' + (isSelected ? ' selected' : '') + (!isUnlocked ? ' locked' : '');
+
+        let statusHtml = '';
+        if (isSelected) {
+          statusHtml = `<span class="char-status status-selected">えらび中！</span>`;
+        } else if (isUnlocked) {
+          statusHtml = `<span class="char-status status-owned">えらぶ</span>`;
+        } else {
+          statusHtml = `<span class="char-status status-buy">🪙 ${c.price}</span>`;
+        }
+
+        card.innerHTML = `
+          ${getCharRichPreviewSVG(c.id)}
+          <div class="char-name">${c.name}</div>
+          <div class="char-desc">${c.desc.split('|').map(t => `<span class="nb">${t}</span>`).join('<wbr>')}</div>
+          ${statusHtml}
+        `;
+
+        card.addEventListener('click', () => {
+          sound.init();
+          if (isUnlocked) {
+            SaveData.selected = c.id;
+            SaveData.save();
+            game.rebuildPlayerCharacter(); // 背後のライブ3Dキャラクターもリアルタイム切り替え！
+            sound.sfxCoin();
+            document.getElementById('char-msg').textContent = `「${c.name}」に きめたよ！`;
+            renderCharModal();
+            updateUIState();
+          } else if (SaveData.coins >= c.price) {
+            SaveData.coins -= c.price;
+            SaveData.unlocked.push(c.id);
+            SaveData.selected = c.id;
+            SaveData.save();
+            game.rebuildPlayerCharacter();
+            sound.sfxStar();
+            document.getElementById('char-msg').textContent = `🎉 「${c.name}」を ゲットしたよ！`;
+            renderCharModal();
+            updateUIState();
+          } else {
+            sound.sfxCrash();
+            const need = c.price - SaveData.coins;
+            document.getElementById('char-msg').textContent = `あと 🪙${need}まい コインを あつめよう！`;
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // スワイプ操作（スマホ縦画面で反応抜群の低レイテンシ検知）
+    const appShell = document.getElementById('app-shell');
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let swipeDone = false;
+
+    appShell.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        swipeDone = false;
+      }
+    }, { passive: true });
+
+    appShell.addEventListener('touchmove', (e) => {
+      if (swipeDone || game.state !== 'PLAYING' || e.touches.length === 0) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      const threshold = 24;
+
+      if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
+        swipeDone = true;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) game.moveLeft();
+          else game.moveRight();
+        } else {
+          if (dy < 0) game.jump();
+          else game.duck();
+        }
+      }
+    }, { passive: true });
+
+    // PCでのマウスドラッグ＆キーボード矢印キー対応
+    let mouseDragging = false;
+    appShell.addEventListener('mousedown', (e) => {
+      mouseDragging = true;
+      touchStartX = e.clientX;
+      touchStartY = e.clientY;
+      swipeDone = false;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!mouseDragging || swipeDone || game.state !== 'PLAYING') return;
+      const dx = e.clientX - touchStartX;
+      const dy = e.clientY - touchStartY;
+      if (Math.abs(dx) > 26 || Math.abs(dy) > 26) {
+        swipeDone = true;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) game.moveLeft();
+          else game.moveRight();
+        } else {
+          if (dy < 0) game.jump();
+          else game.duck();
+        }
+      }
+    });
+    window.addEventListener('mouseup', () => { mouseDragging = false; });
+
+    window.addEventListener('keydown', (e) => {
+      if (game.state !== 'PLAYING') return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') game.moveLeft();
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') game.moveRight();
+      else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') game.jump();
+      else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') game.duck();
+    });
+
+    // ボタンイベント
+    document.getElementById('btn-start').addEventListener('click', () => game.startNewGame());
+    document.getElementById('btn-retry').addEventListener('click', () => game.startNewGame());
+    document.getElementById('btn-go-title').addEventListener('click', () => game.quitToTitle());
+    document.getElementById('btn-pause').addEventListener('click', () => game.pauseGame());
+    document.getElementById('btn-resume').addEventListener('click', () => game.resumeGame());
+    document.getElementById('btn-quit-title').addEventListener('click', () => game.quitToTitle());
+
+    const onToggleMute = () => {
+      sound.toggleMute();
+      updateUIState();
+    };
+    document.getElementById('btn-mute-title').addEventListener('click', onToggleMute);
+    document.getElementById('btn-mute-hud').addEventListener('click', onToggleMute);
+
+    document.getElementById('btn-toggle-pad').addEventListener('click', () => {
+      SaveData.touchPad = !SaveData.touchPad;
+      SaveData.save();
+      sound.sfxCoin();
+      updateUIState();
+    });
+
+    // オンスクリーンボタン
+    document.getElementById('pad-left').addEventListener('pointerdown', (e) => { e.preventDefault(); game.moveLeft(); });
+    document.getElementById('pad-right').addEventListener('pointerdown', (e) => { e.preventDefault(); game.moveRight(); });
+    document.getElementById('pad-up').addEventListener('pointerdown', (e) => { e.preventDefault(); game.jump(); });
+    document.getElementById('pad-down').addEventListener('pointerdown', (e) => { e.preventDefault(); game.duck(); });
+
+    // モーダル開閉
+    const openCharModal = () => {
+      renderCharModal();
+      document.getElementById('modal-chars').classList.remove('hidden');
+    };
+    document.getElementById('btn-chars').addEventListener('click', openCharModal);
+    document.getElementById('btn-go-chars').addEventListener('click', openCharModal);
+    document.getElementById('btn-close-chars').addEventListener('click', () => {
+      document.getElementById('modal-chars').classList.add('hidden');
+    });
+
+
+    // リサイズ監視＆メインアニメーションループ（window.onload後に開始）
+    window.addEventListener('resize', () => game.resize());
+
+    window.onload = function () {
+      game.resize();
+      updateUIState();
+
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        game.update(dt);
+        game.render();
+
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
