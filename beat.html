@@ -1,0 +1,3019 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <!-- アプリ化（PWA）：ゲームひろば 共通の設定 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#13082a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ゲームひろば">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon-32.png">
+  <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+  <title>キッズビート★パーティー！</title>
+
+  <!-- Tailwind CSS & Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #2e1065 0%, #13082a 60%, #090316 100%);
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      color: #ffffff;
+      touch-action: manipulation;
+    }
+
+    /* スマホ縦画面筐体フレーム */
+    #arcade-frame {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #1b0c3b 0%, #0f0722 100%);
+      box-shadow: 0 0 40px rgba(236, 72, 153, 0.35), inset 0 0 16px rgba(56, 189, 248, 0.2);
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* 背景ネオンアニメーション */
+    .arcade-bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(236, 72, 153, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .screen {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    .scroll-area {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+    .scroll-area::-webkit-scrollbar {
+      width: 5px;
+    }
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(236, 72, 153, 0.5);
+      border-radius: 999px;
+    }
+
+    /* ぷっくりアーケードボタン */
+    .btn-pop {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.4), 0 8px 18px rgba(0,0,0,0.35);
+    }
+    .btn-pop:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.4), 0 3px 8px rgba(0,0,0,0.35);
+    }
+
+    /* ネオン文字光彩 */
+    .neon-title {
+      text-shadow:
+        0 3px 0 #831843,
+        0 0 12px rgba(244, 114, 182, 0.9),
+        0 0 26px rgba(56, 189, 248, 0.7);
+    }
+
+    /* グルーヴゲージアニメーション */
+    @keyframes rainbow-flow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .fever-bar {
+      background: linear-gradient(90deg, #ff3d81, #ffbe0b, #3bf78e, #38bdf8, #c084fc, #ff3d81);
+      background-size: 200% 100%;
+      animation: rainbow-flow 1.2s linear infinite;
+    }
+
+    /* 筐体コントローラー部 */
+    #controller-deck {
+      touch-action: none;
+      background: linear-gradient(180deg, #27154b 0%, #150a2c 40%, #0d061d 100%);
+      border-top: 4px solid #6d28d9;
+      box-shadow: inset 0 4px 12px rgba(255,255,255,0.15);
+    }
+
+    .lane-pad {
+      position: relative;
+      transition: transform 0.05s ease, filter 0.05s ease;
+    }
+    .lane-pad.pressed .key-cap {
+      transform: translateY(5px) scale(0.96);
+      filter: brightness(1.35);
+    }
+
+    /* DJターンテーブル皿 */
+    .turntable-disc {
+      background:
+        radial-gradient(circle, #f43f5e 0%, #fbbf24 18%, #1f2937 20%, #111827 38%, #374151 40%, #111827 56%, #4b5563 58%, #0f172a 100%);
+      box-shadow: 0 5px 0 #090414, 0 0 14px rgba(251, 146, 60, 0.65), inset 0 0 8px rgba(255,255,255,0.3);
+      transition: box-shadow 0.08s;
+    }
+    .lane-pad.pressed .turntable-disc {
+      box-shadow: 0 2px 0 #090414, 0 0 26px #fde047, inset 0 0 14px #fde047;
+      transform: scale(0.95);
+    }
+
+    /* カウントダウンポップ */
+    @keyframes pop-scale {
+      0% { transform: scale(0.3); opacity: 0; }
+      55% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-anim {
+      animation: pop-scale 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes float-bounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-anim {
+      animation: float-bounce 2.2s ease-in-out infinite;
+    }
+    /* ことばの まとまり（.nb）の とちゅうでは 改行しない */
+  .nb { display: inline-block; white-space: nowrap; }
+  /* せまいスマホ（380px以下）では おとボタンを アイコンだけに */
+  @media (max-width: 380px) { #sound-text { display: none; } .hide-narrow { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="arcade-frame">
+    <div class="arcade-bg-grid"></div>
+
+    <!-- ==================== 1. タイトル＆プロフィール画面 ==================== -->
+    <section id="screen-home" class="screen active px-4 py-3 justify-between">
+      <!-- トップヘッダー -->
+      <div class="flex items-center justify-between gap-2">
+        <a href="index.html" class="shrink-0 bg-white/10 px-2.5 py-1 rounded-full border border-white/20 text-xs font-black text-white no-underline whitespace-nowrap">🏠 メニュー</a>
+        <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full border border-white/20 text-xs font-bold whitespace-nowrap">
+          <span id="net-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block animate-pulse"></span>
+          <span id="net-label">つうしん じゅんびちゅう</span>
+        </div>
+        <button id="btn-sound-toggle" class="shrink-0 whitespace-nowrap bg-indigo-900/80 border-2 border-indigo-400 px-3 py-1 rounded-full text-xs font-extrabold flex items-center gap-1 btn-pop">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-text">おと ON</span>
+        </button>
+      </div>
+
+      <!-- ロゴタイトル -->
+      <div class="text-center my-1 float-anim">
+        <div class="inline-block bg-gradient-to-r from-amber-400 via-pink-500 to-cyan-400 text-slate-950 text-[11px] font-black px-3 py-0.5 rounded-full mb-1 tracking-wider shadow">
+          ★ ゲームセンター おんがくゲーム ★
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight neon-title leading-tight">
+          キッズビート<br>
+          <span class="text-amber-300">★パーティー！</span>
+        </h1>
+      </div>
+
+      <!-- アバター＆なまえ設定カード -->
+      <div class="bg-indigo-950/85 border-2 border-pink-400/60 rounded-3xl p-3.5 shadow-xl backdrop-blur-sm">
+        <div class="flex items-center gap-3 mb-2.5">
+          <div id="selected-avatar-preview" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-amber-400 flex items-center justify-center text-3xl shadow-inner border-2 border-white shrink-0">
+            🐶
+          </div>
+          <div class="flex-1 min-w-0">
+            <label class="block text-xs text-pink-200 font-bold mb-1">きみの なまえ（ニックネーム）</label>
+            <input id="input-nickname" type="text" maxlength="8" value=""
+              class="w-full bg-slate-900/90 border-2 border-cyan-400 rounded-xl px-3 py-1.5 text-base font-black text-white focus:outline-none focus:border-amber-300"
+              placeholder="ニックネーム">
+          </div>
+        </div>
+
+        <!-- アバター選択（8種類） -->
+        <div>
+          <div class="text-[11px] text-amber-200 font-bold mb-1">👇 すきな キャラを えらぼう！</div>
+          <div id="avatar-grid" class="grid grid-cols-8 gap-1"></div>
+        </div>
+      </div>
+
+      <!-- モード選択ボタン -->
+      <div class="flex flex-col gap-2.5 mt-2 mb-1">
+        <button id="btn-solo-mode" class="w-full py-3.5 px-4 rounded-3xl bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 border-2 border-white text-white font-black text-xl flex items-center justify-between btn-pop">
+          <span class="text-2xl bg-white/20 w-10 h-10 rounded-2xl flex items-center justify-center">🎧</span>
+          <div class="text-center flex-1">
+            <div>ひとりで あそぶ</div>
+            <div class="text-[11px] font-bold text-cyan-100"><span class="nb">ライバルキャラと</span><wbr><span class="nb">れんしゅう＆たいけつ！</span></div>
+          </div>
+          <span class="text-xl">▶</span>
+        </button>
+
+        <button id="btn-multi-mode" class="w-full py-3.5 px-4 rounded-3xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 border-2 border-white text-white font-black text-xl flex items-center justify-between btn-pop">
+          <span class="text-2xl bg-white/20 w-10 h-10 rounded-2xl flex items-center justify-center">👑</span>
+          <div class="text-center flex-1">
+            <div>みんなで たいせん</div>
+            <div class="text-[11px] font-bold text-amber-100"><span class="nb">最大4にん！</span><wbr><span class="nb">べつのスマホと つうしん！</span></div>
+          </div>
+          <span class="text-xl">▶</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. みんなで対戦 メニュー＆4けた番号入力画面 ==================== -->
+    <section id="screen-multi-menu" class="screen px-4 py-3 justify-between">
+      <div class="flex items-center justify-between">
+        <button id="btn-back-from-multi" class="shrink-0 whitespace-nowrap bg-slate-800 border-2 border-slate-500 px-3.5 py-1.5 rounded-2xl text-sm font-black btn-pop">
+          ◀ もどる
+        </button>
+        <div class="whitespace-nowrap text-sm min-[381px]:text-base font-black text-amber-300">👑 みんなで たいせん</div>
+        <div class="w-16"></div>
+      </div>
+
+      <!-- へやをつくる -->
+      <div class="bg-gradient-to-br from-pink-600/90 to-purple-800/90 border-2 border-pink-300 rounded-3xl p-3.5 text-center shadow-lg">
+        <div class="text-xs font-bold text-pink-100 mb-1">あたらしく メンバーを あつめるなら コッチ！</div>
+        <button id="btn-create-room" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-300 to-yellow-400 text-slate-950 font-black text-xl border-2 border-white btn-pop flex items-center justify-center gap-2">
+          <span>🏠</span>
+          <span><span class="nb">あたらしい「へや」を</span><wbr><span class="nb">つくる</span></span>
+        </button>
+      </div>
+
+      <!-- へやにはいる（OSキーボード不要テンキー） -->
+      <div class="bg-indigo-950/90 border-2 border-cyan-400 rounded-3xl p-3.5 flex-1 flex flex-col justify-between my-2.5">
+        <div class="text-center">
+          <div class="text-sm font-black text-cyan-300">🔑 ともだちの「へや」に はいる</div>
+          <div class="text-[11px] text-slate-300 font-bold">おしえてもらった 4けたの ばんごうを おしてね</div>
+        </div>
+
+        <!-- 4桁ディスプレイ -->
+        <div id="code-slots" class="grid grid-cols-4 gap-2 my-2 px-2">
+          <div class="h-13 py-2 rounded-2xl bg-slate-900 border-2 border-cyan-400 flex items-center justify-center text-3xl font-black text-amber-300 shadow-inner">_</div>
+          <div class="h-13 py-2 rounded-2xl bg-slate-900 border-2 border-cyan-400 flex items-center justify-center text-3xl font-black text-amber-300 shadow-inner">_</div>
+          <div class="h-13 py-2 rounded-2xl bg-slate-900 border-2 border-cyan-400 flex items-center justify-center text-3xl font-black text-amber-300 shadow-inner">_</div>
+          <div class="h-13 py-2 rounded-2xl bg-slate-900 border-2 border-cyan-400 flex items-center justify-center text-3xl font-black text-amber-300 shadow-inner">_</div>
+        </div>
+
+        <!-- カラフル数字テンキー -->
+        <div id="numpad-grid" class="grid grid-cols-3 gap-2">
+          <!-- JSで1-9, けす, 0, はいる生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ロビー＆選曲画面（ソロ＆マルチ共通UI） ==================== -->
+    <section id="screen-lobby" class="screen px-3 py-2.5 justify-between">
+      <!-- 上部バー -->
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <button id="btn-leave-lobby" class="bg-slate-800 border-2 border-slate-500 px-3 py-1.5 rounded-2xl text-xs font-black btn-pop shrink-0">
+          ◀ でる
+        </button>
+
+        <!-- マルチ時：4けたあいことば大きく表示 / ソロ時：CPU対戦切替 -->
+        <div id="room-code-banner" class="flex-1 bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 rounded-2xl px-3 py-1 flex items-center justify-center gap-2 border-2 border-white shadow">
+          <span class="text-xs font-black">あいことば</span>
+          <span id="lobby-code-text" class="text-2xl font-black tracking-widest">2580</span>
+        </div>
+
+        <button id="btn-solo-cpu-toggle" class="hidden flex-1 bg-indigo-900 border-2 border-cyan-400 rounded-2xl px-3 py-1.5 text-xs font-black text-cyan-200 btn-pop">
+          🤖 ライバル3にんと あそぶ：ON
+        </button>
+      </div>
+
+      <!-- プレイヤー4枠カード -->
+      <div id="lobby-players-grid" class="grid grid-cols-4 gap-1.5 mb-2">
+        <!-- JSで最大4人表示 -->
+      </div>
+
+      <!-- 自分の難易度選択（兄弟・友達で別々の難易度OK！） -->
+      <div class="bg-indigo-950/90 border-2 border-purple-400/70 rounded-2xl p-2 mb-2">
+        <div class="flex items-center justify-between mb-1 px-1">
+          <span class="text-xs font-black text-amber-200">🎯 きみの むずかしさ（みんな べつべつでOK！）</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-diff="easy" class="diff-btn py-1.5 rounded-xl font-black text-xs border-2 border-white bg-emerald-500 text-slate-950 btn-pop">
+            かんたん ★
+          </button>
+          <button data-diff="normal" class="diff-btn py-1.5 rounded-xl font-black text-xs border-2 border-slate-600 bg-slate-800 text-slate-300 btn-pop">
+            ふつう ★★
+          </button>
+          <button data-diff="hard" class="diff-btn py-1.5 rounded-xl font-black text-xs border-2 border-slate-600 bg-slate-800 text-slate-300 btn-pop">
+            むずかしい ★★★
+          </button>
+        </div>
+      </div>
+
+      <!-- 曲リスト（全8曲・試聴つき） -->
+      <div class="flex items-center justify-between px-1 mb-1">
+        <div class="text-xs font-black text-pink-300 whitespace-nowrap" id="song-select-caption">🎵 きょくを えらぼう</div>
+        <button id="btn-preview-toggle" class="shrink-0 whitespace-nowrap text-[11px] bg-pink-600/80 border border-pink-300 px-2.5 py-0.5 rounded-full font-bold">
+          ♪ しちょう 停止
+        </button>
+      </div>
+
+      <div id="song-list" class="scroll-area flex-1 space-y-2 pr-1 mb-2">
+        <!-- JSで8曲レンダリング -->
+      </div>
+
+      <!-- スタート / じゅんびOK ボタン -->
+      <div>
+        <button id="btn-lobby-action" class="w-full py-3.5 rounded-3xl bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-400 text-slate-950 font-black text-xl border-2 border-white btn-pop shadow-xl">
+          🎵 ゲーム スタート！
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ゲームプレイ画面（beatmania筐体UI） ==================== -->
+    <section id="screen-game" class="screen select-none" style="touch-action: none;">
+      <!-- 上部：最大4人のリアルタイム順位＆スコアバー -->
+      <div class="bg-slate-950/90 border-b-2 border-purple-500/60 px-2 pt-1.5 pb-1 z-20">
+        <div id="live-scoreboard" class="grid grid-cols-4 gap-1 mb-1">
+          <!-- JSで4人のミニスコアカード更新 -->
+        </div>
+
+        <!-- 曲名・プログレス＆キラキラグルーヴゲージ -->
+        <div class="flex items-center gap-2">
+          <div class="text-[11px] font-black text-cyan-300 truncate max-w-[42%]" id="game-song-title">きらきら星☆エレクトロ</div>
+          <div class="flex-1 h-3.5 bg-slate-900 rounded-full border border-pink-400/70 overflow-hidden p-0.5 relative">
+            <div id="groove-bar" class="h-full rounded-full transition-all duration-150 bg-gradient-to-r from-cyan-400 via-pink-500 to-amber-400" style="width: 30%;"></div>
+            <span id="groove-text" class="absolute inset-0 flex items-center justify-center text-[9px] font-black tracking-wider text-white drop-shadow">GROOVE 30%</span>
+          </div>
+          <button id="btn-quit-game" class="bg-slate-800/90 border border-slate-500 text-[10px] font-black px-2 py-0.5 rounded-lg text-slate-200">
+            やめる
+          </button>
+        </div>
+      </div>
+
+      <!-- 中央：5レーン譜面キャンバス（スクラッチ皿＋4鍵盤） -->
+      <div id="highway-container" class="relative flex-1 w-full overflow-hidden bg-slate-950">
+        <canvas id="game-canvas" class="block w-full h-full"></canvas>
+
+        <!-- カウントダウン 3・2・1・スタート！オーバーレイ -->
+        <div id="countdown-overlay" class="hidden absolute inset-0 bg-slate-950/65 backdrop-blur-[2px] flex flex-col items-center justify-center z-30 pointer-events-none">
+          <div id="countdown-song-badge" class="bg-white/15 border border-white/30 px-4 py-1.5 rounded-full text-sm font-black text-amber-200 mb-3"></div>
+          <div id="countdown-number" class="text-7xl font-black text-amber-300 neon-title">3</div>
+        </div>
+      </div>
+
+      <!-- 下部：アーケードDJコントローラー（マルチタッチ対応） -->
+      <div id="controller-deck" class="h-[23dvh] min-h-[138px] max-h-[190px] w-full px-1.5 py-2 grid select-none z-20"
+           style="grid-template-columns: 1.28fr 1fr 1fr 1fr 1fr; gap: 6px;">
+        <!-- レーン0: ターンテーブル（スクラッチ皿🌟） -->
+        <div class="lane-pad flex flex-col items-center justify-center bg-gradient-to-b from-orange-950/90 to-slate-950 rounded-2xl border-2 border-amber-400/80 p-1 relative overflow-hidden" data-lane="0">
+          <div class="text-[10px] font-black text-amber-300 mb-0.5 tracking-tight whitespace-nowrap"><span class="hide-narrow">🌟</span>スクラッチ</div>
+          <div id="turntable-wheel" class="turntable-disc w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center relative">
+            <!-- 回転目印ステッカー -->
+            <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-300 to-pink-500 border-2 border-white flex items-center justify-center text-sm shadow">
+              🌟
+            </div>
+            <div class="absolute top-1.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-amber-300"></div>
+            <div class="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-cyan-300"></div>
+          </div>
+          <div class="text-[9px] text-amber-200/70 font-bold mt-0.5">Space / A</div>
+        </div>
+
+        <!-- レーン1: ピンクボタン -->
+        <div class="lane-pad flex flex-col items-center justify-between py-1.5 px-1 bg-slate-900/90 rounded-2xl border-2 border-pink-400/70" data-lane="1">
+          <div class="w-4 h-1.5 rounded-full bg-pink-400 shadow-[0_0_8px_#f472b6]"></div>
+          <div class="key-cap w-full flex-1 my-1 rounded-xl bg-gradient-to-b from-pink-400 via-pink-500 to-rose-600 border-2 border-pink-100 shadow-[0_6px_0_#831843] flex flex-col items-center justify-center">
+            <span class="text-2xl">🩷</span>
+            <span class="text-[10px] font-black text-white/90 mt-0.5">1</span>
+          </div>
+          <div class="text-[9px] text-pink-200/70 font-bold">S キー</div>
+        </div>
+
+        <!-- レーン2: ブルーボタン -->
+        <div class="lane-pad flex flex-col items-center justify-between py-1.5 px-1 bg-slate-900/90 rounded-2xl border-2 border-cyan-400/70" data-lane="2">
+          <div class="w-4 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#22d3ee]"></div>
+          <div class="key-cap w-full flex-1 my-1 rounded-xl bg-gradient-to-b from-cyan-300 via-sky-500 to-blue-600 border-2 border-cyan-100 shadow-[0_6px_0_#1e3a8a] flex flex-col items-center justify-center">
+            <span class="text-2xl">💎</span>
+            <span class="text-[10px] font-black text-white/90 mt-0.5">2</span>
+          </div>
+          <div class="text-[9px] text-cyan-200/70 font-bold">D キー</div>
+        </div>
+
+        <!-- レーン3: グリーンボタン -->
+        <div class="lane-pad flex flex-col items-center justify-between py-1.5 px-1 bg-slate-900/90 rounded-2xl border-2 border-emerald-400/70" data-lane="3">
+          <div class="w-4 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#34d399]"></div>
+          <div class="key-cap w-full flex-1 my-1 rounded-xl bg-gradient-to-b from-emerald-300 via-emerald-500 to-teal-600 border-2 border-emerald-100 shadow-[0_6px_0_#064e3b] flex flex-col items-center justify-center">
+            <span class="text-2xl">🍀</span>
+            <span class="text-[10px] font-black text-white/90 mt-0.5">3</span>
+          </div>
+          <div class="text-[9px] text-emerald-200/70 font-bold">F / J</div>
+        </div>
+
+        <!-- レーン4: パープルボタン -->
+        <div class="lane-pad flex flex-col items-center justify-between py-1.5 px-1 bg-slate-900/90 rounded-2xl border-2 border-purple-400/70" data-lane="4">
+          <div class="w-4 h-1.5 rounded-full bg-purple-300 shadow-[0_0_8px_#c084fc]"></div>
+          <div class="key-cap w-full flex-1 my-1 rounded-xl bg-gradient-to-b from-purple-300 via-violet-500 to-purple-700 border-2 border-purple-100 shadow-[0_6px_0_#4c1d95] flex flex-col items-center justify-center">
+            <span class="text-2xl">⚡</span>
+            <span class="text-[10px] font-black text-white/90 mt-0.5">4</span>
+          </div>
+          <div class="text-[9px] text-purple-200/70 font-bold">K キー</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 結果発表（リザルト＆表彰台）画面 ==================== -->
+    <section id="screen-result" class="screen px-4 py-3 justify-between relative">
+      <canvas id="confetti-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+      <div class="relative z-10 text-center mt-1">
+        <div class="inline-block bg-amber-300 text-slate-950 text-xs font-black px-3 py-0.5 rounded-full mb-1">
+          🎉 けっか はっぴょう 🎉
+        </div>
+        <h2 id="result-headline" class="text-2xl font-black neon-title">やったね！クリア！</h2>
+        <div id="result-song-name" class="text-xs font-bold text-cyan-200"></div>
+      </div>
+
+      <!-- 表彰台＆ランキング（1〜4位） -->
+      <div id="result-ranking-list" class="relative z-10 space-y-2 my-2 scroll-area flex-1 pr-0.5">
+        <!-- JSで1位〜4位カード表示 -->
+      </div>
+
+      <!-- 自分の詳細成績カード -->
+      <div class="relative z-10 bg-indigo-950/90 border-2 border-pink-400 rounded-3xl p-3 mb-2 shadow-lg">
+        <div class="text-xs font-black text-amber-200 mb-1.5 text-center">★ きみの せいせき ★</div>
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="bg-slate-900/90 rounded-2xl py-1.5 border border-amber-400/50">
+            <div class="text-[10px] font-black text-amber-300">バッチリ!</div>
+            <div id="res-perfect" class="text-lg font-black">0</div>
+          </div>
+          <div class="bg-slate-900/90 rounded-2xl py-1.5 border border-pink-400/50">
+            <div class="text-[10px] font-black text-pink-300">いいね!</div>
+            <div id="res-great" class="text-lg font-black">0</div>
+          </div>
+          <div class="bg-slate-900/90 rounded-2xl py-1.5 border border-cyan-400/50">
+            <div class="text-[10px] font-black text-cyan-300">セーフ!</div>
+            <div id="res-good" class="text-lg font-black">0</div>
+          </div>
+          <div class="bg-slate-900/90 rounded-2xl py-1.5 border border-slate-500/50">
+            <div class="text-[10px] font-black text-slate-300">おしい!</div>
+            <div id="res-miss" class="text-lg font-black">0</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-around mt-2 pt-1.5 border-t border-white/15 text-xs font-black">
+          <div>さいだいコンボ: <span id="res-maxcombo" class="text-amber-300 text-base">0</span></div>
+          <div>バッチリ率: <span id="res-rate" class="text-cyan-300 text-base">0%</span></div>
+        </div>
+      </div>
+
+      <!-- アクションボタン -->
+      <div class="relative z-10 flex gap-2">
+        <button id="btn-result-home" class="whitespace-nowrap w-1/3 py-3 rounded-2xl bg-slate-800 border-2 border-slate-500 font-black text-sm btn-pop">
+          🏠 ホーム
+        </button>
+        <button id="btn-result-again" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-400 text-slate-950 border-2 border-white font-black text-lg btn-pop">
+          <span class="nb">🎵 もういちど</span><wbr><span class="nb">あそぶ！</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== カスタムトースト＆モーダル（alert禁止対応） ==================== -->
+    <div id="toast-box" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 -translate-y-3">
+      <div id="toast-msg" class="bg-amber-300 text-slate-950 border-2 border-white px-5 py-2.5 rounded-full font-black text-sm shadow-2xl whitespace-nowrap">
+        メッセージ
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== メインスクリプト（Firebase + Web Audio シンセ + ゲームエンジン） ==================== -->
+  <script>
+/* ===== Firebaseのかわりに PeerJS（スマホどうし直接つうしん）で へやを共有する しくみ（ふくすう人・ふくすうデータ対応） =====
+   GitHub Pages など どこに置いても たいせんできるように、Firestoreと おなじ書き方
+   （doc / getDoc / setDoc / updateDoc / onSnapshot / onAuthStateChanged）で つかえるようにしています。
+   ・へやばんごう（4けた）が おなじ データは、ぜんぶ 1つの へやに まとめます
+   ・へやを つくった人の スマホが データを もち、はいった人（さいだい7人）に 変更を くばります */
+var __firebase_config = '{"peer":true}';
+(function () {
+  var PEER_SRC = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+  var APP = ((location.pathname.split('/').pop() || 'index').replace(/\.html?$/, '').replace(/[^a-z0-9]/gi, '') || 'app').toLowerCase();
+  var MAX_GUESTS = 7;
+  var UID = 'u' + Math.random().toString(36).slice(2, 10);
+  var R = { code: null, role: null, peer: null, host: null, guests: [], docs: {}, lost: false };
+  var subs = [];
+
+  function loadPeer() {
+    return new Promise(function (res, rej) {
+      if (window.Peer) return res();
+      var s = document.createElement('script'); s.src = PEER_SRC;
+      s.onload = function () { window.Peer ? res() : rej(new Error('load')); };
+      s.onerror = function () { rej(new Error('つうしんの じゅんびが できませんでした。')); };
+      document.head.appendChild(s);
+    });
+  }
+  function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+  function peerId(code) { return 'hrkids-' + APP + '-' + code; }
+  function snap(d) { var c = clone(d); return { exists: function () { return c != null; }, data: function () { return clone(c); } }; }
+  function notify(path) {
+    subs.forEach(function (s) { if (s.path === path) { var d = R.docs[path]; setTimeout(function () { if (subs.indexOf(s) >= 0) s.cb(snap(d)); }, 0); } });
+  }
+  function notifyAll() { Object.keys(R.docs).forEach(notify); }
+  function merge(path, patch) {
+    var d = R.docs[path]; if (!d) return false;
+    Object.keys(patch).forEach(function (k) {
+      var parts = k.split('.'), o = d;
+      for (var i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== 'object' || !o[parts[i]]) o[parts[i]] = {}; o = o[parts[i]]; }
+      o[parts[parts.length - 1]] = clone(patch[k]);
+    });
+    return true;
+  }
+  function apply(m) {
+    if (m.t === 'set') { R.docs[m.path] = clone(m.data); notify(m.path); }
+    else if (m.t === 'upd') { if (merge(m.path, m.patch)) notify(m.path); }
+  }
+  function sendTo(c, m) { if (c && c.open) { try { c.send(m); } catch (e) {} } }
+  function broadcast(m, except) { R.guests.forEach(function (c) { if (c !== except) sendTo(c, m); }); }
+  function write(m) { if (R.role === 'host') broadcast(m); else if (R.role === 'guest') sendTo(R.host, m); }
+  function reset() {
+    var p = R.peer, h = R.host, gs = R.guests;
+    R.code = null; R.role = null; R.peer = null; R.host = null; R.guests = []; R.docs = {}; R.lost = false;
+    try { h && h.close(); } catch (e) {} gs.forEach(function (c) { try { c.close(); } catch (e) {} });
+    try { p && p.destroy(); } catch (e) {}
+  }
+  // へやとの つうしんが きれたときの おしらせ
+  function banner(msg) {
+    var el = document.getElementById('peerfs-banner');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'peerfs-banner';
+      el.style.cssText = 'position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;background:rgba(15,23,42,.92);color:#fff;font:900 13px/1.4 sans-serif;padding:9px 16px;border-radius:999px;border:2px solid #fde047;max-width:92vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.35)';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg; el.style.display = 'block';
+    clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = 'none'; }, 6000);
+  }
+  function hostLost() {
+    if (R.role !== 'guest' || R.lost) return;
+    R.lost = true;
+    banner('へやを つくった人との つうしんが きれました');
+    subs.forEach(function (s) { if (s.err) setTimeout(function () { s.err(new Error('disconnected')); }, 0); });
+  }
+  // へやを つくる（このスマホが へやの もち主）
+  function openHost(code) {
+    reset();
+    return loadPeer().then(function () {
+      return new Promise(function (res, rej) {
+        var peer = new Peer(peerId(code)), done = false;
+        R.peer = peer; R.role = 'host'; R.code = code;
+        peer.on('open', function () { done = true; res(); });
+        peer.on('error', function (err) {
+          if (R.peer !== peer) return;
+          if (!done) { done = true; reset(); rej(new Error(err && err.type === 'unavailable-id' ? 'その ばんごうは つかわれていたよ。もういちど ためしてね。' : 'つうしんサーバーに つながりませんでした。インターネットを たしかめてね。')); }
+        });
+        peer.on('connection', function (conn) {
+          if (R.peer !== peer) return;
+          if (R.guests.length >= MAX_GUESTS) { conn.on('open', function () { setTimeout(function () { try { conn.close(); } catch (e) {} }, 300); }); return; }
+          R.guests.push(conn);
+          conn.on('data', function (m) {
+            if (!m || !m.t) return;
+            if (m.t === 'hello') sendTo(conn, { t: 'all', docs: R.docs });
+            else if (m.t === 'set' || m.t === 'upd') { apply(m); broadcast(m, conn); }
+          });
+          var drop = function () { var i = R.guests.indexOf(conn); if (i >= 0) R.guests.splice(i, 1); };
+          conn.on('close', drop); conn.on('error', drop);
+        });
+      });
+    });
+  }
+  // へやに はいる（見つからなければ false）
+  function joinGuest(code) {
+    reset();
+    return loadPeer().then(function () {
+      return new Promise(function (res, rej) {
+        var peer = new Peer(), done = false;
+        R.peer = peer; R.role = 'guest'; R.code = code;
+        var finish = function (ok) { if (done) return; done = true; clearTimeout(tm); if (!ok) reset(); res(ok); };
+        var tm = setTimeout(function () { finish(false); }, 10000);
+        peer.on('open', function () {
+          var conn = peer.connect(peerId(code), { reliable: true });
+          R.host = conn;
+          conn.on('open', function () { conn.send({ t: 'hello' }); });
+          conn.on('data', function (m) {
+            if (!m || !m.t) return;
+            if (m.t === 'all') { R.docs = clone(m.docs) || {}; notifyAll(); finish(true); }
+            else apply(m);
+          });
+          conn.on('close', function () { if (R.host === conn) { if (!done) finish(false); else hostLost(); } });
+          conn.on('error', function () { if (R.host === conn && done) hostLost(); });
+        });
+        peer.on('error', function (err) {
+          if (R.peer !== peer) return;
+          if (!done) { if (err && err.type === 'peer-unavailable') finish(false); else { done = true; clearTimeout(tm); reset(); rej(new Error('つうしんサーバーに つながりませんでした。インターネットを たしかめてね。')); } }
+          else hostLost();
+        });
+      });
+    });
+  }
+  var inRoom = function (ref) { return R.role && R.code === ref.code && !R.lost; };
+  var user = { uid: UID, isAnonymous: true };
+
+  window.PeerFS = {
+    initializeApp: function () { return {}; },
+    getAuth: function () { return { currentUser: user }; },
+    getFirestore: function () { return {}; },
+    signInAnonymously: function () { return Promise.resolve({ user: user }); },
+    signInWithCustomToken: function () { return Promise.resolve({ user: user }); },
+    onAuthStateChanged: function (auth, cb) { setTimeout(function () { cb(user); }, 0); return function () {}; },
+    doc: function () {
+      var segs = [].slice.call(arguments, 1).map(String), last = segs[segs.length - 1];
+      var m = last.match(/\d{4}/);
+      return { path: segs.join('/'), code: m ? m[0] : last };
+    },
+    getDoc: function (ref) {
+      if (inRoom(ref)) return Promise.resolve(snap(R.docs[ref.path]));
+      return joinGuest(ref.code).then(function (ok) { return snap(ok ? R.docs[ref.path] : null); });
+    },
+    setDoc: function (ref, data) {
+      var go = function () { var m = { t: 'set', path: ref.path, data: clone(data) }; apply(m); write(m); };
+      if (inRoom(ref)) { go(); return Promise.resolve(); }
+      return openHost(ref.code).then(go);
+    },
+    updateDoc: function (ref, patch) {
+      if (!inRoom(ref) || !R.docs[ref.path]) return Promise.resolve();
+      var m = { t: 'upd', path: ref.path, patch: clone(patch) }; apply(m); write(m);
+      return Promise.resolve();
+    },
+    onSnapshot: function (ref, cb, err) {
+      var s = { path: ref.path, cb: cb, err: err }; subs.push(s);
+      if (inRoom(ref)) { var d = R.docs[ref.path]; setTimeout(function () { if (subs.indexOf(s) >= 0) s.cb(snap(d)); }, 0); }
+      return function () { var i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); };
+    }
+  };
+})();
+</script>
+  <script type="module">
+    // Firebaseのかわりに PeerJS（スマホどうし直接つうしん）をつかう → GitHub Pagesでも たいせんできる
+    const { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } = window.PeerFS;
+
+    /* ------------------------------------------------------------------
+       1. 定数・アバター・ニックネーム・カラー定義
+    ------------------------------------------------------------------ */
+    const AVATARS = [
+      { emoji: '🐶', defaultName: 'わんちゃん' },
+      { emoji: '🐱', defaultName: 'にゃんこ' },
+      { emoji: '🐰', defaultName: 'うさぴょん' },
+      { emoji: '🐼', defaultName: 'ぱんだっち' },
+      { emoji: '🦖', defaultName: 'ダイナソー' },
+      { emoji: '🤖', defaultName: 'ロボまる' },
+      { emoji: '🐹', defaultName: 'ハムちゃん' },
+      { emoji: '🦊', defaultName: 'こんこん' }
+    ];
+
+    const CPU_RIVALS = [
+      { uid: 'cpu_1', name: 'DJにゃんこ', avatar: '🐱', diff: 'normal', skill: 0.89 },
+      { uid: 'cpu_2', name: 'ロボビート', avatar: '🤖', diff: 'normal', skill: 0.82 },
+      { uid: 'cpu_3', name: 'うさリズム', avatar: '🐰', diff: 'easy',   skill: 0.76 }
+    ];
+
+    const LANE_STYLES = [
+      { name: 'スクラッチ', color: '#fbbf24', glow: 'rgba(251, 191, 36, 0.55)', icon: '🌟' },
+      { name: 'ピンク',     color: '#f472b6', glow: 'rgba(244, 114, 182, 0.55)', icon: '🩷' },
+      { name: 'ブルー',     color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.55)',  icon: '💎' },
+      { name: 'グリーン',   color: '#34d399', glow: 'rgba(52, 211, 153, 0.55)',  icon: '🍀' },
+      { name: 'パープル',   color: '#c084fc', glow: 'rgba(192, 132, 252, 0.55)', icon: '⚡' }
+    ];
+
+    const DIFF_LABELS = {
+      easy:   { label: 'かんたん ★',     badgeClass: 'bg-emerald-400 text-slate-950', speedPx: 270 },
+      normal: { label: 'ふつう ★★',      badgeClass: 'bg-sky-400 text-slate-950',     speedPx: 360 },
+      hard:   { label: 'むずかしい ★★★', badgeClass: 'bg-rose-500 text-white',        speedPx: 460 }
+    };
+
+    /* ------------------------------------------------------------------
+       2. 全8曲の音楽データ（Web Audio API マルチトラックシーケンサー用）
+       各曲は16分音符ステップ配列（64〜96ステップ×ループ＝約40〜48秒の充実尺）
+    ------------------------------------------------------------------ */
+    function noteToFreq(note) {
+      if (!note || note === '-') return 0;
+      const map = { C:0, 'C#':1, Db:1, D:2, 'D#':3, Eb:3, E:4, F:5, 'F#':6, Gb:6, G:7, 'G#':8, Ab:8, A:9, 'A#':10, Bb:10, B:11 };
+      const m = note.match(/^([A-G][#b]?)(-?\d)$/);
+      if (!m) return 0;
+      const semi = map[m[1]];
+      const oct = parseInt(m[2], 10);
+      const midi = (oct + 1) * 12 + semi;
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    // 16分音符文字列パーサー: "C5 . . . G5 . . ." -> 配列（'.'は直前の音を伸ばすか休符、'-'は休符）
+    function parseTrack(str) {
+      return str.trim().split(/\s+/);
+    }
+
+    const SONGS = [
+      {
+        id: 'twinkle',
+        title: 'きらきら星☆エレクトロ',
+        subtitle: 'はじめてでも たのしい！かわいいポップ',
+        bpm: 115,
+        icon: '⭐',
+        gradient: 'from-amber-400 via-pink-500 to-purple-600',
+        leadWave: 'triangle',
+        bassWave: 'sine',
+        loops: 2,
+        // 64ステップ (4小節) x 2ループ + エンディング = 約36秒
+        melody: parseTrack(`
+          C5 . C5 . G5 . G5 . A5 . A5 . G5 . . -
+          F5 . F5 . E5 . E5 . D5 . D5 . C5 . . -
+          G5 . G5 . F5 . F5 . E5 . E5 . D5 . . -
+          C5 . G5 . A5 . G5 . F5 . E5 D5 C5 . . -
+        `),
+        harmony: parseTrack(`
+          E4 . . . E4 . . . F4 . . . E4 . . -
+          A4 . . . G4 . . . F4 . . . E4 . . -
+          E5 . . . D5 . . . C5 . . . B4 . . -
+          E4 . E5 . F5 . E5 . D5 . B4 . C5 . . -
+        `),
+        bass: parseTrack(`
+          C3 . . . E3 . . . F3 . . . C3 . G2 .
+          F2 . . . C3 . . . G2 . . . C3 . G2 .
+          C3 . . . G2 . . . A2 . . . G2 . . .
+          C3 . E3 . F3 . E3 . D3 . G2 . C3 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H . K . H . S . H .
+          K . H . S . H . K . K . S . H O
+          K . H . S . H . K . H . S . H .
+          K . H . S . H . K K S . K . O .
+        `)
+      },
+      {
+        id: 'idol',
+        title: 'キラキラ☆アイドルポップ',
+        subtitle: 'アニメみたいな 元気いっぱい J-POP！',
+        bpm: 132,
+        icon: '🎤',
+        gradient: 'from-pink-500 via-rose-400 to-amber-400',
+        leadWave: 'square',
+        bassWave: 'sawtooth',
+        loops: 2,
+        melody: parseTrack(`
+          A5 . G#5 . E5 . C#5 E5 . F#5 . G#5 A5 . . -
+          F#5 . G#5 . A5 . B5 G#5 . E5 . . B5 . . -
+          A5 . G#5 . E5 . C#5 D5 . E5 . F#5 E5 . . -
+          D5 . E5 . F#5 . A5 G#5 . B5 . . A5 . . -
+        `),
+        harmony: parseTrack(`
+          C#5 . . . A4 . . . D5 . . . C#5 . . -
+          D5 . . . C#5 . . . B4 . . . E5 . . -
+          C#5 . . . A4 . . . A4 . . . A4 . . -
+          B4 . . . D5 . . . E5 . . . C#5 . . -
+        `),
+        bass: parseTrack(`
+          A2 . A3 . G#2 . G#3 . F#2 . F#3 . E2 . E3 .
+          D2 . D3 . C#2 . C#3 . B2 . B3 . E2 . E3 .
+          A2 . A3 . G#2 . G#3 . F#2 . F#3 . C#3 . A2 .
+          D3 . D3 . B2 . B2 . E3 . E3 . A2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H K . H K . S . H O
+          K . H . S . H . K . H K S . S O
+          K . H . S . H K . H K . S . H O
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'matsuri',
+        title: 'わっしょい！おまつりビート',
+        subtitle: 'ドンドンたいこ＆おまつり笛で もりあがろう！',
+        bpm: 138,
+        icon: '🏮',
+        gradient: 'from-red-500 via-orange-500 to-amber-400',
+        leadWave: 'sine',
+        bassWave: 'triangle',
+        loops: 2,
+        // 日本のヨナ抜き・都節風お祭りペンタトニック (D E G A B)
+        melody: parseTrack(`
+          D5 . D5 E5 G5 . A5 . B5 A5 G5 . E5 . D5 .
+          G5 . G5 A5 B5 . D6 . B5 A5 G5 . A5 . . -
+          D6 . B5 . A5 . G5 E5 G5 . A5 . E5 . D5 .
+          E5 . G5 . A5 . B5 . D6 . A5 B5 D6 . . -
+        `),
+        harmony: parseTrack(`
+          A4 . . . D5 . . . G4 . . . A4 . . .
+          D5 . . . G5 . . . E5 . . . D5 . . -
+          G5 . . . E5 . . . D5 . . . A4 . . .
+          A4 . D5 . E5 . G5 . A5 . . . G5 . . -
+        `),
+        bass: parseTrack(`
+          D2 . D2 . G2 . G2 . A2 . A2 . D3 . A2 .
+          G2 . G2 . E2 . E2 . A2 . E2 . D2 . A2 .
+          B2 . B2 . G2 . G2 . A2 . A2 . D2 . . .
+          E2 . G2 . A2 . B2 . D3 . A2 . D2 . . -
+        `),
+        drums: parseTrack(`
+          K . K . S . K . K . K S . K S .
+          K . K . S . K . K S K . S . O .
+          K . K . S . K . K . K S . K S .
+          K K S . K K S . K K K K S . O .
+        `)
+      },
+      {
+        id: 'space8bit',
+        title: 'ピコピコ・スペースぼうけん',
+        subtitle: 'レトロゲームみたいな 8bit チップチューン！',
+        bpm: 146,
+        icon: '🚀',
+        gradient: 'from-indigo-500 via-cyan-500 to-emerald-400',
+        leadWave: 'square',
+        bassWave: 'square',
+        loops: 2,
+        melody: parseTrack(`
+          E5 . G5 . B5 . E6 D6 . B5 . G5 A5 . B5 .
+          C6 . B5 . A5 . G5 F#5 . G5 . A5 B5 . . -
+          E5 . G5 . B5 . E6 G6 . F#6 . D6 E6 . B5 .
+          C6 . A5 . B5 . G5 . A5 F#5 G5 B5 E5 . . -
+        `),
+        harmony: parseTrack(`
+          B4 . . . E5 . . .F#5 . . . E5 . . .
+          E5 . . . C5 . . . D5 . . .D#5 . . -
+          B4 . . . E5 . . . B5 . . . G5 . . .
+          E5 . C5 . D5 . B4 . C5 . D#5 . B4 . . -
+        `),
+        bass: parseTrack(`
+          E2 E3 E2 E3 G2 G3 G2 G3 A2 A3 A2 A3 G2 G3 F#2 F#3
+          C2 C3 C2 C3 A2 A3 A2 A3 B2 B3 B2 B3 B2 C3 D3 D#3
+          E2 E3 E2 E3 D2 D3 D2 D3 C2 C3 C2 C3 B2 B3 E2 E3
+          A2 A3 F#2 F#3 G2 G3 E2 E3 B2 B2 B2 B2 E2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H . K . H K S . H .
+          K . H . S . H . K . S . K S H O
+          K . H . S . H . K . H K S . H .
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'toymarch',
+        title: 'おかしなトイ・マーチ',
+        subtitle: 'おもちゃのへいたいさん＆サーカス行進曲♪',
+        bpm: 124,
+        icon: '🎪',
+        gradient: 'from-emerald-400 via-amber-400 to-orange-500',
+        leadWave: 'triangle',
+        bassWave: 'triangle',
+        loops: 2,
+        melody: parseTrack(`
+          F5 . C5 . F5 . G5 A5 . F5 . A5 C6 . A5 .
+          Bb5 . A5 . G5 . F5 E5 . G5 . C6 G5 . . -
+          F5 . C5 . F5 . G5 A5 . Bb5 . C6 D6 . Bb5 .
+          C6 . A5 . G5 . E5 . F5 . A5 C6 F6 . . -
+        `),
+        harmony: parseTrack(`
+          A4 . . . A4 . . . C5 . . . F5 . . .
+          D5 . . . Bb4 . . . C5 . . . E5 . . -
+          A4 . . . A4 . . . C5 . . . F5 . . .
+          F5 . C5 . Bb4 . C5 . A4 . C5 . A5 . . -
+        `),
+        bass: parseTrack(`
+          F2 . C3 . F2 . C3 . F2 . C3 . F2 . E3 .
+          D3 . Bb2 . G2 . G2 . C3 . G2 . C3 . E2 .
+          F2 . C3 . F2 . C3 . F2 . A2 . Bb2 . D3 .
+          C3 . F2 . C3 . C2 . F2 . C3 . F2 . . -
+        `),
+        drums: parseTrack(`
+          K . S . K . S S K . S . K . S S
+          K . S . K . S . K . S S K S O .
+          K . S . K . S S K . S . K . S S
+          K S K S K . S . K . S S K . O .
+        `)
+      },
+      {
+        id: 'csikos',
+        title: '運動会！クシコス・ポスト',
+        subtitle: 'かけっこでおなじみの名曲を テクノアレンジ！',
+        bpm: 158,
+        icon: '🏃',
+        gradient: 'from-cyan-400 via-blue-500 to-purple-600',
+        leadWave: 'sawtooth',
+        bassWave: 'sawtooth',
+        loops: 2,
+        // クシコス・ポスト（イ短調モチーフ）
+        melody: parseTrack(`
+          E5 . E5 . E5 F5 E5 D5 C5 . B4 . A4 . C5 .
+          E5 . E5 . E5 F5 E5 D5 C5 . B4 . A4 . . -
+          A5 . G5 . F5 . E5 . D5 . F5 . E5 . C5 .
+          B4 . E5 . D5 . B4 . A4 . C5 E5 A5 . . -
+        `),
+        harmony: parseTrack(`
+          C5 . C5 . B4 . B4 . A4 . G#4 . A4 . . .
+          C5 . C5 . B4 . B4 . A4 . G#4 . A4 . . -
+          C5 . B4 . A4 . G4 . F4 . A4 . A4 . . .
+          G#4 . B4 . B4 . G#4 . A4 . A4 C5 E5 . . -
+        `),
+        bass: parseTrack(`
+          A2 . E3 . G#2 . E3 . A2 . E2 . A2 . E3 .
+          A2 . E3 . G#2 . E3 . A2 . E2 . A2 . . -
+          F2 . C3 . D2 . A2 . B2 . D3 . C3 . A2 .
+          E2 . E3 . E2 . E3 . A2 . E2 . A2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H . K . H . S . H .
+          K . H . S . H . K . S . K S O .
+          K . H . S . H . K . H . S . H .
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'herorock',
+        title: 'ヒーロー☆ロックンロール',
+        subtitle: 'ギターがうなる！かっこいい戦隊ヒーロー曲！',
+        bpm: 150,
+        icon: '🦸',
+        gradient: 'from-rose-500 via-red-600 to-amber-500',
+        leadWave: 'sawtooth',
+        bassWave: 'square',
+        loops: 2,
+        melody: parseTrack(`
+          D5 . F5 . G5 . A5 . . G5 F5 . G5 . A5 .
+          Bb5 . A5 . G5 . F5 . E5 . F5 . G5 . . -
+          A5 . A5 . Bb5 . C6 . D6 . C6 . A5 . F5 .
+          G5 . A5 . Bb5 . C6 . D6 . . A5 D6 . . -
+        `),
+        harmony: parseTrack(`
+          A4 . D5 . D5 . F5 . . E5 D5 . E5 . F5 .
+          D5 . F5 . E5 . D5 . C5 . D5 . E5 . . -
+          F5 . F5 . G5 . A5 . Bb5 . A5 . F5 . D5 .
+          D5 . F5 . G5 . A5 . A5 . . F5 A5 . . -
+        `),
+        bass: parseTrack(`
+          D2 D2 D3 . C2 C2 C3 . Bb1 Bb1 Bb2 . A1 A1 A2 .
+          G2 G2 G2 . F2 F2 F2 . C2 C2 C3 . A2 A2 E2 .
+          D2 D2 D3 . E2 E2 E3 . F2 F2 F3 . D2 D2 D3 .
+          G2 G2 A2 . Bb2 Bb2 C3 . D3 . A2 . D2 . . -
+        `),
+        drums: parseTrack(`
+          K . H K S . H . K . H K S . H O
+          K . H K S . H . K . S . K S S O
+          K . H K S . H . K . H K S . H O
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'galaxy',
+        title: 'ギャラクシー・ユーロ・フィーバー',
+        subtitle: 'ゲームセンターのボス曲！超ノリノリ高速ダンス！',
+        bpm: 172,
+        icon: '🌌',
+        gradient: 'from-fuchsia-500 via-purple-600 to-cyan-400',
+        leadWave: 'sawtooth',
+        bassWave: 'sawtooth',
+        loops: 3,
+        melody: parseTrack(`
+          C6 . B5 . G5 . A5 . . E5 A5 . B5 . C6 .
+          D6 . C6 . B5 . G5 . A5 . B5 . E6 . . -
+          F6 . E6 . D6 . C6 . B5 . C6 . D6 . B5 .
+          C6 . A5 . B5 . G#5 . A5 . E5 A5 C6 . . -
+        `),
+        harmony: parseTrack(`
+          A5 . G5 . E5 . E5 . . C5 E5 . G5 . A5 .
+          B5 . A5 . G5 . E5 . F5 . G5 . B5 . . -
+          A5 . C6 . B5 . A5 . G5 . A5 . B5 . G5 .
+          A5 . E5 . G#5 . E5 . E5 . C5 E5 A5 . . -
+        `),
+        bass: parseTrack(`
+          A2 A3 A2 A3 G2 G3 G2 G3 F2 F3 F2 F3 E2 E3 E2 E3
+          D2 D3 D2 D3 G2 G3 G2 G3 C2 C3 D2 D3 E2 E3 E2 E3
+          F2 F3 F2 F3 G2 G3 G2 G3 E2 E3 E2 E3 A2 A3 G2 G3
+          F2 F3 D2 D3 E2 E3 E2 E3 A2 . E2 . A2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . K S H . K . H . K S H O
+          K . H . K S H . K . K S . S H O
+          K . H . K S H . K . H . K S H O
+          K S K S K S K S K K S S K . O .
+        `)
+      }
+    ];
+
+    /* ------------------------------------------------------------------
+       3. 曲データから難易度別のbeatmania風5レーン譜面を自動生成（決定的アルゴリズム）
+       - easy:   ゆっくり・単押し中心・スクラッチも無理なく登場
+       - normal: 8分リズム＋ときどき同時押し＋気持ちいいスクラッチ
+       - hard:   16分フレーズ＋コード同時押し＋皿複合（ゲームセンター感満載！）
+    ------------------------------------------------------------------ */
+    function generateChart(song, diff) {
+      const stepSec = (60 / song.bpm) / 4; // 16分音符1ステップの秒数
+      const leadInSec = 2.0; // 最初のノーツまでの余裕時間
+      const notes = [];
+      let prevKeyLane = 1;
+
+      const totalSteps = song.melody.length * song.loops;
+
+      for (let idx = 0; idx < totalSteps; idx++) {
+        const stepInLoop = idx % song.melody.length;
+        const mel = song.melody[stepInLoop];
+        const drm = song.drums[stepInLoop % song.drums.length];
+        const time = leadInSec + idx * stepSec;
+
+        const isNewMelodyNote = mel && mel !== '.' && mel !== '-';
+        const isDownBeat = (idx % 4 === 0);
+        const isEighth = (idx % 2 === 0);
+        const isBarHead = (idx % 16 === 0);
+        const isBarEndFill = (stepInLoop % 16 === 14);
+
+        // 音程から鍵盤レーン(1〜4)を自然にマッピング（階段配置になるよう調整）
+        let targetLane = ((idx + stepInLoop) % 4) + 1;
+        if (isNewMelodyNote) {
+          const freq = noteToFreq(mel);
+          const midiApprox = Math.round(12 * Math.log2(freq / 261.63));
+          targetLane = (((midiApprox % 4) + 4) % 4) + 1;
+          if (targetLane === prevKeyLane) {
+            targetLane = (targetLane % 4) + 1;
+          }
+        }
+
+        if (diff === 'easy') {
+          // かんたん：主に4分音符タイミング（2拍に1〜2回）、小節頭やアクセントで🌟スクラッチ
+          if (isBarHead && idx > 0 && (idx % 32 === 0)) {
+            notes.push({ time, lane: 0, hit: false }); // スクラッチ単体（同時押しにしないので小さい子も安心）
+          } else if (isDownBeat && (isNewMelodyNote || drm === 'K' || drm === 'S')) {
+            notes.push({ time, lane: targetLane, hit: false });
+            prevKeyLane = targetLane;
+          } else if (drm === 'O' && isBarEndFill) {
+            notes.push({ time, lane: 0, hit: false });
+          }
+        } else if (diff === 'normal') {
+          // ふつう：メロディの8分音符＋小節ラストのスクラッチ＋サビで2個同時押し
+          if (drm === 'O' || (isBarHead && idx > 0 && idx % 32 === 0)) {
+            notes.push({ time, lane: 0, hit: false });
+            if (isBarHead) {
+              notes.push({ time, lane: targetLane, hit: false }); // 皿＋鍵盤の気持ちいいキメ！
+            }
+          } else if (isEighth && isNewMelodyNote) {
+            notes.push({ time, lane: targetLane, hit: false });
+            prevKeyLane = targetLane;
+            // 4小節ごとのアクセントで同時押し
+            if (isBarHead && idx > 0) {
+              const chordLane = ((targetLane + 1) % 4) + 1;
+              notes.push({ time, lane: chordLane, hit: false });
+            }
+          } else if (isDownBeat && drm === 'S') {
+            notes.push({ time, lane: ((prevKeyLane) % 4) + 1, hit: false });
+          }
+        } else {
+          // むずかしい：メロディ完全追従（16分含む）＋スネア裏拍＋コード同時押し＋スクラッチ連皿
+          if (drm === 'O') {
+            notes.push({ time, lane: 0, hit: false });
+          }
+          if (isNewMelodyNote) {
+            notes.push({ time, lane: targetLane, hit: false });
+            prevKeyLane = targetLane;
+            if (isBarHead) {
+              const second = ((targetLane + 1) % 4) + 1;
+              notes.push({ time, lane: second, hit: false });
+            }
+          } else if (isEighth && (drm === 'S' || drm === 'K')) {
+            const subLane = ((prevKeyLane + 2) % 4) + 1;
+            notes.push({ time, lane: subLane, hit: false });
+            prevKeyLane = subLane;
+          }
+          if (stepInLoop % 32 === 30) {
+            notes.push({ time, lane: 0, hit: false });
+          }
+        }
+      }
+
+      // フィナーレのジャーン！（スクラッチ＋鍵盤）
+      const endTime = leadInSec + totalSteps * stepSec + stepSec * 2;
+      notes.push({ time: endTime, lane: 0, hit: false });
+      if (diff !== 'easy') {
+        notes.push({ time: endTime, lane: 1, hit: false });
+        notes.push({ time: endTime, lane: 4, hit: false });
+      }
+
+      // 同一時刻・同一レーンの重複除去＆時間順ソート
+      const unique = [];
+      const seen = new Set();
+      notes.sort((a, b) => a.time - b.time || a.lane - b.lane);
+      for (const n of notes) {
+        const key = `${n.time.toFixed(3)}_${n.lane}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          unique.push(n);
+        }
+      }
+
+      const duration = endTime + 2.4;
+      return { notes: unique, duration, stepSec, leadInSec, totalSteps };
+    }
+
+    /* ------------------------------------------------------------------
+       4. Web Audio API 本格シンセサイザー＆DJ効果音エンジン
+    ------------------------------------------------------------------ */
+    class ArcadeAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.muted = false;
+        this.noiseBuffer = null;
+        this.previewTimer = null;
+        this.isPreviewPlaying = false;
+        this.scheduledStepIndex = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.muted ? 0 : 0.65;
+          this.masterGain.connect(this.ctx.destination);
+          this._createNoiseBuffer();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      _createNoiseBuffer() {
+        const sampleRate = this.ctx.sampleRate;
+        const length = sampleRate * 0.5;
+        const buffer = this.ctx.createBuffer(1, length, sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        this.noiseBuffer = buffer;
+      }
+
+      toggleMute() {
+        this.init();
+        this.muted = !this.muted;
+        if (this.masterGain) {
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.65, this.ctx.currentTime, 0.02);
+        }
+        return !this.muted;
+      }
+
+      // シンセリード＆ハーモニー発音
+      playTone(freq, time, duration, type = 'square', vol = 0.16) {
+        if (!this.ctx || freq <= 0) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, time);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(vol, time + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + Math.max(0.05, duration));
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(time);
+        osc.stop(time + duration + 0.02);
+      }
+
+      // ドラム発音 (K: キック, S: スネア, H: ハイハット, O: オープンシンバル/クラップ)
+      playDrum(symbol, time, volScale = 1) {
+        if (!this.ctx || !symbol || symbol === '.') return;
+
+        if (symbol === 'K') {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(150, time);
+          osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
+          gain.gain.setValueAtTime(0.38 * volScale, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.13);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(time);
+          osc.stop(time + 0.14);
+        } else if (symbol === 'S') {
+          if (this.noiseBuffer) {
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.setValueAtTime(900, time);
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.22 * volScale, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.13);
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.masterGain);
+            src.start(time);
+            src.stop(time + 0.14);
+          }
+          // スネアの胴鳴り
+          const osc = this.ctx.createOscillator();
+          const g2 = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(210, time);
+          osc.frequency.exponentialRampToValueAtTime(100, time + 0.07);
+          g2.gain.setValueAtTime(0.16 * volScale, time);
+          g2.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
+          osc.connect(g2);
+          g2.connect(this.masterGain);
+          osc.start(time);
+          osc.stop(time + 0.09);
+        } else if (symbol === 'H' || symbol === 'O') {
+          if (!this.noiseBuffer) return;
+          const dur = symbol === 'O' ? 0.22 : 0.045;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(5500, time);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime((symbol === 'O' ? 0.17 : 0.09) * volScale, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+          src.start(time);
+          src.stop(time + dur + 0.01);
+        }
+      }
+
+      // 曲の1ステップ（16分音符）をスケジュール再生
+      scheduleSongStep(song, stepIdx, when, volScale = 1) {
+        const stepSec = (60 / song.bpm) / 4;
+        const i = stepIdx % song.melody.length;
+
+        // メロディの長さ計算（後ろに'.'が続く分だけ伸ばす）
+        const mel = song.melody[i];
+        if (mel && mel !== '.' && mel !== '-') {
+          let hold = 1;
+          while (i + hold < song.melody.length && song.melody[i + hold] === '.') hold++;
+          this.playTone(noteToFreq(mel), when, stepSec * hold * 0.92, song.leadWave, 0.17 * volScale);
+        }
+
+        // ハーモニー
+        const har = song.harmony[i % song.harmony.length];
+        if (har && har !== '.' && har !== '-') {
+          let hold = 1;
+          while (i + hold < song.harmony.length && song.harmony[i + hold] === '.') hold++;
+          this.playTone(noteToFreq(har), when, stepSec * hold * 0.9, 'triangle', 0.09 * volScale);
+        }
+
+        // ベース
+        const bas = song.bass[i % song.bass.length];
+        if (bas && bas !== '.' && bas !== '-') {
+          let hold = 1;
+          while (i + hold < song.bass.length && song.bass[i + hold] === '.') hold++;
+          this.playTone(noteToFreq(bas), when, stepSec * hold * 0.85, song.bassWave, 0.16 * volScale);
+        }
+
+        // ドラム
+        const drm = song.drums[i % song.drums.length];
+        this.playDrum(drm, when, volScale);
+      }
+
+      // 選曲画面でのプレビュー試聴ループ
+      startPreview(song) {
+        this.stopPreview();
+        this.init();
+        this.isPreviewPlaying = true;
+        let step = 0;
+        const stepMs = ((60 / song.bpm) / 4) * 1000;
+
+        const tick = () => {
+          if (!this.isPreviewPlaying) return;
+          this.scheduleSongStep(song, step, this.ctx.currentTime + 0.03, 0.7);
+          step = (step + 1) % song.melody.length;
+          this.previewTimer = setTimeout(tick, stepMs);
+        };
+        tick();
+      }
+
+      stopPreview() {
+        this.isPreviewPlaying = false;
+        if (this.previewTimer) {
+          clearTimeout(this.previewTimer);
+          this.previewTimer = null;
+        }
+      }
+
+      // タップした時の気持ちいい打鍵音＆DJスクラッチ音（「キュッキュッ！」）
+      playKeySFX(lane) {
+        this.init();
+        const now = this.ctx.currentTime;
+
+        if (lane === 0) {
+          // DJレコードスクラッチ音（「キュッキュッ！」）
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(1250, now + 0.065);
+          osc.frequency.exponentialRampToValueAtTime(480, now + 0.13);
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1100, now);
+          filter.Q.value = 3.5;
+
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else {
+          // カラフル鍵盤キラキラタンバリン＆シンセベル音
+          const pitches = [0, 523.25, 587.33, 659.25, 783.99]; // C5, D5, E5, G5
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(pitches[lane] * 2, now);
+          osc.frequency.exponentialRampToValueAtTime(pitches[lane], now + 0.06);
+
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+      }
+
+      // UIボタン効果音・カウントダウン音・ファンファーレ
+      playUISFX(type) {
+        this.init();
+        const now = this.ctx.currentTime;
+        if (type === 'tap') {
+          this.playTone(880, now, 0.06, 'sine', 0.15);
+        } else if (type === 'count') {
+          this.playTone(659.25, now, 0.12, 'square', 0.18);
+        } else if (type === 'go') {
+          this.playTone(1046.5, now, 0.28, 'square', 0.22);
+          this.playTone(1318.5, now + 0.05, 0.28, 'triangle', 0.2);
+        } else if (type === 'fanfare') {
+          const notes = ['C5', 'E5', 'G5', 'C6'];
+          notes.forEach((n, idx) => {
+            this.playTone(noteToFreq(n), now + idx * 0.11, 0.28, 'triangle', 0.22);
+          });
+        }
+      }
+    }
+
+    const audio = new ArcadeAudioEngine();
+
+    /* ------------------------------------------------------------------
+       5. アプリケーション状態＆Firebaseリアルタイム通信管理
+    ------------------------------------------------------------------ */
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'kids-beat-party-app';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    const state = {
+      profile: {
+        uid: 'local_' + Math.random().toString(36).slice(2, 8),
+        name: 'キッズDJ',
+        avatar: '🐶',
+        diff: 'easy'
+      },
+      mode: 'solo', // 'solo' | 'multi'
+      soloWithCpu: true,
+      selectedSongId: SONGS[0].id,
+      previewEnabled: true,
+
+      // マルチプレイ通信用
+      roomCode: '',
+      isHost: false,
+      roomData: null,
+      roomUnsub: null,
+      enteredDigits: [],
+
+      // ゲーム進行用
+      gameActive: false,
+      songObj: null,
+      chart: null,
+      audioStartTime: 0,
+      lastScheduledStep: -1,
+      animFrameId: null,
+      countdownTimers: [],
+      lastSyncTimestamp: 0,
+
+      // スコア・演出用
+      rawHitWeight: 0,
+      totalNotes: 1,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      groove: 30, // 0〜100 (75以上でレインボーフィーバー！)
+      counts: { perfect: 0, great: 0, good: 0, miss: 0 },
+      lanePressed: [false, false, false, false, false],
+      laneBeamAlpha: [0, 0, 0, 0, 0],
+      turntableAngle: 0,
+      judgePopup: null, // { text, sub, color, scale, alpha, y }
+      particles: [],
+      cpuScores: {}
+    };
+
+    // Firebase初期化（RULE 1, 2, 3 完全準拠）
+    async function initFirebase() {
+      const netDot = document.getElementById('net-dot');
+      const netLabel = document.getElementById('net-label');
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          netDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 inline-block';
+          netLabel.textContent = 'オフライン（ひとりモードOK）';
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Auth Before Queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            currentUser = user;
+            state.profile.uid = user.uid;
+            netDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block';
+            netLabel.textContent = 'たいせんOK！';
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        netDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 inline-block';
+        netLabel.textContent = 'ひとりモードで あそべます';
+      }
+    }
+
+    // トースト通知（alertの代替）
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-msg');
+      msg.textContent = message;
+      box.classList.remove('opacity-0', '-translate-y-3');
+      box.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', '-translate-y-3');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    // 画面切り替え
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+    }
+
+    /* ------------------------------------------------------------------
+       6. ホーム画面・アバター・4桁テンキーUI初期化
+    ------------------------------------------------------------------ */
+    function setupHomeUI() {
+      const avatarGrid = document.getElementById('avatar-grid');
+      const nickInput = document.getElementById('input-nickname');
+      const preview = document.getElementById('selected-avatar-preview');
+
+      // 8種類のかわいいアバター描画
+      const renderAvatars = () => {
+        avatarGrid.innerHTML = '';
+        AVATARS.forEach((av) => {
+          const selected = state.profile.avatar === av.emoji;
+          const btn = document.createElement('button');
+          btn.className = `aspect-square rounded-xl flex items-center justify-center text-xl transition ${
+            selected
+              ? 'bg-gradient-to-br from-amber-300 to-pink-500 border-2 border-white scale-105 shadow-lg'
+              : 'bg-slate-900/80 border border-slate-700 opacity-80'
+          }`;
+          btn.textContent = av.emoji;
+          btn.addEventListener('click', () => {
+            audio.playUISFX('tap');
+            state.profile.avatar = av.emoji;
+            preview.textContent = av.emoji;
+            renderAvatars();
+          });
+          avatarGrid.appendChild(btn);
+        });
+      };
+      renderAvatars();
+
+      nickInput.addEventListener('input', () => {
+        state.profile.name = nickInput.value.trim() || 'キッズDJ';
+      });
+
+      // サウンドON/OFF
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+        const isOn = audio.toggleMute();
+        document.getElementById('sound-icon').textContent = isOn ? '🔊' : '🔇';
+        document.getElementById('sound-text').textContent = isOn ? 'おと ON' : 'おと OFF';
+      });
+
+      // ひとりで遊ぶボタン
+      document.getElementById('btn-solo-mode').addEventListener('click', () => {
+        audio.playUISFX('tap');
+        state.profile.name = nickInput.value.trim() || 'キッズDJ';
+        state.mode = 'solo';
+        state.isHost = true;
+        openLobbyScreen();
+      });
+
+      // みんなで対戦ボタン
+      document.getElementById('btn-multi-mode').addEventListener('click', () => {
+        audio.playUISFX('tap');
+        state.profile.name = nickInput.value.trim() || 'キッズDJ';
+        if (!currentUser || !db) {
+          showToast('つうしん じゅんびちゅうです。もうすこし まってね！');
+          return;
+        }
+        state.mode = 'multi';
+        state.enteredDigits = [];
+        updateCodeSlotsUI();
+        switchScreen('screen-multi-menu');
+      });
+    }
+
+    // 4桁あいことば用カラフル数字テンキー
+    function setupNumpadUI() {
+      const grid = document.getElementById('numpad-grid');
+      const keys = [
+        { label: '1', color: 'from-pink-500 to-rose-600' },
+        { label: '2', color: 'from-sky-400 to-blue-600' },
+        { label: '3', color: 'from-emerald-400 to-teal-600' },
+        { label: '4', color: 'from-amber-400 to-orange-500' },
+        { label: '5', color: 'from-purple-400 to-indigo-600' },
+        { label: '6', color: 'from-pink-500 to-rose-600' },
+        { label: '7', color: 'from-sky-400 to-blue-600' },
+        { label: '8', color: 'from-emerald-400 to-teal-600' },
+        { label: '9', color: 'from-amber-400 to-orange-500' },
+        { label: 'けす', action: 'del', color: 'from-slate-600 to-slate-800' },
+        { label: '0', color: 'from-purple-400 to-indigo-600' },
+        { label: 'はいる!', action: 'join', color: 'from-yellow-300 to-amber-500 text-slate-950' }
+      ];
+
+      grid.innerHTML = '';
+      keys.forEach(k => {
+        const btn = document.createElement('button');
+        const isDarkText = k.action === 'join';
+        btn.className = `py-2.5 rounded-2xl bg-gradient-to-b ${k.color} ${isDarkText ? 'text-slate-950' : 'text-white'} font-black text-xl border-2 border-white/80 btn-pop`;
+        btn.textContent = k.label;
+        btn.addEventListener('click', () => {
+          audio.playUISFX('tap');
+          if (k.action === 'del') {
+            state.enteredDigits.pop();
+            updateCodeSlotsUI();
+          } else if (k.action === 'join') {
+            if (state.enteredDigits.length < 4) {
+              showToast('4けたの すうじを いれてね！');
+              return;
+            }
+            joinRoomByCode(state.enteredDigits.join(''));
+          } else {
+            if (state.enteredDigits.length < 4) {
+              state.enteredDigits.push(k.label);
+              updateCodeSlotsUI();
+              if (state.enteredDigits.length === 4) {
+                // 4桁揃ったら自動でも入室しやすく少しハイライト
+              }
+            }
+          }
+        });
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('btn-back-from-multi').addEventListener('click', () => {
+        audio.playUISFX('tap');
+        switchScreen('screen-home');
+      });
+
+      document.getElementById('btn-create-room').addEventListener('click', () => {
+        audio.playUISFX('tap');
+        createMultiplayerRoom();
+      });
+    }
+
+    function updateCodeSlotsUI() {
+      const slots = document.getElementById('code-slots').children;
+      for (let i = 0; i < 4; i++) {
+        slots[i].textContent = state.enteredDigits[i] || '_';
+      }
+    }
+
+    /* ------------------------------------------------------------------
+       7. Firestore マルチプレイ部屋作成・入室・リアルタイム同期
+       RULE 1: /artifacts/{appId}/public/data/beat_rooms/{roomdoc}
+    ------------------------------------------------------------------ */
+    function getRoomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'beat_rooms', 'room_' + code);
+    }
+
+    async function createMultiplayerRoom() {
+      if (!currentUser || !db) {
+        showToast('つうしん じゅんびちゅうです');
+        return;
+      }
+      try {
+        // わかりやすい4桁数字あいことばを発行
+        let code = String(Math.floor(1000 + Math.random() * 9000));
+        const ref = getRoomDocRef(code);
+        const snap = await getDoc(ref);
+        if (snap.exists() && snap.data().status === 'playing') {
+          code = String(Math.floor(1000 + Math.random() * 9000));
+        }
+
+        const uid = currentUser.uid;
+        const initialRoom = {
+          code,
+          hostId: uid,
+          status: 'lobby', // 'lobby' | 'playing'
+          songId: state.selectedSongId,
+          roundNumber: 1,
+          createdAt: Date.now(),
+          players: {
+            [uid]: {
+              uid,
+              name: state.profile.name,
+              avatar: state.profile.avatar,
+              diff: state.profile.diff,
+              ready: true,
+              score: 0,
+              combo: 0,
+              maxCombo: 0,
+              perfectRate: 0,
+              finished: false,
+              joinedAt: Date.now()
+            }
+          }
+        };
+
+        await setDoc(getRoomDocRef(code), initialRoom);
+        state.roomCode = code;
+        state.isHost = true;
+        subscribeToRoom(code);
+        openLobbyScreen();
+        showToast(`へや「${code}」を つくったよ！`);
+      } catch (e) {
+        console.error('Create room error:', e);
+        showToast('へやを つくれませんでした。もういちど ためしてね');
+      }
+    }
+
+    async function joinRoomByCode(code) {
+      if (!currentUser || !db) return;
+      try {
+        const ref = getRoomDocRef(code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showToast(`「${code}」の へやが みつかりません`);
+          return;
+        }
+        const data = snap.data();
+        const players = data.players || {};
+        const uid = currentUser.uid;
+
+        if (!players[uid] && Object.keys(players).length >= 4) {
+          showToast('この へやは 4にん いっぱいです！');
+          return;
+        }
+        if (data.status === 'playing' && !players[uid]) {
+          showToast('いま ゲームちゅうです。おわるまで まってね！');
+          return;
+        }
+
+        await updateDoc(ref, {
+          [`players.${uid}`]: {
+            uid,
+            name: state.profile.name,
+            avatar: state.profile.avatar,
+            diff: state.profile.diff,
+            ready: true,
+            score: 0,
+            combo: 0,
+            maxCombo: 0,
+            perfectRate: 0,
+            finished: false,
+            joinedAt: Date.now()
+          }
+        });
+
+        state.roomCode = code;
+        state.isHost = (data.hostId === uid);
+        subscribeToRoom(code);
+        openLobbyScreen();
+        showToast(`へや「${code}」に はいったよ！`);
+      } catch (e) {
+        console.error('Join room error:', e);
+        showToast('にゅうしつ エラーが おきました');
+      }
+    }
+
+    function subscribeToRoom(code) {
+      if (state.roomUnsub) {
+        state.roomUnsub();
+        state.roomUnsub = null;
+      }
+      if (!currentUser || !db) return;
+
+      const ref = getRoomDocRef(code);
+      // Error Callback 必須遵守
+      state.roomUnsub = onSnapshot(
+        ref,
+        (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          const prevStatus = state.roomData ? state.roomData.status : 'lobby';
+          const prevSongId = state.selectedSongId;
+
+          state.roomData = data;
+          state.isHost = (data.hostId === currentUser.uid);
+
+          // ホストが選んだ曲を全員に同期
+          if (data.songId && data.songId !== prevSongId) {
+            state.selectedSongId = data.songId;
+            renderSongListUI();
+            if (state.previewEnabled && !state.gameActive && document.getElementById('screen-lobby').classList.contains('active')) {
+              const s = SONGS.find(x => x.id === state.selectedSongId) || SONGS[0];
+              audio.startPreview(s);
+            }
+          }
+
+          renderLobbyPlayersUI();
+          updateLobbyActionBtn();
+
+          // ホストが「スタート！」を押したら全端末一斉にカウントダウン開始！
+          if (prevStatus !== 'playing' && data.status === 'playing' && !state.gameActive) {
+            startGameplaySequence();
+          }
+
+          // プレイ中のリアルタイム順位バー更新
+          if (state.gameActive) {
+            renderLiveScoreboard();
+          }
+
+          // リザルト画面表示中も他プレイヤーの完走スコアをリアルタイム反映
+          if (document.getElementById('screen-result').classList.contains('active')) {
+            renderResultRanking();
+          }
+        },
+        (err) => {
+          console.error('Room snapshot error:', err);
+        }
+      );
+    }
+
+    async function leaveCurrentRoom() {
+      audio.stopPreview();
+      if (state.roomUnsub) {
+        state.roomUnsub();
+        state.roomUnsub = null;
+      }
+      if (state.mode === 'multi' && state.roomCode && currentUser && db && state.roomData) {
+        try {
+          const players = { ...(state.roomData.players || {}) };
+          delete players[currentUser.uid];
+          const remainingIds = Object.keys(players);
+          if (remainingIds.length > 0) {
+            const nextHost = remainingIds[0];
+            await updateDoc(getRoomDocRef(state.roomCode), {
+              hostId: nextHost,
+              players
+            });
+          }
+        } catch (e) {
+          console.warn('Leave cleanup skipped:', e);
+        }
+      }
+      state.roomCode = '';
+      state.roomData = null;
+      switchScreen('screen-home');
+    }
+
+    /* ------------------------------------------------------------------
+       8. ロビー＆選曲画面UI（ソロ＆マルチ対応）
+    ------------------------------------------------------------------ */
+    function openLobbyScreen() {
+      switchScreen('screen-lobby');
+
+      const codeBanner = document.getElementById('room-code-banner');
+      const cpuBtn = document.getElementById('btn-solo-cpu-toggle');
+
+      if (state.mode === 'multi') {
+        codeBanner.classList.remove('hidden');
+        cpuBtn.classList.add('hidden');
+        document.getElementById('lobby-code-text').textContent = state.roomCode;
+      } else {
+        codeBanner.classList.add('hidden');
+        cpuBtn.classList.remove('hidden');
+        updateSoloCpuButtonText();
+      }
+
+      updateDiffButtonsUI();
+      renderLobbyPlayersUI();
+      renderSongListUI();
+      updateLobbyActionBtn();
+
+      // プレビュー試聴開始
+      if (state.previewEnabled) {
+        const song = SONGS.find(s => s.id === state.selectedSongId) || SONGS[0];
+        audio.startPreview(song);
+      }
+    }
+
+    function updateSoloCpuButtonText() {
+      const cpuBtn = document.getElementById('btn-solo-cpu-toggle');
+      cpuBtn.textContent = state.soloWithCpu
+        ? '🤖 ライバル3にんと たいけつ：ON'
+        : '🎧 ひとりで じっくり練習：ON';
+    }
+
+    function getActivePlayersList() {
+      if (state.mode === 'solo') {
+        const me = {
+          uid: state.profile.uid,
+          name: state.profile.name,
+          avatar: state.profile.avatar,
+          diff: state.profile.diff,
+          ready: true,
+          isHost: true,
+          score: state.score,
+          combo: state.combo,
+          maxCombo: state.maxCombo,
+          perfectRate: computeMyPerfectRate()
+        };
+        if (!state.soloWithCpu) return [me];
+        const cpus = CPU_RIVALS.map(c => ({
+          uid: c.uid,
+          name: c.name,
+          avatar: c.avatar,
+          diff: c.diff,
+          ready: true,
+          isCpu: true,
+          score: state.cpuScores[c.uid]?.score || 0,
+          combo: state.cpuScores[c.uid]?.combo || 0,
+          maxCombo: state.cpuScores[c.uid]?.maxCombo || 0,
+          perfectRate: Math.round(c.skill * 100)
+        }));
+        return [me, ...cpus];
+      } else {
+        if (!state.roomData || !state.roomData.players) return [];
+        const list = Object.values(state.roomData.players);
+        list.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+        return list.map(p => ({
+          ...p,
+          isHost: p.uid === state.roomData.hostId
+        }));
+      }
+    }
+
+    function renderLobbyPlayersUI() {
+      const grid = document.getElementById('lobby-players-grid');
+      const players = getActivePlayersList();
+      grid.innerHTML = '';
+
+      for (let i = 0; i < 4; i++) {
+        const p = players[i];
+        const card = document.createElement('div');
+        if (p) {
+          const isMe = p.uid === state.profile.uid;
+          const dInfo = DIFF_LABELS[p.diff || 'easy'];
+          card.className = `rounded-2xl p-1.5 text-center border-2 ${
+            isMe ? 'bg-pink-950/80 border-amber-300' : 'bg-slate-900/85 border-indigo-400/60'
+          } flex flex-col items-center justify-between relative`;
+
+          card.innerHTML = `
+            ${p.isHost ? '<span class="absolute -top-2 left-1 bg-amber-300 text-slate-950 text-[9px] font-black px-1.5 rounded-full">ホスト</span>' : ''}
+            <div class="text-2xl leading-none mt-1">${p.avatar}</div>
+            <div class="text-[11px] font-black truncate w-full mt-0.5">${escapeHtml(p.name)}</div>
+            <div class="text-[9px] font-black px-1.5 py-0.2 rounded-full ${dInfo.badgeClass} mt-0.5">${dInfo.label.split(' ')[0]}</div>
+            <div class="text-[10px] font-black mt-0.5 ${p.ready ? 'text-emerald-300' : 'text-amber-200'}">
+              ${p.ready ? 'OK!✨' : 'えらび中'}
+            </div>
+          `;
+        } else {
+          card.className = 'rounded-2xl p-1.5 text-center border-2 border-dashed border-slate-700 bg-slate-900/40 flex flex-col items-center justify-center min-h-[82px]';
+          card.innerHTML = `
+            <div class="text-lg opacity-35">👤</div>
+            <div class="text-[10px] font-bold text-slate-400">まってるよ</div>
+          `;
+        }
+        grid.appendChild(card);
+      }
+    }
+
+    function renderSongListUI() {
+      const container = document.getElementById('song-list');
+      const canPickSong = (state.mode === 'solo' || state.isHost);
+      document.getElementById('song-select-caption').textContent = canPickSong
+        ? '🎵 きょくを えらぼう'
+        : '🎵 ホストが えらんでいるよ♪';
+
+      container.innerHTML = '';
+      SONGS.forEach((song, idx) => {
+        const selected = song.id === state.selectedSongId;
+        const item = document.createElement('button');
+        item.className = `w-full text-left rounded-2xl p-2.5 transition flex items-center gap-2.5 border-2 ${
+          selected
+            ? `bg-gradient-to-r ${song.gradient} border-white shadow-lg scale-[1.01]`
+            : 'bg-slate-900/85 border-slate-700/90 opacity-90'
+        }`;
+
+        item.innerHTML = `
+          <div class="w-11 h-11 rounded-2xl bg-black/30 border border-white/40 flex items-center justify-center text-2xl shrink-0">
+            ${song.icon}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-black bg-black/35 px-2 py-0.5 rounded-full">曲 ${idx + 1}</span>
+              <span class="text-[10px] font-black bg-white/20 px-2 py-0.5 rounded-full">BPM ${song.bpm}</span>
+            </div>
+            <div class="text-sm font-black truncate mt-0.5 drop-shadow">${song.title}</div>
+            <div class="text-[11px] font-bold text-white/90 truncate">${song.subtitle}</div>
+          </div>
+          <div class="text-lg font-black pr-1">${selected ? '🔊' : '▶'}</div>
+        `;
+
+        item.addEventListener('click', async () => {
+          if (!canPickSong) {
+            showToast('きょくは「へや」をつくったホストが えらべるよ！');
+            return;
+          }
+          audio.playUISFX('tap');
+          state.selectedSongId = song.id;
+          renderSongListUI();
+          if (state.previewEnabled) {
+            audio.startPreview(song);
+          }
+          if (state.mode === 'multi' && state.roomCode && currentUser && db) {
+            try {
+              await updateDoc(getRoomDocRef(state.roomCode), { songId: song.id });
+            } catch (e) {
+              console.error(e);
+            }
+          }
+        });
+
+        container.appendChild(item);
+      });
+    }
+
+    function updateDiffButtonsUI() {
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        const d = btn.dataset.diff;
+        const active = (d === state.profile.diff);
+        if (active) {
+          const colors = {
+            easy: 'bg-emerald-400 text-slate-950 border-white shadow-md scale-105',
+            normal: 'bg-sky-400 text-slate-950 border-white shadow-md scale-105',
+            hard: 'bg-rose-500 text-white border-white shadow-md scale-105'
+          };
+          btn.className = `diff-btn py-1.5 rounded-xl font-black text-xs border-2 transition ${colors[d]}`;
+        } else {
+          btn.className = 'diff-btn py-1.5 rounded-xl font-black text-xs border-2 border-slate-700 bg-slate-900 text-slate-300 transition';
+        }
+      });
+    }
+
+    function updateLobbyActionBtn() {
+      const btn = document.getElementById('btn-lobby-action');
+      if (state.mode === 'solo') {
+        btn.textContent = '🎵 ゲーム スタート！';
+        btn.className = 'w-full py-3.5 rounded-3xl bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-400 text-slate-950 font-black text-xl border-2 border-white btn-pop shadow-xl';
+      } else if (state.isHost) {
+        const count = state.roomData?.players ? Object.keys(state.roomData.players).length : 1;
+        btn.textContent = `🎵 みんなで スタート！（${count}にん）`;
+        btn.className = 'w-full py-3.5 rounded-3xl bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-400 text-slate-950 font-black text-xl border-2 border-white btn-pop shadow-xl';
+      } else {
+        const me = state.roomData?.players?.[currentUser?.uid];
+        const isReady = me ? me.ready : true;
+        btn.textContent = isReady
+          ? '✨ じゅんびOK！（ホストのスタートまち）'
+          : '🙋 じゅんびOK！スタンプをおす';
+        btn.className = isReady
+          ? 'w-full py-3.5 rounded-3xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-base border-2 border-white btn-pop'
+          : 'w-full py-3.5 rounded-3xl bg-gradient-to-r from-amber-300 to-pink-400 text-slate-950 font-black text-lg border-2 border-white btn-pop';
+      }
+    }
+
+    function setupLobbyEvents() {
+      // 難易度個別選択
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          audio.playUISFX('tap');
+          state.profile.diff = btn.dataset.diff;
+          updateDiffButtonsUI();
+          renderLobbyPlayersUI();
+          if (state.mode === 'multi' && state.roomCode && currentUser && db) {
+            try {
+              await updateDoc(getRoomDocRef(state.roomCode), {
+                [`players.${currentUser.uid}.diff`]: state.profile.diff
+              });
+            } catch (e) {
+              console.error(e);
+            }
+          }
+        });
+      });
+
+      // 試聴ON/OFF
+      document.getElementById('btn-preview-toggle').addEventListener('click', () => {
+        state.previewEnabled = !state.previewEnabled;
+        const btn = document.getElementById('btn-preview-toggle');
+        if (state.previewEnabled) {
+          btn.textContent = '♪ しちょう 停止';
+          const song = SONGS.find(s => s.id === state.selectedSongId) || SONGS[0];
+          audio.startPreview(song);
+        } else {
+          btn.textContent = '♪ しちょう 再生';
+          audio.stopPreview();
+        }
+      });
+
+      // ソロCPUライバル切り替え
+      document.getElementById('btn-solo-cpu-toggle').addEventListener('click', () => {
+        audio.playUISFX('tap');
+        state.soloWithCpu = !state.soloWithCpu;
+        updateSoloCpuButtonText();
+        renderLobbyPlayersUI();
+      });
+
+      // ロビー退出
+      document.getElementById('btn-leave-lobby').addEventListener('click', () => {
+        audio.playUISFX('tap');
+        leaveCurrentRoom();
+      });
+
+      // ロビーメインボタン（スタート / じゅんびOK）
+      document.getElementById('btn-lobby-action').addEventListener('click', async () => {
+        audio.playUISFX('tap');
+        if (state.mode === 'solo') {
+          startGameplaySequence();
+        } else if (state.isHost && state.roomCode && currentUser && db) {
+          try {
+            // 全員のスコアを0にリセットして一斉スタート合図！
+            const resetUpdates = {
+              status: 'playing',
+              songId: state.selectedSongId,
+              startedAt: Date.now()
+            };
+            const players = state.roomData?.players || {};
+            Object.keys(players).forEach(uid => {
+              resetUpdates[`players.${uid}.score`] = 0;
+              resetUpdates[`players.${uid}.combo`] = 0;
+              resetUpdates[`players.${uid}.maxCombo`] = 0;
+              resetUpdates[`players.${uid}.perfectRate`] = 0;
+              resetUpdates[`players.${uid}.finished`] = false;
+            });
+            await updateDoc(getRoomDocRef(state.roomCode), resetUpdates);
+          } catch (e) {
+            console.error(e);
+          }
+        } else if (!state.isHost && state.roomCode && currentUser && db) {
+          const me = state.roomData?.players?.[currentUser.uid];
+          const nextReady = !(me?.ready);
+          await updateDoc(getRoomDocRef(state.roomCode), {
+            [`players.${currentUser.uid}.ready`]: nextReady
+          });
+        }
+      });
+    }
+
+    /* ------------------------------------------------------------------
+       9. beatmania風リズムゲームエンジン（Canvas描画＋マルチタッチ判定）
+       スコア正規化：難易度に関わらず満点 100,000点（判定90,000＋コンボボーナス10,000）
+    ------------------------------------------------------------------ */
+    const JUDGE_WINDOWS = {
+      perfect: 0.085, // ±85ms: ★バッチリ！ (子供向けに気持ちよく光る優しめ設計)
+      great:   0.155, // ±155ms: いいね！
+      good:    0.230  // ±230ms: セーフ！
+    };
+
+    function startGameplaySequence() {
+      audio.stopPreview();
+      audio.init();
+
+      const song = SONGS.find(s => s.id === state.selectedSongId) || SONGS[0];
+      const chart = generateChart(song, state.profile.diff);
+
+      state.gameActive = true;
+      state.songObj = song;
+      state.chart = chart;
+      state.rawHitWeight = 0;
+      state.totalNotes = Math.max(1, chart.notes.length);
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.groove = 30;
+      state.counts = { perfect: 0, great: 0, good: 0, miss: 0 };
+      state.particles = [];
+      state.judgePopup = null;
+      state.lastScheduledStep = -1;
+      state.cpuScores = {};
+      CPU_RIVALS.forEach(c => {
+        state.cpuScores[c.uid] = { score: 0, combo: 0, maxCombo: 0 };
+      });
+
+      document.getElementById('game-song-title').textContent = `${song.icon} ${song.title}`;
+      updateGrooveUI();
+      switchScreen('screen-game');
+      resizeGameCanvas();
+      renderLiveScoreboard();
+
+      // 「3・2・1・スタート！」一斉カウントダウン
+      const overlay = document.getElementById('countdown-overlay');
+      const numEl = document.getElementById('countdown-number');
+      const badgeEl = document.getElementById('countdown-song-badge');
+      badgeEl.textContent = `${song.icon} ${song.title}（${DIFF_LABELS[state.profile.diff].label}）`;
+      overlay.classList.remove('hidden');
+
+      state.countdownTimers.forEach(t => clearTimeout(t));
+      state.countdownTimers = [];
+
+      const steps = [
+        { delay: 0,    text: '3', sfx: 'count' },
+        { delay: 800,  text: '2', sfx: 'count' },
+        { delay: 1600, text: '1', sfx: 'count' },
+        { delay: 2400, text: 'スタート！', sfx: 'go' }
+      ];
+
+      steps.forEach(st => {
+        const t = setTimeout(() => {
+          numEl.textContent = st.text;
+          numEl.classList.remove('pop-anim');
+          void numEl.offsetWidth;
+          numEl.classList.add('pop-anim');
+          audio.playUISFX(st.sfx);
+        }, st.delay);
+        state.countdownTimers.push(t);
+      });
+
+      const launchTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+        state.audioStartTime = audio.ctx.currentTime;
+        state.lastSyncTimestamp = performance.now();
+        if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
+        state.animFrameId = requestAnimationFrame(gameLoop);
+      }, 3100);
+      state.countdownTimers.push(launchTimer);
+    }
+
+    function stopGameplayCleanly() {
+      state.gameActive = false;
+      state.countdownTimers.forEach(t => clearTimeout(t));
+      state.countdownTimers = [];
+      if (state.animFrameId) {
+        cancelAnimationFrame(state.animFrameId);
+        state.animFrameId = null;
+      }
+    }
+
+    function computeNormalizedScore() {
+      // 判定点（最大90,000点）＋ コンボ率ボーナス（最大10,000点）＝ 合計100,000点満点
+      const hitScore = (state.rawHitWeight / state.totalNotes) * 90000;
+      const comboScore = (Math.min(state.maxCombo, state.totalNotes) / state.totalNotes) * 10000;
+      return Math.min(100000, Math.round(hitScore + comboScore));
+    }
+
+    function computeMyPerfectRate() {
+      const judged = state.counts.perfect + state.counts.great + state.counts.good + state.counts.miss;
+      if (judged === 0) return 0;
+      return Math.round((state.counts.perfect / judged) * 100);
+    }
+
+    // レーン入力時のヒット判定処理
+    function triggerLaneInput(lane) {
+      if (lane < 0 || lane > 4) return;
+      state.lanePressed[lane] = true;
+      state.laneBeamAlpha[lane] = 1.0;
+
+      // 筐体ボタン＆ターンテーブル演出
+      const pad = document.querySelector(`.lane-pad[data-lane="${lane}"]`);
+      if (pad) pad.classList.add('pressed');
+      if (lane === 0) {
+        state.turntableAngle += 42;
+      }
+
+      // 気持ちいいキー音・DJスクラッチ音
+      audio.playKeySFX(lane);
+
+      if (!state.gameActive || !state.chart || !state.audioStartTime) return;
+
+      const elapsed = audio.ctx.currentTime - state.audioStartTime;
+
+      // 対象レーンの未処理ノーツから最も近いものを探索
+      let nearest = null;
+      let minDiff = Infinity;
+      for (const note of state.chart.notes) {
+        if (note.hit || note.lane !== lane) continue;
+        const dt = Math.abs(note.time - elapsed);
+        if (dt <= JUDGE_WINDOWS.good && dt < minDiff) {
+          minDiff = dt;
+          nearest = note;
+        }
+        if (note.time - elapsed > JUDGE_WINDOWS.good) break;
+      }
+
+      if (nearest) {
+        nearest.hit = true;
+        if (minDiff <= JUDGE_WINDOWS.perfect) {
+          applyJudgment('perfect', lane);
+        } else if (minDiff <= JUDGE_WINDOWS.great) {
+          applyJudgment('great', lane);
+        } else {
+          applyJudgment('good', lane);
+        }
+      }
+    }
+
+    function releaseLaneInput(lane) {
+      if (lane < 0 || lane > 4) return;
+      state.lanePressed[lane] = false;
+      const pad = document.querySelector(`.lane-pad[data-lane="${lane}"]`);
+      if (pad) pad.classList.remove('pressed');
+    }
+
+    function applyJudgment(kind, lane) {
+      if (kind === 'perfect') {
+        state.counts.perfect++;
+        state.combo++;
+        state.rawHitWeight += 1.0;
+        state.groove = Math.min(100, state.groove + 3.2);
+        spawnHitParticles(lane, '#fde047', 16);
+        state.judgePopup = { text: '★バッチリ！', sub: 'PERFECT!', color: '#fde047', alpha: 1.0, scale: 1.3 };
+      } else if (kind === 'great') {
+        state.counts.great++;
+        state.combo++;
+        state.rawHitWeight += 0.75;
+        state.groove = Math.min(100, state.groove + 2.0);
+        spawnHitParticles(lane, '#f472b6', 11);
+        state.judgePopup = { text: 'いいね！', sub: 'GREAT!', color: '#f472b6', alpha: 1.0, scale: 1.2 };
+      } else if (kind === 'good') {
+        state.counts.good++;
+        state.combo++;
+        state.rawHitWeight += 0.45;
+        state.groove = Math.min(100, state.groove + 0.8);
+        spawnHitParticles(lane, '#38bdf8', 7);
+        state.judgePopup = { text: 'セーフ！', sub: 'GOOD', color: '#38bdf8', alpha: 1.0, scale: 1.1 };
+      } else {
+        state.counts.miss++;
+        state.combo = 0;
+        // 強制終了ゲームオーバーなし！ゲージが少し下がるだけなので最後まで安心
+        state.groove = Math.max(10, state.groove - 2.5);
+        state.judgePopup = { text: 'おしい！', sub: 'MISS', color: '#cbd5e1', alpha: 0.95, scale: 1.0 };
+      }
+
+      if (state.combo > state.maxCombo) {
+        state.maxCombo = state.combo;
+      }
+      state.score = computeNormalizedScore();
+      updateGrooveUI();
+    }
+
+    function updateGrooveUI() {
+      const bar = document.getElementById('groove-bar');
+      const txt = document.getElementById('groove-text');
+      const pct = Math.round(state.groove);
+      bar.style.width = `${pct}%`;
+      if (pct >= 75) {
+        bar.classList.add('fever-bar');
+        txt.textContent = `🌈 キラキラ FEVER!! ${pct}%`;
+      } else {
+        bar.classList.remove('fever-bar');
+        txt.textContent = `GROOVE ${pct}%`;
+      }
+    }
+
+    // プレイ中の上部4人ミニスコアバー（暫定1位に👑マーク！）
+    function renderLiveScoreboard() {
+      const board = document.getElementById('live-scoreboard');
+      const players = getActivePlayersList();
+
+      // 自分の最新スコアを上書き反映
+      players.forEach(p => {
+        if (p.uid === state.profile.uid) {
+          p.score = state.score;
+          p.combo = state.combo;
+        }
+      });
+
+      const sorted = [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const topScore = sorted[0]?.score || 0;
+
+      board.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const p = players[i];
+        const cell = document.createElement('div');
+        if (p) {
+          const isLeader = topScore > 0 && p.score === topScore;
+          const isMe = p.uid === state.profile.uid;
+          cell.className = `rounded-xl px-1.5 py-1 border ${
+            isMe ? 'bg-pink-950/90 border-amber-300' : 'bg-slate-900/90 border-slate-700'
+          } flex items-center gap-1 min-w-0 relative`;
+
+          cell.innerHTML = `
+            <div class="text-base leading-none shrink-0">${isLeader ? '👑' : p.avatar}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[9px] font-black truncate ${isMe ? 'text-amber-200' : 'text-slate-200'}">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] font-black text-white leading-tight">${(p.score || 0).toLocaleString()}</div>
+            </div>
+          `;
+        } else {
+          cell.className = 'rounded-xl px-1.5 py-1 border border-slate-800/60 bg-slate-900/30 opacity-40 flex items-center justify-center text-[9px] font-bold';
+          cell.textContent = '---';
+        }
+        board.appendChild(cell);
+      }
+    }
+
+    /* ------------------------------------------------------------------
+       10. Canvas描画＆メインループ（Web Audioスケジューラ＆900ms通信スロットル）
+    ------------------------------------------------------------------ */
+    const canvas = document.getElementById('game-canvas');
+    const ctx2d = canvas.getContext('2d');
+    let canvasW = 360;
+    let canvasH = 420;
+
+    function resizeGameCanvas() {
+      const box = document.getElementById('highway-container');
+      const rect = box.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasW = Math.max(280, rect.width);
+      canvasH = Math.max(220, rect.height);
+      canvas.width = canvasW * dpr;
+      canvas.height = canvasH * dpr;
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeGameCanvas);
+
+    // 各レーンのX座標と幅を計算（左端のスクラッチ皿は少し幅広1.28倍）
+    function getLaneGeometry() {
+      const weights = [1.28, 1, 1, 1, 1];
+      const totalW = weights.reduce((a, b) => a + b, 0);
+      let x = 0;
+      return weights.map(w => {
+        const width = (w / totalW) * canvasW;
+        const geom = { x, width, center: x + width / 2 };
+        x += width;
+        return geom;
+      });
+    }
+
+    function spawnHitParticles(lane, color, count) {
+      const lanes = getLaneGeometry();
+      const g = lanes[lane];
+      const judgeY = canvasH - 36;
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI + Math.random() * Math.PI;
+        const speed = 2 + Math.random() * 5.5;
+        state.particles.push({
+          x: g.center + (Math.random() - 0.5) * g.width * 0.6,
+          y: judgeY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 4 + Math.random() * 5,
+          color,
+          alpha: 1
+        });
+      }
+    }
+
+    function gameLoop(nowMs) {
+      if (!state.gameActive || !audio.ctx) return;
+
+      const elapsed = audio.ctx.currentTime - state.audioStartTime;
+      const chart = state.chart;
+      const song = state.songObj;
+
+      // 1) Web Audio API 先読みシンセシーケンサー（音ズレゼロの高精度スケジューリング）
+      const lookAhead = 0.14;
+      while (true) {
+        const nextStep = state.lastScheduledStep + 1;
+        if (nextStep >= chart.totalSteps) break;
+        const stepTimeRel = chart.leadInSec + nextStep * chart.stepSec;
+        if (stepTimeRel <= elapsed + lookAhead) {
+          const absAudioTime = state.audioStartTime + stepTimeRel;
+          if (absAudioTime >= audio.ctx.currentTime - 0.03) {
+            audio.scheduleSongStep(song, nextStep, Math.max(audio.ctx.currentTime, absAudioTime), 1.0);
+          }
+          state.lastScheduledStep = nextStep;
+        } else {
+          break;
+        }
+      }
+
+      // 2) 見逃しMISS判定チェック
+      for (const note of chart.notes) {
+        if (!note.hit && elapsed - note.time > JUDGE_WINDOWS.good) {
+          note.hit = true;
+          applyJudgment('miss', note.lane);
+        }
+      }
+
+      // 3) ターンテーブル回転アニメーション更新
+      const wheel = document.getElementById('turntable-wheel');
+      state.turntableAngle = (state.turntableAngle + (state.lanePressed[0] ? 9 : 1.6)) % 360;
+      if (wheel) {
+        wheel.style.transform = `rotate(${state.turntableAngle}deg)`;
+      }
+
+      // 4) ソロ時のCPUライバルスコア更新＆マルチ時のFirestoreスロットル送信（900ms間隔）
+      if (nowMs - state.lastSyncTimestamp >= 900) {
+        state.lastSyncTimestamp = nowMs;
+        const progress = Math.max(0, Math.min(1, (elapsed - chart.leadInSec) / Math.max(1, chart.duration - chart.leadInSec - 2)));
+
+        if (state.mode === 'solo' && state.soloWithCpu) {
+          CPU_RIVALS.forEach(c => {
+            const jitter = (Math.random() - 0.45) * 900;
+            const target = Math.min(100000, Math.max(0, Math.round(progress * 100000 * c.skill + jitter)));
+            state.cpuScores[c.uid].score = Math.max(state.cpuScores[c.uid].score, target);
+            state.cpuScores[c.uid].maxCombo = Math.round(progress * state.totalNotes * c.skill);
+          });
+        } else if (state.mode === 'multi' && state.roomCode && currentUser && db) {
+          updateDoc(getRoomDocRef(state.roomCode), {
+            [`players.${currentUser.uid}.score`]: state.score,
+            [`players.${currentUser.uid}.combo`]: state.combo,
+            [`players.${currentUser.uid}.maxCombo`]: state.maxCombo,
+            [`players.${currentUser.uid}.perfectRate`]: computeMyPerfectRate()
+          }).catch(() => {});
+        }
+        renderLiveScoreboard();
+      }
+
+      // 5) Canvas描画
+      drawBeatHighway(elapsed);
+
+      // 6) 曲終了チェック
+      if (elapsed >= chart.duration) {
+        finishSongAndShowResults();
+        return;
+      }
+
+      state.animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function drawBeatHighway(elapsed) {
+      ctx2d.clearRect(0, 0, canvasW, canvasH);
+      const lanes = getLaneGeometry();
+      const judgeY = canvasH - 34;
+      const scrollSpeed = DIFF_LABELS[state.profile.diff].speedPx;
+
+      // フィーバー中の背景キラキラオーラ
+      if (state.groove >= 75) {
+        const grad = ctx2d.createLinearGradient(0, 0, canvasW, canvasH);
+        grad.addColorStop(0, 'rgba(236, 72, 153, 0.16)');
+        grad.addColorStop(0.5, 'rgba(250, 204, 21, 0.14)');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0.18)');
+        ctx2d.fillStyle = grad;
+        ctx2d.fillRect(0, 0, canvasW, canvasH);
+      }
+
+      // レーン背景＆キービーム（光柱）描画
+      lanes.forEach((g, idx) => {
+        // レーンベース色
+        ctx2d.fillStyle = idx === 0 ? 'rgba(251, 191, 36, 0.07)' : 'rgba(15, 23, 42, 0.75)';
+        ctx2d.fillRect(g.x, 0, g.width, canvasH);
+
+        // キービーム光柱アニメーション
+        if (state.lanePressed[idx]) {
+          state.laneBeamAlpha[idx] = 1.0;
+        } else {
+          state.laneBeamAlpha[idx] = Math.max(0, state.laneBeamAlpha[idx] - 0.09);
+        }
+
+        if (state.laneBeamAlpha[idx] > 0.01) {
+          const beamGrad = ctx2d.createLinearGradient(0, judgeY, 0, judgeY - canvasH * 0.78);
+          beamGrad.addColorStop(0, LANE_STYLES[idx].glow);
+          beamGrad.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx2d.save();
+          ctx2d.globalAlpha = state.laneBeamAlpha[idx];
+          ctx2d.fillStyle = beamGrad;
+          ctx2d.fillRect(g.x + 2, judgeY - canvasH * 0.78, g.width - 4, canvasH * 0.78);
+          ctx2d.restore();
+        }
+
+        // レーン区切り線
+        ctx2d.strokeStyle = idx === 1 ? 'rgba(251, 191, 36, 0.5)' : 'rgba(148, 163, 184, 0.22)';
+        ctx2d.lineWidth = idx === 1 ? 2.5 : 1;
+        ctx2d.beginPath();
+        ctx2d.moveTo(g.x, 0);
+        ctx2d.lineTo(g.x, canvasH);
+        ctx2d.stroke();
+      });
+
+      // 小節線（拍に合わせて降りてくるガイドライン）
+      const beatSec = 60 / state.songObj.bpm;
+      for (let b = 0; b < 140; b += 2) {
+        const bTime = state.chart.leadInSec + b * beatSec;
+        const dy = judgeY - (bTime - elapsed) * scrollSpeed;
+        if (dy < -10 || dy > canvasH) continue;
+        ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+        ctx2d.lineWidth = 1.5;
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, dy);
+        ctx2d.lineTo(canvasW, dy);
+        ctx2d.stroke();
+      }
+
+      // 判定ライン（ネオンピンク＆シアン発光バー）
+      ctx2d.save();
+      ctx2d.shadowColor = '#f472b6';
+      ctx2d.shadowBlur = 14;
+      ctx2d.fillStyle = 'rgba(244, 114, 182, 0.35)';
+      ctx2d.fillRect(0, judgeY - 8, canvasW, 16);
+      ctx2d.strokeStyle = '#ffffff';
+      ctx2d.lineWidth = 3;
+      ctx2d.beginPath();
+      ctx2d.moveTo(0, judgeY);
+      ctx2d.lineTo(canvasW, judgeY);
+      ctx2d.stroke();
+      ctx2d.restore();
+
+      // 各レーンのターゲット枠
+      lanes.forEach((g, idx) => {
+        ctx2d.strokeStyle = LANE_STYLES[idx].color;
+        ctx2d.lineWidth = 2.5;
+        roundRect(ctx2d, g.x + 5, judgeY - 10, g.width - 10, 20, 8);
+        ctx2d.stroke();
+      });
+
+      // ノーツ描画（beatmania風の太くてカラフルな光るバー＋スクラッチ皿ノーツ🌟）
+      for (const note of state.chart.notes) {
+        if (note.hit) continue;
+        const dt = note.time - elapsed;
+        const y = judgeY - dt * scrollSpeed;
+        if (y < -40 || y > canvasH + 30) continue;
+
+        const g = lanes[note.lane];
+        const style = LANE_STYLES[note.lane];
+
+        ctx2d.save();
+        ctx2d.shadowColor = style.color;
+        ctx2d.shadowBlur = 12;
+
+        if (note.lane === 0) {
+          // スクラッチ皿ノーツ（オレンジゴールド＋🌟アイコン）
+          const nw = g.width - 10;
+          const nh = 24;
+          const grad = ctx2d.createLinearGradient(g.x + 5, y - nh / 2, g.x + 5 + nw, y + nh / 2);
+          grad.addColorStop(0, '#f97316');
+          grad.addColorStop(0.5, '#fde047');
+          grad.addColorStop(1, '#f43f5e');
+          ctx2d.fillStyle = grad;
+          roundRect(ctx2d, g.x + 5, y - nh / 2, nw, nh, 11);
+          ctx2d.fill();
+          ctx2d.lineWidth = 2.5;
+          ctx2d.strokeStyle = '#ffffff';
+          ctx2d.stroke();
+
+          ctx2d.shadowBlur = 0;
+          ctx2d.font = '15px sans-serif';
+          ctx2d.textAlign = 'center';
+          ctx2d.textBaseline = 'middle';
+          ctx2d.fillText('🌟', g.center, y + 1);
+        } else {
+          // 鍵盤ノーツ（ぷっくり光沢カプセルバー）
+          const nw = g.width - 12;
+          const nh = 20;
+          ctx2d.fillStyle = style.color;
+          roundRect(ctx2d, g.x + 6, y - nh / 2, nw, nh, 8);
+          ctx2d.fill();
+
+          // 白ハイライト芯（アーケードbeatmaniaノーツらしさ）
+          ctx2d.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          roundRect(ctx2d, g.x + 11, y - 4, nw - 10, 8, 4);
+          ctx2d.fill();
+
+          ctx2d.lineWidth = 2;
+          ctx2d.strokeStyle = '#ffffff';
+          roundRect(ctx2d, g.x + 6, y - nh / 2, nw, nh, 8);
+          ctx2d.stroke();
+        }
+        ctx2d.restore();
+      }
+
+      // パーティクル描画
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.alpha -= 0.032;
+        if (p.alpha <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        ctx2d.save();
+        ctx2d.globalAlpha = p.alpha;
+        ctx2d.fillStyle = p.color;
+        ctx2d.beginPath();
+        ctx2d.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx2d.fill();
+        ctx2d.restore();
+      }
+
+      // コンボ＆スコア中央表示
+      if (state.combo >= 2) {
+        ctx2d.save();
+        ctx2d.textAlign = 'center';
+        ctx2d.font = '900 42px "M PLUS Rounded 1c", sans-serif';
+        ctx2d.fillStyle = state.groove >= 75 ? '#fde047' : '#ffffff';
+        ctx2d.strokeStyle = '#db2777';
+        ctx2d.lineWidth = 6;
+        ctx2d.strokeText(`${state.combo}`, canvasW / 2, canvasH * 0.34);
+        ctx2d.fillText(`${state.combo}`, canvasW / 2, canvasH * 0.34);
+
+        ctx2d.font = '900 14px "M PLUS Rounded 1c", sans-serif';
+        ctx2d.fillStyle = '#fbcfe8';
+        ctx2d.fillText('COMBO!!', canvasW / 2, canvasH * 0.34 + 22);
+        ctx2d.restore();
+      }
+
+      // 判定文字ポップアップ（「★バッチリ！」「いいね！」など）
+      if (state.judgePopup && state.judgePopup.alpha > 0.02) {
+        const jp = state.judgePopup;
+        jp.scale += (1.0 - jp.scale) * 0.25;
+        jp.alpha -= 0.022;
+
+        ctx2d.save();
+        ctx2d.globalAlpha = Math.max(0, jp.alpha);
+        ctx2d.translate(canvasW / 2, canvasH * 0.56);
+        ctx2d.scale(jp.scale, jp.scale);
+        ctx2d.textAlign = 'center';
+
+        ctx2d.font = '900 30px "M PLUS Rounded 1c", sans-serif';
+        ctx2d.strokeStyle = '#1e1b4b';
+        ctx2d.lineWidth = 7;
+        ctx2d.strokeText(jp.text, 0, 0);
+        ctx2d.fillStyle = jp.color;
+        ctx2d.fillText(jp.text, 0, 0);
+
+        ctx2d.font = '900 12px "M PLUS Rounded 1c", sans-serif';
+        ctx2d.fillStyle = '#ffffff';
+        ctx2d.fillText(jp.sub, 0, 20);
+        ctx2d.restore();
+      }
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    /* ------------------------------------------------------------------
+       11. マルチタッチ完全対応コントローラー＆PCキーボード操作
+       Touch.identifier ごとに現在押しているレーンを追跡（同時押し＋スライド皿回し対応）
+    ------------------------------------------------------------------ */
+    function setupControllerInput() {
+      const deck = document.getElementById('controller-deck');
+      const activeTouches = new Map(); // Touch.identifier -> laneIndex
+
+      function getLaneFromPoint(clientX, clientY) {
+        const deckRect = deck.getBoundingClientRect();
+        // コントローラーまたはキャンバス下部付近のタップを5レーン幅にマッピング
+        if (clientY < deckRect.top - 75) return -1;
+        const relX = clientX - deckRect.left;
+        if (relX < 0 || relX > deckRect.width) return -1;
+
+        const weights = [1.28, 1, 1, 1, 1];
+        const total = weights.reduce((a, b) => a + b, 0);
+        let acc = 0;
+        for (let i = 0; i < 5; i++) {
+          acc += (weights[i] / total) * deckRect.width;
+          if (relX <= acc) return i;
+        }
+        return 4;
+      }
+
+      function refreshLaneStatesFromTouches() {
+        const heldLanes = new Set(activeTouches.values());
+        for (let lane = 0; lane < 5; lane++) {
+          if (!heldLanes.has(lane) && state.lanePressed[lane]) {
+            releaseLaneInput(lane);
+          }
+        }
+      }
+
+      const gameScreen = document.getElementById('screen-game');
+
+      gameScreen.addEventListener('touchstart', (e) => {
+        if (e.target.closest('#btn-quit-game')) return;
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          const lane = getLaneFromPoint(t.clientX, t.clientY);
+          if (lane !== -1) {
+            activeTouches.set(t.identifier, lane);
+            triggerLaneInput(lane);
+          }
+        }
+      }, { passive: false });
+
+      gameScreen.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          const prevLane = activeTouches.get(t.identifier);
+          const nextLane = getLaneFromPoint(t.clientX, t.clientY);
+          if (nextLane !== -1 && nextLane !== prevLane) {
+            // スクラッチ皿の上で指をこすった時やスライド入力にも対応
+            activeTouches.set(t.identifier, nextLane);
+            triggerLaneInput(nextLane);
+            refreshLaneStatesFromTouches();
+          } else if (nextLane === 0 && prevLane === 0) {
+            // ターンテーブル上で指をキュッキュと動かした時に皿を回転加速
+            state.turntableAngle += 6;
+          }
+        }
+      }, { passive: false });
+
+      const endTouchHandler = (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          activeTouches.delete(t.identifier);
+        }
+        refreshLaneStatesFromTouches();
+      };
+      gameScreen.addEventListener('touchend', endTouchHandler, { passive: false });
+      gameScreen.addEventListener('touchcancel', endTouchHandler, { passive: false });
+
+      // PCマウステスト対応
+      let mouseHeldLane = -1;
+      deck.addEventListener('mousedown', (e) => {
+        const lane = getLaneFromPoint(e.clientX, e.clientY);
+        if (lane !== -1) {
+          mouseHeldLane = lane;
+          triggerLaneInput(lane);
+        }
+      });
+      window.addEventListener('mouseup', () => {
+        if (mouseHeldLane !== -1) {
+          releaseLaneInput(mouseHeldLane);
+          mouseHeldLane = -1;
+        }
+      });
+
+      // PCキーボード対応（Space/Shift/A=スクラッチ, S=1, D=2, F/J=3, K=4）
+      const keyToLane = {
+        'Space': 0, 'ShiftLeft': 0, 'KeyA': 0,
+        'KeyS': 1,
+        'KeyD': 2,
+        'KeyF': 3, 'KeyJ': 3,
+        'KeyK': 4, 'KeyL': 4
+      };
+      const heldKeys = new Set();
+
+      window.addEventListener('keydown', (e) => {
+        if (!state.gameActive) return;
+        const lane = keyToLane[e.code];
+        if (lane !== undefined && !heldKeys.has(e.code)) {
+          e.preventDefault();
+          heldKeys.add(e.code);
+          triggerLaneInput(lane);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        const lane = keyToLane[e.code];
+        if (lane !== undefined) {
+          heldKeys.delete(e.code);
+          releaseLaneInput(lane);
+        }
+      });
+
+      // 途中退出ボタン
+      document.getElementById('btn-quit-game').addEventListener('click', () => {
+        audio.playUISFX('tap');
+        stopGameplayCleanly();
+        openLobbyScreen();
+      });
+    }
+
+    /* ------------------------------------------------------------------
+       12. 結果発表（リザルト表彰台・紙吹雪エフェクト・もう一度あそぶ）
+    ------------------------------------------------------------------ */
+    async function finishSongAndShowResults() {
+      stopGameplayCleanly();
+      state.score = computeNormalizedScore();
+      const rate = computeMyPerfectRate();
+
+      // マルチプレイ時は最終確定スコアをFirestoreに即送信
+      if (state.mode === 'multi' && state.roomCode && currentUser && db) {
+        try {
+          const updates = {
+            [`players.${currentUser.uid}.score`]: state.score,
+            [`players.${currentUser.uid}.combo`]: state.combo,
+            [`players.${currentUser.uid}.maxCombo`]: state.maxCombo,
+            [`players.${currentUser.uid}.perfectRate`]: rate,
+            [`players.${currentUser.uid}.finished`]: true
+          };
+          if (state.isHost) {
+            updates.status = 'lobby';
+          }
+          await updateDoc(getRoomDocRef(state.roomCode), updates);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      // 自分の詳細数値セット
+      document.getElementById('result-song-name').textContent =
+        `${state.songObj.icon} ${state.songObj.title}（${DIFF_LABELS[state.profile.diff].label}）`;
+      document.getElementById('res-perfect').textContent = state.counts.perfect;
+      document.getElementById('res-great').textContent = state.counts.great;
+      document.getElementById('res-good').textContent = state.counts.good;
+      document.getElementById('res-miss').textContent = state.counts.miss;
+      document.getElementById('res-maxcombo').textContent = state.maxCombo;
+      document.getElementById('res-rate').textContent = `${rate}%`;
+
+      switchScreen('screen-result');
+      renderResultRanking();
+      audio.playUISFX('fanfare');
+      startConfettiAnimation();
+    }
+
+    function renderResultRanking() {
+      const listEl = document.getElementById('result-ranking-list');
+      const players = getActivePlayersList();
+
+      players.forEach(p => {
+        if (p.uid === state.profile.uid) {
+          p.score = state.score;
+          p.maxCombo = state.maxCombo;
+          p.perfectRate = computeMyPerfectRate();
+        }
+      });
+
+      players.sort((a, b) => (b.score || 0) - (a.score || 0));
+
+      const myRank = players.findIndex(p => p.uid === state.profile.uid) + 1;
+      const headline = document.getElementById('result-headline');
+      if (players.length > 1 && myRank === 1) {
+        headline.textContent = '👑 すごい！1位 ゆうしょう！！';
+      } else if (state.counts.miss === 0 && state.totalNotes > 5) {
+        headline.textContent = '🌟 フルコンボ達成！！すごい！';
+      } else {
+        headline.textContent = '🎉 さいごまで ナイスプレイ！';
+      }
+
+      const rankMedals = ['👑 1位', '🥈 2位', '🥉 3位', '🎖️ 4位'];
+      const rankColors = [
+        'bg-gradient-to-r from-amber-400/95 via-yellow-300/95 to-orange-400/95 text-slate-950 border-white shadow-xl',
+        'bg-gradient-to-r from-slate-200/90 to-slate-400/90 text-slate-950 border-white',
+        'bg-gradient-to-r from-amber-700/90 to-orange-800/90 text-white border-amber-300',
+        'bg-slate-900/90 text-white border-slate-600'
+      ];
+
+      listEl.innerHTML = '';
+      players.forEach((p, idx) => {
+        const isMe = p.uid === state.profile.uid;
+        const dInfo = DIFF_LABELS[p.diff || 'easy'];
+        const card = document.createElement('div');
+        card.className = `rounded-3xl px-3.5 py-2.5 border-2 flex items-center gap-3 ${rankColors[idx] || rankColors[3]} ${
+          isMe ? 'ring-4 ring-pink-500' : ''
+        }`;
+
+        card.innerHTML = `
+          <div class="font-black text-base shrink-0 w-14 text-center">${rankMedals[idx] || `${idx + 1}位`}</div>
+          <div class="text-3xl shrink-0">${p.avatar}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-black text-sm truncate">${escapeHtml(p.name)}</span>
+              ${isMe ? '<span class="text-[10px] bg-pink-600 text-white px-1.5 py-0.2 rounded-full font-black">きみ</span>' : ''}
+            </div>
+            <div class="text-[10px] font-extrabold opacity-85">
+              ${dInfo.label} / コンボ ${p.maxCombo || 0} / バッチリ ${p.perfectRate || 0}%
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-lg font-black leading-tight">${(p.score || 0).toLocaleString()}</div>
+            <div class="text-[10px] font-black opacity-80">てん</div>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    // 紙吹雪アニメーション
+    let confettiAnimId = null;
+    function startConfettiAnimation() {
+      const cCanvas = document.getElementById('confetti-canvas');
+      const cCtx = cCanvas.getContext('2d');
+      cCanvas.width = cCanvas.clientWidth || 400;
+      cCanvas.height = cCanvas.clientHeight || 700;
+
+      const colors = ['#f472b6', '#fde047', '#38bdf8', '#34d399', '#c084fc', '#fb923c'];
+      const pieces = Array.from({ length: 55 }, () => ({
+        x: Math.random() * cCanvas.width,
+        y: -20 - Math.random() * cCanvas.height * 0.6,
+        w: 7 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        vy: 1.8 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 1.6,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.14,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      const step = () => {
+        if (!document.getElementById('screen-result').classList.contains('active')) return;
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > cCanvas.height + 20) {
+            p.y = -15;
+            p.x = Math.random() * cCanvas.width;
+          }
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(step);
+      };
+      step();
+    }
+
+    function setupResultEvents() {
+      // 同じメンバーのままロビーに戻って次の曲を選べる「もういちど あそぶ！」
+      document.getElementById('btn-result-again').addEventListener('click', async () => {
+        audio.playUISFX('tap');
+        if (state.mode === 'multi' && state.roomCode && currentUser && db && state.isHost) {
+          try {
+            await updateDoc(getRoomDocRef(state.roomCode), { status: 'lobby' });
+          } catch (e) {
+            console.error(e);
+          }
+        }
+        openLobbyScreen();
+      });
+
+      document.getElementById('btn-result-home').addEventListener('click', () => {
+        audio.playUISFX('tap');
+        leaveCurrentRoom();
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ダブルタップズーム抑止（スマホ快適プレイ）
+    document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
+    /* ------------------------------------------------------------------
+       13. アプリ起動エントリポイント
+    ------------------------------------------------------------------ */
+    window.onload = async () => {
+      setupHomeUI();
+      setupNumpadUI();
+      setupLobbyEvents();
+      setupControllerInput();
+      setupResultEvents();
+      await initFirebase();
+    };
+  </script>
+</body>
+</html>

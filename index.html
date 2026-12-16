@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" href="favicon-32.png">
   <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
-  <title>わくわくゲームひろば｜守備マスタークイズ・プロ野球クイズ2026・みんなでクイズ大会・サイバー野球・エアホッケー・杉並区民マラソン・丹後大学駅伝・カートレース・放課後ダッシュ！・ゆきやまソリ・サーファーズ！・ぷにぷにブロック・ともちゃんを探せ・クリスタル・デュエル・きらきら☆ドリームきせかえ</title>
+  <title>わくわくゲームひろば｜守備マスタークイズ・プロ野球クイズ2026・みんなでクイズ大会・サイバー野球・エアホッケー・杉並区民マラソン・丹後大学駅伝・カートレース・放課後ダッシュ！・ゆきやまソリ・サーファーズ！・ドッカン！せんしゃバトル・ぷにぷにブロック・ともちゃんを探せ・クリスタル・デュエル・キッズビート★パーティー！・きらきら☆ドリームきせかえ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -91,6 +91,7 @@
       <button class="chip" data-filter="sports">⚾ スポーツ</button>
       <button class="chip" data-filter="race">🏎️ レース・アクション</button>
       <button class="chip" data-filter="puzzle">🧩 パズル・カード</button>
+      <button class="chip" data-filter="music">🎵 リズム</button>
       <button class="chip" data-filter="dress">👗 きせかえ</button>
       <button class="chip chip-vs" data-filter="vs">📱 スマホでたいせん</button>
     </nav>
@@ -138,7 +139,7 @@
       </div>
     </section>
     <section class="genre" data-genre="race">
-      <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-rose-400 to-fuchsia-600">🏎️</span>レース・アクション<span class="count">3</span></h2>
+      <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-rose-400 to-fuchsia-600">🏎️</span>レース・アクション<span class="count">4</span></h2>
       <div class="grid-games">
         <a href="kart.html" class="game card" data-genre="race" data-vs="1">
           <div class="thumb bg-gradient-to-br from-fuchsia-500 to-orange-400"><span class="icon">🏎️</span></div>
@@ -151,6 +152,10 @@
         <a href="sled.html" class="game card" data-genre="race">
           <div class="thumb bg-gradient-to-br from-sky-300 to-blue-600"><span class="icon">🛷</span></div>
           <div class="body"><h3><span class="nb">ゆきやま</span><wbr><span class="nb">ソリ・</span><wbr><span class="nb">サーファーズ！</span></h3><p><span class="nb">スワイプで</span><wbr><span class="nb">よけて・とんで</span><wbr><span class="nb">コインを あつめよう</span></p></div>
+        </a>
+        <a href="tank.html" class="game card" data-genre="race" data-vs="1">
+          <div class="thumb bg-gradient-to-br from-sky-400 to-rose-500"><span class="icon">💥</span></div>
+          <div class="body"><h3><span class="nb">ドッカン！</span><wbr><span class="nb">せんしゃ</span><wbr><span class="nb">バトル</span></h3><p><span class="nb">かべを こわして</span><wbr><span class="nb">せんしゃで</span><wbr><span class="nb">バトル！</span></p><div class="badges"><span class="tag bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">📱 4人たいせん</span></div></div>
         </a>
       </div>
     </section>
@@ -168,6 +173,15 @@
         <a href="crystal_duel.html" class="game card" data-genre="puzzle">
           <div class="thumb bg-gradient-to-br from-amber-400 to-violet-600"><span class="icon">💎</span></div>
           <div class="body"><h3><span class="nb">クリスタル・</span><wbr><span class="nb">デュエル</span></h3><p><span class="nb"><ruby>火<rt>ひ</rt></ruby>・<ruby>水<rt>みず</rt></ruby>・<ruby>草<rt>くさ</rt></ruby>の</span><wbr><span class="nb">モンスターで</span><wbr><span class="nb">カードバトル</span></p></div>
+        </a>
+      </div>
+    </section>
+    <section class="genre" data-genre="music">
+      <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-violet-500 to-pink-500">🎵</span>リズム<span class="count">1</span></h2>
+      <div class="grid-games">
+        <a href="beat.html" class="game card" data-genre="music" data-vs="1">
+          <div class="thumb bg-gradient-to-br from-violet-600 to-fuchsia-500"><span class="icon">🎧</span></div>
+          <div class="body"><h3><span class="nb">キッズビート</span><wbr><span class="nb">★パーティー！</span></h3><p><span class="nb">リズムに あわせて</span><wbr><span class="nb">タップ！</span><wbr><span class="nb">みんなで</span><wbr><span class="nb">スコア<ruby>対決<rt>たいけつ</rt></ruby></span></p><div class="badges"><span class="tag bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">📱 4人たいせん</span></div></div>
         </a>
       </div>
     </section>

@@ -1,0 +1,3905 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <!-- アプリ化（PWA）：ゲームひろば 共通の設定 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#7dd3fc">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ゲームひろば">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon-32.png">
+  <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+  <title>ドッカン！せんしゃバトル 3D</title>
+  <!-- Google Fonts: 子供に読みやすくポップな丸ゴシック -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 (3Dグラフィックス用) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background: linear-gradient(180deg, #38bdf8 0%, #6366f1 100%);
+      word-break: keep-all;
+      overflow-wrap: normal;
+    }
+
+    /* 段落ち完全防止クラス */
+    .no-break {
+      word-break: keep-all;
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
+
+    /* おもちゃ風の立体ぷっくりボタン */
+    .toy-btn {
+      word-break: keep-all;
+      overflow-wrap: normal;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .toy-btn:active:not(:disabled) {
+      transform: translateY(3px) scale(0.97);
+    }
+    .toy-card {
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.16);
+    }
+    .text-outline {
+      text-shadow: 
+        2px 2px 0 #0f172a,
+        -2px -2px 0 #0f172a,
+        2px -2px 0 #0f172a,
+        -2px 2px 0 #0f172a,
+        0 4px 0 #0f172a;
+    }
+    .text-outline-sm {
+      text-shadow: 
+        1.5px 1.5px 0 rgba(15,23,42,0.85),
+        -1.5px -1.5px 0 rgba(15,23,42,0.85),
+        1.5px -1.5px 0 rgba(15,23,42,0.85),
+        -1.5px 1.5px 0 rgba(15,23,42,0.85);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
+      50% { transform: translateY(-5px) rotate(0.8deg); }
+    }
+    .animate-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      75% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* モーダル内縦スクロール許可 */
+    .scrollable-y {
+      overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scrollable-y * {
+      touch-action: pan-y;
+    }
+    @media (max-width: 380px) { .tank-pill { font-size: 10px; } .tank-pill .spark { display: none; } }
+  </style>
+</head>
+<body class="flex justify-center items-center w-full h-[100dvh] bg-sky-500">
+
+  <!-- スマホ縦向きメインラッパー -->
+  <div id="app-root" class="relative w-full max-w-[460px] h-[100dvh] flex flex-col overflow-hidden bg-gradient-to-b from-sky-300 via-sky-200 to-emerald-200 shadow-2xl">
+
+    <!-- 共通サウンドON/OFFボタン（右上） -->
+    <button id="btn-sound" class="fixed top-2 right-2 z-50 w-10 h-10 rounded-full bg-white/95 border-3 border-amber-400 shadow-md flex items-center justify-center text-lg toy-btn" aria-label="おとのオンオフ">
+      🔊
+    </button>
+
+    <!-- ==================== 1. タイトル画面 ==================== -->
+    <section id="screen-title" class="w-full h-full flex flex-col justify-between items-center px-3.5 py-4 relative">
+      <!-- 背景の雲・丸飾り -->
+      <div class="absolute inset-0 pointer-events-none opacity-35 overflow-hidden">
+        <div class="w-32 h-32 rounded-full bg-white absolute -top-6 -left-6"></div>
+        <div class="w-24 h-24 rounded-full bg-yellow-200 absolute top-28 -right-8"></div>
+        <div class="w-40 h-40 rounded-full bg-emerald-300 absolute bottom-8 -left-12"></div>
+      </div>
+
+      <!-- 3Dロゴヘッダー（全行 whitespace-nowrap で段落ちゼロ） -->
+      <div class="z-10 text-center mt-2 animate-float flex flex-col items-center">
+        <div class="inline-flex items-center justify-center bg-yellow-300 text-rose-600 font-black text-xs px-3 py-1 rounded-full border-2 border-rose-500 shadow mb-1.5">
+          <span class="whitespace-nowrap tank-pill"><span class="spark">✨ </span>3Dになって パワーアップ！ 最大4にん<span class="spark"> ✨</span></span>
+        </div>
+        <h1 class="font-black text-white text-outline tracking-tight leading-tight flex flex-col items-center">
+          <span class="whitespace-nowrap text-4xl sm:text-5xl text-amber-300">ドッカン！</span>
+          <span class="whitespace-nowrap text-3xl sm:text-4xl mt-0.5">
+            <span class="text-rose-400">せんしゃ</span><span class="text-sky-300">バトル</span>
+            <span class="inline-block bg-gradient-to-b from-purple-400 to-indigo-600 text-white text-2xl sm:text-3xl px-2 py-0.5 rounded-xl border-2 border-white align-middle ml-0.5">3D</span>
+          </span>
+        </h1>
+      </div>
+
+      <!-- なまえ入力カード -->
+      <div class="z-10 w-full bg-white/95 rounded-3xl p-3 border-4 border-amber-400 toy-card">
+        <label class="block text-center text-xs sm:text-sm font-black text-amber-700 mb-1.5">
+          <span class="whitespace-nowrap">✏️ ニックネーム を えらぼう！</span>
+        </label>
+        <div class="flex gap-2 mb-2">
+          <input id="input-player-name" type="text" maxlength="7" value="たろう"
+            style="touch-action: manipulation; user-select: text; -webkit-user-select: text;"
+            class="w-full text-center text-base sm:text-lg font-black bg-amber-50 border-2 border-amber-300 rounded-2xl py-1.5 px-2 text-slate-800 focus:outline-none focus:border-rose-400"
+            placeholder="ニックネーム">
+          <button id="btn-random-name" class="shrink-0 bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs px-3 rounded-2xl border-b-4 border-amber-600 toy-btn">
+            <span class="whitespace-nowrap">🎲 おまかせ</span>
+          </button>
+        </div>
+        <div class="flex flex-wrap justify-center gap-1.5">
+          <button data-name="ゆうしゃ" class="preset-btn whitespace-nowrap text-xs font-extrabold bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full border border-sky-300">ゆうしゃ</button>
+          <button data-name="ひめさま" class="preset-btn whitespace-nowrap text-xs font-extrabold bg-pink-100 text-pink-800 px-2.5 py-1 rounded-full border border-pink-300">ひめさま</button>
+          <button data-name="ドッカン王" class="preset-btn whitespace-nowrap text-xs font-extrabold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full border border-amber-300">ドッカン王</button>
+          <button data-name="にゃんこ" class="preset-btn whitespace-nowrap text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full border border-emerald-300">にゃんこ</button>
+          <button data-name="ドラゴン" class="preset-btn whitespace-nowrap text-xs font-extrabold bg-purple-100 text-purple-800 px-2.5 py-1 rounded-full border border-purple-300">ドラゴン</button>
+        </div>
+      </div>
+
+      <!-- メインモード選択ボタン（2段構成・完全段落ち防止） -->
+      <div class="z-10 w-full flex flex-col gap-3 my-1">
+        <button id="btn-open-multi-menu" class="w-full py-3.5 px-4 rounded-3xl bg-gradient-to-b from-rose-400 to-rose-600 text-white border-4 border-white shadow-[0_6px_0_#9f1239] toy-btn flex flex-col items-center justify-center">
+          <span class="whitespace-nowrap text-xl font-black tracking-wide">🎮 みんなで たいせん</span>
+          <span class="whitespace-nowrap text-xs font-bold text-rose-100 mt-0.5">（べつのスマホと つなぐ）</span>
+        </button>
+
+        <button id="btn-solo-play" class="w-full py-3.5 px-4 rounded-3xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-white border-4 border-white shadow-[0_6px_0_#065f46] toy-btn flex flex-col items-center justify-center">
+          <span class="whitespace-nowrap text-xl font-black tracking-wide">🎯 ひとりで れんしゅう</span>
+          <span class="whitespace-nowrap text-xs font-bold text-emerald-100 mt-0.5">（ステージを えらんで CPUとあそぶ）</span>
+        </button>
+      </div>
+
+      <!-- フッター（通信状態＆あそびかた） -->
+      <div class="z-10 w-full flex items-center justify-between text-xs font-bold text-slate-700 px-1">
+        <a href="index.html" class="whitespace-nowrap bg-white/85 px-2.5 py-1 rounded-full border border-slate-300 font-black text-slate-700 no-underline">🏠 メニュー</a>
+        <span id="net-status-badge" class="whitespace-nowrap bg-white/85 px-2.5 py-1 rounded-full border border-slate-300">
+          📡 じゅんびちゅう...
+        </span>
+        <button id="btn-howto" class="whitespace-nowrap bg-amber-300 text-amber-950 px-3 py-1 rounded-full border-2 border-white shadow font-black toy-btn">
+          ❓ あそびかた
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 通信メニューモーダル ==================== -->
+    <div id="modal-multi-menu" class="hidden absolute inset-0 z-40 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl border-4 border-rose-400 p-4 toy-card animate-pop">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="whitespace-nowrap text-lg font-black text-rose-600">🎮 みんなで たいせん</h2>
+          <button id="btn-close-multi-menu" class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 font-black text-lg toy-btn">✕</button>
+        </div>
+        <p class="text-center text-xs font-bold text-slate-600 mb-3">
+          <span class="whitespace-nowrap">だれか 1にんが「へやをつくる」を おして、</span><br>
+          <span class="whitespace-nowrap">ほかの ともだちは「あいことば」で はいろう！</span>
+        </p>
+        <div class="flex flex-col gap-3">
+          <button id="btn-create-room" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-rose-400 to-rose-500 text-white border-b-4 border-rose-700 toy-btn flex flex-col items-center">
+            <span class="whitespace-nowrap text-lg font-black">👑 あたらしく へやをつくる</span>
+            <span class="whitespace-nowrap text-[11px] font-bold text-rose-100 mt-0.5">（4けたの あいことば を だす）</span>
+          </button>
+
+          <button id="btn-open-join" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-500 text-white border-b-4 border-blue-700 toy-btn flex flex-col items-center">
+            <span class="whitespace-nowrap text-lg font-black">🔑 あいことばで はいる</span>
+            <span class="whitespace-nowrap text-[11px] font-bold text-sky-100 mt-0.5">（ともだちの へやに さんかする）</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. あいことば入力モーダル（大きな数字テンキー） ==================== -->
+    <div id="modal-join" class="hidden absolute inset-0 z-40 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl border-4 border-sky-400 p-4 toy-card animate-pop">
+        <div class="flex justify-between items-center mb-1.5">
+          <h2 class="whitespace-nowrap text-lg font-black text-sky-700">🔑 あいことばで はいる</h2>
+          <button id="btn-close-join" class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 font-black text-lg toy-btn">✕</button>
+        </div>
+        <p class="text-xs font-bold text-slate-500 text-center mb-2">
+          <span class="whitespace-nowrap">ともだちの 4けたの すうじ を おしてね！</span>
+        </p>
+
+        <!-- 4桁スロット -->
+        <div id="pin-display" class="grid grid-cols-4 gap-2 mb-2.5">
+          <div class="pin-slot h-14 rounded-2xl bg-sky-50 border-4 border-sky-300 flex items-center justify-center text-3xl font-black text-sky-700"></div>
+          <div class="pin-slot h-14 rounded-2xl bg-sky-50 border-4 border-sky-300 flex items-center justify-center text-3xl font-black text-sky-700"></div>
+          <div class="pin-slot h-14 rounded-2xl bg-sky-50 border-4 border-sky-300 flex items-center justify-center text-3xl font-black text-sky-700"></div>
+          <div class="pin-slot h-14 rounded-2xl bg-sky-50 border-4 border-sky-300 flex items-center justify-center text-3xl font-black text-sky-700"></div>
+        </div>
+
+        <div id="join-error-msg" class="h-5 text-center text-xs font-black text-rose-500 mb-1 whitespace-nowrap overflow-hidden text-ellipsis"></div>
+
+        <!-- 大きなテンキー -->
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <button data-key="1" class="numpad-btn h-12 rounded-2xl bg-amber-100 border-b-4 border-amber-300 text-2xl font-black text-amber-900 toy-btn">1</button>
+          <button data-key="2" class="numpad-btn h-12 rounded-2xl bg-amber-100 border-b-4 border-amber-300 text-2xl font-black text-amber-900 toy-btn">2</button>
+          <button data-key="3" class="numpad-btn h-12 rounded-2xl bg-amber-100 border-b-4 border-amber-300 text-2xl font-black text-amber-900 toy-btn">3</button>
+          <button data-key="4" class="numpad-btn h-12 rounded-2xl bg-amber-100 border-b-4 border-amber-300 text-2xl font-black text-amber-900 toy-btn">4</button>
+          <button data-key="5" class="numpad-btn h-12 rounded-2xl bg-amber-100 border-b-4 border-amber-300 text-2xl font-black text-amber-900 toy-btn">5</button>
+          <button data-key="6" class="numpad-btn h-12 rounded-2xl bg-amber-100 border-b-4 border-amber-300 text-2xl font-black text-amber-900 toy-btn">6</button>
+          <button data-key="7" class="numpad-btn h-12 rounded-2xl bg-amber-100 border-b-4 border-amber-300 text-2xl font-black text-amber-900 toy-btn">7</button>
+          <button data-key="8" class="numpad-btn h-12 rounded-2xl bg-amber-100 border-b-4 border-amber-300 text-2xl font-black text-amber-900 toy-btn">8</button>
+          <button data-key="9" class="numpad-btn h-12 rounded-2xl bg-amber-100 border-b-4 border-amber-300 text-2xl font-black text-amber-900 toy-btn">9</button>
+          <button data-key="clear" class="numpad-btn h-12 rounded-2xl bg-rose-100 border-b-4 border-rose-300 text-xs font-black text-rose-700 toy-btn whitespace-nowrap">クリア</button>
+          <button data-key="0" class="numpad-btn h-12 rounded-2xl bg-amber-100 border-b-4 border-amber-300 text-2xl font-black text-amber-900 toy-btn">0</button>
+          <button data-key="back" class="numpad-btn h-12 rounded-2xl bg-slate-200 border-b-4 border-slate-400 text-xs font-black text-slate-700 toy-btn whitespace-nowrap">⌫ 1つけす</button>
+        </div>
+
+        <button id="btn-submit-join" class="w-full py-3 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-500 text-white font-black text-lg border-b-4 border-blue-700 toy-btn">
+          <span class="whitespace-nowrap">🚀 この へやに はいる！</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 4. あそびかたモーダル ==================== -->
+    <div id="modal-howto" class="hidden absolute inset-0 z-40 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl border-4 border-amber-400 p-4 toy-card animate-pop max-h-[88dvh] flex flex-col">
+        <div class="flex justify-between items-center mb-2">
+          <h2 class="whitespace-nowrap text-xl font-black text-amber-600">📖 あそびかた</h2>
+          <button id="btn-close-howto" class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 font-black text-lg toy-btn">✕</button>
+        </div>
+        <div class="scrollable-y space-y-2.5 text-xs font-bold text-slate-700 pr-1">
+          <div class="bg-sky-50 p-2.5 rounded-2xl border-2 border-sky-200">
+            <div class="font-black text-sky-700 text-sm whitespace-nowrap">🕹️ 3Dせんしゃ を うごかそう</div>
+            <p class="mt-1 leading-relaxed">ひだりしたの「まるいスティック」を さわると、360ど すきな むきに はしれるよ！（パソコンは 矢印キー / WASD）</p>
+          </div>
+          <div class="bg-rose-50 p-2.5 rounded-2xl border-2 border-rose-200">
+            <div class="font-black text-rose-700 text-sm whitespace-nowrap">💥 2しゅるいの 3Dショット</div>
+            <p class="mt-1 leading-relaxed">・<b>💥 ドッカン！</b>：まっすぐ とんで カベで 1かい はねかえる！（Spaceキー）<br>・<b>☄️ やまなり</b>：たかい ほうぶつせんで カベを とびこえて ドカン！（Shift / Eキー）</p>
+          </div>
+          <div class="bg-emerald-50 p-2.5 rounded-2xl border-2 border-emerald-200">
+            <div class="font-black text-emerald-700 text-sm whitespace-nowrap">🎁 きばこ から 4つのアイテム！</div>
+            <p class="mt-1 leading-relaxed">❤️ <b>ハート</b>：ライフが 1つ かいふく！<br>⚡ <b>スピード</b>：しばらく ダッシュ！<br>🔥 <b>れんしゃ</b>：たまが すぐ たまる＆デカだま！<br>🛡️ <b>バリア</b>：1かい ダメージを ふせぐよ！</p>
+          </div>
+        </div>
+        <button id="btn-ok-howto" class="mt-3 w-full py-2.5 rounded-2xl bg-amber-400 text-amber-950 font-black text-base border-b-4 border-amber-600 toy-btn">
+          <span class="whitespace-nowrap">わかった！</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 5. ロビー（待機＆画像付きステージ選択）画面 ==================== -->
+    <section id="screen-lobby" class="hidden w-full h-full flex flex-col justify-between px-3 py-2">
+      <!-- 上部：戻る＆あいことば表示（1行固定） -->
+      <div class="flex items-center justify-between pr-11 gap-2 shrink-0">
+        <button id="btn-leave-lobby" class="bg-white/95 text-slate-700 font-black text-xs px-3 py-1.5 rounded-2xl border-2 border-slate-300 toy-btn shrink-0">
+          <span class="whitespace-nowrap">◀ もどる</span>
+        </button>
+        <div id="lobby-code-box" class="bg-white px-3 py-1 rounded-2xl border-3 border-amber-400 shadow flex items-center gap-2">
+          <span id="lobby-code-label" class="whitespace-nowrap text-[11px] font-black text-amber-700">あいことば</span>
+          <span id="lobby-room-code" class="whitespace-nowrap text-lg sm:text-xl font-black text-rose-600 tracking-widest">----</span>
+        </div>
+      </div>
+
+      <!-- 参加メンバー4枠 -->
+      <div class="bg-white/95 rounded-3xl p-2 border-4 border-sky-400 toy-card shrink-0">
+        <div class="flex items-center justify-between mb-1 px-0.5 gap-1">
+          <span class="whitespace-nowrap text-xs font-black text-sky-800">🚩 さんかメンバー</span>
+          <button id="btn-toggle-cpu" class="whitespace-nowrap text-[11px] font-black bg-emerald-400 text-emerald-950 px-2.5 py-0.5 rounded-full border-b-2 border-emerald-600 toy-btn">
+            🤖 CPUを いれる
+          </button>
+        </div>
+        <div id="lobby-players-grid" class="grid grid-cols-2 gap-1.5">
+          <!-- JSで4枠生成 -->
+        </div>
+      </div>
+
+      <!-- ステージ選択（画像サムネイル＋タイトルのみ 2×2グリッド） -->
+      <div class="bg-white/95 rounded-3xl p-2.5 border-4 border-amber-400 toy-card shrink-0">
+        <div class="flex items-center justify-between mb-1.5 px-0.5">
+          <span class="whitespace-nowrap text-xs font-black text-amber-800">🗺️ ステージを えらぼう</span>
+          <span id="lobby-stage-hint" class="whitespace-nowrap text-[10px] font-bold text-slate-500">タップして えらんでね</span>
+        </div>
+        <div id="stage-select-grid" class="grid grid-cols-2 gap-2">
+          <!-- JSで4ステージ（16:10プレビュー画像＋タイトルのみ）生成 -->
+        </div>
+      </div>
+
+      <!-- 下部：バトルスタートボタン -->
+      <div class="w-full shrink-0">
+        <button id="btn-start-match" class="w-full py-3 rounded-3xl bg-gradient-to-b from-rose-400 to-rose-600 text-white font-black text-xl border-4 border-white shadow-[0_5px_0_#9f1239] toy-btn flex items-center justify-center">
+          <span class="whitespace-nowrap">🚀 バトル スタート！</span>
+        </button>
+        <div id="lobby-guest-wait" class="hidden w-full py-3 rounded-3xl bg-amber-200 text-amber-900 font-black text-center text-xs sm:text-sm border-4 border-white shadow">
+          <span class="whitespace-nowrap">⏳ ホストが スタートするのを まっているよ...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 3Dバトル画面（縦画面フル活用） ==================== -->
+    <section id="screen-game" class="hidden w-full h-full flex flex-col justify-between select-none bg-slate-900">
+      
+      <!-- 上部：タイマー＆4人ステータスバー -->
+      <header class="shrink-0 w-full bg-slate-900/95 px-2 pt-1.5 pb-1.5 border-b-2 border-slate-700 z-20">
+        <div class="flex items-center justify-between mb-1 pr-11 gap-1">
+          <button id="btn-quit-game" class="whitespace-nowrap bg-slate-700 text-slate-200 text-[11px] font-black px-2.5 py-1 rounded-xl border border-slate-500 toy-btn">
+            ✕ ロビーへ
+          </button>
+          <div id="game-stage-label" class="whitespace-nowrap text-xs font-black text-amber-300">
+            🌿 ほのぼの そうげん
+          </div>
+          <div class="whitespace-nowrap bg-amber-400 text-slate-900 font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-full border-2 border-white shadow flex items-center gap-1">
+            <span>⏱️</span>
+            <span id="hud-timer">90</span>
+          </div>
+        </div>
+        <!-- 1P〜4Pコンパクトステータス -->
+        <div id="hud-players" class="grid grid-cols-4 gap-1">
+          <!-- JSで更新 -->
+        </div>
+      </header>
+
+      <!-- 中央：Three.js 3Dバトルジオラマ領域 -->
+      <main id="arena-3d-container" class="relative flex-1 w-full overflow-hidden bg-sky-300">
+        <!-- Three.js WebGLCanvasがここに挿入される -->
+        <div id="three-mount" class="w-full h-full"></div>
+        <!-- 3D戦車の頭上に追従するプレイヤー番号＆ハートHTMLオーバーレイ -->
+        <div id="tank-labels-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+
+        <!-- カウントダウン＆メッセージバナー -->
+        <div id="overlay-banner" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-30">
+          <div id="overlay-banner-text" class="whitespace-nowrap text-5xl sm:text-6xl font-black text-amber-300 text-outline tracking-wider animate-pop text-center px-4">
+            3
+          </div>
+        </div>
+      </main>
+
+      <!-- 下部：親指コントローラー領域 -->
+      <footer class="shrink-0 w-full h-[164px] sm:h-[176px] bg-gradient-to-b from-slate-800 to-slate-950 border-t-4 border-slate-700 px-3 py-2 flex items-center justify-between relative z-20">
+        
+        <!-- 左側：360度バーチャルスティック -->
+        <div class="flex flex-col items-center justify-center w-1/2 h-full">
+          <div id="joystick-zone" class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-slate-700/80 border-4 border-slate-500 shadow-inner flex items-center justify-center">
+            <div class="absolute top-1.5 text-[10px] font-black text-slate-400">▲</div>
+            <div class="absolute bottom-1.5 text-[10px] font-black text-slate-400">▼</div>
+            <div class="absolute left-2 text-[10px] font-black text-slate-400">◀</div>
+            <div class="absolute right-2 text-[10px] font-black text-slate-400">▶</div>
+            <div id="joystick-knob" class="w-14 h-14 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 border-4 border-white shadow-lg pointer-events-none"></div>
+          </div>
+          <span class="whitespace-nowrap text-[10px] font-black text-slate-300 mt-0.5">うごかす・ねらう</span>
+        </div>
+
+        <!-- 右側：2つの立体発射ボタン（ドッカン！ ＆ やまなり） -->
+        <div class="flex items-center justify-end gap-2.5 w-1/2 h-full pr-1">
+          <!-- やまなり（放物線壁越え弾） -->
+          <div class="flex flex-col items-center">
+            <button id="btn-fire-lob" class="relative overflow-hidden w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-gradient-to-b from-purple-400 to-indigo-600 border-4 border-white shadow-[0_5px_0_#312e81] flex flex-col items-center justify-center text-white toy-btn">
+              <div id="cooldown-lob" class="absolute bottom-0 left-0 right-0 bg-slate-950/70 pointer-events-none" style="height:0%;"></div>
+              <span class="text-lg leading-none z-10">☄️</span>
+              <span class="whitespace-nowrap text-[10px] font-black leading-tight z-10 mt-0.5">やまなり</span>
+            </button>
+            <span class="whitespace-nowrap text-[10px] font-bold text-purple-200 mt-1">かべごえ</span>
+          </div>
+
+          <!-- ドッカン！（直線反射弾） -->
+          <div class="flex flex-col items-center">
+            <button id="btn-fire-main" class="relative overflow-hidden w-24 h-24 sm:w-[104px] sm:h-[104px] rounded-full bg-gradient-to-b from-rose-400 via-rose-500 to-red-600 border-4 border-amber-200 shadow-[0_6px_0_#881337] flex flex-col items-center justify-center text-white toy-btn">
+              <div id="cooldown-main" class="absolute bottom-0 left-0 right-0 bg-slate-950/65 pointer-events-none" style="height:0%;"></div>
+              <span class="text-2xl sm:text-3xl leading-none z-10">💥</span>
+              <span class="whitespace-nowrap text-sm font-black leading-tight z-10 text-outline-sm mt-0.5">ドッカン！</span>
+            </button>
+            <div id="ammo-dots" class="flex gap-1.5 mt-1.5">
+              <span class="w-3 h-3 rounded-full bg-amber-400 border border-white"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400 border border-white"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400 border border-white"></span>
+            </div>
+          </div>
+        </div>
+
+      </footer>
+
+      <!-- ==================== 7. 決着リザルトモーダル（2段構成ボタン・段落ちゼロ） ==================== -->
+      <div id="modal-result" class="hidden absolute inset-0 z-40 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3.5">
+        <canvas id="confetti-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        <div class="relative z-10 w-full max-w-sm bg-white rounded-3xl border-4 border-amber-400 p-4 toy-card animate-pop text-center">
+          <div class="text-4xl mb-0.5">👑</div>
+          <h2 id="result-headline" class="whitespace-nowrap text-xl sm:text-2xl font-black text-rose-500 mb-0.5 overflow-hidden text-ellipsis">
+            たろう の かち！
+          </h2>
+          <p class="whitespace-nowrap text-xs font-bold text-slate-500 mb-3">すごい！ ドッカン チャンピオン！</p>
+
+          <!-- 順位リスト -->
+          <div id="result-ranking" class="space-y-1.5 mb-4 text-left"></div>
+
+          <!-- 再戦・ステージ変更ボタン群（必ず意図した2段flex-colで段落ち防止） -->
+          <div class="flex flex-col gap-2.5">
+            <button id="btn-play-again" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-b from-rose-400 to-rose-600 text-white border-b-4 border-rose-800 toy-btn flex flex-col items-center justify-center">
+              <span id="play-again-line1" class="whitespace-nowrap text-base sm:text-lg font-black leading-snug">🔄 もういっかい あそぶ！</span>
+              <span id="play-again-line2" class="whitespace-nowrap text-xs font-bold text-rose-100 leading-tight">（ステージへんこうOK）</span>
+            </button>
+
+            <button id="btn-quick-rematch" class="hidden w-full py-2 px-4 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-white border-b-4 border-emerald-800 toy-btn flex flex-col items-center justify-center">
+              <span class="whitespace-nowrap text-sm font-black">⚡ おなじステージで すぐ再戦！</span>
+            </button>
+
+            <button id="btn-back-title" class="w-full py-2.5 px-4 rounded-2xl bg-slate-200 text-slate-700 font-black text-sm border-b-4 border-slate-400 toy-btn flex items-center justify-center">
+              <span class="whitespace-nowrap">🏠 タイトルへ もどる</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- カスタムトースト通知 -->
+    <div id="toast-msg" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-black px-4 py-2 rounded-full border-2 border-amber-300 shadow-lg whitespace-nowrap">
+      メッセージ
+    </div>
+
+  </div>
+
+  <!-- ==================== Three.js 3Dエンジン ＆ Firebaseマルチプレイ ==================== -->
+  <script>
+/* ===== Firebaseのかわりに PeerJS（スマホどうし直接つうしん）で へやを共有する しくみ（ふくすう人・ふくすうデータ対応） =====
+   GitHub Pages など どこに置いても たいせんできるように、Firestoreと おなじ書き方
+   （doc / getDoc / setDoc / updateDoc / onSnapshot / onAuthStateChanged）で つかえるようにしています。
+   ・へやばんごう（4けた）が おなじ データは、ぜんぶ 1つの へやに まとめます
+   ・へやを つくった人の スマホが データを もち、はいった人（さいだい7人）に 変更を くばります */
+var __firebase_config = '{"peer":true}';
+(function () {
+  var PEER_SRC = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+  var APP = ((location.pathname.split('/').pop() || 'index').replace(/\.html?$/, '').replace(/[^a-z0-9]/gi, '') || 'app').toLowerCase();
+  var MAX_GUESTS = 7;
+  var UID = 'u' + Math.random().toString(36).slice(2, 10);
+  var R = { code: null, role: null, peer: null, host: null, guests: [], docs: {}, lost: false };
+  var subs = [];
+
+  function loadPeer() {
+    return new Promise(function (res, rej) {
+      if (window.Peer) return res();
+      var s = document.createElement('script'); s.src = PEER_SRC;
+      s.onload = function () { window.Peer ? res() : rej(new Error('load')); };
+      s.onerror = function () { rej(new Error('つうしんの じゅんびが できませんでした。')); };
+      document.head.appendChild(s);
+    });
+  }
+  function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+  function peerId(code) { return 'hrkids-' + APP + '-' + code; }
+  function snap(d) { var c = clone(d); return { exists: function () { return c != null; }, data: function () { return clone(c); } }; }
+  function notify(path) {
+    subs.forEach(function (s) { if (s.path === path) { var d = R.docs[path]; setTimeout(function () { if (subs.indexOf(s) >= 0) s.cb(snap(d)); }, 0); } });
+  }
+  function notifyAll() { Object.keys(R.docs).forEach(notify); }
+  function merge(path, patch) {
+    var d = R.docs[path]; if (!d) return false;
+    Object.keys(patch).forEach(function (k) {
+      var parts = k.split('.'), o = d;
+      for (var i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== 'object' || !o[parts[i]]) o[parts[i]] = {}; o = o[parts[i]]; }
+      o[parts[parts.length - 1]] = clone(patch[k]);
+    });
+    return true;
+  }
+  function apply(m) {
+    if (m.t === 'set') { R.docs[m.path] = clone(m.data); notify(m.path); }
+    else if (m.t === 'upd') { if (merge(m.path, m.patch)) notify(m.path); }
+  }
+  function sendTo(c, m) { if (c && c.open) { try { c.send(m); } catch (e) {} } }
+  function broadcast(m, except) { R.guests.forEach(function (c) { if (c !== except) sendTo(c, m); }); }
+  function write(m) { if (R.role === 'host') broadcast(m); else if (R.role === 'guest') sendTo(R.host, m); }
+  function reset() {
+    var p = R.peer, h = R.host, gs = R.guests;
+    R.code = null; R.role = null; R.peer = null; R.host = null; R.guests = []; R.docs = {}; R.lost = false;
+    try { h && h.close(); } catch (e) {} gs.forEach(function (c) { try { c.close(); } catch (e) {} });
+    try { p && p.destroy(); } catch (e) {}
+  }
+  // へやとの つうしんが きれたときの おしらせ
+  function banner(msg) {
+    var el = document.getElementById('peerfs-banner');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'peerfs-banner';
+      el.style.cssText = 'position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;background:rgba(15,23,42,.92);color:#fff;font:900 13px/1.4 sans-serif;padding:9px 16px;border-radius:999px;border:2px solid #fde047;max-width:92vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.35)';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg; el.style.display = 'block';
+    clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = 'none'; }, 6000);
+  }
+  function hostLost() {
+    if (R.role !== 'guest' || R.lost) return;
+    R.lost = true;
+    banner('へやを つくった人との つうしんが きれました');
+    subs.forEach(function (s) { if (s.err) setTimeout(function () { s.err(new Error('disconnected')); }, 0); });
+  }
+  // へやを つくる（このスマホが へやの もち主）
+  function openHost(code) {
+    reset();
+    return loadPeer().then(function () {
+      return new Promise(function (res, rej) {
+        var peer = new Peer(peerId(code)), done = false;
+        R.peer = peer; R.role = 'host'; R.code = code;
+        peer.on('open', function () { done = true; res(); });
+        peer.on('error', function (err) {
+          if (R.peer !== peer) return;
+          if (!done) { done = true; reset(); rej(new Error(err && err.type === 'unavailable-id' ? 'その ばんごうは つかわれていたよ。もういちど ためしてね。' : 'つうしんサーバーに つながりませんでした。インターネットを たしかめてね。')); }
+        });
+        peer.on('connection', function (conn) {
+          if (R.peer !== peer) return;
+          if (R.guests.length >= MAX_GUESTS) { conn.on('open', function () { setTimeout(function () { try { conn.close(); } catch (e) {} }, 300); }); return; }
+          R.guests.push(conn);
+          conn.on('data', function (m) {
+            if (!m || !m.t) return;
+            if (m.t === 'hello') sendTo(conn, { t: 'all', docs: R.docs });
+            else if (m.t === 'set' || m.t === 'upd') { apply(m); broadcast(m, conn); }
+          });
+          var drop = function () { var i = R.guests.indexOf(conn); if (i >= 0) R.guests.splice(i, 1); };
+          conn.on('close', drop); conn.on('error', drop);
+        });
+      });
+    });
+  }
+  // へやに はいる（見つからなければ false）
+  function joinGuest(code) {
+    reset();
+    return loadPeer().then(function () {
+      return new Promise(function (res, rej) {
+        var peer = new Peer(), done = false;
+        R.peer = peer; R.role = 'guest'; R.code = code;
+        var finish = function (ok) { if (done) return; done = true; clearTimeout(tm); if (!ok) reset(); res(ok); };
+        var tm = setTimeout(function () { finish(false); }, 10000);
+        peer.on('open', function () {
+          var conn = peer.connect(peerId(code), { reliable: true });
+          R.host = conn;
+          conn.on('open', function () { conn.send({ t: 'hello' }); });
+          conn.on('data', function (m) {
+            if (!m || !m.t) return;
+            if (m.t === 'all') { R.docs = clone(m.docs) || {}; notifyAll(); finish(true); }
+            else apply(m);
+          });
+          conn.on('close', function () { if (R.host === conn) { if (!done) finish(false); else hostLost(); } });
+          conn.on('error', function () { if (R.host === conn && done) hostLost(); });
+        });
+        peer.on('error', function (err) {
+          if (R.peer !== peer) return;
+          if (!done) { if (err && err.type === 'peer-unavailable') finish(false); else { done = true; clearTimeout(tm); reset(); rej(new Error('つうしんサーバーに つながりませんでした。インターネットを たしかめてね。')); } }
+          else hostLost();
+        });
+      });
+    });
+  }
+  var inRoom = function (ref) { return R.role && R.code === ref.code && !R.lost; };
+  var user = { uid: UID, isAnonymous: true };
+
+  window.PeerFS = {
+    initializeApp: function () { return {}; },
+    getAuth: function () { return { currentUser: user }; },
+    getFirestore: function () { return {}; },
+    signInAnonymously: function () { return Promise.resolve({ user: user }); },
+    signInWithCustomToken: function () { return Promise.resolve({ user: user }); },
+    onAuthStateChanged: function (auth, cb) { setTimeout(function () { cb(user); }, 0); return function () {}; },
+    doc: function () {
+      var segs = [].slice.call(arguments, 1).map(String), last = segs[segs.length - 1];
+      var m = last.match(/\d{4}/);
+      return { path: segs.join('/'), code: m ? m[0] : last };
+    },
+    getDoc: function (ref) {
+      if (inRoom(ref)) return Promise.resolve(snap(R.docs[ref.path]));
+      return joinGuest(ref.code).then(function (ok) { return snap(ok ? R.docs[ref.path] : null); });
+    },
+    setDoc: function (ref, data) {
+      var go = function () { var m = { t: 'set', path: ref.path, data: clone(data) }; apply(m); write(m); };
+      if (inRoom(ref)) { go(); return Promise.resolve(); }
+      return openHost(ref.code).then(go);
+    },
+    updateDoc: function (ref, patch) {
+      if (!inRoom(ref) || !R.docs[ref.path]) return Promise.resolve();
+      var m = { t: 'upd', path: ref.path, patch: clone(patch) }; apply(m); write(m);
+      return Promise.resolve();
+    },
+    onSnapshot: function (ref, cb, err) {
+      var s = { path: ref.path, cb: cb, err: err }; subs.push(s);
+      if (inRoom(ref)) { var d = R.docs[ref.path]; setTimeout(function () { if (subs.indexOf(s) >= 0) s.cb(snap(d)); }, 0); }
+      return function () { var i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); };
+    }
+  };
+})();
+</script>
+  <script type="module">
+    // Firebaseのかわりに PeerJS（スマホどうし直接つうしん）をつかう → GitHub Pagesでも たいせんできる
+    const { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } = window.PeerFS;
+
+    /* =========================================================================
+       1. Web Audio API シンセ効果音（ボヨン音・反射音・爆発音・ファンファーレ）
+    ========================================================================= */
+    class SoundEffects {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled) {
+          this.init();
+          this.playTap();
+        }
+        return this.enabled;
+      }
+      playTap() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(820, now + 0.07);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+      playCountdown(isGo = false) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isGo ? 880 : 440, now);
+        if (isGo) osc.frequency.setValueAtTime(1174.66, now + 0.08);
+        gain.gain.setValueAtTime(0.26, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.36 : 0.18));
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + (isGo ? 0.38 : 0.2));
+      }
+      playShoot(isLob = false) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = isLob ? 'sine' : 'square';
+        if (isLob) {
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.2);
+        } else {
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(105, now + 0.14);
+        }
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      }
+      playBounce(isBoing = false) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        if (isBoing) {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.12);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.22);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(560, now + 0.06);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      }
+      playIceCrack() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [1250, 1680, 2100].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.025);
+          gain.gain.setValueAtTime(0.14, now + i * 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.025 + 0.09);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(now + i * 0.025);
+          osc.stop(now + i * 0.025 + 0.1);
+        });
+      }
+      playMagmaSizzle() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.16);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+      playShieldBlock() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      }
+      playExplosion(big = false) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const dur = big ? 0.44 : 0.22;
+        const bufferSize = Math.floor(this.ctx.sampleRate * dur);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(big ? 700 : 950, now);
+        filter.frequency.exponentialRampToValueAtTime(85, now + dur);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(big ? 0.44 : 0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.008, now + dur);
+        noise.connect(filter).connect(gain).connect(this.ctx.destination);
+        noise.start(now);
+        noise.stop(now + dur);
+      }
+      playItem() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.12);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(now + idx * 0.05);
+          osc.stop(now + idx * 0.05 + 0.13);
+        });
+      }
+      playFanfare() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const melody = [
+          { f: 523.25, t: 0, d: 0.12 },
+          { f: 523.25, t: 0.13, d: 0.12 },
+          { f: 523.25, t: 0.26, d: 0.12 },
+          { f: 659.25, t: 0.40, d: 0.24 },
+          { f: 587.33, t: 0.66, d: 0.20 },
+          { f: 659.25, t: 0.88, d: 0.18 },
+          { f: 783.99, t: 1.08, d: 0.55 }
+        ];
+        melody.forEach(n => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.24, now + n.t);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.02);
+        });
+      }
+    }
+    const sfx = new SoundEffects();
+
+    /* =========================================================================
+       2. ゲーム定数・プレイヤーカラー・4つの3Dステージ定義
+    ========================================================================= */
+    // 論理2Dアリーナ座標 (9列 x 11行, 1マス40px -> 360 x 440)
+    // Three.js空間では 1マス = 1.0ユニット (横9.0 x 縦11.0, 中心が (0, 0, 0))
+    const ARENA_W = 360;
+    const ARENA_H = 440;
+    const TILE = 40;
+    const COLS = 9;
+    const ROWS = 11;
+
+    function toWorldX(px) { return (px / TILE) - COLS / 2; }
+    function toWorldZ(py) { return (py / TILE) - ROWS / 2; }
+
+    const TANK_COLORS = [
+      { id: 0, pTag: '1P', label: 'あか', hex: 0xef4444, lightHex: 0xfca5a5, darkHex: 0x991b1b, css: '#ef4444', badge: 'bg-rose-500', text: 'text-rose-600', lightBg: 'bg-rose-50', border: 'border-rose-400' },
+      { id: 1, pTag: '2P', label: 'あお', hex: 0x3b82f6, lightHex: 0x93c5fd, darkHex: 0x1e3a8a, css: '#3b82f6', badge: 'bg-blue-500', text: 'text-blue-600', lightBg: 'bg-blue-50', border: 'border-blue-400' },
+      { id: 2, pTag: '3P', label: 'きいろ', hex: 0xeab308, lightHex: 0xfef08a, darkHex: 0x854d0e, css: '#eab308', badge: 'bg-amber-400', text: 'text-amber-600', lightBg: 'bg-amber-50', border: 'border-amber-400' },
+      { id: 3, pTag: '4P', label: 'みどり', hex: 0x10b981, lightHex: 0x6ee7b7, darkHex: 0x065f46, css: '#10b981', badge: 'bg-emerald-500', text: 'text-emerald-600', lightBg: 'bg-emerald-50', border: 'border-emerald-400' }
+    ];
+
+    const SPAWN_POINTS = [
+      { x: TILE * 1.0, y: TILE * 1.0, angle: Math.PI * 0.25 },
+      { x: ARENA_W - TILE * 1.0, y: TILE * 1.0, angle: Math.PI * 0.75 },
+      { x: TILE * 1.0, y: ARENA_H - TILE * 1.0, angle: -Math.PI * 0.25 },
+      { x: ARENA_W - TILE * 1.0, y: ARENA_H - TILE * 1.0, angle: -Math.PI * 0.75 }
+    ];
+
+    const CPU_NAMES = ['メカたろう', 'ピコりん', 'コロまる', 'ガチャポン'];
+    const RANDOM_KID_NAMES = ['たろう', 'ひまり', 'れん', 'あおい', 'はるき', 'こはる', 'そうた', 'めい', 'ゆうしゃ', 'にゃんこ', 'ぷりん'];
+
+    const STAGES = [
+      {
+        id: 'grass',
+        name: 'ほのぼの そうげん',
+        icon: '🌿',
+        skyHex: 0x7dd3fc,
+        groundHex: 0x4ade80,
+        tileA: 0x86efac,
+        tileB: 0x4ade80,
+        wallHex: 0x15803d,
+        grid: [
+          "....W....",
+          "..W...W..",
+          ".W.S.S.W.",
+          "...W.W...",
+          ".S..W..S.",
+          "W.W...W.W",
+          ".S..W..S.",
+          "...W.W...",
+          ".W.S.S.W.",
+          "..W...W..",
+          "....W...."
+        ]
+      },
+      {
+        id: 'desert',
+        name: 'あつあつ さばく',
+        icon: '🏜️',
+        skyHex: 0xfde68a,
+        groundHex: 0xf59e0b,
+        tileA: 0xfde68a,
+        tileB: 0xfcd34d,
+        wallHex: 0xb45309,
+        grid: [
+          "....D....",
+          "..R...R..",
+          ".D.DDD.D.",
+          "...W.W...",
+          ".R.DDD.R.",
+          "D.W.R.W.D",
+          ".R.DDD.R.",
+          "...W.W...",
+          ".D.DDD.D.",
+          "..R...R..",
+          "....D...."
+        ]
+      },
+      {
+        id: 'ice',
+        name: 'ツルツル こおり',
+        icon: '❄️',
+        skyHex: 0xbae6fd,
+        groundHex: 0x38bdf8,
+        tileA: 0xe0f2fe,
+        tileB: 0xbae6fd,
+        wallHex: 0x0369a1,
+        grid: [
+          "....I....",
+          "..I.I.I..",
+          ".I.S.S.I.",
+          "..I...I..",
+          "I..I.I..I",
+          ".I..I..I.",
+          "I..I.I..I",
+          "..I...I..",
+          ".I.S.S.I.",
+          "..I.I.I..",
+          "....I...."
+        ]
+      },
+      {
+        id: 'magma',
+        name: 'ドキドキ マグマじょう',
+        icon: '🌋',
+        skyHex: 0x451a03,
+        groundHex: 0x7f1d1d,
+        tileA: 0x64748b,
+        tileB: 0x475569,
+        wallHex: 0x1e293b,
+        grid: [
+          "....W....",
+          "..L...L..",
+          "...S.S...",
+          ".L..W..L.",
+          "..W.L.W..",
+          "W..LLL..W",
+          "..W.L.W..",
+          ".L..W..L.",
+          "...S.S...",
+          "..L...L..",
+          "....W...."
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2.5 ステージ選択ボタン用 プレビュー画像生成（即時アイソメSVG ＋ Three.js本物3Dジオラマ撮影）
+    ========================================================================= */
+    function buildInitialStageSvg(stageId) {
+      let svg = '';
+      if (stageId === 'grass') {
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+          <defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient></defs>
+          <rect width="320" height="200" fill="url(#gSky)"/>
+          <circle cx="52" cy="36" r="18" fill="#fff" opacity="0.9"/><circle cx="72" cy="38" r="14" fill="#fff" opacity="0.9"/>
+          <polygon points="0,85 320,85 320,200 0,200" fill="#4ade80"/>
+          <polygon points="30,115 160,78 290,115 160,185" fill="#86efac" stroke="#15803d" stroke-width="4"/>
+          <polygon points="95,97 160,78 225,97 160,118" fill="#4ade80"/><polygon points="95,138 160,118 225,138 160,162" fill="#4ade80"/>
+          <!-- もこもこの木 -->
+          <rect x="44" y="64" width="12" height="28" rx="3" fill="#92400e"/><circle cx="50" cy="52" r="24" fill="#16a34a"/><circle cx="42" cy="46" r="14" fill="#4ade80"/>
+          <rect x="262" y="60" width="12" height="28" rx="3" fill="#92400e"/><circle cx="268" cy="48" r="22" fill="#15803d"/><circle cx="261" cy="42" r="12" fill="#4ade80"/>
+          <!-- 石ブロック＆木箱 -->
+          <g transform="translate(192,88)"><rect x="0" y="10" width="38" height="30" rx="4" fill="#64748b" stroke="#334155" stroke-width="2"/><rect x="4" y="4" width="30" height="10" rx="3" fill="#94a3b8"/></g>
+          <g transform="translate(86,102)"><rect x="0" y="6" width="38" height="32" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2.5"/><rect x="0" y="18" width="38" height="7" fill="#92400e"/></g>
+          <!-- 赤い3D戦車 -->
+          <g transform="translate(135,108)">
+            <rect x="-4" y="24" width="54" height="14" rx="6" fill="#1e293b"/>
+            <rect x="2" y="12" width="42" height="18" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+            <ellipse cx="23" cy="11" rx="15" ry="11" fill="#fca5a5" stroke="#991b1b" stroke-width="2"/>
+            <rect x="32" y="6" width="24" height="8" rx="3" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+          </g>
+        </svg>`;
+      } else if (stageId === 'desert') {
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+          <defs><linearGradient id="dSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#fef08a"/></linearGradient></defs>
+          <rect width="320" height="200" fill="url(#dSky)"/>
+          <circle cx="265" cy="36" r="18" fill="#fef08a"/>
+          <!-- ピラミッド -->
+          <polygon points="20,95 72,30 124,95" fill="#d97706"/><polygon points="72,30 124,95 96,95" fill="#b45309"/>
+          <polygon points="0,92 320,92 320,200 0,200" fill="#f59e0b"/>
+          <polygon points="28,118 160,80 292,118 160,186" fill="#fde68a" stroke="#b45309" stroke-width="4"/>
+          <!-- サボテン -->
+          <rect x="266" y="54" width="12" height="40" rx="6" fill="#15803d"/><rect x="254" y="66" width="14" height="8" rx="4" fill="#15803d"/><rect x="276" y="62" width="14" height="8" rx="4" fill="#15803d"/>
+          <!-- 渦巻き流砂 -->
+          <ellipse cx="155" cy="144" rx="42" ry="18" fill="#d97706"/><ellipse cx="155" cy="144" rx="26" ry="10" fill="none" stroke="#fef08a" stroke-width="2.5" stroke-dasharray="10 6"/>
+          <!-- 反射バンパー -->
+          <g transform="translate(92,94)">
+            <ellipse cx="20" cy="34" rx="20" ry="9" fill="#b45309"/>
+            <rect x="2" y="10" width="36" height="24" rx="8" fill="#facc15" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="8" y1="12" x2="18" y2="32" stroke="#1e293b" stroke-width="4"/><line x1="22" y1="12" x2="32" y2="32" stroke="#1e293b" stroke-width="4"/>
+            <ellipse cx="20" cy="12" rx="18" ry="7" fill="#ef4444"/>
+          </g>
+          <!-- 青い3D戦車 -->
+          <g transform="translate(178,98)">
+            <rect x="-4" y="24" width="54" height="14" rx="6" fill="#1e293b"/>
+            <rect x="2" y="12" width="42" height="18" rx="6" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+            <ellipse cx="23" cy="11" rx="15" ry="11" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2"/>
+            <rect x="-12" y="6" width="24" height="8" rx="3" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+          </g>
+        </svg>`;
+      } else if (stageId === 'ice') {
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+          <defs><linearGradient id="iSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient></defs>
+          <rect width="320" height="200" fill="url(#iSky)"/>
+          <polygon points="0,90 320,90 320,200 0,200" fill="#7dd3fc"/>
+          <polygon points="28,118 160,80 292,118 160,186" fill="#e0f2fe" stroke="#0284c7" stroke-width="4"/>
+          <line x1="95" y1="115" x2="135" y2="100" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <line x1="175" y1="150" x2="220" y2="132" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <!-- 雪の木＆赤いバケツ帽子の雪だるま -->
+          <polygon points="266,38 244,88 288,88" fill="#0f766e"/><polygon points="266,38 252,65 280,65" fill="#fff"/>
+          <g transform="translate(52,58)">
+            <circle cx="0" cy="28" r="18" fill="#fff" stroke="#bae6fd" stroke-width="2"/>
+            <circle cx="0" cy="6" r="13" fill="#fff" stroke="#bae6fd" stroke-width="2"/>
+            <rect x="-9" y="-15" width="18" height="13" rx="2" fill="#ef4444"/>
+            <circle cx="-4" cy="4" r="2" fill="#0f172a"/><circle cx="4" cy="4" r="2" fill="#0f172a"/>
+          </g>
+          <!-- 透き通る氷ブロック -->
+          <g transform="translate(92,98)" opacity="0.88">
+            <rect x="0" y="6" width="38" height="32" rx="5" fill="#7dd3fc" stroke="#0284c7" stroke-width="2.5"/>
+            <line x1="6" y1="14" x2="20" y2="28" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <!-- 黄色い3D戦車 -->
+          <g transform="translate(166,104)">
+            <rect x="-4" y="24" width="54" height="14" rx="6" fill="#1e293b"/>
+            <rect x="2" y="12" width="42" height="18" rx="6" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+            <ellipse cx="23" cy="11" rx="15" ry="11" fill="#fef08a" stroke="#854d0e" stroke-width="2"/>
+            <rect x="-12" y="6" width="24" height="8" rx="3" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+          </g>
+        </svg>`;
+      } else {
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+          <defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#450a0a"/><stop offset="100%" stop-color="#991b1b"/></linearGradient></defs>
+          <rect width="320" height="200" fill="url(#mSky)"/>
+          <polygon points="0,90 320,90 320,200 0,200" fill="#7f1d1d"/>
+          <!-- お城の塔と炎の松明 -->
+          <rect x="34" y="42" width="34" height="54" fill="#334155"/><polygon points="28,42 51,16 74,42" fill="#dc2626"/>
+          <rect x="260" y="54" width="10" height="38" fill="#475569"/><circle cx="265" cy="44" r="11" fill="#f97316"/><circle cx="265" cy="46" r="6" fill="#fde047"/>
+          <polygon points="28,118 160,80 292,118 160,186" fill="#475569" stroke="#1e293b" stroke-width="4"/>
+          <!-- グツグツ光るマグマ池 -->
+          <ellipse cx="122" cy="136" rx="40" ry="18" fill="#ff3b1d" stroke="#f97316" stroke-width="3"/><ellipse cx="122" cy="136" rx="20" ry="9" fill="#fde047"/>
+          <!-- 黒鉄ブロック -->
+          <g transform="translate(198,86)"><rect x="0" y="8" width="36" height="30" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/><rect x="4" y="4" width="28" height="8" rx="2" fill="#64748b"/></g>
+          <!-- 緑の3D戦車 -->
+          <g transform="translate(162,110)">
+            <rect x="-4" y="24" width="54" height="14" rx="6" fill="#0f172a"/>
+            <rect x="2" y="12" width="42" height="18" rx="6" fill="#10b981" stroke="#065f46" stroke-width="2"/>
+            <ellipse cx="23" cy="11" rx="15" ry="11" fill="#6ee7b7" stroke="#065f46" stroke-width="2"/>
+            <rect x="-12" y="6" width="24" height="8" rx="3" fill="#10b981" stroke="#065f46" stroke-width="2"/>
+          </g>
+        </svg>`;
+      }
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const stagePreviewUrls = {
+      grass: buildInitialStageSvg('grass'),
+      desert: buildInitialStageSvg('desert'),
+      ice: buildInitialStageSvg('ice'),
+      magma: buildInitialStageSvg('magma')
+    };
+
+    // Three.jsオフスクリーンレンダリングで本物の3Dジオラマ（戦車＋固有ブロック＋地面＋背景シンボル）をクローズアップ撮影
+    function captureThreeStageThumbnails() {
+      if (typeof THREE === 'undefined') return;
+      try {
+        const width = 320;
+        const height = 200;
+        const offRenderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        offRenderer.setSize(width, height);
+        offRenderer.shadowMap.enabled = true;
+        offRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        offRenderer.outputEncoding = THREE.sRGBEncoding;
+
+        const cam = new THREE.PerspectiveCamera(34, width / height, 0.5, 40);
+        cam.position.set(0.2, 3.65, 4.75);
+        cam.lookAt(0, 0.32, -0.2);
+
+        STAGES.forEach((st, idx) => {
+          const sc = new THREE.Scene();
+          sc.background = new THREE.Color(st.skyHex);
+
+          const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.85);
+          hemi.position.set(0, 10, 0);
+          sc.add(hemi);
+
+          const dir = new THREE.DirectionalLight(0xfffbeb, 0.92);
+          dir.position.set(4, 9, 5);
+          dir.castShadow = true;
+          sc.add(dir);
+
+          // チェッカー地面（クローズアップでもタイル模様がはっきり見える5×5）
+          const isIce = st.id === 'ice';
+          const matA = isIce
+            ? new THREE.MeshPhongMaterial({ color: st.tileA, shininess: 100, specular: 0xffffff })
+            : new THREE.MeshLambertMaterial({ color: st.tileA });
+          const matB = isIce
+            ? new THREE.MeshPhongMaterial({ color: st.tileB, shininess: 100, specular: 0xffffff })
+            : new THREE.MeshLambertMaterial({ color: st.tileB });
+          const tileGeo = new THREE.BoxGeometry(0.97, 0.22, 0.97);
+          for (let r = -2; r <= 2; r++) {
+            for (let c = -3; c <= 3; c++) {
+              const t = new THREE.Mesh(tileGeo, (Math.abs(r + c) % 2 === 0) ? matA : matB);
+              t.position.set(c * 0.98, -0.11, r * 0.98);
+              t.receiveShadow = true;
+              sc.add(t);
+            }
+          }
+
+          // 奥の外壁フレーム
+          const backWall = new THREE.Mesh(
+            new THREE.BoxGeometry(7.2, 0.52, 0.4),
+            new THREE.MeshLambertMaterial({ color: st.wallHex })
+          );
+          backWall.position.set(0, 0.22, -2.15);
+          backWall.castShadow = true;
+          sc.add(backWall);
+
+          // 各ステージの主役戦車（1Pあか / 2Pあお / 3Pきいろ / 4Pみどり）を大きく手前に配置
+          const tankObj = createToyTank3D(idx, false);
+          tankObj.root.scale.setScalar(1.32);
+          tankObj.root.position.set(0.72, 0, 0.55);
+          tankObj.bodyGroup.rotation.y = Math.PI * 0.78;
+          tankObj.turretGroup.rotation.y = Math.PI * 0.84;
+          sc.add(tankObj.root);
+
+          // ステージ別の象徴ギミック＆背景オブジェをクローズアップ配置
+          if (st.id === 'grass') {
+            const wood = createBlockMesh3D({ x: 0, y: 0, type: 'wood', r: 0, c: 0 });
+            wood.position.set(-0.95, 0, 0.45);
+            const stone = createBlockMesh3D({ x: 0, y: 0, type: 'stone', r: 0, c: 0 });
+            stone.position.set(0.05, 0, -0.75);
+            sc.add(wood, stone);
+
+            // 背景のもこもこの木
+            [[-1.85, -1.6, 1.15], [1.95, -1.55, 1.0]].forEach(([tx, tz, s]) => {
+              const tree = new THREE.Group();
+              const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.7, 10), new THREE.MeshLambertMaterial({ color: 0x92400e }));
+              trunk.position.y = 0.35;
+              const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.68, 14, 12), new THREE.MeshLambertMaterial({ color: 0x16a34a }));
+              leaves.position.y = 1.0;
+              leaves.castShadow = true;
+              tree.add(trunk, leaves);
+              tree.scale.setScalar(s);
+              tree.position.set(tx, 0, tz);
+              sc.add(tree);
+            });
+          } else if (st.id === 'desert') {
+            const bumper = createBlockMesh3D({ x: 0, y: 0, type: 'reflect', r: 0, c: 0 });
+            bumper.scale.setScalar(1.12);
+            bumper.position.set(-0.98, 0, 0.35);
+            const sand1 = createBlockMesh3D({ x: 0, y: 0, type: 'sand', r: 0, c: 0 });
+            sand1.scale.set(1.5, 1, 1.35);
+            sand1.position.set(-0.2, 0.01, 0.95);
+            sc.add(bumper, sand1);
+
+            // 大きなピラミッド＆サボテン
+            const pyr = new THREE.Mesh(new THREE.ConeGeometry(1.25, 1.65, 4), new THREE.MeshLambertMaterial({ color: 0xd97706 }));
+            pyr.rotation.y = Math.PI / 4;
+            pyr.position.set(-1.55, 0.82, -1.55);
+            pyr.castShadow = true;
+            sc.add(pyr);
+
+            const cMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
+            const cac = new THREE.Group();
+            const cMain = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 1.35, 10), cMat);
+            cMain.position.y = 0.67;
+            const cArm = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.55, 8), cMat);
+            cArm.position.set(0.28, 0.78, 0);
+            cArm.rotation.z = -Math.PI / 4;
+            cac.add(cMain, cArm);
+            cac.position.set(1.85, 0, -1.35);
+            sc.add(cac);
+          } else if (st.id === 'ice') {
+            const ice1 = createBlockMesh3D({ x: 0, y: 0, type: 'ice', r: 0, c: 0 });
+            ice1.scale.setScalar(1.1);
+            ice1.position.set(-0.95, 0, 0.45);
+            const ice2 = createBlockMesh3D({ x: 0, y: 0, type: 'ice', r: 0, c: 0 });
+            ice2.position.set(0.0, 0, -0.8);
+            sc.add(ice1, ice2);
+
+            // 赤いバケツ帽子の雪だるま＆雪の木
+            const snowman = new THREE.Group();
+            const sMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+            const sb1 = new THREE.Mesh(new THREE.SphereGeometry(0.52, 14, 12), sMat);
+            sb1.position.y = 0.48;
+            const sb2 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 12), sMat);
+            sb2.position.y = 1.15;
+            const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.36, 12), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+            bucket.position.y = 1.56;
+            snowman.add(sb1, sb2, bucket);
+            snowman.position.set(-1.65, 0, -1.35);
+            sc.add(snowman);
+
+            const pine = new THREE.Group();
+            const p1 = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.45, 10), new THREE.MeshLambertMaterial({ color: 0x0f766e }));
+            p1.position.y = 0.85;
+            const pCap = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.65, 10), sMat);
+            pCap.position.y = 1.27;
+            pine.add(p1, pCap);
+            pine.position.set(1.85, 0, -1.45);
+            sc.add(pine);
+          } else {
+            // グツグツ光るマグマ池＆黒鉄ブロック＆お城の塔と松明
+            const lava1 = createBlockMesh3D({ x: 0, y: 0, type: 'lava', r: 0, c: 0 }, true);
+            lava1.position.set(-0.92, 0.01, 0.65);
+            const lava2 = createBlockMesh3D({ x: 0, y: 0, type: 'lava', r: 0, c: 0 }, true);
+            lava2.position.set(-0.15, 0.01, 0.95);
+            const iron = createBlockMesh3D({ x: 0, y: 0, type: 'stone', r: 0, c: 0 });
+            iron.children[0].material = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+            iron.position.set(0.05, 0, -0.75);
+            sc.add(lava1, lava2, iron);
+
+            const tower = new THREE.Group();
+            const tBody = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.6, 1.55, 12), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+            tBody.position.y = 0.77;
+            const tRoof = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.72, 12), new THREE.MeshLambertMaterial({ color: 0xdc2626 }));
+            tRoof.position.y = 1.88;
+            tower.add(tBody, tRoof);
+            tower.position.set(-1.68, 0, -1.45);
+            sc.add(tower);
+
+            const torch = new THREE.Group();
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.05, 10), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+            pole.position.y = 0.52;
+            const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+            flame.position.y = 1.22;
+            torch.add(pole, flame);
+            torch.position.set(1.78, 0, -1.35);
+            sc.add(torch);
+          }
+
+          offRenderer.render(sc, cam);
+          stagePreviewUrls[st.id] = offRenderer.domElement.toDataURL('image/png');
+        });
+
+        offRenderer.dispose();
+        // すでにロビーが開いていれば撮影済みの3D画像に即時差し替え
+        document.querySelectorAll('img[data-stage-thumb]').forEach(img => {
+          const sid = img.getAttribute('data-stage-thumb');
+          if (stagePreviewUrls[sid]) img.src = stagePreviewUrls[sid];
+        });
+      } catch (e) {
+        console.warn('3D thumbnail fallback to SVG:', e);
+      }
+    }
+
+    /* =========================================================================
+       3. Firebase 初期化（別端末最大4人リアルタイム対戦用）
+    ========================================================================= */
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let isFirebaseReady = false;
+    const appId = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'dokkan-tank-3d';
+
+    async function initFirebase() {
+      const badge = document.getElementById('net-status-badge');
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          if (badge) badge.textContent = '🎯 れんしゅうモードOK';
+          return;
+        }
+        const firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+        isFirebaseReady = !!currentUser;
+        if (badge) {
+          badge.textContent = isFirebaseReady ? '🟢 たいせんOK' : '🎯 れんしゅうOK';
+        }
+      } catch (err) {
+        console.warn('Firebase offline fallback:', err);
+        isFirebaseReady = false;
+        if (badge) badge.textContent = '🎯 れんしゅうモードOK';
+      }
+    }
+
+    function getRoomDocRef(roomCode) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'tank3d_rooms', `room_${roomCode}`);
+    }
+    function getPlayerDocRef(roomCode, slotIdx) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'tank3d_states', `room_${roomCode}_p${slotIdx}`);
+    }
+
+    /* =========================================================================
+       4. ゲーム状態管理
+    ========================================================================= */
+    const state = {
+      screen: 'title',
+      mode: 'solo', // 'solo' | 'online'
+      isHost: true,
+      roomCode: '',
+      myUid: 'local_' + Math.random().toString(36).slice(2, 9),
+      mySlot: 0,
+      myName: 'たろう',
+      fillCpu: true,
+      stageIndex: 0,
+      matchId: 0,
+      winsCount: [0, 0, 0, 0], // 各プレイヤーの勝利王冠カウント
+
+      slots: [null, null, null, null],
+      unsubRoom: null,
+      unsubPlayers: [],
+
+      phase: 'idle', // 'countdown' | 'playing' | 'finished'
+      timeLeft: 90,
+      winnerText: '',
+      winnerSlots: [],
+
+      tanks: [],
+      blocks: [],
+      bullets: [],
+      items: [],
+      particles3d: [],
+      shockwaves3d: [],
+
+      ammo: 3,
+      ammoRechargeTimer: 0,
+      shootCooldown: 0,
+      lobCooldown: 0,
+
+      lastNetSyncMs: 0,
+      lastHostSyncMs: 0,
+      processedEvents: new Set(),
+      pendingMyShots: [],
+      pendingCpuShots: []
+    };
+
+    /* =========================================================================
+       5. Three.js 3Dジオラマエンジン（リアルタイム影・戦車・ステージ・エフェクト）
+    ========================================================================= */
+    const threeCtx = {
+      renderer: null,
+      scene: null,
+      camera: null,
+      stageGroup: null,
+      dynamicGroup: null,
+      tankMeshes: new Map(),   // slot -> { root, bodyGroup, turretGroup, barrel, wheels }
+      blockMeshes: new Map(),  // block.id -> THREE.Object3D
+      bulletMeshes: new Map(), // bullet.id -> { mesh, ring }
+      itemMeshes: new Map(),   // item.id -> THREE.Object3D
+      lavaTiles: [],
+      initialized: false
+    };
+
+    function initThreeEngine() {
+      if (threeCtx.initialized) return;
+      const mount = document.getElementById('three-mount');
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      mount.innerHTML = '';
+      mount.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x7dd3fc);
+
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 80);
+
+      // 明るくポップなライティング＋リアルタイムシャドウ
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.78);
+      hemiLight.position.set(0, 20, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.88);
+      dirLight.position.set(7, 16, 8);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.camera.near = 2;
+      dirLight.shadow.camera.far = 36;
+      const d = 9.5;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0015;
+      scene.add(dirLight);
+
+      const stageGroup = new THREE.Group();
+      const dynamicGroup = new THREE.Group();
+      scene.add(stageGroup);
+      scene.add(dynamicGroup);
+
+      threeCtx.renderer = renderer;
+      threeCtx.scene = scene;
+      threeCtx.camera = camera;
+      threeCtx.stageGroup = stageGroup;
+      threeCtx.dynamicGroup = dynamicGroup;
+      threeCtx.initialized = true;
+
+      // 頭上ラベル4つを初期化
+      const labelLayer = document.getElementById('tank-labels-layer');
+      labelLayer.innerHTML = [0, 1, 2, 3].map(idx => {
+        const c = TANK_COLORS[idx];
+        return `
+          <div id="tank-label-${idx}" class="hidden absolute -translate-x-1/2 -translate-y-full pointer-events-none flex flex-col items-center">
+            <div class="whitespace-nowrap px-1.5 py-0.5 rounded-full ${c.badge} text-white font-black text-[9px] border border-white shadow leading-none">
+              <span id="tank-label-text-${idx}">${c.pTag}</span>
+            </div>
+            <div id="tank-label-hp-${idx}" class="whitespace-nowrap text-[9px] leading-none mt-0.5 drop-shadow">❤️❤️❤️</div>
+          </div>
+        `;
+      }).join('');
+
+      resizeThreeViewport();
+    }
+
+    // スマホ縦画面のどんなアスペクト比でもステージ全体(横9×縦11＋外周壁)が見切れない自動カメラフレーミング
+    function resizeThreeViewport() {
+      if (!threeCtx.initialized) return;
+      const container = document.getElementById('arena-3d-container');
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w <= 0 || h <= 0) return;
+
+      threeCtx.renderer.setSize(w, h);
+      const aspect = w / h;
+      const cam = threeCtx.camera;
+      cam.aspect = aspect;
+
+      // 斜め60度俯瞰でアリーナ横10.6ユニット×縦12.6ユニットを確実に収める距離を計算
+      const baseFovDeg = 40;
+      cam.fov = baseFovDeg;
+      const vFovRad = THREE.MathUtils.degToRad(baseFovDeg);
+      const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
+
+      // ステージ横幅(約10.6)と奥行き投影高(約11.8)の両方が収まる距離を算出
+      const neededDistForWidth = (10.7 / 2) / Math.tan(hFovRad / 2);
+      const neededDistForHeight = (11.8 / 2) / Math.tan(vFovRad / 2);
+      const dist = Math.max(neededDistForWidth, neededDistForHeight, 14.5);
+
+      // 斜め上（約61度）から見下ろすマリオパーティ風ジオラマアングル
+      const pitchRad = THREE.MathUtils.degToRad(62);
+      cam.position.set(0, Math.sin(pitchRad) * dist, Math.cos(pitchRad) * dist + 0.55);
+      cam.lookAt(0, -0.15, 0.35);
+      cam.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resizeThreeViewport);
+
+    // 3Dジオラマステージ構築（床チェック模様＋外壁＋ステージ別かわいい3D背景オブジェ）
+    function buildThreeStageScene() {
+      initThreeEngine();
+      const stage = STAGES[state.stageIndex] || STAGES[0];
+      threeCtx.scene.background = new THREE.Color(stage.skyHex);
+
+      // 既存メッシュクリア
+      while (threeCtx.stageGroup.children.length > 0) {
+        threeCtx.stageGroup.remove(threeCtx.stageGroup.children[0]);
+      }
+      while (threeCtx.dynamicGroup.children.length > 0) {
+        threeCtx.dynamicGroup.remove(threeCtx.dynamicGroup.children[0]);
+      }
+      threeCtx.tankMeshes.clear();
+      threeCtx.blockMeshes.clear();
+      threeCtx.bulletMeshes.clear();
+      threeCtx.itemMeshes.clear();
+      threeCtx.lavaTiles = [];
+
+      // 外周の大地テーブル
+      const outerGround = new THREE.Mesh(
+        new THREE.BoxGeometry(26, 1.2, 28),
+        new THREE.MeshLambertMaterial({ color: stage.groundHex })
+      );
+      outerGround.position.set(0, -0.75, 0);
+      outerGround.receiveShadow = true;
+      threeCtx.stageGroup.add(outerGround);
+
+      // 9x11 アリーナチェック床タイル
+      const tileGeo = new THREE.BoxGeometry(0.98, 0.2, 0.98);
+      const isIce = stage.id === 'ice';
+      const matA = isIce
+        ? new THREE.MeshPhongMaterial({ color: stage.tileA, shininess: 95, specular: 0xffffff })
+        : new THREE.MeshLambertMaterial({ color: stage.tileA });
+      const matB = isIce
+        ? new THREE.MeshPhongMaterial({ color: stage.tileB, shininess: 95, specular: 0xffffff })
+        : new THREE.MeshLambertMaterial({ color: stage.tileB });
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const tile = new THREE.Mesh(tileGeo, (r + c) % 2 === 0 ? matA : matB);
+          tile.position.set(c - COLS / 2 + 0.5, -0.1, r - ROWS / 2 + 0.5);
+          tile.receiveShadow = true;
+          threeCtx.stageGroup.add(tile);
+        }
+      }
+
+      // おもちゃ箱風の立体外周フレーム壁
+      const wallMat = new THREE.MeshLambertMaterial({ color: stage.wallHex });
+      const wallTrimMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      const wThick = 0.55;
+      const wHeight = 0.65;
+
+      const northWall = new THREE.Mesh(new THREE.BoxGeometry(COLS + wThick * 2, wHeight, wThick), wallMat);
+      northWall.position.set(0, wHeight / 2 - 0.05, -ROWS / 2 - wThick / 2);
+      northWall.castShadow = true;
+      northWall.receiveShadow = true;
+
+      const southWall = northWall.clone();
+      southWall.position.z = ROWS / 2 + wThick / 2;
+
+      const westWall = new THREE.Mesh(new THREE.BoxGeometry(wThick, wHeight, ROWS), wallMat);
+      westWall.position.set(-COLS / 2 - wThick / 2, wHeight / 2 - 0.05, 0);
+      westWall.castShadow = true;
+      westWall.receiveShadow = true;
+
+      const eastWall = westWall.clone();
+      eastWall.position.x = COLS / 2 + wThick / 2;
+
+      threeCtx.stageGroup.add(northWall, southWall, westWall, eastWall);
+
+      // 四隅のかわいいポール飾り
+      const postGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.85, 16);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+        const post = new THREE.Mesh(postGeo, wallTrimMat);
+        post.position.set(sx * (COLS / 2 + wThick / 2), 0.4, sz * (ROWS / 2 + wThick / 2));
+        post.castShadow = true;
+        threeCtx.stageGroup.add(post);
+      });
+
+      // ステージ別 外周3D背景ジオラマオブジェ
+      buildStageDecorations(stage.id);
+
+      // ステージ内の3Dブロック・床ギミック配置
+      for (const blk of state.blocks) {
+        const mesh = createBlockMesh3D(blk);
+        threeCtx.dynamicGroup.add(mesh);
+        threeCtx.blockMeshes.set(blk.id, mesh);
+      }
+
+      // 4台の3Dおもちゃ戦車モデル生成
+      for (const tank of state.tanks) {
+        if (!tank.active) continue;
+        const tankObj = createToyTank3D(tank.slot);
+        tankObj.root.position.set(toWorldX(tank.x), 0, toWorldZ(tank.y));
+        threeCtx.dynamicGroup.add(tankObj.root);
+        threeCtx.tankMeshes.set(tank.slot, tankObj);
+      }
+
+      resizeThreeViewport();
+    }
+
+    function buildStageDecorations(stageId) {
+      const decoPositions = [
+        [-6.0, -5.8], [6.0, -5.8], [-6.2, -1.5], [6.2, -1.5],
+        [-6.2, 3.2], [6.2, 3.2], [-3.2, -7.0], [3.2, -7.0]
+      ];
+      decoPositions.forEach(([dx, dz], i) => {
+        const g = new THREE.Group();
+        if (stageId === 'grass') {
+          // もこもこ3Dツリー
+          const trunk = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.18, 0.24, 0.7, 10),
+            new THREE.MeshLambertMaterial({ color: 0x92400e })
+          );
+          trunk.position.y = 0.35;
+          const leaves = new THREE.Mesh(
+            new THREE.SphereGeometry(0.65, 12, 10),
+            new THREE.MeshLambertMaterial({ color: i % 2 === 0 ? 0x16a34a : 0x22c55e })
+          );
+          leaves.position.y = 0.95;
+          leaves.castShadow = true;
+          g.add(trunk, leaves);
+        } else if (stageId === 'desert') {
+          if (i % 2 === 0) {
+            // ミニピラミッド
+            const pyr = new THREE.Mesh(
+              new THREE.ConeGeometry(0.95, 1.35, 4),
+              new THREE.MeshLambertMaterial({ color: 0xd97706 })
+            );
+            pyr.position.y = 0.65;
+            pyr.rotation.y = Math.PI / 4;
+            pyr.castShadow = true;
+            g.add(pyr);
+          } else {
+            // サボテン
+            const cMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
+            const main = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 1.2, 10), cMat);
+            main.position.y = 0.6;
+            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.55, 8), cMat);
+            arm.position.set(0.28, 0.7, 0);
+            arm.rotation.z = -Math.PI / 4;
+            main.castShadow = true;
+            g.add(main, arm);
+          }
+        } else if (stageId === 'ice') {
+          // かわいい雪だるまと針葉樹
+          if (i % 2 === 0) {
+            const snowMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+            const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), snowMat);
+            b1.position.y = 0.45;
+            const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), snowMat);
+            b2.position.y = 1.1;
+            const hat = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.22, 0.22, 0.35, 10),
+              new THREE.MeshLambertMaterial({ color: 0xef4444 })
+            );
+            hat.position.y = 1.5;
+            b1.castShadow = true;
+            g.add(b1, b2, hat);
+          } else {
+            const pine = new THREE.Mesh(
+              new THREE.ConeGeometry(0.62, 1.4, 10),
+              new THREE.MeshLambertMaterial({ color: 0x0f766e })
+            );
+            pine.position.y = 0.7;
+            pine.castShadow = true;
+            const snowCap = new THREE.Mesh(
+              new THREE.ConeGeometry(0.38, 0.58, 10),
+              new THREE.MeshLambertMaterial({ color: 0xffffff })
+            );
+            snowCap.position.y = 1.12;
+            g.add(pine, snowCap);
+          }
+        } else {
+          // お城の塔と炎の松明
+          if (i % 2 === 0) {
+            const tower = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.52, 0.58, 1.5, 10),
+              new THREE.MeshLambertMaterial({ color: 0x334155 })
+            );
+            tower.position.y = 0.75;
+            const roof = new THREE.Mesh(
+              new THREE.ConeGeometry(0.66, 0.7, 10),
+              new THREE.MeshLambertMaterial({ color: 0xb91c1c })
+            );
+            roof.position.y = 1.85;
+            tower.castShadow = true;
+            g.add(tower, roof);
+          } else {
+            const pole = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.16, 0.2, 1.0, 10),
+              new THREE.MeshLambertMaterial({ color: 0x1e293b })
+            );
+            pole.position.y = 0.5;
+            const flame = new THREE.Mesh(
+              new THREE.OctahedronGeometry(0.28),
+              new THREE.MeshBasicMaterial({ color: 0xf97316 })
+            );
+            flame.position.y = 1.18;
+            g.add(pole, flame);
+          }
+        }
+        g.position.set(dx, -0.1, dz);
+        threeCtx.stageGroup.add(g);
+      });
+    }
+
+    function createBlockMesh3D(blk, skipTrack = false) {
+      const wx = toWorldX(blk.x + TILE / 2);
+      const wz = toWorldZ(blk.y + TILE / 2);
+      const group = new THREE.Group();
+      group.position.set(wx, 0, wz);
+
+      const isMagmaStage = (STAGES[state.stageIndex]?.id === 'magma');
+      if (blk.type === 'stone') {
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.92, 0.78, 0.92),
+          new THREE.MeshLambertMaterial({ color: isMagmaStage ? 0x1e293b : 0x64748b })
+        );
+        mesh.position.y = 0.39;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        const cap = new THREE.Mesh(
+          new THREE.BoxGeometry(0.78, 0.1, 0.78),
+          new THREE.MeshLambertMaterial({ color: isMagmaStage ? 0x475569 : 0x94a3b8 })
+        );
+        cap.position.y = 0.8;
+        group.add(mesh, cap);
+      } else if (blk.type === 'wood') {
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(0.88, 0.74, 0.88),
+          new THREE.MeshLambertMaterial({ color: 0xd97706 })
+        );
+        box.position.y = 0.37;
+        box.castShadow = true;
+        box.receiveShadow = true;
+        const band = new THREE.Mesh(
+          new THREE.BoxGeometry(0.91, 0.14, 0.91),
+          new THREE.MeshLambertMaterial({ color: 0x92400e })
+        );
+        band.position.y = 0.37;
+        group.userData.mainMesh = box;
+        group.add(box, band);
+      } else if (blk.type === 'ice') {
+        const ice = new THREE.Mesh(
+          new THREE.BoxGeometry(0.88, 0.76, 0.88),
+          new THREE.MeshPhongMaterial({
+            color: 0x7dd3fc,
+            transparent: true,
+            opacity: 0.84,
+            shininess: 110,
+            specular: 0xffffff
+          })
+        );
+        ice.position.y = 0.38;
+        ice.castShadow = true;
+        group.userData.mainMesh = ice;
+        group.add(ice);
+      } else if (blk.type === 'reflect') {
+        // 黄色×黒ストライプの反射バンパーブロック
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.44, 0.46, 0.72, 18),
+          new THREE.MeshPhongMaterial({ color: 0xfacc15, shininess: 80 })
+        );
+        base.position.y = 0.36;
+        base.castShadow = true;
+        const darkStripe = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.452, 0.458, 0.22, 18),
+          new THREE.MeshLambertMaterial({ color: 0x1e293b })
+        );
+        darkStripe.position.y = 0.32;
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.42, 0.075, 10, 20),
+          new THREE.MeshLambertMaterial({ color: 0xef4444 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 0.56;
+        group.add(base, darkStripe, ring);
+      } else if (blk.type === 'sand') {
+        const sand = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.47, 0.48, 0.06, 16),
+          new THREE.MeshLambertMaterial({ color: 0xd97706 })
+        );
+        sand.position.y = 0.03;
+        sand.receiveShadow = true;
+        const swirl = new THREE.Mesh(
+          new THREE.RingGeometry(0.18, 0.28, 16),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide })
+        );
+        swirl.rotation.x = -Math.PI / 2;
+        swirl.position.y = 0.065;
+        group.add(sand, swirl);
+      } else if (blk.type === 'lava') {
+        const lavaMat = new THREE.MeshBasicMaterial({ color: 0xff3b1d });
+        const lava = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.07, 0.95), lavaMat);
+        lava.position.y = 0.035;
+        const core = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.32, 0.32, 0.08, 12),
+          new THREE.MeshBasicMaterial({ color: 0xfde047 })
+        );
+        core.position.y = 0.04;
+        group.add(lava, core);
+        if (!skipTrack) {
+          threeCtx.lavaTiles.push({ lavaMat, core, phase: (blk.r || 0) + (blk.c || 0) });
+        }
+      }
+      return group;
+    }
+
+    // 丸みのあるおもちゃ3D戦車モデル（バリア球体メッシュ付き）
+    function createToyTank3D(slotIdx, allowMyRing = true) {
+      const col = TANK_COLORS[slotIdx] || TANK_COLORS[0];
+      const root = new THREE.Group();
+
+      if (allowMyRing && !state.tanks[slotIdx]?.isCpu && slotIdx === state.mySlot) {
+        const myRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.52, 0.64, 24),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide })
+        );
+        myRing.rotation.x = -Math.PI / 2;
+        myRing.position.y = 0.025;
+        root.add(myRing);
+      }
+
+      const bodyGroup = new THREE.Group();
+      root.add(bodyGroup);
+
+      // 左右キャタピラ
+      const trackGeo = new THREE.BoxGeometry(0.76, 0.24, 0.2);
+      const trackMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      const leftTrack = new THREE.Mesh(trackGeo, trackMat);
+      leftTrack.position.set(0, 0.13, -0.28);
+      leftTrack.castShadow = true;
+      const rightTrack = new THREE.Mesh(trackGeo, trackMat);
+      rightTrack.position.set(0, 0.13, 0.28);
+      rightTrack.castShadow = true;
+      bodyGroup.add(leftTrack, rightTrack);
+
+      // カラフル車体
+      const hullMat = new THREE.MeshPhongMaterial({ color: col.hex, shininess: 45 });
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.26, 0.48), hullMat);
+      hull.position.y = 0.22;
+      hull.castShadow = true;
+      hull.receiveShadow = true;
+      bodyGroup.add(hull);
+
+      // 360度回転する丸い砲塔グループ
+      const turretGroup = new THREE.Group();
+      turretGroup.position.y = 0.36;
+      root.add(turretGroup);
+
+      const domeMat = new THREE.MeshPhongMaterial({ color: col.lightHex, shininess: 65 });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 12), domeMat);
+      dome.scale.set(1, 0.85, 1);
+      dome.castShadow = true;
+      turretGroup.add(dome);
+
+      // 砲身ピボット（やまなり発射時に上を向く＆反動で前後に動く）
+      const barrelPivot = new THREE.Group();
+      barrelPivot.position.set(0.12, 0.04, 0);
+      turretGroup.add(barrelPivot);
+
+      const barrel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.075, 0.085, 0.44, 12),
+        hullMat
+      );
+      barrel.rotation.z = -Math.PI / 2;
+      barrel.position.x = 0.18;
+      barrel.castShadow = true;
+      barrelPivot.add(barrel);
+
+      // 先端マズルリング
+      const tip = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.095, 0.095, 0.07, 12),
+        new THREE.MeshLambertMaterial({ color: col.darkHex })
+      );
+      tip.rotation.z = -Math.PI / 2;
+      tip.position.x = 0.39;
+      barrelPivot.add(tip);
+
+      // バリアアイテム取得時に表示される半透明3Dシールド球体
+      const shieldDome = new THREE.Mesh(
+        new THREE.SphereGeometry(0.62, 18, 14),
+        new THREE.MeshPhongMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.35,
+          transparent: true,
+          opacity: 0.38,
+          shininess: 100
+        })
+      );
+      shieldDome.position.y = 0.28;
+      shieldDome.visible = false;
+      root.add(shieldDome);
+
+      return { root, bodyGroup, turretGroup, barrelPivot, hullMat, domeMat, shieldDome };
+    }
+
+    // 3Dパーティクル＆ドーム爆風生成
+    function spawn3DPuff(wx, wy, wz, colorHex, count = 4, speed = 1.6, size = 0.12) {
+      if (!threeCtx.initialized) return;
+      for (let i = 0; i < count; i++) {
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(size * (0.7 + Math.random() * 0.6), 8, 6),
+          new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 })
+        );
+        mesh.position.set(wx, wy, wz);
+        threeCtx.dynamicGroup.add(mesh);
+        const ang = Math.random() * Math.PI * 2;
+        const spd = speed * (0.4 + Math.random() * 0.8);
+        state.particles3d.push({
+          mesh,
+          vx: Math.cos(ang) * spd,
+          vy: 0.8 + Math.random() * speed,
+          vz: Math.sin(ang) * spd,
+          gravity: 5.5,
+          life: 0.36 + Math.random() * 0.2,
+          maxLife: 0.56
+        });
+      }
+    }
+
+    function spawn3DComicsExplosion(px, py, colorHex, isBig = true) {
+      if (!threeCtx.initialized) return;
+      const wx = toWorldX(px);
+      const wz = toWorldZ(py);
+
+      // ドーム状の3D爆風エフェクト
+      const domeMat = new THREE.MeshBasicMaterial({
+        color: isBig ? 0xfef08a : colorHex,
+        transparent: true,
+        opacity: 0.85
+      });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 12), domeMat);
+      dome.position.set(wx, 0.15, wz);
+      threeCtx.dynamicGroup.add(dome);
+      state.shockwaves3d.push({
+        mesh: dome,
+        life: isBig ? 0.34 : 0.22,
+        maxLife: isBig ? 0.34 : 0.22,
+        maxScale: isBig ? 3.1 : 1.7
+      });
+
+      // 星やカラフルなブロック片が飛び散るコミカル爆発
+      const count = isBig ? 14 : 7;
+      const palette = [colorHex, 0xfacc15, 0xffffff, 0xfb923c];
+      for (let i = 0; i < count; i++) {
+        const c = palette[i % palette.length];
+        const geo = i % 2 === 0
+          ? new THREE.OctahedronGeometry(isBig ? 0.15 : 0.1)
+          : new THREE.BoxGeometry(0.14, 0.14, 0.14);
+        const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: c }));
+        mesh.position.set(wx, 0.28, wz);
+        threeCtx.dynamicGroup.add(mesh);
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const spd = (isBig ? 2.6 : 1.7) + Math.random() * 2.0;
+        state.particles3d.push({
+          mesh,
+          vx: Math.cos(ang) * spd,
+          vy: 2.2 + Math.random() * 2.6,
+          vz: Math.sin(ang) * spd,
+          gravity: 9.5,
+          spin: 8,
+          life: 0.55,
+          maxLife: 0.55
+        });
+      }
+    }
+
+    /* =========================================================================
+       6. UIヘルパー・ロビー・Firebase通信同期
+    ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function switchScreen(name) {
+      state.screen = name;
+      document.getElementById('screen-title').classList.toggle('hidden', name !== 'title');
+      document.getElementById('screen-lobby').classList.toggle('hidden', name !== 'lobby');
+      document.getElementById('screen-game').classList.toggle('hidden', name !== 'game');
+      if (name === 'game') {
+        requestAnimationFrame(() => resizeThreeViewport());
+      }
+    }
+
+    function getCleanPlayerName() {
+      const val = (document.getElementById('input-player-name').value || '').trim().slice(0, 7);
+      return val || 'たろう';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function cleanupSubscriptions() {
+      if (state.unsubRoom) {
+        state.unsubRoom();
+        state.unsubRoom = null;
+      }
+      state.unsubPlayers.forEach(u => u && u());
+      state.unsubPlayers = [];
+    }
+
+    function buildDisplaySlots() {
+      const display = [];
+      for (let i = 0; i < 4; i++) {
+        if (state.slots[i]) {
+          display.push({ ...state.slots[i], slot: i });
+        } else if (state.fillCpu) {
+          display.push({ slot: i, uid: `cpu_${i}`, name: CPU_NAMES[i], isCpu: true });
+        } else {
+          display.push(null);
+        }
+      }
+      return display;
+    }
+
+    function renderLobby() {
+      const codeLabel = document.getElementById('lobby-code-label');
+      const codeText = document.getElementById('lobby-room-code');
+      if (state.mode === 'solo') {
+        codeLabel.textContent = 'モード';
+        codeText.textContent = 'れんしゅう';
+      } else {
+        codeLabel.textContent = 'あいことば';
+        codeText.textContent = state.roomCode;
+      }
+
+      // CPU切替ボタン（whitespace-nowrap徹底）
+      const btnCpu = document.getElementById('btn-toggle-cpu');
+      btnCpu.textContent = state.fillCpu ? '🤖 CPUを いれる' : '🚫 CPU なし';
+      btnCpu.className = `whitespace-nowrap text-[11px] font-black px-2.5 py-0.5 rounded-full border-b-2 toy-btn ${
+        state.fillCpu ? 'bg-emerald-400 text-emerald-950 border-emerald-600' : 'bg-slate-200 text-slate-600 border-slate-400'
+      }`;
+      btnCpu.disabled = !state.isHost;
+
+      // 参加者4枠
+      const grid = document.getElementById('lobby-players-grid');
+      const displaySlots = buildDisplaySlots();
+      grid.innerHTML = displaySlots.map((p, idx) => {
+        const c = TANK_COLORS[idx];
+        const crowns = state.winsCount[idx] > 0 ? `👑×${state.winsCount[idx]}` : '';
+        if (!p) {
+          return `
+            <div class="rounded-2xl p-1.5 border-2 border-dashed border-slate-300 bg-slate-50 flex items-center gap-2 opacity-65">
+              <div class="w-7 h-7 rounded-xl bg-slate-200 flex items-center justify-center text-xs font-black text-slate-500 shrink-0">${c.pTag}</div>
+              <div class="min-w-0 leading-tight">
+                <div class="whitespace-nowrap text-[10px] font-black text-slate-400">${c.label}せんしゃ</div>
+                <div class="whitespace-nowrap text-xs font-black text-slate-400">ぼしゅうちゅう</div>
+              </div>
+            </div>
+          `;
+        }
+        const isMe = !p.isCpu && p.uid === state.myUid;
+        return `
+          <div class="rounded-2xl p-1.5 border-2 ${c.border} ${c.lightBg} flex items-center gap-2">
+            <div class="w-7 h-7 rounded-xl ${c.badge} border-2 border-white shadow flex items-center justify-center text-white text-xs font-black shrink-0">
+              ${c.pTag}
+            </div>
+            <div class="min-w-0 flex-1 leading-tight">
+              <div class="flex items-center gap-1">
+                <span class="whitespace-nowrap text-[10px] font-black ${c.text}">${p.isCpu ? '🤖CPU' : c.label}</span>
+                ${isMe ? '<span class="whitespace-nowrap bg-amber-300 text-amber-950 px-1.5 rounded-full text-[9px] font-black">じぶん</span>' : ''}
+                ${crowns ? `<span class="whitespace-nowrap text-[9px] font-black text-amber-600">${crowns}</span>` : ''}
+              </div>
+              <div class="whitespace-nowrap text-xs font-black text-slate-800 truncate">${escapeHtml(p.name)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // ステージ選択2×2グリッド：16:10立体プレビュー画像＋ステージタイトルのみ（説明文一切なし・1行固定）
+      const stageGrid = document.getElementById('stage-select-grid');
+      stageGrid.innerHTML = STAGES.map((st, idx) => {
+        const selected = state.stageIndex === idx;
+        const previewSrc = stagePreviewUrls[st.id];
+        return `
+          <button data-stage="${idx}" ${!state.isHost ? 'disabled' : ''}
+            class="stage-card relative rounded-2xl p-1.5 transition-all toy-btn flex flex-col items-center ${
+              selected
+                ? 'bg-gradient-to-b from-yellow-200 via-amber-200 to-amber-300 border-3 border-orange-500 ring-2 ring-amber-400 shadow-[0_4px_0_#c2410c]'
+                : 'bg-slate-50 border-2 border-slate-200 shadow-[0_3px_0_#cbd5e1] opacity-85 hover:opacity-100'
+            }">
+            ${selected ? `
+              <div class="absolute -top-1.5 -right-1.5 z-10 w-6 h-6 rounded-full bg-orange-500 text-white border-2 border-white shadow flex items-center justify-center text-xs font-black leading-none" aria-hidden="true">✓</div>
+            ` : ''}
+            <div class="w-full aspect-[16/10] rounded-xl overflow-hidden bg-sky-200 border border-black/10 shadow-inner">
+              <img data-stage-thumb="${st.id}" src="${previewSrc}" alt="${st.name}" class="w-full h-full object-cover block pointer-events-none" />
+            </div>
+            <div class="w-full pt-1.5 pb-0.5 text-center">
+              <span class="block whitespace-nowrap font-black text-slate-800 leading-tight" style="font-size: clamp(11px, 3.15vw, 14.5px);">${st.name}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      stageGrid.querySelectorAll('.stage-card').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!state.isHost) return;
+          sfx.playTap();
+          const idx = Number(btn.dataset.stage);
+          state.stageIndex = idx;
+          renderLobby();
+          if (state.mode === 'online' && isFirebaseReady && currentUser) {
+            await updateDoc(getRoomDocRef(state.roomCode), { stageIndex: idx }).catch(() => {});
+          }
+        });
+      });
+
+      document.getElementById('btn-start-match').classList.toggle('hidden', !state.isHost);
+      document.getElementById('lobby-guest-wait').classList.toggle('hidden', state.isHost);
+      document.getElementById('lobby-stage-hint').textContent = state.isHost ? 'タップして えらんでね' : 'ホストが えらぶよ';
+    }
+
+    function startSoloLobby() {
+      cleanupSubscriptions();
+      state.mode = 'solo';
+      state.isHost = true;
+      state.myName = getCleanPlayerName();
+      state.myUid = currentUser ? currentUser.uid : state.myUid;
+      state.mySlot = 0;
+      state.fillCpu = true;
+      state.winsCount = [0, 0, 0, 0];
+      state.slots = [{ uid: state.myUid, name: state.myName, isCpu: false }, null, null, null];
+      switchScreen('lobby');
+      renderLobby();
+    }
+
+    async function createOnlineRoom() {
+      document.getElementById('modal-multi-menu').classList.add('hidden');
+      if (!isFirebaseReady || !currentUser) {
+        showToast('オフラインのため れんしゅうモードを ひらくよ！');
+        startSoloLobby();
+        return;
+      }
+      cleanupSubscriptions();
+      state.myName = getCleanPlayerName();
+      state.myUid = currentUser.uid;
+      state.mode = 'online';
+      state.isHost = true;
+      state.mySlot = 0;
+      state.fillCpu = true;
+      state.stageIndex = 0;
+      state.winsCount = [0, 0, 0, 0];
+
+      let code = '';
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const candidate = String(Math.floor(1000 + Math.random() * 9000));
+        const snap = await getDoc(getRoomDocRef(candidate));
+        if (!snap.exists() || (Date.now() - (snap.data().updatedAt || 0) > 1000 * 60 * 30)) {
+          code = candidate;
+          break;
+        }
+      }
+      if (!code) code = String(Math.floor(1000 + Math.random() * 9000));
+      state.roomCode = code;
+
+      const initialSlots = [{ uid: state.myUid, name: state.myName, isCpu: false }, null, null, null];
+      state.slots = initialSlots;
+
+      await setDoc(getRoomDocRef(code), {
+        roomCode: code,
+        hostUid: state.myUid,
+        status: 'lobby',
+        stageIndex: 0,
+        fillCpu: true,
+        matchId: 0,
+        winsJson: JSON.stringify(state.winsCount),
+        slotsJson: JSON.stringify(initialSlots),
+        worldJson: '',
+        updatedAt: Date.now()
+      });
+
+      subscribeOnlineRoom(code);
+      switchScreen('lobby');
+      renderLobby();
+      showToast(`へやを つくったよ！ あいことば「${code}」`);
+    }
+
+    async function joinOnlineRoom(code) {
+      const errEl = document.getElementById('join-error-msg');
+      if (!isFirebaseReady || !currentUser) {
+        errEl.textContent = 'オンラインに つながっていません';
+        return;
+      }
+      if (code.length !== 4) {
+        errEl.textContent = '4けたの すうじ を いれてね！';
+        return;
+      }
+      errEl.textContent = 'へやを さがしています...';
+      try {
+        const roomRef = getRoomDocRef(code);
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          errEl.textContent = 'その あいことば の へや が ないよ';
+          return;
+        }
+        const data = snap.data();
+        const slots = JSON.parse(data.slotsJson || '[null,null,null,null]');
+        state.myName = getCleanPlayerName();
+        state.myUid = currentUser.uid;
+
+        let slotIdx = slots.findIndex(s => s && s.uid === state.myUid);
+        if (slotIdx === -1) {
+          if (data.status === 'playing') {
+            errEl.textContent = 'いま バトルちゅう だよ！ まっててね';
+            return;
+          }
+          slotIdx = slots.findIndex(s => s === null);
+        }
+        if (slotIdx === -1) {
+          errEl.textContent = '4にん いっぱい だよ！';
+          return;
+        }
+
+        slots[slotIdx] = { uid: state.myUid, name: state.myName, isCpu: false };
+        await updateDoc(roomRef, {
+          slotsJson: JSON.stringify(slots),
+          updatedAt: Date.now()
+        });
+
+        cleanupSubscriptions();
+        state.mode = 'online';
+        state.isHost = (data.hostUid === state.myUid);
+        state.roomCode = code;
+        state.mySlot = slotIdx;
+        state.slots = slots;
+        state.fillCpu = data.fillCpu !== false;
+        state.stageIndex = data.stageIndex || 0;
+        if (data.winsJson) state.winsCount = JSON.parse(data.winsJson);
+
+        document.getElementById('modal-join').classList.add('hidden');
+        document.getElementById('modal-multi-menu').classList.add('hidden');
+        errEl.textContent = '';
+        subscribeOnlineRoom(code);
+        switchScreen('lobby');
+        renderLobby();
+        showToast('へやに はいったよ！');
+      } catch (e) {
+        console.error(e);
+        errEl.textContent = 'つうしんエラーが おきました';
+      }
+    }
+
+    function subscribeOnlineRoom(code) {
+      if (!currentUser) return;
+      const roomRef = getRoomDocRef(code);
+
+      state.unsubRoom = onSnapshot(roomRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        state.slots = JSON.parse(data.slotsJson || '[null,null,null,null]');
+        state.fillCpu = data.fillCpu !== false;
+        state.stageIndex = data.stageIndex || 0;
+        state.isHost = (data.hostUid === state.myUid);
+        if (data.winsJson) {
+          try { state.winsCount = JSON.parse(data.winsJson); } catch (_) {}
+        }
+
+        const foundSlot = state.slots.findIndex(s => s && s.uid === state.myUid);
+        if (foundSlot !== -1) state.mySlot = foundSlot;
+
+        if (state.screen === 'lobby') {
+          renderLobby();
+        }
+
+        if (data.status === 'playing' && data.matchId && data.matchId !== state.matchId) {
+          state.matchId = data.matchId;
+          beginMatchLocal(data.worldJson ? JSON.parse(data.worldJson) : null);
+        }
+
+        if (state.screen === 'game' && !state.isHost && data.worldJson) {
+          applyHostWorldSync(JSON.parse(data.worldJson));
+        }
+
+        // ホストが「もういっかい あそぶ！（ステージへんこうOK）」でロビーに戻したとき全員追従
+        if (data.status === 'lobby' && state.screen === 'game') {
+          document.getElementById('modal-result').classList.add('hidden');
+          stopConfetti();
+          switchScreen('lobby');
+          renderLobby();
+        }
+      }, (err) => console.warn('Room sync err:', err));
+
+      for (let i = 0; i < 4; i++) {
+        const pRef = getPlayerDocRef(code, i);
+        const unsub = onSnapshot(pRef, (snap) => {
+          if (!snap.exists() || i === state.mySlot) return;
+          const pData = snap.data();
+          if (pData.matchId !== state.matchId) return;
+          applyRemotePlayerState(i, pData);
+        }, (err) => console.warn('Player sync err:', err));
+        state.unsubPlayers.push(unsub);
+      }
+    }
+
+    /* =========================================================================
+       7. バトル開始・ワールド生成・3Dオブジェクト連携
+    ========================================================================= */
+    async function hostTriggerMatchStart() {
+      if (!state.isHost) return;
+      const participants = buildDisplaySlots().filter(Boolean);
+      if (participants.length < 2) {
+        showToast('2にん いじょう 必要だよ！（CPUを あり にしてね）');
+        return;
+      }
+
+      const newMatchId = Date.now();
+      state.matchId = newMatchId;
+      setupArenaData();
+
+      if (state.mode === 'online' && isFirebaseReady && currentUser) {
+        const myTank = state.tanks[state.mySlot];
+        if (myTank) {
+          await setDoc(getPlayerDocRef(state.roomCode, state.mySlot), {
+            matchId: newMatchId,
+            x: myTank.x,
+            y: myTank.y,
+            angle: myTank.angle,
+            shotsJson: '[]',
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
+        await updateDoc(getRoomDocRef(state.roomCode), {
+          status: 'playing',
+          matchId: newMatchId,
+          stageIndex: state.stageIndex,
+          fillCpu: state.fillCpu,
+          winsJson: JSON.stringify(state.winsCount),
+          worldJson: JSON.stringify(serializeHostWorld()),
+          updatedAt: Date.now()
+        }).catch(() => {});
+      }
+
+      beginMatchLocal(null);
+    }
+
+    function setupArenaData() {
+      const stage = STAGES[state.stageIndex] || STAGES[0];
+      state.blocks = [];
+      state.bullets = [];
+      state.items = [];
+      state.particles3d = [];
+      state.shockwaves3d = [];
+      state.processedEvents.clear();
+      state.pendingMyShots = [];
+      state.pendingCpuShots = [];
+      state.winnerSlots = [];
+
+      let blockIdCounter = 1;
+      for (let r = 0; r < ROWS; r++) {
+        const rowStr = stage.grid[r] || '.........';
+        for (let c = 0; c < COLS; c++) {
+          const ch = rowStr[c] || '.';
+          if (ch === '.') continue;
+          const bx = c * TILE;
+          const by = r * TILE;
+          if (ch === 'S') state.blocks.push({ id: blockIdCounter++, r, c, x: bx, y: by, type: 'stone', hp: 999, solid: true, bounceScale: 0 });
+          else if (ch === 'W') state.blocks.push({ id: blockIdCounter++, r, c, x: bx, y: by, type: 'wood', hp: 2, maxHp: 2, solid: true, bounceScale: 0 });
+          else if (ch === 'I') state.blocks.push({ id: blockIdCounter++, r, c, x: bx, y: by, type: 'ice', hp: 2, maxHp: 2, solid: true, bounceScale: 0 });
+          else if (ch === 'R') state.blocks.push({ id: blockIdCounter++, r, c, x: bx, y: by, type: 'reflect', hp: 999, solid: true, bounceScale: 0 });
+          else if (ch === 'D') state.blocks.push({ id: blockIdCounter++, r, c, x: bx, y: by, type: 'sand', hp: 999, solid: false, bounceScale: 0 });
+          else if (ch === 'L') state.blocks.push({ id: blockIdCounter++, r, c, x: bx, y: by, type: 'lava', hp: 999, solid: false, bounceScale: 0 });
+        }
+      }
+
+      const displaySlots = buildDisplaySlots();
+      state.tanks = displaySlots.map((slotInfo, idx) => {
+        const sp = SPAWN_POINTS[idx];
+        if (!slotInfo) {
+          return { slot: idx, active: false, name: 'なし', isCpu: false, hp: 0, maxHp: 3, x: sp.x, y: sp.y, targetX: sp.x, targetY: sp.y, vx: 0, vy: 0, angle: sp.angle, bodyAngle: sp.angle, targetAngle: sp.angle, invuln: 0, hitShake: 0, speedBoost: 0, rapidShot: 0, shield: false, recoil: 0, lobPitch: 0 };
+        }
+        return {
+          slot: idx,
+          uid: slotInfo.uid,
+          active: true,
+          name: slotInfo.name,
+          isCpu: !!slotInfo.isCpu,
+          hp: 3,
+          maxHp: 3,
+          x: sp.x, y: sp.y, targetX: sp.x, targetY: sp.y,
+          vx: 0, vy: 0,
+          angle: sp.angle,
+          bodyAngle: sp.angle,
+          targetAngle: sp.angle,
+          invuln: 0,
+          hitShake: 0,
+          speedBoost: 0,
+          rapidShot: 0,
+          shield: false,
+          recoil: 0,
+          lobPitch: 0,
+          dustTimer: 0,
+          aiTimer: 0.4 + Math.random() * 0.5,
+          aiMoveAngle: sp.angle,
+          aiShootDelay: 1.1 + Math.random() * 0.8
+        };
+      });
+    }
+
+    function beginMatchLocal(initialWorld) {
+      document.getElementById('modal-result').classList.add('hidden');
+      stopConfetti();
+
+      if (!state.isHost) {
+        setupArenaData();
+      }
+
+      switchScreen('game');
+      buildThreeStageScene();
+
+      if (!state.isHost && initialWorld) {
+        applyHostWorldSync(initialWorld);
+      }
+
+      const stage = STAGES[state.stageIndex] || STAGES[0];
+      document.getElementById('game-stage-label').textContent = `${stage.icon} ${stage.name}`;
+
+      state.ammo = 3;
+      state.ammoRechargeTimer = 0;
+      state.shootCooldown = 0;
+      state.lobCooldown = 0;
+      state.timeLeft = 90;
+      state.phase = 'countdown';
+      state.winnerText = '';
+      itemSpawnTimer = 6.0;
+
+      renderHudPlayers();
+      updateAmmoUI();
+      runCountdownSequence();
+    }
+
+    function runCountdownSequence() {
+      const banner = document.getElementById('overlay-banner');
+      const bannerText = document.getElementById('overlay-banner-text');
+      banner.classList.remove('hidden');
+
+      let count = 3;
+      const step = () => {
+        if (state.screen !== 'game') return;
+        if (count > 0) {
+          bannerText.textContent = String(count);
+          bannerText.className = 'whitespace-nowrap text-7xl font-black text-amber-300 text-outline animate-pop';
+          sfx.playCountdown(false);
+          count--;
+          setTimeout(step, 820);
+        } else {
+          bannerText.textContent = 'ドッカン！';
+          bannerText.className = 'whitespace-nowrap text-5xl font-black text-rose-400 text-outline animate-pop';
+          sfx.playCountdown(true);
+          state.phase = 'playing';
+          setTimeout(() => banner.classList.add('hidden'), 680);
+        }
+      };
+      step();
+    }
+
+    /* =========================================================================
+       8. ネットワーク同期（ホスト権威データ＋60fpsクライアント補間）
+    ========================================================================= */
+    function serializeHostWorld() {
+      return {
+        timeLeft: Math.ceil(state.timeLeft),
+        phase: state.phase,
+        winnerText: state.winnerText,
+        winsCount: state.winsCount,
+        tanks: state.tanks.map(t => ({
+          slot: t.slot,
+          active: t.active,
+          hp: t.hp,
+          x: Math.round(t.x),
+          y: Math.round(t.y),
+          angle: Number(t.angle.toFixed(2)),
+          invuln: Number(t.invuln.toFixed(2)),
+          speedBoost: Number(t.speedBoost.toFixed(1)),
+          rapidShot: Number((t.rapidShot || 0).toFixed(1)),
+          shield: !!t.shield
+        })),
+        blocksHp: state.blocks
+          .filter(b => b.type === 'wood' || b.type === 'ice')
+          .map(b => [b.id, b.hp]),
+        items: state.items.map(it => ({
+          id: it.id,
+          type: it.type,
+          x: Math.round(it.x),
+          y: Math.round(it.y)
+        })),
+        cpuShots: state.pendingCpuShots || []
+      };
+    }
+
+    function applyHostWorldSync(w) {
+      if (!w) return;
+      if (typeof w.timeLeft === 'number') state.timeLeft = w.timeLeft;
+      if (Array.isArray(w.winsCount)) state.winsCount = w.winsCount;
+
+      if (Array.isArray(w.tanks)) {
+        w.tanks.forEach(wt => {
+          const localT = state.tanks[wt.slot];
+          if (!localT) return;
+          if (localT.hp > wt.hp) {
+            localT.hitShake = 0.4;
+            spawn3DComicsExplosion(localT.x, localT.y, TANK_COLORS[localT.slot].hex, wt.hp <= 0);
+            sfx.playExplosion(true);
+          } else if (localT.shield && !wt.shield) {
+            sfx.playShieldBlock();
+            spawn3DPuff(toWorldX(localT.x), 0.4, toWorldZ(localT.y), 0x38bdf8, 7, 2.2, 0.12);
+          }
+          localT.hp = wt.hp;
+          localT.active = wt.active;
+          localT.invuln = wt.invuln;
+          localT.speedBoost = wt.speedBoost;
+          localT.rapidShot = wt.rapidShot || 0;
+          localT.shield = !!wt.shield;
+          if (localT.isCpu) {
+            localT.targetX = wt.x;
+            localT.targetY = wt.y;
+            localT.targetAngle = wt.angle;
+          }
+        });
+      }
+
+      if (Array.isArray(w.blocksHp)) {
+        const hpMap = new Map(w.blocksHp);
+        for (let i = state.blocks.length - 1; i >= 0; i--) {
+          const b = state.blocks[i];
+          if (b.type === 'wood' || b.type === 'ice') {
+            const newHp = hpMap.has(b.id) ? hpMap.get(b.id) : 0;
+            if (newHp <= 0) {
+              removeBlock3D(b);
+              state.blocks.splice(i, 1);
+            } else {
+              b.hp = newHp;
+              updateDamagedBlockVisual(b);
+            }
+          }
+        }
+      }
+
+      if (Array.isArray(w.items)) {
+        const incomingIds = new Set(w.items.map(it => it.id));
+        // 取得されたアイテムの3Dメッシュ削除
+        for (const [id, mesh] of threeCtx.itemMeshes.entries()) {
+          if (!incomingIds.has(id)) {
+            threeCtx.dynamicGroup.remove(mesh);
+            threeCtx.itemMeshes.delete(id);
+          }
+        }
+        state.items = w.items.map(it => ({ ...it, bob: 0 }));
+      }
+
+      if (Array.isArray(w.cpuShots)) {
+        w.cpuShots.forEach(sh => {
+          if (!state.processedEvents.has(sh.id)) {
+            state.processedEvents.add(sh.id);
+            spawnBulletObject(sh);
+          }
+        });
+      }
+
+      renderHudPlayers();
+
+      if (w.phase === 'finished' && state.phase !== 'finished') {
+        finishMatch(w.winnerText || 'タイムアップ！', []);
+      }
+    }
+
+    function applyRemotePlayerState(slotIdx, pData) {
+      const tank = state.tanks[slotIdx];
+      if (!tank || !tank.active) return;
+      tank.targetX = pData.x;
+      tank.targetY = pData.y;
+      tank.targetAngle = pData.angle;
+
+      if (pData.shotsJson) {
+        try {
+          const shots = JSON.parse(pData.shotsJson);
+          shots.forEach(sh => {
+            if (!state.processedEvents.has(sh.id)) {
+              state.processedEvents.add(sh.id);
+              spawnBulletObject(sh);
+            }
+          });
+        } catch (_) {}
+      }
+    }
+
+    function syncNetworkTick(nowMs) {
+      if (state.mode !== 'online' || !isFirebaseReady || !currentUser) return;
+      if (state.phase !== 'playing' && state.phase !== 'countdown') return;
+
+      if (nowMs - state.lastNetSyncMs > 115) {
+        state.lastNetSyncMs = nowMs;
+        const myTank = state.tanks[state.mySlot];
+        if (myTank && myTank.active) {
+          setDoc(getPlayerDocRef(state.roomCode, state.mySlot), {
+            matchId: state.matchId,
+            x: Math.round(myTank.x),
+            y: Math.round(myTank.y),
+            angle: Number(myTank.angle.toFixed(2)),
+            shotsJson: JSON.stringify(state.pendingMyShots.slice(-6)),
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
+      }
+
+      if (state.isHost && nowMs - state.lastHostSyncMs > 165) {
+        state.lastHostSyncMs = nowMs;
+        updateDoc(getRoomDocRef(state.roomCode), {
+          worldJson: JSON.stringify(serializeHostWorld()),
+          updatedAt: Date.now()
+        }).catch(() => {});
+      }
+    }
+
+    /* =========================================================================
+       9. 操作コントローラー（バーチャルスティック ＆ 2種ショットボタン ＆ キーボード）
+    ========================================================================= */
+    const inputState = {
+      joyActive: false,
+      joyPointerId: null,
+      joyX: 0,
+      joyY: 0,
+      keys: {}
+    };
+
+    function setupControls() {
+      const zone = document.getElementById('joystick-zone');
+      const knob = document.getElementById('joystick-knob');
+      const maxRadius = 38;
+
+      function updateStick(clientX, clientY) {
+        const rect = zone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxRadius) {
+          dx = (dx / dist) * maxRadius;
+          dy = (dy / dist) * maxRadius;
+        }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        if (dist < 5) {
+          inputState.joyX = 0;
+          inputState.joyY = 0;
+        } else {
+          inputState.joyX = dx / maxRadius;
+          inputState.joyY = dy / maxRadius;
+        }
+      }
+
+      function resetStick() {
+        inputState.joyActive = false;
+        inputState.joyPointerId = null;
+        inputState.joyX = 0;
+        inputState.joyY = 0;
+        knob.style.transform = 'translate(0px, 0px)';
+      }
+
+      zone.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        sfx.init();
+        inputState.joyActive = true;
+        inputState.joyPointerId = e.pointerId;
+        zone.setPointerCapture(e.pointerId);
+        updateStick(e.clientX, e.clientY);
+      });
+      zone.addEventListener('pointermove', (e) => {
+        if (!inputState.joyActive || e.pointerId !== inputState.joyPointerId) return;
+        e.preventDefault();
+        updateStick(e.clientX, e.clientY);
+      });
+      zone.addEventListener('pointerup', (e) => {
+        if (e.pointerId === inputState.joyPointerId) resetStick();
+      });
+      zone.addEventListener('pointercancel', (e) => {
+        if (e.pointerId === inputState.joyPointerId) resetStick();
+      });
+
+      document.getElementById('btn-fire-main').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        tryFireMyWeapon('normal');
+      });
+      document.getElementById('btn-fire-lob').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        tryFireMyWeapon('lob');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.screen !== 'game') return;
+        inputState.keys[e.code] = true;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          tryFireMyWeapon('normal');
+        } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') {
+          e.preventDefault();
+          tryFireMyWeapon('lob');
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        inputState.keys[e.code] = false;
+      });
+    }
+
+    function getMoveVector() {
+      let mx = inputState.joyX;
+      let my = inputState.joyY;
+      if (mx === 0 && my === 0) {
+        let kx = 0, ky = 0;
+        if (inputState.keys['ArrowLeft'] || inputState.keys['KeyA']) kx -= 1;
+        if (inputState.keys['ArrowRight'] || inputState.keys['KeyD']) kx += 1;
+        if (inputState.keys['ArrowUp'] || inputState.keys['KeyW']) ky -= 1;
+        if (inputState.keys['ArrowDown'] || inputState.keys['KeyS']) ky += 1;
+        if (kx !== 0 || ky !== 0) {
+          const len = Math.hypot(kx, ky);
+          mx = kx / len;
+          my = ky / len;
+        }
+      }
+      return { mx, my };
+    }
+
+    /* =========================================================================
+       10. 立体的な2種類の3Dショット（直線反射弾 ＆ 放物線ロブ弾＋予測リング）
+    ========================================================================= */
+    function tryFireMyWeapon(kind) {
+      if (state.phase !== 'playing') return;
+      const myTank = state.tanks[state.mySlot];
+      if (!myTank || !myTank.active || myTank.hp <= 0) return;
+
+      if (kind === 'normal') {
+        if (state.ammo <= 0 || state.shootCooldown > 0) return;
+        state.ammo--;
+        state.shootCooldown = myTank.rapidShot > 0 ? 0.14 : 0.25;
+        updateAmmoUI();
+      } else {
+        if (state.lobCooldown > 0) return;
+        state.lobCooldown = myTank.rapidShot > 0 ? 2.4 : 3.8;
+      }
+
+      const shotData = createShotPayload(myTank, kind);
+      state.processedEvents.add(shotData.id);
+      state.pendingMyShots.push(shotData);
+      if (state.pendingMyShots.length > 10) state.pendingMyShots.shift();
+      spawnBulletObject(shotData);
+    }
+
+    function createShotPayload(tank, kind) {
+      const isBig = (tank.rapidShot || 0) > 0;
+      const muzzleDist = 20;
+      return {
+        id: `${tank.slot}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        owner: tank.slot,
+        kind,
+        x: Math.round(tank.x + Math.cos(tank.angle) * muzzleDist),
+        y: Math.round(tank.y + Math.sin(tank.angle) * muzzleDist),
+        angle: Number(tank.angle.toFixed(3)),
+        big: isBig
+      };
+    }
+
+    function spawnBulletObject(sh) {
+      const tank = state.tanks[sh.owner];
+      if (tank) {
+        tank.recoil = 0.16;
+        if (sh.kind === 'lob') tank.lobPitch = 0.65; // 砲身がグッと上を向くアニメーション
+      }
+
+      const col = TANK_COLORS[sh.owner] || TANK_COLORS[0];
+
+      if (sh.kind === 'lob') {
+        sfx.playShoot(true);
+        const lobRange = 138;
+        const tx = Math.max(20, Math.min(ARENA_W - 20, sh.x + Math.cos(sh.angle) * lobRange));
+        const ty = Math.max(20, Math.min(ARENA_H - 20, sh.y + Math.sin(sh.angle) * lobRange));
+        const bObj = {
+          id: sh.id,
+          owner: sh.owner,
+          kind: 'lob',
+          startX: sh.x,
+          startY: sh.y,
+          x: sh.x,
+          y: sh.y,
+          height3d: 0.4,
+          targetX: tx,
+          targetY: ty,
+          elapsed: 0,
+          duration: 0.75,
+          radius: sh.big ? 10 : 7,
+          big: !!sh.big
+        };
+        state.bullets.push(bObj);
+        createBulletMesh3D(bObj, col);
+      } else {
+        sfx.playShoot(false);
+        const speed = sh.big ? 215 : 235;
+        const bObj = {
+          id: sh.id,
+          owner: sh.owner,
+          kind: 'normal',
+          x: sh.x,
+          y: sh.y,
+          height3d: 0.36,
+          vx: Math.cos(sh.angle) * speed,
+          vy: Math.sin(sh.angle) * speed,
+          bouncesLeft: 1,
+          reflectBonusUsed: false,
+          radius: sh.big ? 8.5 : 5.5,
+          big: !!sh.big,
+          smokeTimer: 0,
+          life: 4.0
+        };
+        state.bullets.push(bObj);
+        createBulletMesh3D(bObj, col);
+      }
+
+      // 発射マズル煙
+      spawn3DPuff(toWorldX(sh.x), 0.38, toWorldZ(sh.y), 0xffffff, 4, 1.3, 0.11);
+    }
+
+    function createBulletMesh3D(b, col) {
+      if (!threeCtx.initialized) return;
+      const rad3d = b.big ? 0.22 : 0.15;
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(rad3d, 14, 12),
+        new THREE.MeshPhongMaterial({
+          color: b.kind === 'lob' ? 0xa855f7 : (b.big ? 0xf97316 : col.hex),
+          emissive: col.hex,
+          emissiveIntensity: 0.35,
+          shininess: 90
+        })
+      );
+      sphere.castShadow = true;
+      sphere.position.set(toWorldX(b.x), b.height3d, toWorldZ(b.y));
+      threeCtx.dynamicGroup.add(sphere);
+
+      let ring = null;
+      if (b.kind === 'lob') {
+        ring = new THREE.Group();
+        const outer = new THREE.Mesh(
+          new THREE.RingGeometry(0.45, 0.58, 24),
+          new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
+        );
+        outer.rotation.x = -Math.PI / 2;
+        const inner = new THREE.Mesh(
+          new THREE.RingGeometry(0.12, 0.22, 18),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide })
+        );
+        inner.rotation.x = -Math.PI / 2;
+        ring.add(outer, inner);
+        ring.position.set(toWorldX(b.targetX), 0.03, toWorldZ(b.targetY));
+        threeCtx.dynamicGroup.add(ring);
+      }
+
+      threeCtx.bulletMeshes.set(b.id, { mesh: sphere, ring });
+    }
+
+    function removeBulletMesh3D(bulletId) {
+      const entry = threeCtx.bulletMeshes.get(bulletId);
+      if (!entry) return;
+      threeCtx.dynamicGroup.remove(entry.mesh);
+      if (entry.ring) threeCtx.dynamicGroup.remove(entry.ring);
+      threeCtx.bulletMeshes.delete(bulletId);
+    }
+
+    /* =========================================================================
+       11. CPU戦車AI・物理衝突・木箱からのアイテムドロップ
+    ========================================================================= */
+    const TANK_RADIUS = 14.5;
+    let itemSpawnTimer = 6.0;
+
+    function isCircleCollidingSolid(cx, cy, radius) {
+      if (cx - radius < 0 || cx + radius > ARENA_W || cy - radius < 0 || cy + radius > ARENA_H) {
+        return true;
+      }
+      for (const b of state.blocks) {
+        if (!b.solid) continue;
+        const closestX = Math.max(b.x, Math.min(cx, b.x + TILE));
+        const closestY = Math.max(b.y, Math.min(cy, b.y + TILE));
+        const dx = cx - closestX;
+        const dy = cy - closestY;
+        if (dx * dx + dy * dy < radius * radius) return b;
+      }
+      return null;
+    }
+
+    function isPointInTileType(x, y, type) {
+      for (const b of state.blocks) {
+        if (b.type === type && x >= b.x && x <= b.x + TILE && y >= b.y && y <= b.y + TILE) return true;
+      }
+      return false;
+    }
+    function isPointInLava(x, y) { return isPointInTileType(x, y, 'lava'); }
+    function isPointInSand(x, y) { return isPointInTileType(x, y, 'sand'); }
+
+    function lerpAngle(a, b, t) {
+      let diff = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      return a + diff * t;
+    }
+
+    function moveTankPhysics(tank, mx, my, dt) {
+      const stage = STAGES[state.stageIndex] || STAGES[0];
+      let maxSpeed = tank.speedBoost > 0 ? 154 : 114;
+      if (isPointInSand(tank.x, tank.y)) maxSpeed *= 0.56;
+
+      if (Math.abs(mx) > 0.01 || Math.abs(my) > 0.01) {
+        if (stage.id === 'ice') {
+          tank.vx += mx * maxSpeed * 3.0 * dt;
+          tank.vy += my * maxSpeed * 3.0 * dt;
+          const spd = Math.hypot(tank.vx, tank.vy);
+          if (spd > maxSpeed * 1.15) {
+            tank.vx = (tank.vx / spd) * maxSpeed * 1.15;
+            tank.vy = (tank.vy / spd) * maxSpeed * 1.15;
+          }
+        } else {
+          tank.vx = mx * maxSpeed;
+          tank.vy = my * maxSpeed;
+        }
+        const desiredAngle = Math.atan2(my, mx);
+        tank.angle = lerpAngle(tank.angle, desiredAngle, Math.min(1, dt * 16));
+        tank.bodyAngle = lerpAngle(tank.bodyAngle, desiredAngle, Math.min(1, dt * 11));
+      } else {
+        if (stage.id === 'ice') {
+          tank.vx *= Math.pow(0.22, dt);
+          tank.vy *= Math.pow(0.22, dt);
+        } else {
+          tank.vx = 0;
+          tank.vy = 0;
+        }
+      }
+
+      const nextX = tank.x + tank.vx * dt;
+      if (!isCircleCollidingSolid(nextX, tank.y, TANK_RADIUS)) tank.x = nextX;
+      else tank.vx = 0;
+
+      const nextY = tank.y + tank.vy * dt;
+      if (!isCircleCollidingSolid(tank.x, nextY, TANK_RADIUS)) tank.y = nextY;
+      else tank.vy = 0;
+
+      // 戦車同士の押し合い
+      for (const other of state.tanks) {
+        if (other.slot === tank.slot || !other.active || other.hp <= 0) continue;
+        const dx = tank.x - other.x;
+        const dy = tank.y - other.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = TANK_RADIUS * 1.95;
+        if (dist > 0 && dist < minDist) {
+          const push = (minDist - dist) * 0.5;
+          const nx = tank.x + (dx / dist) * push;
+          const ny = tank.y + (dy / dist) * push;
+          if (!isCircleCollidingSolid(nx, ny, TANK_RADIUS)) {
+            tank.x = nx;
+            tank.y = ny;
+          }
+        }
+      }
+
+      // 移動時の砂ぼこり3Dパーティクル
+      if (Math.hypot(tank.vx, tank.vy) > 35) {
+        tank.dustTimer = (tank.dustTimer || 0) + dt;
+        if (tank.dustTimer > 0.14) {
+          tank.dustTimer = 0;
+          const backX = toWorldX(tank.x - Math.cos(tank.bodyAngle) * 14);
+          const backZ = toWorldZ(tank.y - Math.sin(tank.bodyAngle) * 14);
+          spawn3DPuff(backX, 0.1, backZ, 0xf1f5f9, 1, 0.5, 0.09);
+        }
+      }
+    }
+
+    function updateCpuTankAI(tank, dt) {
+      if (!tank.active || tank.hp <= 0) return;
+      let nearest = null;
+      let nearestDist = Infinity;
+      for (const other of state.tanks) {
+        if (!other.active || other.hp <= 0 || other.slot === tank.slot) continue;
+        const d = Math.hypot(other.x - tank.x, other.y - tank.y);
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearest = other;
+        }
+      }
+
+      let targetItem = null;
+      for (const it of state.items) {
+        if (Math.hypot(it.x - tank.x, it.y - tank.y) < 125) {
+          targetItem = it;
+          break;
+        }
+      }
+
+      tank.aiTimer -= dt;
+      if (tank.aiTimer <= 0) {
+        tank.aiTimer = 0.45 + Math.random() * 0.6;
+        if (targetItem) {
+          tank.aiMoveAngle = Math.atan2(targetItem.y - tank.y, targetItem.x - tank.x);
+        } else if (nearest) {
+          const toEnemy = Math.atan2(nearest.y - tank.y, nearest.x - tank.x);
+          const offset = nearestDist < 105 ? (Math.random() < 0.5 ? 1.15 : -1.15) : (Math.random() - 0.5) * 0.7;
+          tank.aiMoveAngle = toEnemy + offset;
+        } else {
+          tank.aiMoveAngle = Math.random() * Math.PI * 2;
+        }
+
+        const aheadX = tank.x + Math.cos(tank.aiMoveAngle) * 34;
+        const aheadY = tank.y + Math.sin(tank.aiMoveAngle) * 34;
+        if (isPointInLava(aheadX, aheadY) || isCircleCollidingSolid(aheadX, aheadY, 15)) {
+          tank.aiMoveAngle += Math.PI * 0.68;
+        }
+      }
+
+      moveTankPhysics(tank, Math.cos(tank.aiMoveAngle) * 0.82, Math.sin(tank.aiMoveAngle) * 0.82, dt);
+
+      tank.aiShootDelay -= dt;
+      if (nearest && tank.aiShootDelay <= 0) {
+        tank.angle = Math.atan2(nearest.y - tank.y, nearest.x - tank.x) + (Math.random() - 0.5) * 0.16;
+        const useLob = nearestDist < 165 && nearestDist > 75 && Math.random() < 0.3;
+        const shot = createShotPayload(tank, useLob ? 'lob' : 'normal');
+        state.processedEvents.add(shot.id);
+        state.pendingCpuShots.push(shot);
+        if (state.pendingCpuShots.length > 8) state.pendingCpuShots.shift();
+        spawnBulletObject(shot);
+        tank.aiShootDelay = 1.2 + Math.random() * 0.9;
+      }
+    }
+
+    function spawnItemAt(px, py) {
+      if (state.items.length >= 4) return;
+      const types = ['heart', 'speed', 'rapid', 'shield'];
+      const type = types[Math.floor(Math.random() * types.length)];
+      state.items.push({
+        id: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        type,
+        x: px,
+        y: py,
+        bob: 0
+      });
+    }
+
+    function updateHostItems(dt) {
+      itemSpawnTimer -= dt;
+      if (itemSpawnTimer <= 0) {
+        itemSpawnTimer = 7.0 + Math.random() * 3.0;
+        if (state.items.length < 3) {
+          for (let tries = 0; tries < 20; tries++) {
+            const c = 1 + Math.floor(Math.random() * (COLS - 2));
+            const r = 1 + Math.floor(Math.random() * (ROWS - 2));
+            const ix = c * TILE + TILE / 2;
+            const iy = r * TILE + TILE / 2;
+            if (!isCircleCollidingSolid(ix, iy, 14) && !isPointInLava(ix, iy)) {
+              spawnItemAt(ix, iy);
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    function damageBlock(blk) {
+      blk.hp -= 1;
+      const wx = toWorldX(blk.x + TILE / 2);
+      const wz = toWorldZ(blk.y + TILE / 2);
+      if (blk.type === 'ice') sfx.playIceCrack();
+      spawn3DPuff(wx, 0.4, wz, blk.type === 'ice' ? 0xbae6fd : 0xd97706, 5, 2.0, 0.11);
+
+      if (blk.hp <= 0) {
+        removeBlock3D(blk);
+        const idx = state.blocks.indexOf(blk);
+        if (idx !== -1) state.blocks.splice(idx, 1);
+        if (state.isHost && Math.random() < 0.52) {
+          spawnItemAt(blk.x + TILE / 2, blk.y + TILE / 2);
+        }
+      } else {
+        updateDamagedBlockVisual(blk);
+      }
+    }
+
+    function updateDamagedBlockVisual(blk) {
+      const obj = threeCtx.blockMeshes.get(blk.id);
+      if (!obj || !obj.userData.mainMesh) return;
+      obj.scale.set(0.92, 0.82, 0.92);
+      if (blk.type === 'wood') {
+        obj.userData.mainMesh.material.color.setHex(0xfbbf24);
+      } else if (blk.type === 'ice') {
+        obj.userData.mainMesh.material.opacity = 0.55;
+      }
+    }
+
+    function removeBlock3D(blk) {
+      const obj = threeCtx.blockMeshes.get(blk.id);
+      if (obj) {
+        threeCtx.dynamicGroup.remove(obj);
+        threeCtx.blockMeshes.delete(blk.id);
+      }
+    }
+
+    function triggerReflectBlockBoing(blk) {
+      blk.bounceScale = 1.0;
+      sfx.playBounce(true);
+      spawn3DPuff(toWorldX(blk.x + TILE / 2), 0.48, toWorldZ(blk.y + TILE / 2), 0xfacc15, 5, 2.0, 0.1);
+    }
+
+    function damageTank(tank, isMagma = false) {
+      if (!tank.active || tank.hp <= 0 || tank.invuln > 0) return;
+
+      if (isMagma) sfx.playMagmaSizzle();
+
+      // バリア🛡️展開中ならダメージを1回無効化！
+      if (tank.shield) {
+        tank.shield = false;
+        tank.invuln = 1.1;
+        sfx.playShieldBlock();
+        spawn3DPuff(toWorldX(tank.x), 0.4, toWorldZ(tank.y), 0x38bdf8, 8, 2.4, 0.13);
+        return;
+      }
+
+      tank.hp = Math.max(0, tank.hp - 1);
+      tank.invuln = 1.7;
+      tank.hitShake = 0.42;
+      sfx.playExplosion(true);
+      spawn3DComicsExplosion(tank.x, tank.y, TANK_COLORS[tank.slot].hex, tank.hp <= 0);
+      renderHudPlayers();
+
+      if (state.isHost) {
+        checkWinCondition();
+      }
+    }
+
+    function checkWinCondition() {
+      if (state.phase !== 'playing') return;
+      const alive = state.tanks.filter(t => t.active && t.hp > 0);
+      if (alive.length <= 1) {
+        if (alive.length === 1) {
+          finishMatch(`${alive[0].name} の かち！`, [alive[0].slot]);
+        } else {
+          finishMatch('ひきわけ！', []);
+        }
+      }
+    }
+
+    function handleTimeUpWin() {
+      if (state.phase !== 'playing') return;
+      const activeTanks = state.tanks.filter(t => t.active);
+      let maxHp = -1;
+      activeTanks.forEach(t => { if (t.hp > maxHp) maxHp = t.hp; });
+      const topPlayers = activeTanks.filter(t => t.hp === maxHp);
+      const winSlots = topPlayers.map(p => p.slot);
+      if (topPlayers.length === 1) {
+        finishMatch(`${topPlayers[0].name} の かち！`, winSlots);
+      } else {
+        finishMatch('同点 チャンピオン！', winSlots);
+      }
+    }
+
+    async function finishMatch(winMsg, winSlots = []) {
+      if (state.phase === 'finished') return;
+      state.phase = 'finished';
+      state.winnerText = winMsg;
+
+      if (state.isHost && winSlots.length > 0) {
+        winSlots.forEach(s => { state.winsCount[s] = (state.winsCount[s] || 0) + 1; });
+      }
+
+      sfx.playFanfare();
+      renderHudPlayers();
+
+      if (state.isHost && state.mode === 'online' && isFirebaseReady && currentUser) {
+        await updateDoc(getRoomDocRef(state.roomCode), {
+          winsJson: JSON.stringify(state.winsCount),
+          worldJson: JSON.stringify(serializeHostWorld()),
+          updatedAt: Date.now()
+        }).catch(() => {});
+      }
+
+      setTimeout(() => showResultModal(winMsg), 650);
+    }
+
+    /* =========================================================================
+       12. メイン更新ループ ＆ Three.js 3Dレンダリング同期
+    ========================================================================= */
+    function updateGame(dt, nowMs) {
+      if (state.screen !== 'game') return;
+
+      if (state.phase === 'playing') {
+        const myTankRef = state.tanks[state.mySlot];
+        const rechargeNeed = (myTankRef && myTankRef.rapidShot > 0) ? 0.52 : 1.15;
+        if (state.shootCooldown > 0) state.shootCooldown = Math.max(0, state.shootCooldown - dt);
+        if (state.lobCooldown > 0) state.lobCooldown = Math.max(0, state.lobCooldown - dt);
+        if (state.ammo < 3) {
+          state.ammoRechargeTimer += dt;
+          if (state.ammoRechargeTimer >= rechargeNeed) {
+            state.ammoRechargeTimer = 0;
+            state.ammo++;
+            updateAmmoUI();
+          }
+        }
+        updateCooldownOverlays();
+
+        if (state.isHost) {
+          state.timeLeft = Math.max(0, state.timeLeft - dt);
+          if (state.timeLeft <= 0) handleTimeUpWin();
+        }
+        document.getElementById('hud-timer').textContent = String(Math.ceil(state.timeLeft));
+      }
+
+      // 戦車の更新
+      for (const tank of state.tanks) {
+        if (!tank.active || tank.hp <= 0) continue;
+        if (tank.invuln > 0) tank.invuln = Math.max(0, tank.invuln - dt);
+        if (tank.hitShake > 0) tank.hitShake = Math.max(0, tank.hitShake - dt);
+        if (tank.speedBoost > 0) tank.speedBoost = Math.max(0, tank.speedBoost - dt);
+        if (tank.rapidShot > 0) tank.rapidShot = Math.max(0, tank.rapidShot - dt);
+        if (tank.recoil > 0) tank.recoil = Math.max(0, tank.recoil - dt * 0.75);
+        if (tank.lobPitch > 0) tank.lobPitch = Math.max(0, tank.lobPitch - dt * 1.8);
+
+        if (state.phase === 'playing') {
+          if (tank.slot === state.mySlot && !tank.isCpu) {
+            const { mx, my } = getMoveVector();
+            moveTankPhysics(tank, mx, my, dt);
+          } else if (tank.isCpu && state.isHost) {
+            updateCpuTankAI(tank, dt);
+          } else {
+            const prevX = tank.x;
+            const prevY = tank.y;
+            tank.x += (tank.targetX - tank.x) * Math.min(1, dt * 13);
+            tank.y += (tank.targetY - tank.y) * Math.min(1, dt * 13);
+            tank.angle = lerpAngle(tank.angle, tank.targetAngle, Math.min(1, dt * 14));
+            if (Math.hypot(tank.x - prevX, tank.y - prevY) > 0.3) {
+              tank.bodyAngle = lerpAngle(tank.bodyAngle, Math.atan2(tank.y - prevY, tank.x - prevX), Math.min(1, dt * 10));
+            }
+          }
+
+          // マグマ床ダメージ＆ノックバック＆火花エフェクト
+          if (isPointInLava(tank.x, tank.y)) {
+            if (Math.random() < 0.38) {
+              spawn3DPuff(toWorldX(tank.x), 0.15, toWorldZ(tank.y), 0xfacc15, 1, 1.9, 0.08);
+            }
+            if ((tank.slot === state.mySlot && !tank.isCpu) || (tank.isCpu && state.isHost)) {
+              const kbX = tank.x - Math.cos(tank.bodyAngle) * 20;
+              const kbY = tank.y - Math.sin(tank.bodyAngle) * 20;
+              if (!isCircleCollidingSolid(kbX, kbY, TANK_RADIUS)) {
+                tank.x = kbX;
+                tank.y = kbY;
+              }
+            }
+            if (state.isHost && tank.invuln <= 0) {
+              damageTank(tank, true);
+            }
+          }
+        }
+      }
+
+      // アイテム更新（ハート❤️、スピード⚡、連射🔥、バリア🛡️）
+      if (state.phase === 'playing' && state.isHost) updateHostItems(dt);
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const it = state.items[i];
+        it.bob = (it.bob || 0) + dt * 4.2;
+        if (state.phase === 'playing' && state.isHost) {
+          for (const tank of state.tanks) {
+            if (!tank.active || tank.hp <= 0) continue;
+            if (Math.hypot(tank.x - it.x, tank.y - it.y) < TANK_RADIUS + 13) {
+              sfx.playItem();
+              if (it.type === 'heart') {
+                tank.hp = Math.min(tank.maxHp, tank.hp + 1);
+                renderHudPlayers();
+              } else if (it.type === 'speed') {
+                tank.speedBoost = 7.5;
+              } else if (it.type === 'rapid') {
+                tank.rapidShot = 8.0;
+              } else if (it.type === 'shield') {
+                tank.shield = true;
+              }
+              spawn3DPuff(toWorldX(it.x), 0.35, toWorldZ(it.y), 0xfef08a, 7, 2.2, 0.11);
+              const mesh = threeCtx.itemMeshes.get(it.id);
+              if (mesh) {
+                threeCtx.dynamicGroup.remove(mesh);
+                threeCtx.itemMeshes.delete(it.id);
+              }
+              state.items.splice(i, 1);
+              break;
+            }
+          }
+        }
+      }
+
+      // 弾の更新
+      updateBullets(dt);
+
+      // 反射ブロックのボヨン弾みアニメーション減衰
+      for (const b of state.blocks) {
+        if (b.bounceScale > 0) {
+          b.bounceScale = Math.max(0, b.bounceScale - dt * 2.2);
+          const obj = threeCtx.blockMeshes.get(b.id);
+          if (obj) {
+            const s = 1 + Math.sin(b.bounceScale * Math.PI * 3) * 0.28;
+            obj.scale.set(s, 1 / Math.sqrt(s), s);
+          }
+        }
+      }
+
+      // 3Dパーティクル＆ドーム爆風アニメーション
+      for (let i = state.particles3d.length - 1; i >= 0; i--) {
+        const p = state.particles3d[i];
+        p.vy -= (p.gravity || 0) * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y = Math.max(0.05, p.mesh.position.y + p.vy * dt);
+        p.mesh.position.z += p.vz * dt;
+        if (p.spin) {
+          p.mesh.rotation.x += p.spin * dt;
+          p.mesh.rotation.y += p.spin * dt;
+        }
+        p.life -= dt;
+        const ratio = Math.max(0, p.life / p.maxLife);
+        p.mesh.scale.setScalar(ratio);
+        if (p.life <= 0) {
+          threeCtx.dynamicGroup.remove(p.mesh);
+          state.particles3d.splice(i, 1);
+        }
+      }
+
+      for (let i = state.shockwaves3d.length - 1; i >= 0; i--) {
+        const sw = state.shockwaves3d[i];
+        sw.life -= dt;
+        const progress = 1 - Math.max(0, sw.life / sw.maxLife);
+        const sc = 0.4 + progress * sw.maxScale;
+        sw.mesh.scale.set(sc, sc * 0.65, sc);
+        sw.mesh.material.opacity = (1 - progress) * 0.78;
+        if (sw.life <= 0) {
+          threeCtx.dynamicGroup.remove(sw.mesh);
+          state.shockwaves3d.splice(i, 1);
+        }
+      }
+
+      syncNetworkTick(nowMs);
+    }
+
+    function updateBullets(dt) {
+      for (let i = state.bullets.length - 1; i >= 0; i--) {
+        const b = state.bullets[i];
+
+        // 放物線ロブ弾（やまなり）
+        if (b.kind === 'lob') {
+          b.elapsed += dt;
+          const t = Math.min(1, b.elapsed / b.duration);
+          b.x = b.startX + (b.targetX - b.startX) * t;
+          b.y = b.startY + (b.targetY - b.startY) * t;
+          // 高い3D放物線アーチ
+          b.height3d = 0.35 + Math.sin(t * Math.PI) * 3.1;
+
+          if (t >= 1) {
+            sfx.playExplosion(true);
+            const blastRadius = b.big ? 45 : 34;
+            spawn3DComicsExplosion(b.x, b.y, 0xa855f7, true);
+
+            if (state.isHost) {
+              for (let k = state.blocks.length - 1; k >= 0; k--) {
+                const blk = state.blocks[k];
+                if (blk.type === 'wood' || blk.type === 'ice') {
+                  const cx = blk.x + TILE / 2;
+                  const cy = blk.y + TILE / 2;
+                  if (Math.hypot(cx - b.x, cy - b.y) < blastRadius + 16) {
+                    blk.hp = 1;
+                    damageBlock(blk);
+                  }
+                }
+              }
+              for (const tank of state.tanks) {
+                if (!tank.active || tank.hp <= 0 || tank.slot === b.owner) continue;
+                if (Math.hypot(tank.x - b.x, tank.y - b.y) < blastRadius + TANK_RADIUS * 0.65) {
+                  damageTank(tank);
+                }
+              }
+            }
+            removeBulletMesh3D(b.id);
+            state.bullets.splice(i, 1);
+          }
+          continue;
+        }
+
+        // 直線バウンド弾（ドッカン！）
+        b.life -= dt;
+        if (b.life <= 0) {
+          removeBulletMesh3D(b.id);
+          state.bullets.splice(i, 1);
+          continue;
+        }
+
+        // 白い煙の3D軌跡
+        b.smokeTimer += dt;
+        if (b.smokeTimer >= 0.055) {
+          b.smokeTimer = 0;
+          spawn3DPuff(toWorldX(b.x), b.height3d, toWorldZ(b.y), 0xffffff, 1, 0.35, 0.08);
+        }
+
+        let bounced = false;
+        let boingTriggered = false;
+
+        const nx = b.x + b.vx * dt;
+        const hitX = isCircleCollidingSolid(nx, b.y, b.radius);
+        if (hitX) {
+          if (typeof hitX === 'object') {
+            if (hitX.type === 'reflect' && !b.reflectBonusUsed) {
+              b.bouncesLeft += 1;
+              b.vx *= 1.18;
+              b.vy *= 1.18;
+              b.reflectBonusUsed = true;
+              triggerReflectBlockBoing(hitX);
+              boingTriggered = true;
+            }
+            if ((hitX.type === 'wood' || hitX.type === 'ice') && state.isHost) {
+              damageBlock(hitX);
+            }
+          }
+          if (b.bouncesLeft > 0) {
+            b.vx = -b.vx;
+            b.bouncesLeft--;
+            bounced = true;
+            spawn3DPuff(toWorldX(nx), 0.36, toWorldZ(b.y), 0xfef08a, 4, 2.2, 0.08);
+          } else {
+            spawn3DComicsExplosion(nx, b.y, 0xfb923c, false);
+            sfx.playExplosion(false);
+            removeBulletMesh3D(b.id);
+            state.bullets.splice(i, 1);
+            continue;
+          }
+        } else {
+          b.x = nx;
+        }
+
+        const ny = b.y + b.vy * dt;
+        const hitY = isCircleCollidingSolid(b.x, ny, b.radius);
+        if (hitY) {
+          if (typeof hitY === 'object') {
+            if (hitY.type === 'reflect' && !b.reflectBonusUsed) {
+              b.bouncesLeft += 1;
+              b.vx *= 1.18;
+              b.vy *= 1.18;
+              b.reflectBonusUsed = true;
+              triggerReflectBlockBoing(hitY);
+              boingTriggered = true;
+            }
+            if ((hitY.type === 'wood' || hitY.type === 'ice') && state.isHost) {
+              damageBlock(hitY);
+            }
+          }
+          if (!bounced && b.bouncesLeft > 0) {
+            b.vy = -b.vy;
+            b.bouncesLeft--;
+            bounced = true;
+            spawn3DPuff(toWorldX(b.x), 0.36, toWorldZ(ny), 0xfef08a, 4, 2.2, 0.08);
+          } else if (!bounced) {
+            spawn3DComicsExplosion(b.x, ny, 0xfb923c, false);
+            sfx.playExplosion(false);
+            removeBulletMesh3D(b.id);
+            state.bullets.splice(i, 1);
+            continue;
+          } else {
+            b.vy = -b.vy;
+          }
+        } else {
+          b.y = ny;
+        }
+
+        if (bounced && !boingTriggered) sfx.playBounce(false);
+
+        let hitTank = false;
+        for (const tank of state.tanks) {
+          if (!tank.active || tank.hp <= 0 || tank.slot === b.owner) continue;
+          if (Math.hypot(tank.x - b.x, tank.y - b.y) < TANK_RADIUS + b.radius) {
+            if (state.isHost) damageTank(tank);
+            else spawn3DComicsExplosion(b.x, b.y, TANK_COLORS[tank.slot].hex, false);
+            hitTank = true;
+            break;
+          }
+        }
+        if (hitTank) {
+          removeBulletMesh3D(b.id);
+          state.bullets.splice(i, 1);
+        }
+      }
+    }
+
+    // Three.js シーン更新＆描画
+    const projVec = new THREE.Vector3();
+    function renderThreeScene(nowMs) {
+      if (state.screen !== 'game' || !threeCtx.initialized) return;
+
+      // マグマ床の発光アニメーション
+      for (const lv of threeCtx.lavaTiles) {
+        const pulse = 0.5 + 0.5 * Math.sin(nowMs * 0.007 + lv.phase);
+        lv.lavaMat.color.setRGB(0.85 + pulse * 0.15, 0.12 + pulse * 0.25, 0.05);
+        const s = 0.75 + pulse * 0.4;
+        lv.core.scale.set(s, 1, s);
+      }
+
+      const container = document.getElementById('arena-3d-container');
+      const cw = container.clientWidth;
+      const ch = container.clientHeight;
+
+      // 3D戦車の位置・向き・反動・被弾揺れ＆頭上HTMLフラッグ同期
+      for (const tank of state.tanks) {
+        const obj = threeCtx.tankMeshes.get(tank.slot);
+        const labelEl = document.getElementById(`tank-label-${tank.slot}`);
+        if (!obj) continue;
+
+        if (!tank.active || tank.hp <= 0) {
+          obj.root.visible = false;
+          if (labelEl) labelEl.classList.add('hidden');
+          continue;
+        }
+
+        // 被弾点滅
+        const blinkHide = tank.invuln > 0 && Math.floor(nowMs / 75) % 2 === 0;
+        obj.root.visible = !blinkHide;
+
+        const wx = toWorldX(tank.x);
+        const wz = toWorldZ(tank.y);
+        obj.root.position.set(wx, 0, wz);
+
+        // 被弾時のポップな揺れ
+        if (tank.hitShake > 0) {
+          obj.root.rotation.z = Math.sin(nowMs * 0.06) * 0.25;
+        } else {
+          obj.root.rotation.z = 0;
+        }
+
+        // Three.jsのY軸回転は -angle
+        obj.bodyGroup.rotation.y = -(tank.bodyAngle || tank.angle);
+        obj.turretGroup.rotation.y = -tank.angle;
+
+        // 砲身の反動とロブ発射仰角
+        obj.barrelPivot.position.x = 0.12 - (tank.recoil || 0);
+        obj.barrelPivot.rotation.z = tank.lobPitch || 0;
+
+        // 3Dバリアドームの表示同期
+        if (obj.shieldDome) {
+          obj.shieldDome.visible = !!tank.shield;
+          if (tank.shield) {
+            const pulse = 0.96 + 0.06 * Math.sin(nowMs * 0.012);
+            obj.shieldDome.scale.setScalar(pulse);
+          }
+        }
+
+        // 頭上プレイヤー番号＆HPハート投影
+        if (labelEl) {
+          labelEl.classList.remove('hidden');
+          projVec.set(wx, 0.88, wz).project(threeCtx.camera);
+          const sx = (projVec.x * 0.5 + 0.5) * cw;
+          const sy = (-projVec.y * 0.5 + 0.5) * ch;
+          labelEl.style.left = `${sx}px`;
+          labelEl.style.top = `${sy}px`;
+
+          const c = TANK_COLORS[tank.slot];
+          const isMe = !tank.isCpu && tank.slot === state.mySlot;
+          document.getElementById(`tank-label-text-${tank.slot}`).textContent = isMe ? `★${c.pTag}` : `${c.pTag} ${tank.name.slice(0, 4)}`;
+          document.getElementById(`tank-label-hp-${tank.slot}`).textContent = '❤️'.repeat(tank.hp);
+        }
+      }
+
+      // 3D砲弾メッシュの位置同期
+      for (const b of state.bullets) {
+        const entry = threeCtx.bulletMeshes.get(b.id);
+        if (!entry) continue;
+        entry.mesh.position.set(toWorldX(b.x), b.height3d, toWorldZ(b.y));
+        if (entry.ring && b.kind === 'lob') {
+          const pulse = 0.85 + 0.2 * Math.sin(nowMs * 0.02);
+          entry.ring.scale.set(pulse, 1, pulse);
+        }
+      }
+
+      // 3Dアイテムメッシュ生成・回転浮遊アニメーション（❤️ハート・⚡スピード・🔥連射・🛡️バリア）
+      for (const it of state.items) {
+        let mesh = threeCtx.itemMeshes.get(it.id);
+        if (!mesh) {
+          const colorMap = { heart: 0xf43f5e, speed: 0xfacc15, rapid: 0xf97316, shield: 0x38bdf8 };
+          const color = colorMap[it.type] || 0xa855f7;
+          mesh = new THREE.Group();
+          const geo = it.type === 'shield'
+            ? new THREE.SphereGeometry(0.25, 14, 12)
+            : new THREE.OctahedronGeometry(0.28);
+          const box = new THREE.Mesh(
+            geo,
+            new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.28, shininess: 95 })
+          );
+          box.castShadow = true;
+          const halo = new THREE.Mesh(
+            new THREE.TorusGeometry(0.34, 0.04, 8, 20),
+            new THREE.MeshBasicMaterial({ color: 0xfef08a })
+          );
+          halo.rotation.x = Math.PI / 2;
+          mesh.add(box, halo);
+          threeCtx.dynamicGroup.add(mesh);
+          threeCtx.itemMeshes.set(it.id, mesh);
+        }
+        mesh.position.set(toWorldX(it.x), 0.38 + Math.sin(it.bob || 0) * 0.12, toWorldZ(it.y));
+        mesh.rotation.y += 0.04;
+      }
+
+      threeCtx.renderer.render(threeCtx.scene, threeCtx.camera);
+    }
+
+    /* =========================================================================
+       13. HUD ＆ リザルトモーダル（王冠マーク・紙吹雪・段落ちゼロ再戦）
+    ========================================================================= */
+    function renderHudPlayers() {
+      const container = document.getElementById('hud-players');
+      container.innerHTML = state.tanks.map((t, idx) => {
+        const c = TANK_COLORS[idx];
+        if (!t.active) {
+          return `<div class="rounded-xl bg-slate-800/60 border border-slate-700 px-1 py-1 text-center opacity-40 text-[10px] text-slate-400 font-bold whitespace-nowrap">ー</div>`;
+        }
+        const dead = t.hp <= 0;
+        const hearts = '❤️'.repeat(t.hp) + '🖤'.repeat(Math.max(0, t.maxHp - t.hp));
+        const crown = state.winsCount[idx] > 0 ? '👑' : '';
+        return `
+          <div class="rounded-xl px-1 py-1 border-2 ${c.border} ${dead ? 'bg-slate-700 opacity-50' : 'bg-white'} flex flex-col items-center leading-tight overflow-hidden">
+            <div class="w-full flex items-center justify-center gap-0.5">
+              <span class="whitespace-nowrap text-[9px] font-black text-white px-1 rounded ${c.badge}">${c.pTag}</span>
+              <span class="whitespace-nowrap text-[10px] font-black text-slate-800 truncate">${crown}${escapeHtml(t.name)}</span>
+            </div>
+            <div class="whitespace-nowrap text-[10px] tracking-tighter mt-0.5">${hearts}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateAmmoUI() {
+      const dots = document.getElementById('ammo-dots').children;
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].className = i < state.ammo
+          ? 'w-3 h-3 rounded-full bg-amber-400 border border-white shadow'
+          : 'w-3 h-3 rounded-full bg-slate-600 border border-slate-400';
+      }
+    }
+
+    function updateCooldownOverlays() {
+      const mainOverlay = document.getElementById('cooldown-main');
+      const lobOverlay = document.getElementById('cooldown-lob');
+      if (state.ammo <= 0) {
+        mainOverlay.style.height = `${Math.max(0, 100 - (state.ammoRechargeTimer / 1.15) * 100)}%`;
+      } else {
+        mainOverlay.style.height = '0%';
+      }
+      lobOverlay.style.height = `${Math.min(100, (state.lobCooldown / 3.8) * 100)}%`;
+    }
+
+    let confettiAnimId = null;
+    function startConfetti() {
+      const cCanvas = document.getElementById('confetti-canvas');
+      const cCtx = cCanvas.getContext('2d');
+      cCanvas.width = cCanvas.clientWidth || 360;
+      cCanvas.height = cCanvas.clientHeight || 640;
+      const colors = ['#ef4444', '#3b82f6', '#eab308', '#10b981', '#ec4899', '#a855f7'];
+      const pieces = Array.from({ length: 60 }, () => ({
+        x: Math.random() * cCanvas.width,
+        y: Math.random() * cCanvas.height - cCanvas.height,
+        w: 7 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        vy: 1.8 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 1.8,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.14,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      function step() {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > cCanvas.height + 15) {
+            p.y = -15;
+            p.x = Math.random() * cCanvas.width;
+          }
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+        }
+        confettiAnimId = requestAnimationFrame(step);
+      }
+      stopConfetti();
+      step();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+    }
+
+    function showResultModal(winMsg) {
+      const modal = document.getElementById('modal-result');
+      document.getElementById('result-headline').textContent = winMsg;
+
+      const sorted = state.tanks.filter(t => t.active).slice().sort((a, b) => b.hp - a.hp);
+      const medals = ['🥇', '🥈', '🥉', '🎖️'];
+      document.getElementById('result-ranking').innerHTML = sorted.map((t, idx) => {
+        const c = TANK_COLORS[t.slot];
+        const hearts = '❤️'.repeat(t.hp) + '🖤'.repeat(Math.max(0, t.maxHp - t.hp));
+        const wins = state.winsCount[t.slot] || 0;
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-2xl border-2 ${c.border} ${c.lightBg}">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-base shrink-0">${medals[idx] || '🎖️'}</span>
+              <span class="whitespace-nowrap text-[10px] font-black text-white px-1.5 py-0.5 rounded ${c.badge}">${c.pTag}</span>
+              <span class="whitespace-nowrap text-sm font-black text-slate-800 truncate">${escapeHtml(t.name)}</span>
+              ${wins > 0 ? `<span class="whitespace-nowrap text-xs font-black text-amber-600">👑×${wins}</span>` : ''}
+            </div>
+            <span class="whitespace-nowrap text-xs shrink-0">${hearts}</span>
+          </div>
+        `;
+      }).join('');
+
+      // リザルト再戦ボタン（必ず意図した2段表示で段落ちゼロ）
+      document.getElementById('play-again-line1').textContent = '🔄 もういっかい あそぶ！';
+      document.getElementById('play-again-line2').textContent = '（ステージへんこうOK）';
+
+      // ひとりでれんしゅう時は「おなじステージで すぐ再戦！」ボタンも選べるように表示
+      document.getElementById('btn-quick-rematch').classList.toggle('hidden', state.mode !== 'solo');
+
+      modal.classList.remove('hidden');
+      startConfetti();
+    }
+
+    /* =========================================================================
+       14. UIイベントバインド ＆ 起動
+    ========================================================================= */
+    function bindUIEvents() {
+      const btnSound = document.getElementById('btn-sound');
+      btnSound.addEventListener('click', () => {
+        const on = sfx.toggle();
+        btnSound.textContent = on ? '🔊' : '🔇';
+      });
+
+      document.getElementById('btn-random-name').addEventListener('click', () => {
+        sfx.playTap();
+        const pick = RANDOM_KID_NAMES[Math.floor(Math.random() * RANDOM_KID_NAMES.length)];
+        document.getElementById('input-player-name').value = pick;
+      });
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.playTap();
+          document.getElementById('input-player-name').value = btn.dataset.name;
+        });
+      });
+
+      // タイトルボタン
+      document.getElementById('btn-open-multi-menu').addEventListener('click', () => {
+        sfx.playTap();
+        document.getElementById('modal-multi-menu').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-multi-menu').addEventListener('click', () => {
+        sfx.playTap();
+        document.getElementById('modal-multi-menu').classList.add('hidden');
+      });
+      document.getElementById('btn-create-room').addEventListener('click', () => {
+        sfx.playTap();
+        createOnlineRoom();
+      });
+      document.getElementById('btn-solo-play').addEventListener('click', () => {
+        sfx.playTap();
+        startSoloLobby();
+      });
+
+      // あいことばテンキー
+      let pinCode = '';
+      const updatePinUI = () => {
+        document.querySelectorAll('#pin-display .pin-slot').forEach((el, idx) => {
+          el.textContent = pinCode[idx] || '';
+        });
+      };
+
+      document.getElementById('btn-open-join').addEventListener('click', () => {
+        sfx.playTap();
+        document.getElementById('modal-multi-menu').classList.add('hidden');
+        pinCode = '';
+        updatePinUI();
+        document.getElementById('join-error-msg').textContent = '';
+        document.getElementById('modal-join').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-join').addEventListener('click', () => {
+        sfx.playTap();
+        document.getElementById('modal-join').classList.add('hidden');
+      });
+      document.querySelectorAll('.numpad-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.playTap();
+          const k = btn.dataset.key;
+          if (k === 'clear') pinCode = '';
+          else if (k === 'back') pinCode = pinCode.slice(0, -1);
+          else if (pinCode.length < 4) pinCode += k;
+          updatePinUI();
+        });
+      });
+      document.getElementById('btn-submit-join').addEventListener('click', () => {
+        sfx.playTap();
+        joinOnlineRoom(pinCode);
+      });
+
+      // あそびかたモーダル
+      document.getElementById('btn-howto').addEventListener('click', () => {
+        sfx.playTap();
+        document.getElementById('modal-howto').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-howto').addEventListener('click', () => {
+        sfx.playTap();
+        document.getElementById('modal-howto').classList.add('hidden');
+      });
+      document.getElementById('btn-ok-howto').addEventListener('click', () => {
+        sfx.playTap();
+        document.getElementById('modal-howto').classList.add('hidden');
+      });
+
+      // ロビー操作
+      document.getElementById('btn-leave-lobby').addEventListener('click', async () => {
+        sfx.playTap();
+        if (state.mode === 'online' && isFirebaseReady && currentUser && state.roomCode) {
+          const slots = state.slots.slice();
+          if (slots[state.mySlot] && slots[state.mySlot].uid === state.myUid) {
+            slots[state.mySlot] = null;
+            await updateDoc(getRoomDocRef(state.roomCode), {
+              slotsJson: JSON.stringify(slots),
+              updatedAt: Date.now()
+            }).catch(() => {});
+          }
+        }
+        cleanupSubscriptions();
+        switchScreen('title');
+      });
+
+      document.getElementById('btn-toggle-cpu').addEventListener('click', async () => {
+        if (!state.isHost) return;
+        sfx.playTap();
+        state.fillCpu = !state.fillCpu;
+        renderLobby();
+        if (state.mode === 'online' && isFirebaseReady && currentUser) {
+          await updateDoc(getRoomDocRef(state.roomCode), { fillCpu: state.fillCpu }).catch(() => {});
+        }
+      });
+
+      document.getElementById('btn-start-match').addEventListener('click', () => {
+        sfx.playTap();
+        hostTriggerMatchStart();
+      });
+
+      // バトル中断・リザルトボタン
+      const returnToLobbyForStageSelect = async () => {
+        stopConfetti();
+        document.getElementById('modal-result').classList.add('hidden');
+        if (state.isHost && state.mode === 'online' && isFirebaseReady && currentUser) {
+          await updateDoc(getRoomDocRef(state.roomCode), {
+            status: 'lobby',
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
+        switchScreen('lobby');
+        renderLobby();
+      };
+
+      document.getElementById('btn-quit-game').addEventListener('click', () => {
+        sfx.playTap();
+        returnToLobbyForStageSelect();
+      });
+
+      document.getElementById('btn-play-again').addEventListener('click', () => {
+        sfx.playTap();
+        returnToLobbyForStageSelect();
+      });
+
+      document.getElementById('btn-quick-rematch').addEventListener('click', () => {
+        sfx.playTap();
+        stopConfetti();
+        document.getElementById('modal-result').classList.add('hidden');
+        hostTriggerMatchStart();
+      });
+
+      document.getElementById('btn-back-title').addEventListener('click', () => {
+        sfx.playTap();
+        stopConfetti();
+        document.getElementById('modal-result').classList.add('hidden');
+        cleanupSubscriptions();
+        switchScreen('title');
+      });
+    }
+
+    let lastFrameTime = performance.now();
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      updateGame(dt, now);
+      renderThreeScene(now);
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.onload = async function () {
+      bindUIEvents();
+      setupControls();
+      // 実際の3Dモデル（戦車＋ステージ固有ブロック＋背景シンボル）からステージプレビュー画像をオフスクリーン撮影
+      setTimeout(() => captureThreeStageThumbnails(), 30);
+      await initFirebase();
+      lastFrameTime = performance.now();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
