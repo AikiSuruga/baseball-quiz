@@ -207,7 +207,7 @@
     chips.forEach(c => c.addEventListener('click', () => applyFilter(c.dataset.filter)));
     // ===== アプリにする（PWA） =====
     (() => {
-      const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
       if (standalone) return; // すでに アプリとして ひらいているときは 出さない
       const btn = document.getElementById('install-btn'), sheet = document.getElementById('install-sheet');
       const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

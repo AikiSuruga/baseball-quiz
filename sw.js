@@ -2,7 +2,7 @@
    ・このサイトの ファイルは「さいしんを とりにいく → つながらないときは 保存しておいたもの」
      → GitHubで ファイルを 更新したら、つぎに ひらいたときに すぐ さいしんになります
    ・Tailwind・フォント・PeerJS などの 外部ファイルは「保存しておいたものを すぐ使い、うらで 更新」 */
-const VERSION = 'hiroba-v1';
+const VERSION = 'hiroba-v2';
 const CORE = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png',
   './defense.html', './pro.html', './party.html', './baseball.html', './airhockey.html', './marathon.html', './tango_ekiden.html',
