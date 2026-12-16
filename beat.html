@@ -96,6 +96,15 @@
       border-radius: 999px;
     }
 
+    .genre-tabs-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .genre-tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
     /* ぷっくりアーケードボタン */
     .btn-pop {
       transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s;
@@ -333,16 +342,21 @@
         </div>
       </div>
 
-      <!-- 曲リスト（全8曲・試聴つき） -->
+      <!-- 曲リスト（全30曲・ジャンル切替タブ＆試聴つき） -->
       <div class="flex items-center justify-between px-1 mb-1">
-        <div class="text-xs font-black text-pink-300 whitespace-nowrap" id="song-select-caption">🎵 きょくを えらぼう</div>
-        <button id="btn-preview-toggle" class="shrink-0 whitespace-nowrap text-[11px] bg-pink-600/80 border border-pink-300 px-2.5 py-0.5 rounded-full font-bold">
+        <div class="text-xs font-black text-pink-300 truncate min-w-0" id="song-select-caption">🎵 きょくを えらぼう（ぜんぶで30きょく♪）</div>
+        <button id="btn-preview-toggle" class="shrink-0 whitespace-nowrap text-[11px] bg-pink-600/80 border border-pink-300 px-2.5 py-0.5 rounded-full font-bold shrink-0">
           ♪ しちょう 停止
         </button>
       </div>
 
+      <!-- ジャンルタブ -->
+      <div id="genre-tabs" class="genre-tabs-scroll flex items-center gap-1.5 pb-1.5 mb-1 shrink-0">
+        <!-- JSでジャンルタブ生成 -->
+      </div>
+
       <div id="song-list" class="scroll-area flex-1 space-y-2 pr-1 mb-2">
-        <!-- JSで8曲レンダリング -->
+        <!-- JSで30曲レンダリング -->
       </div>
 
       <!-- スタート / じゅんびOK ボタン -->
@@ -709,9 +723,18 @@ var __firebase_config = '{"peer":true}';
       hard:   { label: 'むずかしい ★★★', badgeClass: 'bg-rose-500 text-white',        speedPx: 460 }
     };
 
+    const GENRES = [
+      { id: 'all',     label: 'すべて(30)',     activeClass: 'bg-amber-300 text-slate-950 border-white' },
+      { id: 'doyo',    label: '🌟どうよう',     activeClass: 'bg-emerald-400 text-slate-950 border-white' },
+      { id: 'classic', label: '🎻クラシック',   activeClass: 'bg-sky-400 text-slate-950 border-white' },
+      { id: 'pop',     label: '🎤ポップ',       activeClass: 'bg-pink-400 text-slate-950 border-white' },
+      { id: 'game',    label: '🕹️ゲーム',       activeClass: 'bg-violet-400 text-slate-950 border-white' },
+      { id: 'rock',    label: '🔥ロック・ダンス', activeClass: 'bg-orange-400 text-slate-950 border-white' }
+    ];
+
     /* ------------------------------------------------------------------
-       2. 全8曲の音楽データ（Web Audio API マルチトラックシーケンサー用）
-       各曲は16分音符ステップ配列（64〜96ステップ×ループ＝約40〜48秒の充実尺）
+       2. 全30曲の音楽データ（Web Audio API マルチトラック＆カスタム音色シーケンサー用）
+       各曲は固有メロディ・ハーモニー・ベース・ドラム・専用シンセ音色を持ち約35〜45秒構成
     ------------------------------------------------------------------ */
     function noteToFreq(note) {
       if (!note || note === '-') return 0;
@@ -724,23 +747,31 @@ var __firebase_config = '{"peer":true}';
       return 440 * Math.pow(2, (midi - 69) / 12);
     }
 
-    // 16分音符文字列パーサー: "C5 . . . G5 . . ." -> 配列（'.'は直前の音を伸ばすか休符、'-'は休符）
+    // 16分音符文字列パーサー: "C5 . . . G5 . . ." -> 配列（'.'は直前の音を伸ばす、'-'は休符）
     function parseTrack(str) {
       return str.trim().split(/\s+/);
     }
 
-    const SONGS = [
+    // ループ回数自動調整（どのBPMでも子供が集中して楽しめる約35〜45秒に最適化）
+    function calcOptimalLoops(bpm, stepLen = 64) {
+      const oneLoopSec = stepLen * ((60 / bpm) / 4);
+      if (oneLoopSec < 11.5) return 4;
+      if (oneLoopSec < 15.5) return 3;
+      return 2;
+    }
+
+    const RAW_SONGS = [
+      /* ==================== 🌟 どうようアレンジ（6曲） ==================== */
       {
         id: 'twinkle',
+        genre: 'doyo',
         title: 'きらきら星☆エレクトロ',
-        subtitle: 'はじめてでも たのしい！かわいいポップ',
-        bpm: 115,
+        subtitle: 'エレクトロポップ・はじめてでもたのしい！',
+        bpm: 122,
         icon: '⭐',
         gradient: 'from-amber-400 via-pink-500 to-purple-600',
-        leadWave: 'triangle',
-        bassWave: 'sine',
-        loops: 2,
-        // 64ステップ (4小節) x 2ループ + エンディング = 約36秒
+        synthStyle: 'bell',
+        drumStyle: 'pop',
         melody: parseTrack(`
           C5 . C5 . G5 . G5 . A5 . A5 . G5 . . -
           F5 . F5 . E5 . E5 . D5 . D5 . C5 . . -
@@ -748,15 +779,15 @@ var __firebase_config = '{"peer":true}';
           C5 . G5 . A5 . G5 . F5 . E5 D5 C5 . . -
         `),
         harmony: parseTrack(`
-          E4 . . . E4 . . . F4 . . . E4 . . -
-          A4 . . . G4 . . . F4 . . . E4 . . -
-          E5 . . . D5 . . . C5 . . . B4 . . -
+          E4 . G4 . E4 . C5 . F4 . C5 . E4 . G4 -
+          A4 . C5 . G4 . C5 . F4 . B4 . E4 . G4 -
+          E5 . C5 . D5 . B4 . C5 . G4 . B4 . G4 -
           E4 . E5 . F5 . E5 . D5 . B4 . C5 . . -
         `),
         bass: parseTrack(`
-          C3 . . . E3 . . . F3 . . . C3 . G2 .
-          F2 . . . C3 . . . G2 . . . C3 . G2 .
-          C3 . . . G2 . . . A2 . . . G2 . . .
+          C3 . G2 . E3 . C3 . F3 . C3 . C3 . G2 .
+          F2 . C3 . C3 . G2 . G2 . D3 . C3 . G2 .
+          C3 . E3 . G2 . D3 . A2 . E3 . G2 . D3 .
           C3 . E3 . F3 . E3 . D3 . G2 . C3 . . -
         `),
         drums: parseTrack(`
@@ -767,157 +798,192 @@ var __firebase_config = '{"peer":true}';
         `)
       },
       {
-        id: 'idol',
-        title: 'キラキラ☆アイドルポップ',
-        subtitle: 'アニメみたいな 元気いっぱい J-POP！',
-        bpm: 132,
-        icon: '🎤',
-        gradient: 'from-pink-500 via-rose-400 to-amber-400',
-        leadWave: 'square',
-        bassWave: 'sawtooth',
-        loops: 2,
+        id: 'chocho',
+        genre: 'doyo',
+        title: 'ちょうちょ♪ドリーミー',
+        subtitle: 'キラキラ夢みるオルゴール＆シンセポップ',
+        bpm: 114,
+        icon: '🦋',
+        gradient: 'from-pink-400 via-fuchsia-400 to-sky-400',
+        synthStyle: 'musicbox',
+        drumStyle: 'pop',
         melody: parseTrack(`
-          A5 . G#5 . E5 . C#5 E5 . F#5 . G#5 A5 . . -
-          F#5 . G#5 . A5 . B5 G#5 . E5 . . B5 . . -
-          A5 . G#5 . E5 . C#5 D5 . E5 . F#5 E5 . . -
-          D5 . E5 . F#5 . A5 G#5 . B5 . . A5 . . -
+          G5 . E5 . E5 . . - F5 . D5 . D5 . . -
+          C5 . D5 . E5 . F5 . G5 . G5 . G5 . . -
+          G5 . E5 . E5 . E5 . F5 . D5 . D5 . . -
+          C5 . E5 . G5 . G5 . E5 . G5 . C6 . . -
         `),
         harmony: parseTrack(`
-          C#5 . . . A4 . . . D5 . . . C#5 . . -
-          D5 . . . C#5 . . . B4 . . . E5 . . -
-          C#5 . . . A4 . . . A4 . . . A4 . . -
-          B4 . . . D5 . . . E5 . . . C#5 . . -
+          C5 . G4 . C5 . G4 . B4 . G4 . B4 . G4 .
+          A4 . B4 . C5 . D5 . E5 . C5 . E5 . . -
+          C5 . G4 . C5 . G4 . B4 . G4 . B4 . G4 .
+          G4 . C5 . E5 . D5 . C5 . E5 . E5 . . -
         `),
         bass: parseTrack(`
-          A2 . A3 . G#2 . G#3 . F#2 . F#3 . E2 . E3 .
-          D2 . D3 . C#2 . C#3 . B2 . B3 . E2 . E3 .
-          A2 . A3 . G#2 . G#3 . F#2 . F#3 . C#3 . A2 .
-          D3 . D3 . B2 . B2 . E3 . E3 . A2 . . -
+          C3 . . . G2 . . . G2 . . . D3 . . .
+          A2 . B2 . C3 . D3 . E3 . C3 . G2 . . .
+          C3 . . . G2 . . . G2 . . . D3 . . .
+          C3 . . . G2 . . . C3 . G2 . C3 . . -
         `),
         drums: parseTrack(`
-          K . H . S . H K . H K . S . H O
-          K . H . S . H . K . H K S . S O
-          K . H . S . H K . H K . S . H O
+          K . H . S . H . K . H . S . H .
+          K . H . S . H . K . H K S . H O
+          K . H . S . H . K . H . S . H .
+          K . H . S . H . K . S . K . O .
+        `)
+      },
+      {
+        id: 'musunde',
+        genre: 'doyo',
+        title: 'むすんでひらいて★ビート',
+        subtitle: 'てびょうしでノリノリ！ハッピーポップ',
+        bpm: 128,
+        icon: '🙌',
+        gradient: 'from-emerald-400 via-teal-400 to-cyan-500',
+        synthStyle: 'popLead',
+        drumStyle: 'pop',
+        melody: parseTrack(`
+          E5 . E5 . D5 . C5 . D5 . D5 . E5 F5 G5 -
+          D5 . E5 . F5 . . - E5 . D5 . C5 . . -
+          G5 . E5 . G5 . E5 . F5 . D5 . F5 . D5 -
+          E5 . F5 . G5 . A5 . G5 . F5 E5 C5 . . -
+        `),
+        harmony: parseTrack(`
+          C5 . C5 . B4 . G4 . B4 . B4 . C5 D5 E5 -
+          B4 . C5 . D5 . . - C5 . B4 . G4 . . -
+          E5 . C5 . E5 . C5 . D5 . B4 . D5 . B4 -
+          C5 . D5 . E5 . F5 . E5 . B4 . G4 . . -
+        `),
+        bass: parseTrack(`
+          C3 . G2 . C3 . E3 . G2 . D3 . C3 . E3 .
+          G2 . B2 . D3 . G2 . C3 . G2 . C3 . G2 .
+          C3 . E3 . C3 . E3 . G2 . B2 . G2 . B2 .
+          C3 . D3 . E3 . F3 . G3 . G2 . C3 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H . K . H K S . O .
+          K . H . S . H . K . S . K S O .
+          K . H . S . H . K . H . S . H O
           K . S . K . S . K K S S K . O .
         `)
       },
       {
-        id: 'matsuri',
-        title: 'わっしょい！おまつりビート',
-        subtitle: 'ドンドンたいこ＆おまつり笛で もりあがろう！',
+        id: 'morikuma',
+        genre: 'doyo',
+        title: '森のくまさん☆スカパーティー',
+        subtitle: 'ウキウキラッパの陽気なブラス・スカ！',
         bpm: 138,
-        icon: '🏮',
-        gradient: 'from-red-500 via-orange-500 to-amber-400',
-        leadWave: 'sine',
-        bassWave: 'triangle',
-        loops: 2,
-        // 日本のヨナ抜き・都節風お祭りペンタトニック (D E G A B)
+        icon: '🐻',
+        gradient: 'from-lime-400 via-emerald-500 to-amber-500',
+        synthStyle: 'brass',
+        drumStyle: 'pop',
         melody: parseTrack(`
-          D5 . D5 E5 G5 . A5 . B5 A5 G5 . E5 . D5 .
-          G5 . G5 A5 B5 . D6 . B5 A5 G5 . A5 . . -
-          D6 . B5 . A5 . G5 E5 G5 . A5 . E5 . D5 .
-          E5 . G5 . A5 . B5 . D6 . A5 B5 D6 . . -
+          C5 . B4 C5 D5 . B4 . E5 . D5 E5 F5 . D5 -
+          G5 . E5 . C5 . D5 . E5 F5 E5 D5 C5 . . -
+          F5 . A5 . G5 . E5 . F5 . D5 . E5 . C5 -
+          D5 . G5 . E5 . A5 . G5 . F5 D5 C5 . . -
         `),
         harmony: parseTrack(`
-          A4 . . . D5 . . . G4 . . . A4 . . .
-          D5 . . . G5 . . . E5 . . . D5 . . -
-          G5 . . . E5 . . . D5 . . . A4 . . .
-          A4 . D5 . E5 . G5 . A5 . . . G5 . . -
+          . . E4 . . . G4 . . . G4 . . . B4 .
+          . . C5 . . . A4 . . . B4 . E4 . G4 -
+          . . C5 . . . C5 . . . B4 . . . G4 .
+          . . B4 . . . C5 . B4 . B4 . E4 . . -
         `),
         bass: parseTrack(`
-          D2 . D2 . G2 . G2 . A2 . A2 . D3 . A2 .
-          G2 . G2 . E2 . E2 . A2 . E2 . D2 . A2 .
-          B2 . B2 . G2 . G2 . A2 . A2 . D2 . . .
-          E2 . G2 . A2 . B2 . D3 . A2 . D2 . . -
+          C3 . G2 . G2 . D3 . C3 . G2 . G2 . B2 .
+          C3 . E3 . A2 . F2 . G2 . G2 . C3 . G2 .
+          F2 . A2 . C3 . E3 . G2 . B2 . C3 . E3 .
+          G2 . B2 . C3 . F3 . G3 . G2 . C3 . . -
         `),
         drums: parseTrack(`
-          K . K . S . K . K . K S . K S .
-          K . K . S . K . K S K . S . O .
-          K . K . S . K . K . K S . K S .
-          K K S . K K S . K K K K S . O .
+          K . H . S . H . K . H . S . H O
+          K . H . S . H K . H S . K . O .
+          K . H . S . H . K . H . S . H O
+          K . S . K . S . K K S . K . O .
         `)
       },
       {
-        id: 'space8bit',
-        title: 'ピコピコ・スペースぼうけん',
-        subtitle: 'レトロゲームみたいな 8bit チップチューン！',
-        bpm: 146,
-        icon: '🚀',
-        gradient: 'from-indigo-500 via-cyan-500 to-emerald-400',
-        leadWave: 'square',
-        bassWave: 'square',
-        loops: 2,
+        id: 'ookinakuri',
+        genre: 'doyo',
+        title: '大きな栗の木の下で♪バウンス',
+        subtitle: 'ポンポンはねる！トイ・ヒップホップ',
+        bpm: 116,
+        icon: '🌰',
+        gradient: 'from-amber-500 via-orange-400 to-yellow-400',
+        synthStyle: 'bell',
+        drumStyle: 'pop',
         melody: parseTrack(`
-          E5 . G5 . B5 . E6 D6 . B5 . G5 A5 . B5 .
-          C6 . B5 . A5 . G5 F#5 . G5 . A5 B5 . . -
-          E5 . G5 . B5 . E6 G6 . F#6 . D6 E6 . B5 .
-          C6 . A5 . B5 . G5 . A5 F#5 G5 B5 E5 . . -
+          C5 . C5 . D5 . E5 . G5 . E5 . D5 . C5 -
+          E5 . E5 . F5 . G5 . A5 G5 F5 E5 D5 . . -
+          G5 . A5 . G5 . E5 . C5 . D5 . E5 . G5 -
+          A5 . G5 . E5 . C5 . D5 . D5 E5 C5 . . -
         `),
         harmony: parseTrack(`
-          B4 . . . E5 . . .F#5 . . . E5 . . .
-          E5 . . . C5 . . . D5 . . .D#5 . . -
-          B4 . . . E5 . . . B5 . . . G5 . . .
-          E5 . C5 . D5 . B4 . C5 . D#5 . B4 . . -
+          E4 . G4 . B4 . C5 . E5 . C5 . B4 . G4 -
+          C5 . G4 . A4 . E5 . F5 E5 D5 C5 B4 . . -
+          E5 . F5 . E5 . C5 . G4 . B4 . C5 . E5 -
+          F5 . E5 . C5 . G4 . B4 . G4 . E4 . . -
         `),
         bass: parseTrack(`
-          E2 E3 E2 E3 G2 G3 G2 G3 A2 A3 A2 A3 G2 G3 F#2 F#3
-          C2 C3 C2 C3 A2 A3 A2 A3 B2 B3 B2 B3 B2 C3 D3 D#3
-          E2 E3 E2 E3 D2 D3 D2 D3 C2 C3 C2 C3 B2 B3 E2 E3
-          A2 A3 F#2 F#3 G2 G3 E2 E3 B2 B2 B2 B2 E2 . . -
+          C3 . . C3 G2 . . . C3 . A2 . G2 . . .
+          C3 . . C3 F2 . E2 . F2 . D2 . G2 . . .
+          C3 . F2 . C3 . . . A2 . G2 . C3 . E3 .
+          F3 . E3 . A2 . E2 . G2 . G2 . C3 . . -
         `),
         drums: parseTrack(`
-          K . H . S . H . K . H K S . H .
-          K . H . S . H . K . S . K S H O
-          K . H . S . H . K . H K S . H .
+          K . H . S . . K . K H . S . H O
+          K . H . S . . K . H S . K S O .
+          K . H . S . . K . K H . S . H O
+          K . S . K K S . K . S S K . O .
+        `)
+      },
+      {
+        id: 'marysheep',
+        genre: 'doyo',
+        title: 'メリーさんのひつじ☆テクノ',
+        subtitle: 'ピコピコかわいいテクノポップ！',
+        bpm: 130,
+        icon: '🐑',
+        gradient: 'from-sky-400 via-indigo-400 to-pink-400',
+        synthStyle: 'chip',
+        drumStyle: 'electro',
+        melody: parseTrack(`
+          E5 . D5 . C5 . D5 . E5 . E5 . E5 . . -
+          D5 . D5 . D5 . . - E5 . G5 . G5 . . -
+          E5 . D5 . C5 . D5 . E5 . E5 . E5 . E5 .
+          D5 . D5 . E5 . D5 . C5 . G5 . C6 . . -
+        `),
+        harmony: parseTrack(`
+          C5 . B4 . G4 . B4 . C5 . G4 . C5 . G4 .
+          B4 . G4 . B4 . G4 . C5 . E5 . D5 . B4 .
+          C5 . B4 . G4 . B4 . C5 . G4 . C5 . C5 .
+          B4 . B4 . C5 . B4 . G4 . E5 . E5 . . -
+        `),
+        bass: parseTrack(`
+          C2 C3 C2 C3 G2 G3 G2 G3 C2 C3 C2 C3 E2 E3 C2 C3
+          G2 G3 G2 G3 B2 B3 G2 G3 C2 C3 E2 E3 G2 G3 D2 D3
+          C2 C3 C2 C3 G2 G3 G2 G3 A2 A3 E2 E3 F2 F3 C2 C3
+          G2 G3 G2 G3 G2 G3 B2 B3 C3 . G2 . C3 . . -
+        `),
+        drums: parseTrack(`
+          K . H . K S H . K . H . K S H .
+          K . H . K S H . K . H K S . H O
+          K . H . K S H . K . H . K S H .
           K . S . K . S . K K S S K . O .
         `)
       },
-      {
-        id: 'toymarch',
-        title: 'おかしなトイ・マーチ',
-        subtitle: 'おもちゃのへいたいさん＆サーカス行進曲♪',
-        bpm: 124,
-        icon: '🎪',
-        gradient: 'from-emerald-400 via-amber-400 to-orange-500',
-        leadWave: 'triangle',
-        bassWave: 'triangle',
-        loops: 2,
-        melody: parseTrack(`
-          F5 . C5 . F5 . G5 A5 . F5 . A5 C6 . A5 .
-          Bb5 . A5 . G5 . F5 E5 . G5 . C6 G5 . . -
-          F5 . C5 . F5 . G5 A5 . Bb5 . C6 D6 . Bb5 .
-          C6 . A5 . G5 . E5 . F5 . A5 C6 F6 . . -
-        `),
-        harmony: parseTrack(`
-          A4 . . . A4 . . . C5 . . . F5 . . .
-          D5 . . . Bb4 . . . C5 . . . E5 . . -
-          A4 . . . A4 . . . C5 . . . F5 . . .
-          F5 . C5 . Bb4 . C5 . A4 . C5 . A5 . . -
-        `),
-        bass: parseTrack(`
-          F2 . C3 . F2 . C3 . F2 . C3 . F2 . E3 .
-          D3 . Bb2 . G2 . G2 . C3 . G2 . C3 . E2 .
-          F2 . C3 . F2 . C3 . F2 . A2 . Bb2 . D3 .
-          C3 . F2 . C3 . C2 . F2 . C3 . F2 . . -
-        `),
-        drums: parseTrack(`
-          K . S . K . S S K . S . K . S S
-          K . S . K . S . K . S S K S O .
-          K . S . K . S S K . S . K . S S
-          K S K S K . S . K . S S K . O .
-        `)
-      },
+
+      /* ==================== 🎻 クラシック・うんどうかいリミックス（6曲） ==================== */
       {
         id: 'csikos',
+        genre: 'classic',
         title: '運動会！クシコス・ポスト',
-        subtitle: 'かけっこでおなじみの名曲を テクノアレンジ！',
-        bpm: 158,
+        subtitle: 'かけっこ定番の名曲を高速テクノアレンジ！',
+        bpm: 160,
         icon: '🏃',
         gradient: 'from-cyan-400 via-blue-500 to-purple-600',
-        leadWave: 'sawtooth',
-        bassWave: 'sawtooth',
-        loops: 2,
-        // クシコス・ポスト（イ短調モチーフ）
+        synthStyle: 'brass',
+        drumStyle: 'electro',
         melody: parseTrack(`
           E5 . E5 . E5 F5 E5 D5 C5 . B4 . A4 . C5 .
           E5 . E5 . E5 F5 E5 D5 C5 . B4 . A4 . . -
@@ -944,15 +1010,651 @@ var __firebase_config = '{"peer":true}';
         `)
       },
       {
+        id: 'cancan',
+        genre: 'classic',
+        title: '天国と地獄☆ハイパーダンス',
+        subtitle: '玉入れ＆リレーでおなじみ！爆速カンカン！',
+        bpm: 165,
+        icon: '🎺',
+        gradient: 'from-rose-500 via-amber-400 to-pink-500',
+        synthStyle: 'supersaw',
+        drumStyle: 'electro',
+        melody: parseTrack(`
+          C5 . . . D5 . F5 . E5 . D5 . G5 . G5 .
+          G5 . A5 . E5 . F5 . D5 . D5 . D5 E5 C5 .
+          C5 . . . D5 . F5 . E5 . D5 . G5 . A5 .
+          B5 . G5 . C6 . E5 . D5 . G5 . C6 . . -
+        `),
+        harmony: parseTrack(`
+          E4 . G4 . B4 . D5 . C5 . B4 . E5 . E5 .
+          E5 . F5 . C5 . D5 . B4 . B4 . B4 . G4 .
+          E4 . G4 . B4 . D5 . C5 . B4 . E5 . F5 .
+          D5 . B4 . E5 . C5 . B4 . B4 . E5 . . -
+        `),
+        bass: parseTrack(`
+          C3 . G2 . G2 . B2 . C3 . G2 . C3 . E3 .
+          C3 . F2 . C3 . A2 . G2 . D3 . G2 . C3 .
+          C3 . G2 . G2 . B2 . C3 . G2 . E3 . F3 .
+          G3 . D3 . E3 . A2 . G2 . G2 . C3 . . -
+        `),
+        drums: parseTrack(`
+          K . S . K . S . K . S . K . S O
+          K . S . K . S . K . S S K . O .
+          K . S . K . S . K . S . K . S O
+          K S K S K S K S K K S S K . O .
+        `)
+      },
+      {
+        id: 'odejoy',
+        genre: 'classic',
+        title: 'よろこびのうた☆シンフォニー',
+        subtitle: 'ベートーヴェン第九がキラキラダンス曲に！',
+        bpm: 134,
+        icon: '🎻',
+        gradient: 'from-indigo-500 via-purple-500 to-amber-400',
+        synthStyle: 'supersaw',
+        drumStyle: 'pop',
+        melody: parseTrack(`
+          E5 . E5 . F5 . G5 . G5 . F5 . E5 . D5 .
+          C5 . C5 . D5 . E5 . E5 . . D5 D5 . . -
+          E5 . E5 . F5 . G5 . G5 . F5 . E5 . D5 .
+          C5 . C5 . D5 . E5 . D5 . . C5 C5 . . -
+        `),
+        harmony: parseTrack(`
+          C5 . C5 . D5 . E5 . E5 . D5 . C5 . B4 .
+          G4 . A4 . B4 . C5 . C5 . . B4 B4 . . -
+          C5 . C5 . D5 . E5 . E5 . D5 . C5 . B4 .
+          G4 . A4 . B4 . C5 . B4 . . G4 G4 . . -
+        `),
+        bass: parseTrack(`
+          C3 . G2 . C3 . E3 . G2 . B2 . C3 . G2 .
+          A2 . E2 . G2 . C3 . G2 . D3 . G2 . B2 .
+          C3 . G2 . C3 . E3 . E2 . G2 . A2 . F2 .
+          C3 . A2 . G2 . C3 . G2 . G2 . C3 . . -
+        `),
+        drums: parseTrack(`
+          K . H . K S H . K . H . K S H .
+          K . H . K S H . K . H K S . H O
+          K . H . K S H . K . H . K S H .
+          K . S . K . S . K . S S K . O .
+        `)
+      },
+      {
+        id: 'turkish',
+        genre: 'classic',
+        title: 'トルコ行進曲★ピコピコラッシュ',
+        subtitle: 'モーツァルトの名曲が高速チップチューンに！',
+        bpm: 152,
+        icon: '🎹',
+        gradient: 'from-purple-600 via-fuchsia-500 to-cyan-400',
+        synthStyle: 'chip',
+        drumStyle: 'electro',
+        melody: parseTrack(`
+          B4 A4 G#4 A4 C5 . . - D5 C5 B4 C5 E5 . . -
+          F5 E5 D#5 E5 B5 A5 G#5 A5 B5 A5 G#5 A5 C6 . . -
+          A5 . B5 . C6 . B5 . A5 . G#5 . A5 . E5 .
+          F5 . D5 . E5 . C5 . B4 . E5 G#5 A5 . . -
+        `),
+        harmony: parseTrack(`
+          . . . . A4 . E4 . . . . . A4 . C5 .
+          . . . . D5 . B4 . . . . . E5 . A5 -
+          C5 . D5 . E5 . D5 . C5 . B4 . C5 . A4 .
+          D5 . B4 . C5 . A4 . G#4 . B4 . C5 . . -
+        `),
+        bass: parseTrack(`
+          A2 . E3 . A2 . E3 . A2 . E3 . C3 . A2 .
+          D3 . A2 . E3 . B2 . E3 . E2 . A2 . E3 .
+          F3 . G3 . A3 . E3 . F3 . E3 . A2 . C3 .
+          D3 . B2 . C3 . A2 . E3 . E2 . A2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H . K . H . S . H O
+          K . H . S . H . K . H K S . H O
+          K . H . S . H . K . H . S . H .
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'williamtell',
+        genre: 'classic',
+        title: 'ウィリアム・テル☆かけっこ',
+        subtitle: 'パカッパカッ！お馬さんみたいな爆走ブラス！',
+        bpm: 168,
+        icon: '🐎',
+        gradient: 'from-amber-400 via-red-500 to-rose-600',
+        synthStyle: 'brass',
+        drumStyle: 'rock',
+        melody: parseTrack(`
+          C5 C5 C5 . C5 C5 C5 . C5 . D5 . E5 . . -
+          C5 C5 C5 . E5 . G5 . A5 . G5 . E5 . C5 .
+          C5 C5 C5 . C5 C5 C5 . C5 . D5 . E5 . G5 .
+          A5 . F5 . G5 . E5 . D5 . G5 . C6 . . -
+        `),
+        harmony: parseTrack(`
+          G4 G4 G4 . G4 G4 G4 . G4 . B4 . C5 . . -
+          G4 G4 G4 . C5 . E5 . F5 . E5 . C5 . G4 .
+          G4 G4 G4 . G4 G4 G4 . G4 . B4 . C5 . E5 .
+          F5 . D5 . E5 . C5 . B4 . B4 . E5 . . -
+        `),
+        bass: parseTrack(`
+          C3 . G2 . C3 . G2 . C3 . B2 . C3 . G2 .
+          C3 . G2 . C3 . E3 . F3 . C3 . C3 . G2 .
+          C3 . G2 . C3 . G2 . A2 . B2 . C3 . E3 .
+          F3 . D3 . G3 . C3 . G2 . G2 . C3 . . -
+        `),
+        drums: parseTrack(`
+          K H K . K H K . K . S . K . S O
+          K H K . K . S . K . S . K S O .
+          K H K . K H K . K . S . K . S O
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'nutcracker',
+        genre: 'classic',
+        title: 'くるみ割り人形☆トイ・ダンス',
+        subtitle: 'チャイコフスキーの魔法のおもちゃ行進曲♪',
+        bpm: 142,
+        icon: '🩰',
+        gradient: 'from-teal-400 via-sky-500 to-indigo-500',
+        synthStyle: 'bell',
+        drumStyle: 'pop',
+        melody: parseTrack(`
+          G5 . . G5 G5 . G5 . A5 . F5 . G5 . E5 .
+          G5 . . G5 A5 . B5 . C6 . A5 . G5 . . -
+          E6 . D6 . C6 . B5 . A5 . C6 . G5 . E5 .
+          F5 . A5 . G5 . C6 . B5 . D6 . C6 . . -
+        `),
+        harmony: parseTrack(`
+          E5 . . E5 E5 . E5 . F5 . D5 . E5 . C5 .
+          E5 . . E5 F5 . G5 . A5 . F#5 . D5 . . -
+          G5 . F5 . E5 . G5 . F5 . A5 . E5 . C5 .
+          D5 . F5 . E5 . E5 . D5 . F5 . E5 . . -
+        `),
+        bass: parseTrack(`
+          C3 . G2 . C3 . E3 . F3 . D3 . C3 . G2 .
+          C3 . E3 . D3 . G2 . D3 . D2 . G2 . B2 .
+          C3 . G2 . A2 . E2 . F2 . F2 . C3 . A2 .
+          D3 . F2 . G2 . A2 . G2 . G2 . C3 . . -
+        `),
+        drums: parseTrack(`
+          K . S . K . S S K . S . K . S .
+          K . S . K . S . K . S S K . O .
+          K . H . S . H . K . H . S . H O
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+
+      /* ==================== 🎤 キラキラ☆ポップ＆アイドル（6曲） ==================== */
+      {
+        id: 'idol',
+        genre: 'pop',
+        title: 'キラキラ☆アイドルポップ',
+        subtitle: 'ステージでペンライトを振ろう！王道アイドル曲',
+        bpm: 140,
+        icon: '🎤',
+        gradient: 'from-pink-500 via-rose-400 to-amber-400',
+        synthStyle: 'popLead',
+        drumStyle: 'pop',
+        melody: parseTrack(`
+          A5 . G#5 . E5 . C#5 E5 . F#5 . G#5 A5 . . -
+          F#5 . G#5 . A5 . B5 G#5 . E5 . . B5 . . -
+          A5 . G#5 . E5 . C#5 D5 . E5 . F#5 E5 . . -
+          D5 . E5 . F#5 . A5 G#5 . B5 . . A5 . . -
+        `),
+        harmony: parseTrack(`
+          C#5 . . . A4 . . . D5 . . . C#5 . . -
+          D5 . . . C#5 . . . B4 . . . E5 . . -
+          C#5 . . . A4 . . . A4 . . . A4 . . -
+          B4 . . . D5 . . . E5 . . . C#5 . . -
+        `),
+        bass: parseTrack(`
+          A2 . A3 . G#2 . G#3 . F#2 . F#3 . E2 . E3 .
+          D2 . D3 . C#2 . C#3 . B2 . B3 . E2 . E3 .
+          A2 . A3 . G#2 . G#3 . F#2 . F#3 . C#3 . A2 .
+          D3 . D3 . B2 . B2 . E3 . E3 . A2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H K . H K . S . H O
+          K . H . S . H . K . H K S . S O
+          K . H . S . H K . H K . S . H O
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'melonsoda',
+        genre: 'pop',
+        title: 'シュワシュワ♪メロンソーダ',
+        subtitle: 'パチパチはじける！さわやかサマーポップ',
+        bpm: 132,
+        icon: '🍈',
+        gradient: 'from-emerald-400 via-lime-400 to-cyan-400',
+        synthStyle: 'bell',
+        drumStyle: 'pop',
+        melody: parseTrack(`
+          G5 . A5 . B5 . D6 . A5 . F#5 . D5 . . -
+          E5 . F#5 . G5 . A5 . B5 . A5 . F#5 . D5 .
+          G5 . A5 . B5 . D6 . E6 . D6 . B5 . G5 .
+          A5 . B5 . A5 . F#5 . G5 . B5 D6 G6 . . -
+        `),
+        harmony: parseTrack(`
+          B4 . D5 . G5 . B5 . F#5 . D5 . A4 . . -
+          C5 . D5 . E5 . F#5 . G5 . F#5 . D5 . A4 .
+          B4 . D5 . G5 . B5 . C6 . B5 . G5 . D5 .
+          E5 . G5 . F#5 . D5 . D5 . G5 . B5 . . -
+        `),
+        bass: parseTrack(`
+          G2 . D3 . E2 . B2 . D2 . A2 . D3 . F#2 .
+          C3 . G2 . B2 . E2 . A2 . E3 . D3 . A2 .
+          G2 . D3 . G2 . B2 . C3 . G2 . C#3 . A2 .
+          D3 . E3 . D3 . D2 . G2 . D3 . G2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H . K . H K S . H O
+          K . H . S . H . K . S . K S H O
+          K . H . S . H . K . H K S . H O
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'toymarch',
+        genre: 'pop',
+        title: 'おかしなトイ・マーチ',
+        subtitle: 'おもちゃのへいたいさん＆サーカス行進曲♪',
+        bpm: 120,
+        icon: '🎪',
+        gradient: 'from-emerald-400 via-amber-400 to-orange-500',
+        synthStyle: 'musicbox',
+        drumStyle: 'pop',
+        melody: parseTrack(`
+          F5 . C5 . F5 . G5 A5 . F5 . A5 C6 . A5 .
+          Bb5 . A5 . G5 . F5 E5 . G5 . C6 G5 . . -
+          F5 . C5 . F5 . G5 A5 . Bb5 . C6 D6 . Bb5 .
+          C6 . A5 . G5 . E5 . F5 . A5 C6 F6 . . -
+        `),
+        harmony: parseTrack(`
+          A4 . . . A4 . . . C5 . . . F5 . . .
+          D5 . . . Bb4 . . . C5 . . . E5 . . -
+          A4 . . . A4 . . . C5 . . . F5 . . .
+          F5 . C5 . Bb4 . C5 . A4 . C5 . A5 . . -
+        `),
+        bass: parseTrack(`
+          F2 . C3 . F2 . C3 . F2 . C3 . F2 . E3 .
+          D3 . Bb2 . G2 . G2 . C3 . G2 . C3 . E2 .
+          F2 . C3 . F2 . C3 . F2 . A2 . Bb2 . D3 .
+          C3 . F2 . C3 . C2 . F2 . C3 . F2 . . -
+        `),
+        drums: parseTrack(`
+          K . S . K . S S K . S . K . S S
+          K . S . K . S . K . S S K S O .
+          K . S . K . S S K . S . K . S S
+          K S K S K . S . K . S S K . O .
+        `)
+      },
+      {
+        id: 'cottoncandy',
+        genre: 'pop',
+        title: 'ふわふわ♪わたあめパレード',
+        subtitle: '夜のゆうえんちみたいなエレクトロパレード！',
+        bpm: 126,
+        icon: '🎠',
+        gradient: 'from-fuchsia-400 via-pink-400 to-amber-300',
+        synthStyle: 'musicbox',
+        drumStyle: 'electro',
+        melody: parseTrack(`
+          Bb5 . F5 . D5 . F5 . G5 . A5 . Bb5 . D6 .
+          C6 . A5 . F5 . A5 . Bb5 . A5 . G5 . F5 .
+          Eb6 . D6 . C6 . Bb5 . A5 . C6 . F5 . A5 .
+          G5 . A5 . Bb5 . C6 . D6 . C6 A5 Bb5 . . -
+        `),
+        harmony: parseTrack(`
+          D5 . Bb4 . F4 . Bb4 . Eb5 . C5 . D5 . F5 .
+          F5 . C5 . A4 . C5 . D5 . C5 . Bb4 . A4 .
+          G5 . F5 . Eb5 . D5 . C5 . Eb5 . A4 . C5 .
+          Bb4 . C5 . D5 . Eb5 . F5 . Eb5 . D5 . . -
+        `),
+        bass: parseTrack(`
+          Bb2 . F3 . Bb2 . D3 . Eb3 . F3 . Bb2 . G2 .
+          F2 . C3 . F2 . E2 . D2 . D3 . G2 . F2 .
+          Eb2 . Eb3 . C3 . G2 . F2 . F3 . D3 . F2 .
+          Eb2 . F2 . G2 . A2 . Bb2 . F2 . Bb2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H . K . H . S . H O
+          K . H . S . H . K . H K S . H O
+          K . H . S . H . K . H . S . H O
+          K . S . K . S . K . S S K . O .
+        `)
+      },
+      {
+        id: 'magicalgirl',
+        genre: 'pop',
+        title: 'レインボー☆マジカルガール',
+        subtitle: 'へんしん呪文でキラキラ！魔法少女アニメポップ',
+        bpm: 146,
+        icon: '🪄',
+        gradient: 'from-pink-500 via-purple-500 to-cyan-400',
+        synthStyle: 'supersaw',
+        drumStyle: 'pop',
+        melody: parseTrack(`
+          B5 . A#5 . G#5 . F#5 . E5 . G#5 . B5 . E6 .
+          D#6 . C#6 . B5 . A#5 . G#5 . A#5 . B5 . . -
+          C#6 . B5 . A#5 . G#5 . F#5 . B5 . D#6 . F#6 .
+          E6 . D#6 . C#6 . A#5 . B5 . D#6 F#6 B5 . . -
+        `),
+        harmony: parseTrack(`
+          D#5 . C#5 . B4 . A#4 . G#4 . B4 . E5 . G#5 .
+          F#5 . E5 . D#5 . C#5 . B4 . C#5 . D#5 . . -
+          E5 . D#5 . C#5 . B4 . A#4 . D#5 . F#5 . B5 .
+          G#5 . F#5 . E5 . C#5 . D#5 . F#5 . D#5 . . -
+        `),
+        bass: parseTrack(`
+          B2 . F#3 . G#2 . D#3 . E2 . B2 . E3 . G#2 .
+          F#2 . C#3 . G#2 . D#3 . E2 . F#2 . B2 . A2 .
+          E2 . B2 . F#2 . C#3 . D#2 . A#2 . G#2 . D#3 .
+          E2 . B2 . F#2 . F#3 . B2 . F#2 . B2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H K . H K . S . H O
+          K . H . S . H . K . S . K S S O
+          K . H . S . H K . H K . S . H O
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'nekostep',
+        genre: 'pop',
+        title: 'ニャンニャン♪ねこステップ',
+        subtitle: 'しっぽをフリフリ♪おしゃれなスウィングポップ',
+        bpm: 124,
+        icon: '🐱',
+        gradient: 'from-orange-400 via-amber-400 to-pink-500',
+        synthStyle: 'popLead',
+        drumStyle: 'pop',
+        melody: parseTrack(`
+          A5 . G5 . E5 . C5 . D5 . E5 . G5 . . -
+          A5 . C6 . B5 . G5 . A5 . G5 . E5 . . -
+          F5 . A5 . G5 . E5 . D5 . F5 . E5 . C5 .
+          D5 . E5 . G5 . A5 . C6 . B5 G5 A5 . . -
+        `),
+        harmony: parseTrack(`
+          C5 . B4 . A4 . E4 . F4 . A4 . B4 . . -
+          C5 . E5 . D5 . B4 . C5 . B4 . G4 . . -
+          A4 . C5 . B4 . G4 . F4 . A4 . G4 . E4 .
+          F4 . A4 . B4 . C5 . E5 . D5 . C5 . . -
+        `),
+        bass: parseTrack(`
+          A2 . E3 . G2 . D3 . F2 . C3 . E2 . B2 .
+          A2 . E3 . G2 . D3 . F2 . G2 . C3 . B2 .
+          D3 . A2 . E3 . B2 . F2 . G2 . C3 . A2 .
+          D3 . F2 . E3 . E2 . A2 . E2 . A2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . . H K . H . S . H O
+          K . H . S . . H K . S . K . O .
+          K . H . S . . H K . H . S . H O
+          K . S . K . S . K . S S K . O .
+        `)
+      },
+
+      /* ==================== 🕹️ ゲーム・ピコピコ＆ぼうけん（6曲） ==================== */
+      {
+        id: 'space8bit',
+        genre: 'game',
+        title: 'ピコピコ・スペースぼうけん',
+        subtitle: '宇宙シューティングみたいな 8bit チップチューン！',
+        bpm: 145,
+        icon: '🚀',
+        gradient: 'from-indigo-500 via-cyan-500 to-emerald-400',
+        synthStyle: 'chip',
+        drumStyle: 'electro',
+        melody: parseTrack(`
+          E5 . G5 . B5 . E6 D6 . B5 . G5 A5 . B5 .
+          C6 . B5 . A5 . G5 F#5 . G5 . A5 B5 . . -
+          E5 . G5 . B5 . E6 G6 . F#6 . D6 E6 . B5 .
+          C6 . A5 . B5 . G5 . A5 F#5 G5 B5 E5 . . -
+        `),
+        harmony: parseTrack(`
+          B4 . . . E5 . . . F#5 . . . E5 . . .
+          E5 . . . C5 . . . D5 . . . D#5 . . -
+          B4 . . . E5 . . . B5 . . . G5 . . .
+          E5 . C5 . D5 . B4 . C5 . D#5 . B4 . . -
+        `),
+        bass: parseTrack(`
+          E2 E3 E2 E3 G2 G3 G2 G3 A2 A3 A2 A3 G2 G3 F#2 F#3
+          C2 C3 C2 C3 A2 A3 A2 A3 B2 B3 B2 B3 B2 C3 D3 D#3
+          E2 E3 E2 E3 D2 D3 D2 D3 C2 C3 C2 C3 B2 B3 E2 E3
+          A2 A3 F#2 F#3 G2 G3 E2 E3 B2 B2 B2 B2 E2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H . K . H K S . H .
+          K . H . S . H . K . S . K S H O
+          K . H . S . H . K . H K S . H .
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'rpgquest',
+        genre: 'game',
+        title: 'ゆうしゃのスタートダッシュ！',
+        subtitle: 'いざ出発！ワクワクRPGフィールド冒険曲',
+        bpm: 150,
+        icon: '⚔️',
+        gradient: 'from-sky-500 via-blue-600 to-amber-400',
+        synthStyle: 'chip',
+        drumStyle: 'rock',
+        melody: parseTrack(`
+          G5 . D5 . G5 . A5 . B5 . C6 . D6 . . -
+          E6 . D6 . C6 . B5 . A5 . G5 . A5 . . -
+          B5 . G5 . D6 . B5 . C6 . A5 . F#5 . D5 .
+          G5 . A5 . B5 . C6 . D6 . B5 A5 G5 . . -
+        `),
+        harmony: parseTrack(`
+          B4 . G4 . B4 . D5 . D5 . E5 . G5 . . -
+          G5 . F#5 . E5 . D5 . C#5 . B4 . D5 . . -
+          D5 . B4 . G5 . D5 . E5 . C5 . A4 . F#4 .
+          B4 . D5 . D5 . E5 . F#5 . D5 . B4 . . -
+        `),
+        bass: parseTrack(`
+          G2 . D3 . G2 . F#2 . E2 . E3 . B2 . D3 .
+          C3 . G2 . A2 . E2 . A2 . E3 . D3 . D2 .
+          G2 . D3 . B2 . G2 . C3 . A2 . D3 . C3 .
+          B2 . F#2 . E2 . C3 . D3 . D2 . G2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . H . K . H K S . H O
+          K . H . S . H . K . S . K S O .
+          K . H . S . H . K . H K S . H O
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'spooky',
+        genre: 'game',
+        title: 'おばけやしき☆スプーキー',
+        subtitle: 'ドロロンちょっぴり不思議？ハロウィン8bit！',
+        bpm: 135,
+        icon: '👻',
+        gradient: 'from-purple-700 via-violet-600 to-orange-500',
+        synthStyle: 'chip',
+        drumStyle: 'electro',
+        melody: parseTrack(`
+          C5 . Eb5 . G5 . F#5 . G5 . Bb5 . G5 . . -
+          F5 . Ab5 . G5 . Eb5 . D5 . F5 . B4 . . -
+          C5 . Eb5 . G5 . C6 . B5 . Bb5 . A5 . Ab5 .
+          G5 . Eb5 . F5 . D5 . C5 . G5 . C6 . . -
+        `),
+        harmony: parseTrack(`
+          G4 . C5 . Eb5 . D5 . Eb5 . G5 . Eb5 . . -
+          C5 . F5 . Eb5 . C5 . B4 . D5 . G4 . . -
+          G4 . C5 . Eb5 . G5 . G5 . G5 . F5 . F5 .
+          Eb5 . C5 . B4 . B4 . G4 . Eb5 . E5 . . -
+        `),
+        bass: parseTrack(`
+          C2 . G2 . Eb2 . A2 . G2 . D2 . Eb2 . G2 .
+          F2 . C3 . Eb2 . C2 . G2 . D2 . G2 . B2 .
+          C2 . G2 . Eb2 . E2 . F2 . G2 . Ab2 . F2 .
+          G2 . A2 . B2 . G2 . C3 . G2 . C2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . S . . K . H S . K . H O
+          K . H . S . H . K . S . K S O .
+          K . H . S . . K . H S . K . H O
+          K . S . K . S . K K S . K . O .
+        `)
+      },
+      {
+        id: 'dinojungle',
+        genre: 'game',
+        title: 'きょうりゅうジャングル★ラン',
+        subtitle: 'ドコドコたいこでジャングル大冒険アクション！',
+        bpm: 148,
+        icon: '🦖',
+        gradient: 'from-green-500 via-emerald-600 to-amber-500',
+        synthStyle: 'brass',
+        drumStyle: 'taiko',
+        melody: parseTrack(`
+          D5 . F5 . G5 . A5 . C6 . A5 . G5 . F5 .
+          G5 . Bb5 . A5 . G5 . F5 . D5 . E5 . . -
+          D5 . F5 . G5 . A5 . D6 . C6 . A5 . G5 .
+          F5 . G5 . A5 . C6 . D6 . A5 C6 D6 . . -
+        `),
+        harmony: parseTrack(`
+          A4 . D5 . D5 . F5 . G5 . F5 . D5 . C5 .
+          D5 . G5 . F5 . D5 . C5 . A4 . C#5 . . -
+          A4 . D5 . D5 . F5 . A5 . G5 . F5 . D5 .
+          C5 . D5 . F5 . G5 . A5 . F5 . A5 . . -
+        `),
+        bass: parseTrack(`
+          D2 . A2 . D3 . C3 . Bb2 . F2 . C3 . A2 .
+          G2 . D3 . A2 . E2 . F2 . Bb2 . A2 . E2 .
+          D2 . A2 . F2 . G2 . Bb2 . C3 . D3 . B2 .
+          Bb2 . G2 . A2 . A2 . D3 . A2 . D2 . . -
+        `),
+        drums: parseTrack(`
+          K . K . S . K . K . K S . K S O
+          K . K . S . K . K S K . S . O .
+          K . K . S . K . K . K S . K S O
+          K K S . K K S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'ninja',
+        genre: 'game',
+        title: 'にんじゃ☆しゅりけんビート',
+        subtitle: 'シュシュッ！高速和風チップチューンでござる！',
+        bpm: 158,
+        icon: '🥷',
+        gradient: 'from-slate-700 via-indigo-600 to-rose-500',
+        synthStyle: 'chip',
+        drumStyle: 'taiko',
+        melody: parseTrack(`
+          E5 . E5 F5 A5 . B5 . C6 B5 A5 . F5 . E5 .
+          B5 . C6 . E6 . B5 . A5 . F5 . E5 . . -
+          E5 . F5 A5 B5 . C6 . E6 . F6 E6 B5 . A5 .
+          B5 . C6 B5 A5 . F5 . E5 . B5 . E6 . . -
+        `),
+        harmony: parseTrack(`
+          B4 . B4 C5 E5 . F5 . A5 F5 E5 . C5 . B4 .
+          E5 . A5 . B5 . F5 . E5 . C5 . B4 . . -
+          B4 . C5 E5 F5 . A5 . B5 . C6 B5 F5 . E5 .
+          F5 . A5 F5 E5 . C5 . B4 . E5 . B5 . . -
+        `),
+        bass: parseTrack(`
+          E2 E3 E2 E3 F2 F3 F2 F3 A2 A3 A2 A3 B2 B3 E2 E3
+          G2 G3 A2 A3 B2 B3 G2 G3 F2 F3 D2 D3 E2 E3 B2 B2
+          E2 E3 E2 E3 A2 A3 A2 A3 C3 C3 B2 B2 A2 A2 F2 F2
+          B2 B2 A2 A2 F2 F2 B1 B1 E2 . B2 . E2 . . -
+        `),
+        drums: parseTrack(`
+          K . H K S . H . K . H K S . H O
+          K . H K S . H . K . S . K S S O
+          K . H K S . H . K . H K S . H O
+          K S K S K . S . K K S S K . O .
+        `)
+      },
+      {
+        id: 'maouboss',
+        genre: 'game',
+        title: 'ラスボス！？まおうじょうバトル',
+        subtitle: 'ドキドキハラハラ！ドラマチック8bitボス戦！',
+        bpm: 172,
+        icon: '🐉',
+        gradient: 'from-red-600 via-purple-700 to-indigo-900',
+        synthStyle: 'rockGuitar',
+        drumStyle: 'rock',
+        melody: parseTrack(`
+          D5 . A5 . G#5 . A5 . F5 . D5 . Bb5 . A5 .
+          G5 . E5 . C#5 . E5 . A5 . G5 . F5 . E5 .
+          D5 . A5 . Bb5 . C6 . D6 . C6 . Bb5 . A5 .
+          Bb5 . G5 . A5 . C#6 . D6 . A5 . D6 . . -
+        `),
+        harmony: parseTrack(`
+          A4 . F5 . E5 . F5 . D5 . A4 . G5 . F5 .
+          E5 . C#5 . A4 . C#5 . F5 . E5 . D5 . C#5 .
+          A4 . F5 . G5 . A5 . Bb5 . A5 . G5 . F5 .
+          G5 . E5 . E5 . G5 . F5 . F5 . A5 . . -
+        `),
+        bass: parseTrack(`
+          D2 D3 D2 D3 D2 D3 D2 D3 Bb1 Bb2 Bb1 Bb2 G1 G2 A1 A2
+          A1 A2 A1 A2 A1 A2 A1 A2 D2 D3 E2 E3 F2 F3 A2 A2
+          D2 D3 D2 D3 E2 E3 F2 F3 G2 G3 A2 A3 Bb2 Bb2 F2 F2
+          G2 G2 E2 E2 A2 A2 A1 A1 D2 . A2 . D2 . . -
+        `),
+        drums: parseTrack(`
+          K . H K S . H K K . H K S . H O
+          K . H K S . H K K . S . K S S O
+          K . H K S . H K K . H K S . H O
+          K S K S K S K S K K S S K . O .
+        `)
+      },
+
+      /* ==================== 🔥 ロック・ダンス・おまつり（6曲） ==================== */
+      {
+        id: 'matsuri',
+        genre: 'rock',
+        title: 'わっしょい！おまつりビート',
+        subtitle: 'ドンドン和太鼓＆お囃子笛でもりあがろう！',
+        bpm: 136,
+        icon: '🏮',
+        gradient: 'from-red-500 via-orange-500 to-amber-400',
+        synthStyle: 'flute',
+        drumStyle: 'taiko',
+        melody: parseTrack(`
+          D5 . D5 E5 G5 . A5 . B5 A5 G5 . E5 . D5 .
+          G5 . G5 A5 B5 . D6 . B5 A5 G5 . A5 . . -
+          D6 . B5 . A5 . G5 E5 G5 . A5 . E5 . D5 .
+          E5 . G5 . A5 . B5 . D6 . A5 B5 D6 . . -
+        `),
+        harmony: parseTrack(`
+          A4 . . . D5 . . . G4 . . . A4 . . .
+          D5 . . . G5 . . . E5 . . . D5 . . -
+          G5 . . . E5 . . . D5 . . . A4 . . .
+          A4 . D5 . E5 . G5 . A5 . . . G5 . . -
+        `),
+        bass: parseTrack(`
+          D2 . D2 . G2 . G2 . A2 . A2 . D3 . A2 .
+          G2 . G2 . E2 . E2 . A2 . E2 . D2 . A2 .
+          B2 . B2 . G2 . G2 . A2 . A2 . D2 . . .
+          E2 . G2 . A2 . B2 . D3 . A2 . D2 . . -
+        `),
+        drums: parseTrack(`
+          K . K . S . K . K . K S . K S .
+          K . K . S . K . K S K . S . O .
+          K . K . S . K . K . K S . K S .
+          K K S . K K S . K K K K S . O .
+        `)
+      },
+      {
         id: 'herorock',
+        genre: 'rock',
         title: 'ヒーロー☆ロックンロール',
         subtitle: 'ギターがうなる！かっこいい戦隊ヒーロー曲！',
-        bpm: 150,
+        bpm: 156,
         icon: '🦸',
         gradient: 'from-rose-500 via-red-600 to-amber-500',
-        leadWave: 'sawtooth',
-        bassWave: 'square',
-        loops: 2,
+        synthStyle: 'rockGuitar',
+        drumStyle: 'rock',
         melody: parseTrack(`
           D5 . F5 . G5 . A5 . . G5 F5 . G5 . A5 .
           Bb5 . A5 . G5 . F5 . E5 . F5 . G5 . . -
@@ -979,15 +1681,85 @@ var __firebase_config = '{"peer":true}';
         `)
       },
       {
+        id: 'samba',
+        genre: 'rock',
+        title: 'サンバ・デ・カーニバル！',
+        subtitle: 'ピーッ！南国ラテンリズムでダンスカーニバル！',
+        bpm: 144,
+        icon: '💃',
+        gradient: 'from-yellow-400 via-emerald-500 to-sky-500',
+        synthStyle: 'brass',
+        drumStyle: 'latin',
+        melody: parseTrack(`
+          C6 . A5 . F5 . A5 C6 . D6 . C6 A5 . G5 .
+          F5 . G5 . A5 . C6 D6 . E6 . D6 C6 . . -
+          D6 . Bb5 . G5 . Bb5 D6 . C6 . A5 F5 . A5 .
+          G5 . A5 . Bb5 . D6 C6 . E6 . F6 . . . -
+        `),
+        harmony: parseTrack(`
+          A5 . F5 . C5 . F5 A5 . Bb5 . A5 F5 . E5 .
+          C5 . E5 . F5 . A5 Bb5 . C6 . Bb5 A5 . . -
+          Bb5 . G5 . D5 . G5 Bb5 . A5 . F5 C5 . F5 .
+          E5 . F5 . G5 . Bb5 A5 . Bb5 . A5 . . . -
+        `),
+        bass: parseTrack(`
+          F2 . . C3 . C3 F2 . Bb2 . . F2 . F2 C3 .
+          F2 . . C3 . A2 D3 . G2 . . D3 . G2 C3 .
+          G2 . . D3 . D3 G2 . F2 . . C3 . F2 A2 .
+          C3 . G2 . C3 . C2 . F2 . C3 . F2 . . -
+        `),
+        drums: parseTrack(`
+          K H S H . S K H K H S H . S O .
+          K H S H . S K H K S K S K . O .
+          K H S H . S K H K H S H . S O .
+          K S K S K S K S K K S S K . O .
+        `)
+      },
+      {
+        id: 'cyberrobot',
+        genre: 'rock',
+        title: 'サイバー・ロボットテクノ',
+        subtitle: 'ピピピ・ガシャン！近未来ロボットダンス！',
+        bpm: 154,
+        icon: '🤖',
+        gradient: 'from-cyan-400 via-sky-600 to-indigo-700',
+        synthStyle: 'supersaw',
+        drumStyle: 'electro',
+        melody: parseTrack(`
+          G5 . G5 Bb5 C6 . G5 . F5 . G5 . Bb5 . C6 .
+          D6 . C6 . Bb5 . G5 . F#5 . A5 . D6 . . -
+          G5 . Bb5 . C6 . D6 . Eb6 . D6 . C6 . Bb5 .
+          C6 . G5 . Bb5 . F5 . G5 . D6 . G6 . . -
+        `),
+        harmony: parseTrack(`
+          D5 . D5 F5 G5 . D5 . C5 . D5 . F5 . G5 .
+          Bb5 . G5 . F5 . D5 . D5 . F#5 . A5 . . -
+          D5 . F5 . G5 . Bb5 . C6 . Bb5 . G5 . F5 .
+          G5 . Eb5 . F5 . C5 . D5 . A5 . B5 . . -
+        `),
+        bass: parseTrack(`
+          G2 G3 G2 G3 C2 C3 C2 C3 F2 F3 F2 F3 G2 G3 Bb2 Bb3
+          Eb2 Eb3 Eb2 Eb3 C2 C3 C2 C3 D2 D3 D2 D3 D2 E2 F#2 D2
+          G2 G3 G2 G3 A2 A3 Bb2 Bb3 C3 C2 C3 C2 G2 G3 F2 F3
+          Eb2 Eb3 C2 C3 F2 F3 D2 D3 G2 . D2 . G2 . . -
+        `),
+        drums: parseTrack(`
+          K . H . K S H . K . H . K S H O
+          K . H . K S H . K . K S . S H O
+          K . H . K S H . K . H . K S H O
+          K . S . K . S . K K S S K . O .
+        `)
+      },
+      {
         id: 'galaxy',
+        genre: 'rock',
         title: 'ギャラクシー・ユーロ・フィーバー',
-        subtitle: 'ゲームセンターのボス曲！超ノリノリ高速ダンス！',
-        bpm: 172,
+        subtitle: '宇宙を駆け抜ける！超ノリノリ高速ユーロビート！',
+        bpm: 166,
         icon: '🌌',
         gradient: 'from-fuchsia-500 via-purple-600 to-cyan-400',
-        leadWave: 'sawtooth',
-        bassWave: 'sawtooth',
-        loops: 3,
+        synthStyle: 'supersaw',
+        drumStyle: 'electro',
         melody: parseTrack(`
           C6 . B5 . G5 . A5 . . E5 A5 . B5 . C6 .
           D6 . C6 . B5 . G5 . A5 . B5 . E6 . . -
@@ -1012,14 +1784,53 @@ var __firebase_config = '{"peer":true}';
           K . H . K S H . K . H . K S H O
           K S K S K S K S K K S S K . O .
         `)
+      },
+      {
+        id: 'djlegend',
+        genre: 'rock',
+        title: 'ファイナル★DJレジェンド',
+        subtitle: 'ゲームセンター最高難度ボス曲！スクラッチ祭り！',
+        bpm: 180,
+        icon: '👑',
+        gradient: 'from-amber-400 via-rose-500 to-violet-700',
+        synthStyle: 'supersaw',
+        drumStyle: 'electro',
+        scratchBoost: true,
+        melody: parseTrack(`
+          F#5 . A5 . C#6 . F#6 . E6 . C#6 . B5 . A5 .
+          G#5 . B5 . D6 . F#6 . E6 . C#6 . F#6 . . -
+          A6 . G#6 . F#6 . E6 . D6 . F#6 . C#6 . A5 .
+          B5 . C#6 . D6 . F6 . F#6 . C#6 F#6 A6 . . -
+        `),
+        harmony: parseTrack(`
+          C#5 . F#5 . A5 . C#6 . B5 . A5 . G#5 . F#5 .
+          E5 . G#5 . B5 . D6 . C#6 . A5 . C#6 . . -
+          F#6 . E6 . D6 . C#6 . B5 . D6 . A5 . F#5 .
+          G#5 . A5 . B5 . C#6 . C#6 . A5 . C#6 . . -
+        `),
+        bass: parseTrack(`
+          F#2 F#3 F#2 F#3 E2 E3 E2 E3 D2 D3 D2 D3 C#2 C#3 C#2 C#3
+          B1 B2 B1 B2 D2 D3 D2 D3 C#2 C#3 F2 F3 F#2 F#3 E2 E3
+          D2 D3 D2 D3 E2 E3 E2 E3 B1 B2 D2 D3 F#2 F#3E2 E3
+          D2 D3 B1 B2 C#2 C#3 C#2 C#3 F#2 . C#3 . F#2 . . -
+        `),
+        drums: parseTrack(`
+          K H K S K H S O K H K S K H S O
+          K H K S K H S . K S K S K S S O
+          K H K S K H S O K H K S K H S O
+          K S K S K S K S K K S S K . O .
+        `)
       }
     ];
 
+    const SONGS = RAW_SONGS.map((s) => ({
+      ...s,
+      bass: parseTrack(s.bass.join(' ').replace('F#3E2', 'F#3 E2')),
+      loops: calcOptimalLoops(s.bpm, s.melody.length)
+    }));
+
     /* ------------------------------------------------------------------
        3. 曲データから難易度別のbeatmania風5レーン譜面を自動生成（決定的アルゴリズム）
-       - easy:   ゆっくり・単押し中心・スクラッチも無理なく登場
-       - normal: 8分リズム＋ときどき同時押し＋気持ちいいスクラッチ
-       - hard:   16分フレーズ＋コード同時押し＋皿複合（ゲームセンター感満載！）
     ------------------------------------------------------------------ */
     function generateChart(song, diff) {
       const stepSec = (60 / song.bpm) / 4; // 16分音符1ステップの秒数
@@ -1041,7 +1852,6 @@ var __firebase_config = '{"peer":true}';
         const isBarHead = (idx % 16 === 0);
         const isBarEndFill = (stepInLoop % 16 === 14);
 
-        // 音程から鍵盤レーン(1〜4)を自然にマッピング（階段配置になるよう調整）
         let targetLane = ((idx + stepInLoop) % 4) + 1;
         if (isNewMelodyNote) {
           const freq = noteToFreq(mel);
@@ -1053,9 +1863,8 @@ var __firebase_config = '{"peer":true}';
         }
 
         if (diff === 'easy') {
-          // かんたん：主に4分音符タイミング（2拍に1〜2回）、小節頭やアクセントで🌟スクラッチ
           if (isBarHead && idx > 0 && (idx % 32 === 0)) {
-            notes.push({ time, lane: 0, hit: false }); // スクラッチ単体（同時押しにしないので小さい子も安心）
+            notes.push({ time, lane: 0, hit: false });
           } else if (isDownBeat && (isNewMelodyNote || drm === 'K' || drm === 'S')) {
             notes.push({ time, lane: targetLane, hit: false });
             prevKeyLane = targetLane;
@@ -1063,16 +1872,14 @@ var __firebase_config = '{"peer":true}';
             notes.push({ time, lane: 0, hit: false });
           }
         } else if (diff === 'normal') {
-          // ふつう：メロディの8分音符＋小節ラストのスクラッチ＋サビで2個同時押し
           if (drm === 'O' || (isBarHead && idx > 0 && idx % 32 === 0)) {
             notes.push({ time, lane: 0, hit: false });
             if (isBarHead) {
-              notes.push({ time, lane: targetLane, hit: false }); // 皿＋鍵盤の気持ちいいキメ！
+              notes.push({ time, lane: targetLane, hit: false });
             }
           } else if (isEighth && isNewMelodyNote) {
             notes.push({ time, lane: targetLane, hit: false });
             prevKeyLane = targetLane;
-            // 4小節ごとのアクセントで同時押し
             if (isBarHead && idx > 0) {
               const chordLane = ((targetLane + 1) % 4) + 1;
               notes.push({ time, lane: chordLane, hit: false });
@@ -1081,8 +1888,8 @@ var __firebase_config = '{"peer":true}';
             notes.push({ time, lane: ((prevKeyLane) % 4) + 1, hit: false });
           }
         } else {
-          // むずかしい：メロディ完全追従（16分含む）＋スネア裏拍＋コード同時押し＋スクラッチ連皿
-          if (drm === 'O') {
+          // むずかしい（ファイナルDJレジェンド等のscratchBoost曲はさらに皿ラッシュ強化！）
+          if (drm === 'O' || (song.scratchBoost && idx % 8 === 6)) {
             notes.push({ time, lane: 0, hit: false });
           }
           if (isNewMelodyNote) {
@@ -1103,7 +1910,7 @@ var __firebase_config = '{"peer":true}';
         }
       }
 
-      // フィナーレのジャーン！（スクラッチ＋鍵盤）
+      // フィナーレのジャーン！
       const endTime = leadInSec + totalSteps * stepSec + stepSec * 2;
       notes.push({ time: endTime, lane: 0, hit: false });
       if (diff !== 'easy') {
@@ -1111,7 +1918,6 @@ var __firebase_config = '{"peer":true}';
         notes.push({ time: endTime, lane: 4, hit: false });
       }
 
-      // 同一時刻・同一レーンの重複除去＆時間順ソート
       const unique = [];
       const seen = new Set();
       notes.sort((a, b) => a.time - b.time || a.lane - b.lane);
@@ -1128,17 +1934,18 @@ var __firebase_config = '{"peer":true}';
     }
 
     /* ------------------------------------------------------------------
-       4. Web Audio API 本格シンセサイザー＆DJ効果音エンジン
+       4. Web Audio API 本格マルチ音色シンセサイザー＆DJ効果音エンジン
+       （chip / bell / musicbox / brass / rockGuitar / flute / supersaw / popLead）
     ------------------------------------------------------------------ */
     class ArcadeAudioEngine {
       constructor() {
         this.ctx = null;
         this.masterGain = null;
+        this.driveCurve = null;
         this.muted = false;
         this.noiseBuffer = null;
         this.previewTimer = null;
         this.isPreviewPlaying = false;
-        this.scheduledStepIndex = 0;
       }
 
       init() {
@@ -1149,6 +1956,7 @@ var __firebase_config = '{"peer":true}';
           this.masterGain.gain.value = this.muted ? 0 : 0.65;
           this.masterGain.connect(this.ctx.destination);
           this._createNoiseBuffer();
+          this._createDriveCurve();
         }
         if (this.ctx.state === 'suspended') {
           this.ctx.resume();
@@ -1166,6 +1974,16 @@ var __firebase_config = '{"peer":true}';
         this.noiseBuffer = buffer;
       }
 
+      _createDriveCurve() {
+        const n = 256;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          curve[i] = Math.tanh(x * 3.8);
+        }
+        this.driveCurve = curve;
+      }
+
       toggleMute() {
         this.init();
         this.muted = !this.muted;
@@ -1175,7 +1993,7 @@ var __firebase_config = '{"peer":true}';
         return !this.muted;
       }
 
-      // シンセリード＆ハーモニー発音
+      // 基本単一オシレーター発音
       playTone(freq, time, duration, type = 'square', vol = 0.16) {
         if (!this.ctx || freq <= 0) return;
         const osc = this.ctx.createOscillator();
@@ -1193,29 +2011,154 @@ var __firebase_config = '{"peer":true}';
         osc.stop(time + duration + 0.02);
       }
 
-      // ドラム発音 (K: キック, S: スネア, H: ハイハット, O: オープンシンバル/クラップ)
-      playDrum(symbol, time, volScale = 1) {
+      // 曲のジャンル・世界観に合わせたリッチなカスタムリード音色合成
+      playStyledLead(freq, time, duration, style = 'popLead', vol = 0.17) {
+        if (!this.ctx || freq <= 0) return;
+        const dur = Math.max(0.06, duration);
+
+        if (style === 'bell' || style === 'musicbox') {
+          // FM風キラキラベル／オルゴール倍音合成
+          const ratio = style === 'musicbox' ? 3.0 : 2.0;
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const g1 = this.ctx.createGain();
+          const g2 = this.ctx.createGain();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, time);
+          osc2.frequency.setValueAtTime(freq * ratio, time);
+
+          g1.gain.setValueAtTime(0.001, time);
+          g1.gain.linearRampToValueAtTime(vol * 1.15, time + 0.006);
+          g1.gain.exponentialRampToValueAtTime(0.001, time + dur * 1.15);
+
+          g2.gain.setValueAtTime(0.001, time);
+          g2.gain.linearRampToValueAtTime(vol * 0.45, time + 0.004);
+          g2.gain.exponentialRampToValueAtTime(0.001, time + Math.min(0.14, dur * 0.6));
+
+          osc1.connect(g1); g1.connect(this.masterGain);
+          osc2.connect(g2); g2.connect(this.masterGain);
+          osc1.start(time); osc1.stop(time + dur * 1.16 + 0.02);
+          osc2.start(time); osc2.stop(time + dur + 0.02);
+        } else if (style === 'brass') {
+          // 華やかなシンセブラス（ローパスフィルターエンベロープ＋デチューンSaw）
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc1.type = 'sawtooth';
+          osc2.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(freq, time);
+          osc2.frequency.setValueAtTime(freq * 1.004, time);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(450, time);
+          filter.frequency.exponentialRampToValueAtTime(3600, time + 0.045);
+          filter.frequency.exponentialRampToValueAtTime(1600, time + dur);
+
+          gain.gain.setValueAtTime(0.001, time);
+          gain.gain.linearRampToValueAtTime(vol * 0.9, time + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+          osc1.connect(filter); osc2.connect(filter);
+          filter.connect(gain); gain.connect(this.masterGain);
+          osc1.start(time); osc2.start(time);
+          osc1.stop(time + dur + 0.02); osc2.stop(time + dur + 0.02);
+        } else if (style === 'supersaw') {
+          // ユーロビート＆ダンス向け分厚いデチューンSuperSaw
+          const detunes = [-9, 0, 9];
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.001, time);
+          gain.gain.linearRampToValueAtTime(vol * 0.62, time + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+          gain.connect(this.masterGain);
+
+          detunes.forEach(d => {
+            const osc = this.ctx.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, time);
+            osc.detune.setValueAtTime(d, time);
+            osc.connect(gain);
+            osc.start(time);
+            osc.stop(time + dur + 0.02);
+          });
+        } else if (style === 'rockGuitar') {
+          // オーバードライブ・ロックギターサウンド
+          const osc = this.ctx.createOscillator();
+          const shaper = this.ctx.createWaveShaper();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, time);
+          shaper.curve = this.driveCurve;
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(2700, time);
+
+          gain.gain.setValueAtTime(0.001, time);
+          gain.gain.linearRampToValueAtTime(vol * 0.85, time + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+          osc.connect(shaper); shaper.connect(filter);
+          filter.connect(gain); gain.connect(this.masterGain);
+          osc.start(time);
+          osc.stop(time + dur + 0.02);
+        } else if (style === 'flute') {
+          // お祭り篠笛・和笛風（軽いピッチしゃくり＆息ノイズ感）
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * 0.97, time);
+          osc.frequency.exponentialRampToValueAtTime(freq, time + 0.025);
+
+          gain.gain.setValueAtTime(0.001, time);
+          gain.gain.linearRampToValueAtTime(vol * 1.25, time + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+          osc.connect(gain); gain.connect(this.masterGain);
+          osc.start(time); osc.stop(time + dur + 0.02);
+        } else if (style === 'chip') {
+          // 王道ファミコン風8bitパルス/矩形波
+          this.playTone(freq, time, dur, 'square', vol * 0.92);
+        } else {
+          // popLead: 明るく聞きやすいポップシンセ
+          this.playTone(freq, time, dur, 'square', vol * 0.65);
+          this.playTone(freq * 1.003, time, dur, 'triangle', vol * 0.65);
+        }
+      }
+
+      // ドラム＆パーカッション（drumStyle: pop / electro / rock / taiko / latin）
+      playDrum(symbol, time, volScale = 1, drumStyle = 'pop') {
         if (!this.ctx || !symbol || symbol === '.') return;
 
         if (symbol === 'K') {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(150, time);
-          osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
-          gain.gain.setValueAtTime(0.38 * volScale, time);
-          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.13);
+          osc.type = drumStyle === 'taiko' ? 'triangle' : 'sine';
+          const startF = drumStyle === 'taiko' ? 135 : (drumStyle === 'electro' ? 175 : 150);
+          const endF = drumStyle === 'taiko' ? 58 : 42;
+          const dur = drumStyle === 'taiko' ? 0.18 : 0.13;
+          osc.frequency.setValueAtTime(startF, time);
+          osc.frequency.exponentialRampToValueAtTime(endF, time + dur * 0.85);
+          gain.gain.setValueAtTime(0.4 * volScale, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
           osc.connect(gain);
           gain.connect(this.masterGain);
           osc.start(time);
-          osc.stop(time + 0.14);
+          osc.stop(time + dur + 0.01);
         } else if (symbol === 'S') {
+          if (drumStyle === 'taiko') {
+            // 和太鼓のカッ！（縁打ちリムショット風）
+            this.playTone(620, time, 0.045, 'triangle', 0.24 * volScale);
+          } else if (drumStyle === 'latin') {
+            // サンバのアゴゴベル＆スネア
+            this.playTone(880, time, 0.06, 'triangle', 0.16 * volScale);
+          }
           if (this.noiseBuffer) {
             const src = this.ctx.createBufferSource();
             src.buffer = this.noiseBuffer;
             const filter = this.ctx.createBiquadFilter();
             filter.type = 'highpass';
-            filter.frequency.setValueAtTime(900, time);
+            filter.frequency.setValueAtTime(drumStyle === 'rock' ? 750 : 950, time);
             const gain = this.ctx.createGain();
             gain.gain.setValueAtTime(0.22 * volScale, time);
             gain.gain.exponentialRampToValueAtTime(0.001, time + 0.13);
@@ -1225,12 +2168,11 @@ var __firebase_config = '{"peer":true}';
             src.start(time);
             src.stop(time + 0.14);
           }
-          // スネアの胴鳴り
           const osc = this.ctx.createOscillator();
           const g2 = this.ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(210, time);
-          osc.frequency.exponentialRampToValueAtTime(100, time + 0.07);
+          osc.frequency.setValueAtTime(220, time);
+          osc.frequency.exponentialRampToValueAtTime(105, time + 0.07);
           g2.gain.setValueAtTime(0.16 * volScale, time);
           g2.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
           osc.connect(g2);
@@ -1238,6 +2180,10 @@ var __firebase_config = '{"peer":true}';
           osc.start(time);
           osc.stop(time + 0.09);
         } else if (symbol === 'H' || symbol === 'O') {
+          if (symbol === 'O' && drumStyle === 'latin') {
+            // サンバホイッスル「ピッ！」アクセント
+            this.playTone(2350, time, 0.14, 'sine', 0.15 * volScale);
+          }
           if (!this.noiseBuffer) return;
           const dur = symbol === 'O' ? 0.22 : 0.045;
           const src = this.ctx.createBufferSource();
@@ -1261,12 +2207,12 @@ var __firebase_config = '{"peer":true}';
         const stepSec = (60 / song.bpm) / 4;
         const i = stepIdx % song.melody.length;
 
-        // メロディの長さ計算（後ろに'.'が続く分だけ伸ばす）
+        // メロディ
         const mel = song.melody[i];
         if (mel && mel !== '.' && mel !== '-') {
           let hold = 1;
           while (i + hold < song.melody.length && song.melody[i + hold] === '.') hold++;
-          this.playTone(noteToFreq(mel), when, stepSec * hold * 0.92, song.leadWave, 0.17 * volScale);
+          this.playStyledLead(noteToFreq(mel), when, stepSec * hold * 0.92, song.synthStyle, 0.17 * volScale);
         }
 
         // ハーモニー
@@ -1274,7 +2220,8 @@ var __firebase_config = '{"peer":true}';
         if (har && har !== '.' && har !== '-') {
           let hold = 1;
           while (i + hold < song.harmony.length && song.harmony[i + hold] === '.') hold++;
-          this.playTone(noteToFreq(har), when, stepSec * hold * 0.9, 'triangle', 0.09 * volScale);
+          const harWave = song.synthStyle === 'chip' ? 'square' : 'triangle';
+          this.playTone(noteToFreq(har), when, stepSec * hold * 0.88, harWave, 0.085 * volScale);
         }
 
         // ベース
@@ -1282,12 +2229,15 @@ var __firebase_config = '{"peer":true}';
         if (bas && bas !== '.' && bas !== '-') {
           let hold = 1;
           while (i + hold < song.bass.length && song.bass[i + hold] === '.') hold++;
-          this.playTone(noteToFreq(bas), when, stepSec * hold * 0.85, song.bassWave, 0.16 * volScale);
+          const bassWave = (song.synthStyle === 'supersaw' || song.synthStyle === 'rockGuitar')
+            ? 'sawtooth'
+            : (song.synthStyle === 'chip' ? 'square' : 'triangle');
+          this.playTone(noteToFreq(bas), when, stepSec * hold * 0.85, bassWave, 0.16 * volScale);
         }
 
         // ドラム
         const drm = song.drums[i % song.drums.length];
-        this.playDrum(drm, when, volScale);
+        this.playDrum(drm, when, volScale, song.drumStyle || 'pop');
       }
 
       // 選曲画面でのプレビュー試聴ループ
@@ -1401,6 +2351,7 @@ var __firebase_config = '{"peer":true}';
       mode: 'solo', // 'solo' | 'multi'
       soloWithCpu: true,
       selectedSongId: SONGS[0].id,
+      selectedGenre: 'all',
       previewEnabled: true,
 
       // マルチプレイ通信用
@@ -1760,6 +2711,7 @@ var __firebase_config = '{"peer":true}';
           // ホストが選んだ曲を全員に同期
           if (data.songId && data.songId !== prevSongId) {
             state.selectedSongId = data.songId;
+            renderGenreTabsUI();
             renderSongListUI();
             if (state.previewEnabled && !state.gameActive && document.getElementById('screen-lobby').classList.contains('active')) {
               const s = SONGS.find(x => x.id === state.selectedSongId) || SONGS[0];
@@ -1839,6 +2791,7 @@ var __firebase_config = '{"peer":true}';
 
       updateDiffButtonsUI();
       renderLobbyPlayersUI();
+      renderGenreTabsUI();
       renderSongListUI();
       updateLobbyActionBtn();
 
@@ -1930,16 +2883,49 @@ var __firebase_config = '{"peer":true}';
       }
     }
 
+    // 30曲から迷わず選べるジャンル切り替えタブUI
+    function renderGenreTabsUI() {
+      const tabsEl = document.getElementById('genre-tabs');
+      if (!tabsEl) return;
+      tabsEl.innerHTML = '';
+
+      GENRES.forEach(g => {
+        const isActive = state.selectedGenre === g.id;
+        const btn = document.createElement('button');
+        btn.className = `px-2.5 py-1 rounded-full text-[11px] font-black border-2 whitespace-nowrap transition shrink-0 ${
+          isActive
+            ? `${g.activeClass} shadow scale-105`
+            : 'bg-slate-900/90 text-slate-300 border-slate-700'
+        }`;
+        btn.textContent = g.label;
+        btn.addEventListener('click', () => {
+          audio.playUISFX('tap');
+          state.selectedGenre = g.id;
+          renderGenreTabsUI();
+          renderSongListUI();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
     function renderSongListUI() {
       const container = document.getElementById('song-list');
       const canPickSong = (state.mode === 'solo' || state.isHost);
+      const currentSongObj = SONGS.find(s => s.id === state.selectedSongId) || SONGS[0];
+
       document.getElementById('song-select-caption').textContent = canPickSong
-        ? '🎵 きょくを えらぼう'
-        : '🎵 ホストが えらんでいるよ♪';
+        ? `🎵 えらんだ曲: ${currentSongObj.icon}${currentSongObj.title}`
+        : `🎵 ホストの選曲: ${currentSongObj.icon}${currentSongObj.title}`;
+
+      const filtered = state.selectedGenre === 'all'
+        ? SONGS
+        : SONGS.filter(s => s.genre === state.selectedGenre);
 
       container.innerHTML = '';
-      SONGS.forEach((song, idx) => {
+      filtered.forEach((song) => {
+        const globalIdx = SONGS.findIndex(s => s.id === song.id) + 1;
         const selected = song.id === state.selectedSongId;
+        const genreInfo = GENRES.find(g => g.id === song.genre);
         const item = document.createElement('button');
         item.className = `w-full text-left rounded-2xl p-2.5 transition flex items-center gap-2.5 border-2 ${
           selected
@@ -1952,9 +2938,10 @@ var __firebase_config = '{"peer":true}';
             ${song.icon}
           </div>
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] font-black bg-black/35 px-2 py-0.5 rounded-full">曲 ${idx + 1}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-black bg-black/40 px-2 py-0.5 rounded-full">No.${globalIdx}</span>
               <span class="text-[10px] font-black bg-white/20 px-2 py-0.5 rounded-full">BPM ${song.bpm}</span>
+              ${genreInfo ? `<span class="text-[10px] font-black bg-black/25 px-2 py-0.5 rounded-full">${genreInfo.label}</span>` : ''}
             </div>
             <div class="text-sm font-black truncate mt-0.5 drop-shadow">${song.title}</div>
             <div class="text-[11px] font-bold text-white/90 truncate">${song.subtitle}</div>

@@ -123,6 +123,90 @@
       100% { opacity: 0; transform: translate(-50%, -150%) scale(0.95); }
     }
 
+    /* タップしたままスライド操作のビジュアルタッチリング */
+    #touch-ring {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 3.5px solid rgba(255, 255, 255, 0.92);
+      background: radial-gradient(circle, rgba(186, 230, 253, 0.45) 0%, rgba(56, 189, 248, 0.15) 70%, transparent 100%);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.75), inset 0 0 10px rgba(255, 255, 255, 0.8);
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: none;
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(2, 132, 199, 0.9);
+      transition: transform 0.08s ease;
+    }
+
+    #touch-ring.pulse {
+      transform: translate(-50%, -50%) scale(1.28);
+      border-color: #fde047;
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.95), inset 0 0 12px rgba(255, 255, 255, 0.95);
+    }
+
+    /* クラッシュ時のインパクトフラッシュ＆コミック擬音バッジ */
+    #crash-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 17;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.25) 20%, rgba(249, 115, 22, 0.68) 100%);
+      opacity: 0;
+      transition: opacity 0.25s ease-out;
+    }
+
+    #crash-comic-badge {
+      position: absolute;
+      top: 26%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 19;
+      pointer-events: none;
+      width: min(82vw, 310px);
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.42));
+    }
+
+    #crash-comic-badge.show {
+      animation: comicBurstAnim 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes comicBurstAnim {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(-14deg); }
+      16% { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(5deg); }
+      30% { opacity: 1; transform: translate(-50%, -50%) scale(0.96) rotate(-3deg); }
+      72% { opacity: 1; transform: translate(-50%, -50%) scale(1.03) rotate(2deg); }
+      100% { opacity: 0; transform: translate(-50%, -65%) scale(0.8) rotate(0deg); }
+    }
+
+    #dizzy-tag {
+      position: absolute;
+      z-index: 18;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      background: rgba(15, 23, 42, 0.82);
+      border: 2.5px solid #fde047;
+      color: #fef08a;
+      font-weight: 900;
+      font-size: clamp(14px, 4vw, 17px);
+      padding: 4px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      animation: dizzyFloat 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes dizzyFloat {
+      from { margin-top: 0px; }
+      to { margin-top: -7px; }
+    }
+
     /* 共通オーバーレイ */
     .overlay {
       position: absolute;
@@ -527,9 +611,6 @@
       line-height: 1.25;
     }
 
-    .char-desc { text-wrap: balance; }
-    .char-desc .nb { display: inline-block; white-space: nowrap; }
-
     .char-status {
       margin-top: 3px;
       font-size: 12px;
@@ -625,6 +706,15 @@
       font-size: clamp(14px, 4vw, 16px);
       white-space: nowrap;
     }
+    /* せまいスマホでも 2れつの カードが 画面から はみださないように */
+    .char-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .char-card { min-width: 0; }
+    @media (max-width: 380px) {
+      .modal-card { padding: 16px 10px; }
+      .char-status { font-size: 11px; padding: 3px 8px; }
+    }
+    .char-desc { text-wrap: balance; }
+    .char-desc .nb { display: inline-block; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -634,6 +724,25 @@
 
     <!-- スピード集中線・無敵オーラ用2Dエフェクトキャンバス -->
     <canvas id="fxCanvas"></canvas>
+
+    <!-- タップしたままスライド中のタッチリング -->
+    <div id="touch-ring" class="hidden"></div>
+
+    <!-- クラッシュ演出レイヤー（フラッシュ・擬音コミックバッジ・ピヨピヨ吹き出し） -->
+    <div id="crash-flash"></div>
+    <div id="crash-comic-badge" class="hidden">
+      <svg viewBox="0 0 320 140" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="160,6 192,28 238,10 248,40 298,36 282,70 314,96 272,110 282,136 232,124 206,138 164,122 124,138 98,120 46,134 58,106 12,92 44,66 22,34 74,40 88,10 132,30"
+                 fill="#fde047" stroke="#dc2626" stroke-width="7" stroke-linejoin="round"/>
+        <polygon points="160,17 188,36 228,22 238,47 280,44 266,70 294,91 258,103 265,123 224,113 202,125 164,112 128,125 106,110 64,121 74,98 34,88 60,66 42,42 84,47 96,22 134,38"
+                 fill="#fb923c" opacity="0.45"/>
+        <text id="crash-comic-text" x="160" y="87" text-anchor="middle"
+              font-family="'M PLUS Rounded 1c', sans-serif" font-weight="900" font-size="44"
+              fill="#ffffff" stroke="#991b1b" stroke-width="11" paint-order="stroke fill"
+              stroke-linejoin="round">ドカーン！！</text>
+      </svg>
+    </div>
+    <div id="dizzy-tag" class="hidden">💫 あいたた…</div>
 
     <!-- 「+1」「ナイス！」「スーパージャンプ！」ポップアップ文字 -->
     <div id="popup-layer"></div>
@@ -656,14 +765,14 @@
     <!-- 初回スワイプガイド -->
     <div id="tutorial-toast" class="hidden">
       <div style="font-size: 20px; margin-bottom: 2px;">👆 ⬅️ ⬆️ ⬇️ ➡️</div>
-      <div id="tutorial-text" style="font-size: 15px; font-weight: 900; color: #fde047;">スワイプで ソリを うごかそう！</div>
+      <div id="tutorial-text" style="font-size: 14px; font-weight: 900; color: #fde047;">👆 ゆびをおいたまま 左右・上下にスライド！</div>
     </div>
 
     <!-- 小さい子供向けオンスクリーンボタン -->
     <div id="touch-pad" class="hidden">
       <button class="pad-btn" id="pad-left">◀<span style="font-size:11px;">ひだり</span></button>
-      <button class="pad-btn" id="pad-up">▲<span style="font-size:11px;">とぶ</span></button>
-      <button class="pad-btn" id="pad-down">▼<span style="font-size:11px;">くぐる</span></button>
+      <button class="pad-btn" id="pad-up">▲<span style="font-size:11px;">ジャンプ</span></button>
+      <button class="pad-btn" id="pad-down">▼<span style="font-size:11px;">しゃがむ</span></button>
       <button class="pad-btn" id="pad-right">▶<span style="font-size:11px;">みぎ</span></button>
     </div>
 
@@ -676,9 +785,9 @@
         <button id="btn-mute-title" class="icon-btn" aria-label="おとのオンオフ">🔊</button>
       </div>
 
-      <!-- 絶対に段落ちしないレスポンシブSVGポップロゴバナー（viewBox="0 0 480 155"） -->
+      <!-- 絶対に段落ちしないレスポンシブSVGポップロゴバナー（viewBox="0 0 500 158"） -->
       <div class="title-banner-wrap">
-        <svg class="logo-svg" viewBox="0 0 480 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ゆきやま ソリ・サーファーズ！">
+        <svg class="logo-svg" style="width: min(94vw, 430px); max-width: 430px; height: auto;" viewBox="0 0 500 158" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ゆきやま ソリ・サーファーズ！">
           <defs>
             <!-- 1段目バッジグラデーション -->
             <linearGradient id="subPillGrad" x1="0" y1="0" x2="0" y2="1">
@@ -694,30 +803,30 @@
             </linearGradient>
             <!-- リボンプレート背景 -->
             <linearGradient id="plateGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="rgba(255,255,255,0.92)" />
-              <stop offset="100%" stop-color="rgba(224,242,254,0.92)" />
+              <stop offset="0%" stop-color="rgba(255,255,255,0.94)" />
+              <stop offset="100%" stop-color="rgba(224,242,254,0.94)" />
             </linearGradient>
           </defs>
 
           <!-- 背面の雲型スノープレート -->
-          <rect x="18" y="54" width="444" height="84" rx="42" fill="url(#plateGrad)" stroke="#ffffff" stroke-width="5" />
-          <rect x="23" y="59" width="434" height="74" rx="37" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="10 7" />
+          <rect x="18" y="55" width="464" height="85" rx="42.5" fill="url(#plateGrad)" stroke="#ffffff" stroke-width="5" />
+          <rect x="23" y="60" width="454" height="75" rx="37.5" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="10 7" />
 
           <!-- キラキラ星＆雪の結晶デコレーション -->
           <g fill="#fde047" stroke="#ea580c" stroke-width="2">
             <polygon points="46,42 50,51 60,52 52,59 54,69 46,64 38,69 40,59 32,52 42,51" />
-            <polygon points="436,38 439,46 448,47 441,53 443,61 436,57 429,61 431,53 424,47 433,46" />
+            <polygon points="454,38 457,46 466,47 459,53 461,61 454,57 447,61 449,53 442,47 451,46" />
           </g>
-          <circle cx="82" cy="34" r="5" fill="#ffffff" opacity="0.95" />
-          <circle cx="402" cy="30" r="6" fill="#ffffff" opacity="0.95" />
-          <circle cx="452" cy="120" r="4.5" fill="#bae6fd" />
-          <circle cx="32" cy="118" r="4.5" fill="#bae6fd" />
+          <circle cx="84" cy="34" r="5" fill="#ffffff" opacity="0.95" />
+          <circle cx="418" cy="30" r="6" fill="#ffffff" opacity="0.95" />
+          <circle cx="470" cy="122" r="4.5" fill="#bae6fd" />
+          <circle cx="32" cy="120" r="4.5" fill="#bae6fd" />
 
           <!-- 1段目：「❄️ ゆきやま ❄️」ぷっくりリボンカプセル -->
-          <rect x="130" y="10" width="220" height="44" rx="22" fill="#0369a1" transform="translate(0, 4)" />
-          <rect x="130" y="10" width="220" height="44" rx="22" fill="url(#subPillGrad)" stroke="#ffffff" stroke-width="4.5" />
-          <path d="M148 18 H332" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round" />
-          <text x="240" y="40"
+          <rect x="140" y="10" width="220" height="44" rx="22" fill="#0369a1" transform="translate(0, 4)" />
+          <rect x="140" y="10" width="220" height="44" rx="22" fill="url(#subPillGrad)" stroke="#ffffff" stroke-width="4.5" />
+          <path d="M158 18 H342" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round" />
+          <text x="250" y="40"
                 text-anchor="middle"
                 font-family="'M PLUS Rounded 1c', sans-serif"
                 font-weight="900"
@@ -729,39 +838,36 @@
                 letter-spacing="1.5">❄️ ゆきやま ❄️</text>
 
           <!-- 2段目：「ソリ・サーファーズ！」絶対に1行で収まる多重フチドリ立体ロゴ -->
-          <!-- 最背面の立体ドロップシャドウ層 -->
-          <text x="240" y="116"
+          <text x="250" y="117"
                 text-anchor="middle"
                 font-family="'M PLUS Rounded 1c', sans-serif"
                 font-weight="900"
-                font-size="37"
-                fill="#7c2d12"
-                stroke="#7c2d12"
-                stroke-width="14"
-                stroke-linejoin="round"
-                paint-order="stroke fill">ソリ・サーファーズ！</text>
-
-          <!-- 白の外フチ層 -->
-          <text x="240" y="110"
-                text-anchor="middle"
-                font-family="'M PLUS Rounded 1c', sans-serif"
-                font-weight="900"
-                font-size="37"
-                fill="#ffffff"
-                stroke="#ffffff"
+                font-size="38"
+                fill="#1e3a8a"
+                stroke="#1e3a8a"
                 stroke-width="15"
                 stroke-linejoin="round"
                 paint-order="stroke fill">ソリ・サーファーズ！</text>
 
-          <!-- 濃いオレンジブラウンの中フチ＋ツヤグラデーション塗り -->
-          <text x="240" y="110"
+          <text x="250" y="111"
                 text-anchor="middle"
                 font-family="'M PLUS Rounded 1c', sans-serif"
                 font-weight="900"
-                font-size="37"
+                font-size="38"
+                fill="#ffffff"
+                stroke="#ffffff"
+                stroke-width="16"
+                stroke-linejoin="round"
+                paint-order="stroke fill">ソリ・サーファーズ！</text>
+
+          <text x="250" y="111"
+                text-anchor="middle"
+                font-family="'M PLUS Rounded 1c', sans-serif"
+                font-weight="900"
+                font-size="38"
                 fill="url(#mainTextGrad)"
                 stroke="#9a3412"
-                stroke-width="8"
+                stroke-width="8.5"
                 stroke-linejoin="round"
                 paint-order="stroke fill">ソリ・サーファーズ！</text>
         </svg>
@@ -794,8 +900,11 @@
     <div id="screen-pause" class="modal-backdrop hidden">
       <div class="modal-card">
         <h2 class="modal-title">⏸️ いちじていし</h2>
-        <p style="font-weight:800; color:#475569; margin:0 0 16px 0; font-size:14px;">ちょっと きゅうけい中だよ！</p>
+        <p style="font-weight:800; color:#475569; margin:0 0 12px 0; font-size:14px;">ちょっと きゅうけい中だよ！</p>
         <div style="display:flex; flex-direction:column; align-items:center; gap:11px;">
+          <button id="btn-toggle-pad-pause" class="toggle-row" style="font-size:13px; padding:8px 16px;">
+            🎮 ボタンそうさ: <span id="pad-state-label-pause">OFF</span>
+          </button>
           <button id="btn-resume" class="big-btn btn-green">▶️ つづける</button>
           <button id="btn-quit-title" class="big-btn btn-blue">🏠 タイトルにもどる</button>
         </div>
@@ -965,6 +1074,48 @@
         this.playTone(784, 'sine', 0.14, 0.14, 1174, 0.03);
       }
 
+      // ぶつかった瞬間〜すっ転び〜ピヨピヨ星までのコミカルクラッシュ効果音
+      sfxCrashSequence() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        // 1. ドカーン！衝撃音＋ノイズクランチ (t = 0.0s)
+        this.playTone(165, 'sawtooth', 0.24, 0.24, 52, 0);
+        this.playTone(110, 'square', 0.2, 0.18, 42, 0.02);
+
+        // ホワイトノイズの雪クラッシュ音
+        try {
+          const bufSize = Math.floor(this.ctx.sampleRate * 0.18);
+          const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+          const out = noiseBuf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) {
+            out[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = noiseBuf;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.18, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.18);
+          src.connect(g);
+          g.connect(this.ctx.destination);
+          src.start();
+        } catch (e) {}
+
+        // 2. ポヨヨ〜ン！すっ転びボイング＆スライドホイッスル (t = 0.11s)
+        this.playTone(230, 'sine', 0.26, 0.18, 620, 0.10);
+        this.playTone(580, 'triangle', 0.28, 0.15, 185, 0.28);
+
+        // 3. ボフッ！（雪への着地音 t = 0.52s）
+        this.playTone(130, 'sine', 0.14, 0.16, 60, 0.52);
+
+        // 4. ピヨピヨピヨ♪（頭の上の星が回る可愛いメロディ t = 0.56s〜）
+        const dizzyNotes = [987.77, 1174.66, 987.77, 1318.51, 987.77, 1174.66];
+        dizzyNotes.forEach((freq, idx) => {
+          this.playTone(freq, 'sine', 0.13, 0.12, freq * 1.06, 0.56 + idx * 0.13);
+        });
+      }
+
       sfxCrash() {
         this.playTone(220, 'sawtooth', 0.24, 0.2, 90);
         this.playTone(145, 'triangle', 0.32, 0.2, 65, 0.1);
@@ -1043,8 +1194,8 @@
       {
         id: 'kenta',
         name: 'けんたくん',
-        desc: 'ゴーグルつき|青ヘルメット・|レーシングソリ',
-        price: 80,
+        desc: 'ゴーグルつき|青ニット帽・|レーシングソリ',
+        price: 50,
         jacketColor: 0x38bdf8,
         hatColor: 0x2563eb,
         pomColor: 0xfacc15,
@@ -1057,7 +1208,7 @@
         id: 'usagi',
         name: 'ゆきうさぎ',
         desc: 'ぴょこぴょこ動く|白うさぎ・|いちごソリ',
-        price: 200,
+        price: 100,
         jacketColor: 0xffffff,
         hatColor: 0xffffff,
         pomColor: 0xfbcfe8,
@@ -1069,12 +1220,12 @@
       {
         id: 'penguin',
         name: 'ペンギン丸',
-        desc: 'みどりマフラー・|氷の|クリスタルソリ',
-        price: 400,
+        desc: 'きいろマフラー・|氷の|クリスタルソリ',
+        price: 150,
         jacketColor: 0x1e293b,
         hatColor: 0x1e293b,
-        pomColor: 0x22c55e,
-        scarfColor: 0x22c55e,
+        pomColor: 0xfacc15,
+        scarfColor: 0xfacc15,
         sledColor: 0x22d3ee,
         sledWood: 0xe0f2fe,
         runnerColor: 0x67e8f9
@@ -1493,6 +1644,35 @@
 
       root.add(charGroup);
 
+      // クラッシュ時に頭の上をクルクル回る3Dピヨピヨ星グループ（3つの黄色い立体星＋小キラキラ）
+      const dizzyStarsGroup = new THREE.Group();
+      dizzyStarsGroup.position.set(0, 1.92, 0);
+      dizzyStarsGroup.visible = false;
+      const dStarMat = toonMat(0xfde047, { emissive: 0xf59e0b, emissiveIntensity: 0.45 });
+      const dSparkMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      for (let i = 0; i < 3; i++) {
+        const angle = (i / 3) * Math.PI * 2;
+        const starHolder = new THREE.Group();
+        starHolder.position.set(Math.cos(angle) * 0.58, 0, Math.sin(angle) * 0.58);
+
+        const core = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), dStarMat);
+        starHolder.add(core);
+        for (let p = 0; p < 5; p++) {
+          const pa = (p / 5) * Math.PI * 2;
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.19, 6), dStarMat);
+          cone.position.set(Math.sin(pa) * 0.13, Math.cos(pa) * 0.13, 0);
+          cone.rotation.z = -pa;
+          starHolder.add(cone);
+        }
+        dizzyStarsGroup.add(starHolder);
+
+        const spAngle = angle + Math.PI / 3;
+        const spark = new THREE.Mesh(new THREE.OctahedronGeometry(0.07, 0), dSparkMat);
+        spark.position.set(Math.cos(spAngle) * 0.58, 0.08, Math.sin(spAngle) * 0.58);
+        dizzyStarsGroup.add(spark);
+      }
+      charGroup.add(dizzyStarsGroup);
+
       // おまもりハートのバリア球（発動中のみ表示）
       const shieldSphere = new THREE.Mesh(
         new THREE.SphereGeometry(1.28, 20, 20),
@@ -1511,10 +1691,12 @@
 
       root.userData = {
         charGroup,
+        charBodyGroup: charGroup,
         sledGroup,
         earsGroup,
         scarfTail,
-        shieldSphere
+        shieldSphere,
+        dizzyStarsGroup
       };
 
       return root;
@@ -1794,11 +1976,11 @@
         this.fxCanvas = document.getElementById('fxCanvas');
         this.fxCtx = this.fxCanvas.getContext('2d');
 
-        this.state = 'TITLE'; // 'TITLE' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'
+        this.state = 'TITLE'; // 'TITLE' | 'PLAYING' | 'PAUSED' | 'CRASHING' | 'GAMEOVER'
         this.time = 0;
 
-        // プレイヤー物理・レーン
-        this.lane = 0; // -1, 0, 1
+        // プレイヤー物理・レーン (lane: -1=左, 0=中央, 1=右 -> targetLane index 0..2 対応)
+        this.lane = 0;
         this.playerX = 0;
         this.playerY = 0;
         this.vy = 0;
@@ -1807,6 +1989,14 @@
         this.duckTimer = 0;
         this.bankAngle = 0;
         this.invincibleFlash = 0;
+
+        // クラッシュ演出用ステート
+        this.crashTimer = 0;
+        this.crashDuration = 1.45;
+        this.crashLandedPuff = false;
+        this.crashSide = 1;
+        this.crashedObstacle = null;
+        this.shockwaveRing = null;
 
         // パワーアップ
         this.starTimer = 0;
@@ -1982,61 +2172,106 @@
             }
 
             // 雪化粧のモミの木または暖かい山小屋ログハウス
-            let prop;
             if (i % 7 === 3) {
-              prop = buildWarmCabinMesh(0.88);
-              prop.position.set(side * (9.5 + (i % 3)), 0, z);
-              prop.rotation.y = side < 0 ? 0.45 : -0.45;
+              const cabin = buildWarmCabinMesh(0.82);
+              cabin.position.set(side * (9.2 + (i % 3) * 1.4), 0, z);
+              cabin.rotation.y = side < 0 ? 0.55 : -0.55;
+              this.scene.add(cabin);
+              this.scenery.push(cabin);
             } else {
-              prop = buildObstacleMesh('big_tree');
-              const sc = 0.9 + ((i * 7 + sIdx) % 5) * 0.14;
-              prop.scale.setScalar(sc);
-              prop.position.set(side * (6.8 + ((i * 3 + sIdx) % 5) * 1.3), 0, z);
+              const tree = buildObstacleMesh('big_tree');
+              const sc = 0.95 + ((i * 7 + sIdx * 3) % 5) * 0.16;
+              tree.scale.setScalar(sc);
+              tree.position.set(side * (6.8 + ((i * 3 + sIdx) % 4) * 1.6), 0, z);
+              this.scene.add(tree);
+              this.scenery.push(tree);
             }
-            this.scene.add(prop);
-            this.scenery.push(prop);
           });
         }
 
-        // 6. 空から舞い落ちる3D雪パーティクル
-        const snowCount = 220;
-        const snowGeo = new THREE.BufferGeometry();
-        const snowPos = new Float32Array(snowCount * 3);
+        // 6. 空から舞う雪パーティクル（320個）
+        const snowCount = 320;
+        const snowPositions = new Float32Array(snowCount * 3);
         for (let i = 0; i < snowCount; i++) {
-          snowPos[i * 3] = (Math.random() - 0.5) * 34;
-          snowPos[i * 3 + 1] = Math.random() * 22;
-          snowPos[i * 3 + 2] = 10 - Math.random() * 85;
+          snowPositions[i * 3] = (Math.random() - 0.5) * 44;
+          snowPositions[i * 3 + 1] = Math.random() * 20;
+          snowPositions[i * 3 + 2] = 12 - Math.random() * 90;
         }
-        snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+        const snowGeo = new THREE.BufferGeometry();
+        snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
         const snowMat = new THREE.PointsMaterial({
           color: 0xffffff,
-          size: 0.34,
+          size: 0.28,
           transparent: true,
           opacity: 0.88
         });
         this.snowPoints = new THREE.Points(snowGeo, snowMat);
         this.scene.add(this.snowPoints);
 
-        // 7. ソリの左右の刃から舞い上がる雪しぶきパーティクルプール
+        // 7. ソリの刃から出る雪しぶきパーティクルプール（36個）
         this.sprayParticles = [];
-        const sprayGeo = new THREE.SphereGeometry(0.11, 6, 6);
-        const sprayMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
-        for (let i = 0; i < 38; i++) {
-          const m = new THREE.Mesh(sprayGeo, sprayMat.clone());
+        const sprayGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+        for (let i = 0; i < 36; i++) {
+          const m = new THREE.Mesh(sprayGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
           m.visible = false;
           this.scene.add(m);
           this.sprayParticles.push({ mesh: m, life: 0, vx: 0, vy: 0, vz: 0 });
         }
 
-        // 8. コイン獲得・クラッシュ時のキラキラ星バーストプール
+        // 8. コイン獲得・クラッシュ時のキラキラ星＆雪玉バーストプール（48個）
         this.burstParticles = [];
-        const starGeo = new THREE.OctahedronGeometry(0.16, 0);
-        for (let i = 0; i < 40; i++) {
-          const m = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+        const starGeo = new THREE.OctahedronGeometry(0.18, 0);
+        const snowPuffGeo = new THREE.DodecahedronGeometry(0.22, 0);
+        for (let i = 0; i < 48; i++) {
+          const geo = i % 2 === 0 ? starGeo : snowPuffGeo;
+          const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xfde047 }));
           m.visible = false;
           this.scene.add(m);
-          this.burstParticles.push({ mesh: m, life: 0, vx: 0, vy: 0, vz: 0 });
+          this.burstParticles.push({ mesh: m, life: 0, maxLife: 0.6, vx: 0, vy: 0, vz: 0 });
         }
+
+        // 9. クラッシュ時の3Dカートゥーン衝撃波リング
+        const ringGeo = new THREE.RingGeometry(0.35, 0.72, 28);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0xfef08a,
+          transparent: true,
+          opacity: 0.9,
+          side: THREE.DoubleSide
+        });
+        this.shockwaveRing = new THREE.Mesh(ringGeo, ringMat);
+        this.shockwaveRing.visible = false;
+        this.scene.add(this.shockwaveRing);
+      }
+
+      // クラッシュで分離したソリとキャラの姿勢・ピヨピヨ星を完全にリセット
+      resetPlayerPose() {
+        if (!this.playerMesh) return;
+        this.playerMesh.visible = true;
+        this.playerMesh.position.set(this.playerX, this.playerY, 0);
+        this.playerMesh.rotation.set(0, 0, 0);
+
+        const { charBodyGroup, sledGroup, dizzyStarsGroup } = this.playerMesh.userData;
+        if (charBodyGroup) {
+          charBodyGroup.position.set(0, 0, 0);
+          charBodyGroup.rotation.set(0, 0, 0);
+          charBodyGroup.scale.set(1, 1, 1);
+        }
+        if (sledGroup) {
+          sledGroup.position.set(0, 0, 0);
+          sledGroup.rotation.set(0, 0, 0);
+          sledGroup.scale.set(1, 1, 1);
+        }
+        if (dizzyStarsGroup) {
+          dizzyStarsGroup.visible = false;
+        }
+        if (this.shockwaveRing) {
+          this.shockwaveRing.visible = false;
+        }
+        this.crashedObstacle = null;
+        document.getElementById('dizzy-tag').classList.add('hidden');
+        document.getElementById('crash-comic-badge').classList.add('hidden');
+        document.getElementById('crash-comic-badge').classList.remove('show');
+        document.getElementById('crash-flash').style.opacity = '0';
       }
 
       rebuildPlayerCharacter() {
@@ -2046,6 +2281,7 @@
         this.playerMesh = buildPlayer3D(SaveData.selected);
         this.playerMesh.position.set(this.playerX, this.playerY, 0);
         this.scene.add(this.playerMesh);
+        this.resetPlayerPose();
 
         const cInfo = CHARACTERS.find(c => c.id === SaveData.selected) || CHARACTERS[0];
         const nameEl = document.getElementById('title-char-name');
@@ -2085,19 +2321,19 @@
         layer.appendChild(div);
         setTimeout(() => div.remove(), 900);
       }
-
-      emitStarBurst(pos, count = 10, colorHex = 0xfde047) {
+      emitStarBurst(pos, count = 10, colorHex = 0xfde047, spread = 1.0) {
         let spawned = 0;
         for (let i = 0; i < this.burstParticles.length && spawned < count; i++) {
           const p = this.burstParticles[i];
           if (p.life <= 0) {
-            p.life = 0.52;
+            p.maxLife = 0.55 + Math.random() * 0.35;
+            p.life = p.maxLife;
             p.mesh.visible = true;
             p.mesh.material.color.setHex(colorHex);
             p.mesh.position.copy(pos);
-            p.vx = (Math.random() - 0.5) * 9;
-            p.vy = 2.5 + Math.random() * 6.5;
-            p.vz = (Math.random() - 0.5) * 6;
+            p.vx = (Math.random() - 0.5) * 10 * spread;
+            p.vy = (3.0 + Math.random() * 7.5) * spread;
+            p.vz = (Math.random() - 0.5) * 8 * spread;
             spawned++;
           }
         }
@@ -2160,21 +2396,22 @@
         this.shakeTimer = 0;
 
         this.titleLodge.visible = false;
-        this.playerMesh.rotation.set(0, 0, 0);
+        this.resetPlayerPose();
 
         // スタート直後から楽しいコイン列を前方に配置
         this.spawnCoinLine(0, -22, 5, 0.7);
         this.spawnWaveAt(-48);
         this.spawnWaveAt(-76);
 
-        if (!SaveData.tutorialDone) {
-          this.tutorialTimer = 4.5;
-          showTutorialToast('スワイプで ソリを うごかそう！');
-          SaveData.tutorialDone = true;
-          SaveData.save();
+        // ラン開始時に3.5秒間、指を置いたままスライドできるガイドを非阻害表示
+        this.tutorialTimer = 3.5;
+        if (!SaveData.touchPad) {
+          showTutorialToast('👆 ゆびをおいたまま 左右・上下にスライド！');
         } else {
           hideTutorialToast();
         }
+        SaveData.tutorialDone = true;
+        SaveData.save();
 
         updateUIState();
         updateHUD();
@@ -2207,7 +2444,15 @@
         this.magnetTimer = 0;
         this.hasHeart = false;
         this.titleLodge.visible = true;
+        this.resetPlayerPose();
+        hideTouchRing();
         updateUIState();
+      }
+
+      // レーン変更ヘルパー（dir: -1=左, +1=右）
+      changeLane(dir) {
+        if (dir < 0) this.moveLeft();
+        else if (dir > 0) this.moveRight();
       }
 
       // プレイヤーアクション
@@ -2398,14 +2643,12 @@
         // 2. トップ画面のライブ3Dロッジ＆キャラクター揺れアニメーション
         if (this.state === 'TITLE') {
           this.titleLodge.visible = true;
-          // カメラが選択中キャラクターを斜め前から可愛く映し、後ろに雪山と山小屋が見える！
           // 横はばの せまいスマホでも キャラが きれずに まんなかに 見えるよう、すこし はなれて 映す
           const camSwayX = Math.sin(this.time * 0.7) * 0.3;
           const shortScreen = (this.screenW / this.screenH) > 0.5; // たてが みじかい画面は キャラを 上めに
           this.camera.position.set(1.3 + camSwayX, 2.0, -5.6);
           this.camera.lookAt(0, shortScreen ? 0.55 : 0.95, 0);
 
-          // ソリとキャラが雪の上でご機嫌にゆらゆら揺れる
           this.playerMesh.position.set(0, Math.abs(Math.sin(this.time * 2.4)) * 0.06, 0);
           this.playerMesh.rotation.y = 0.25 + Math.sin(this.time * 1.4) * 0.14;
           this.playerMesh.rotation.z = Math.sin(this.time * 2.4) * 0.05;
@@ -2415,9 +2658,26 @@
           return;
         }
 
-        if (this.state === 'PAUSED' || this.state === 'GAMEOVER') {
+        if (this.state === 'PAUSED') {
           this.updateParticles(dt);
-          if (this.state === 'GAMEOVER') this.clearFxCanvas();
+          return;
+        }
+
+        // 3. ぶつかった時のコミカルな3Dクラッシュ演出状態（約1.45秒間）
+        if (this.state === 'CRASHING') {
+          this.updateCrashing(dt);
+          this.updateParticles(dt);
+          return;
+        }
+
+        // 4. リザルト画面中も背後で雪が降り、ピヨピヨ星が優しく回り続ける！
+        if (this.state === 'GAMEOVER') {
+          const { dizzyStarsGroup } = this.playerMesh.userData;
+          if (dizzyStarsGroup && dizzyStarsGroup.visible) {
+            dizzyStarsGroup.rotation.y += dt * 4.2;
+          }
+          this.updateParticles(dt);
+          this.clearFxCanvas();
           return;
         }
 
@@ -2591,12 +2851,12 @@
                   this.shakeTimer = 0.22;
                   sound.sfxHeartGuard();
                   this.emitStarBurst(new THREE.Vector3(this.playerX, 1.2, 0), 16, 0xf472b6);
-                  this.spawnPopupText('❤️ おまもり発動！', new THREE.Vector3(this.playerX, 2.0, 0), '#f472b6');
+                  this.spawnPopupText('セーフ！❤️', new THREE.Vector3(this.playerX, 2.0, 0), '#f472b6');
                   this.scene.remove(obs.mesh);
                   this.obstacles.splice(i, 1);
                   continue;
                 } else if (this.invincibleFlash <= 0) {
-                  this.triggerGameOver();
+                  this.triggerCrash(obs);
                   return;
                 }
               }
@@ -2717,77 +2977,253 @@
         this.burstParticles.forEach(bp => {
           if (bp.life > 0) {
             bp.life -= dt;
-            bp.vy -= 14 * dt;
+            bp.vy -= 16 * dt;
             bp.mesh.position.x += bp.vx * dt;
             bp.mesh.position.y += bp.vy * dt;
             bp.mesh.position.z += bp.vz * dt;
+            if (bp.mesh.position.y < 0.08) {
+              bp.mesh.position.y = 0.08;
+              bp.vy = Math.abs(bp.vy) * 0.32;
+            }
             bp.mesh.rotation.x += dt * 8;
             bp.mesh.rotation.y += dt * 8;
-            bp.mesh.scale.setScalar(Math.max(0.1, bp.life * 2.2));
+            const ratio = Math.max(0.08, bp.life / (bp.maxLife || 0.6));
+            bp.mesh.scale.setScalar(ratio * 1.45);
             if (bp.life <= 0) bp.mesh.visible = false;
           }
         });
       }
 
       clearFxCanvas() {
-        if (!this.screenW) return;
-        this.fxCtx.clearRect(0, 0, this.screenW, this.screenH);
+        if (!this.fxCtx) return;
+        this.fxCtx.clearRect(0, 0, this.screenW || 480, this.screenH || 850);
       }
 
-      // スピードアップ時・無敵スター中・スーパージャンプ時の爽快な集中線＆虹色エフェクト
       drawSpeedEffects() {
+        if (!this.fxCtx) return;
         const ctx = this.fxCtx;
-        const w = this.screenW;
-        const h = this.screenH;
-        if (!w || !h) return;
-
+        const w = this.screenW || 360;
+        const h = this.screenH || 640;
         ctx.clearRect(0, 0, w, h);
 
-        const speedFactor = Math.max(0, (this.speed - 29) / 16);
-        const isStar = this.starTimer > 0;
-        const intensity = isStar ? 1.0 : (this.isSuperJump ? 0.85 : speedFactor);
-
-        if (intensity <= 0.05) return;
-
-        // 無敵スター中は画面端にキラキラ虹色グロー
-        if (isStar) {
-          const hue = (this.time * 240) % 360;
-          const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.28, w / 2, h / 2, h * 0.65);
-          grad.addColorStop(0, 'rgba(255,255,255,0)');
-          grad.addColorStop(1, `hsla(${hue}, 95%, 60%, 0.24)`);
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, w, h);
+        // スピードアップ時・スーパージャンプ時・無敵スター時の集中線エフェクト
+        const speedRatio = Math.max(0, (this.speed - 27) / 18);
+        const intensity = this.starTimer > 0 ? 0.85 : (this.isSuperJump ? 0.7 : speedRatio * 0.55);
+        if (intensity > 0.05) {
+          const cx = w * 0.5;
+          const cy = h * 0.42;
+          const lineCount = 18;
+          ctx.save();
+          for (let i = 0; i < lineCount; i++) {
+            const angle = (i / lineCount) * Math.PI * 2 + (this.time * 3.5) % (Math.PI * 2);
+            const rInner = Math.min(w, h) * (0.36 + ((i * 17) % 10) * 0.015);
+            const rOuter = Math.max(w, h) * 0.85;
+            ctx.strokeStyle = this.starTimer > 0
+              ? `hsla(${(i * 35 + this.time * 240) % 360}, 95%, 65%, ${intensity * 0.45})`
+              : `rgba(255, 255, 255, ${intensity * 0.35})`;
+            ctx.lineWidth = this.starTimer > 0 ? 3.5 : 2.2;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(angle) * rInner, cy + Math.sin(angle) * rInner);
+            ctx.lineTo(cx + Math.cos(angle) * rOuter, cy + Math.sin(angle) * rOuter);
+            ctx.stroke();
+          }
+          ctx.restore();
         }
-
-        // 集中線
-        const cx = w * 0.5;
-        const cy = h * 0.42;
-        const lineCount = isStar ? 20 : 12;
-        ctx.save();
-        for (let i = 0; i < lineCount; i++) {
-          const angle = (i / lineCount) * Math.PI * 2 + Math.sin(this.time * 18 + i) * 0.06;
-          const innerR = Math.min(w, h) * (0.36 + ((i * 19 + Math.floor(this.time * 30)) % 10) * 0.015);
-          const outerR = Math.max(w, h) * 0.85;
-
-          ctx.strokeStyle = isStar
-            ? `hsla(${(i * 35 + this.time * 300) % 360}, 95%, 72%, ${0.38 * intensity})`
-            : `rgba(255, 255, 255, ${0.28 * intensity})`;
-          ctx.lineWidth = isStar ? 3.5 : 2.2;
-          ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(angle) * innerR, cy + Math.sin(angle) * innerR);
-          ctx.lineTo(cx + Math.cos(angle) * outerR, cy + Math.sin(angle) * outerR);
-          ctx.stroke();
-        }
-        ctx.restore();
       }
 
-      triggerGameOver() {
-        this.state = 'GAMEOVER';
-        this.shakeTimer = 0.35;
+      // ぶつかった瞬間のコミカル3Dクラッシュ演出開始（1.45秒後にリザルト表示）
+      triggerCrash(obs) {
+        this.state = 'CRASHING';
+        this.crashTimer = 0;
+        this.crashLandedPuff = false;
+        this.crashedObstacle = obs;
+        this.crashSide = this.lane <= 0 ? 1 : -1;
         this.playerMesh.visible = true;
+        this.playerMesh.userData.shieldSphere.visible = false;
+
+        hideTutorialToast();
+        hideTouchRing();
+        this.clearFxCanvas();
         sound.stopBgm();
-        sound.sfxCrash();
-        this.emitStarBurst(new THREE.Vector3(this.playerX, 1.0, 0), 20, 0xffffff);
+        sound.sfxCrashSequence();
+
+        // 安全なバイブレーション呼び出し
+        try {
+          if (navigator.vibrate) navigator.vibrate([55, 25, 85]);
+        } catch (e) {}
+
+        // 画面のウォームインパクトフラッシュ
+        const flashEl = document.getElementById('crash-flash');
+        flashEl.style.opacity = '1';
+        setTimeout(() => { flashEl.style.opacity = '0'; }, 160);
+
+        // 「ドカーン！！」「ゴッツン！！」コミック擬音スターバースト表示
+        const comicWords = ['ドカーン！！', 'ゴッツン！！', 'ボヨヨ〜ン！'];
+        document.getElementById('crash-comic-text').textContent =
+          comicWords[Math.floor(Math.random() * comicWords.length)];
+        const badgeEl = document.getElementById('crash-comic-badge');
+        badgeEl.classList.remove('hidden', 'show');
+        void badgeEl.offsetWidth;
+        badgeEl.classList.add('show');
+
+        // 3D衝撃波リング＋28個以上の大きな雪玉＆黄色い星パーティクル爆発！
+        const hitPos = new THREE.Vector3(this.playerX, Math.max(0.7, this.playerY + 0.7), -0.4);
+        this.shockwaveRing.position.copy(hitPos);
+        this.shockwaveRing.rotation.set(-0.35, 0, 0);
+        this.shockwaveRing.scale.setScalar(0.3);
+        this.shockwaveRing.material.opacity = 0.95;
+        this.shockwaveRing.visible = true;
+
+        this.emitStarBurst(hitPos, 15, 0xfde047, 1.35); // 黄色い星
+        this.emitStarBurst(hitPos, 15, 0xffffff, 1.25); // 雪玉パフ
+
+        updateUIState();
+      }
+
+      // 1.45秒間のクラッシュアニメーション更新
+      updateCrashing(dt) {
+        this.crashTimer += dt;
+        const t = this.crashTimer;
+        const { charBodyGroup, sledGroup, dizzyStarsGroup } = this.playerMesh.userData;
+
+        // 衝撃波リングの拡大＆フェード
+        if (this.shockwaveRing.visible) {
+          const rProg = Math.min(1, t / 0.42);
+          const sc = 0.4 + rProg * 4.6;
+          this.shockwaveRing.scale.setScalar(sc);
+          this.shockwaveRing.material.opacity = (1 - rProg) * 0.9;
+          if (rProg >= 1) this.shockwaveRing.visible = false;
+        }
+
+        // ぶつかった障害物が「ビヨヨ〜ン！」と大きく揺れて潰れ伸び（何に当たったか一目で分かる！）
+        if (this.crashedObstacle && this.crashedObstacle.mesh) {
+          const om = this.crashedObstacle.mesh;
+          const decay = Math.exp(-t * 4.2);
+          const wobble = Math.sin(t * 28) * decay;
+          om.position.z = this.crashedObstacle.z - Math.sin(Math.min(Math.PI, t * 10)) * 0.45 * decay;
+          om.rotation.x = -wobble * 0.38;
+          om.rotation.z = wobble * 0.28;
+          const squash = 1 + wobble * 0.26;
+          om.scale.set(1 / Math.sqrt(Math.max(0.5, squash)), squash, 1 / Math.sqrt(Math.max(0.5, squash)));
+        }
+
+        // 0.00s〜0.07s: アーケード風のヒットストップ＆ワールドリコイル
+        if (t < 0.07) {
+          this.camera.position.set(
+            this.playerX * 0.52 + (Math.random() - 0.5) * 0.65,
+            4.35 + this.playerY * 0.45 + (Math.random() - 0.5) * 0.65,
+            7.65
+          );
+          return;
+        }
+
+        // 0.07s〜0.55s: ソリとキャラが別々にコミカルに宙を舞って雪にボフッ！
+        const airDur = 0.48;
+        const airP = Math.min(1, (t - 0.07) / airDur);
+
+        // ソリは斜め横へ飛び出してひっくり返る
+        const sledArcY = Math.sin(airP * Math.PI) * 1.45;
+        sledGroup.position.set(
+          this.crashSide * airP * 1.55,
+          sledArcY + (airP >= 1 ? 0.22 : 0),
+          -airP * 0.75
+        );
+        sledGroup.rotation.set(
+          airP * 0.45,
+          this.crashSide * airP * 0.85,
+          this.crashSide * airP * Math.PI * 1.02
+        );
+
+        // キャラ本体は後ろへ放物線を描いてクルッと回転しながら雪の上にお尻から着地！
+        const startY = this.playerY;
+        const charBounceY = (1 - airP) * startY + Math.sin(airP * Math.PI) * 2.35;
+        charBodyGroup.position.set(
+          -this.crashSide * airP * 0.42,
+          Math.max(0, charBounceY - 0.12 * airP),
+          airP * 1.45
+        );
+        // くるんと1回転半して、最後はちょっと首をかしげた可愛い座り込みポーズに
+        const spinX = airP < 1 ? airP * Math.PI * 2.12 : Math.PI * 2.12;
+        const wobbleSit = airP >= 1 ? Math.sin((t - 0.55) * 9) * 0.08 : 0;
+        charBodyGroup.rotation.set(
+          spinX - Math.PI * 2,
+          Math.PI + this.crashSide * 0.35, // カメラの方をちょっぴり向くので顔とピヨピヨ星がよく見える！
+          this.crashSide * 0.22 + wobbleSit
+        );
+        charBodyGroup.scale.set(1, 1, 1);
+
+        // 足元の影もキャラ位置に追従
+        this.shadowMesh.position.set(
+          this.playerX + charBodyGroup.position.x,
+          0.02,
+          charBodyGroup.position.z
+        );
+        this.shadowMesh.scale.setScalar(Math.max(0.4, 1 - charBounceY * 0.18));
+
+        // t ≈ 0.55s: 雪の上に「ボフッ！」と着地した瞬間の雪煙バースト＆ピヨピヨ星開始
+        if (airP >= 1 && !this.crashLandedPuff) {
+          this.crashLandedPuff = true;
+          const landPos = new THREE.Vector3(
+            this.playerX + charBodyGroup.position.x,
+            0.25,
+            charBodyGroup.position.z
+          );
+          this.emitStarBurst(landPos, 14, 0xffffff, 0.95);
+          this.spawnPopupText('ボフッ！', landPos.clone().add(new THREE.Vector3(0, 0.8, 0)), '#bae6fd');
+          if (dizzyStarsGroup) dizzyStarsGroup.visible = true;
+        }
+
+        // t >= 0.45s: 頭の上の3Dピヨピヨ星を回転＆「💫 あいたた…」吹き出しを追従表示
+        if (t >= 0.45 && dizzyStarsGroup) {
+          dizzyStarsGroup.visible = true;
+          dizzyStarsGroup.rotation.y += dt * 5.8;
+
+          const headWorld = new THREE.Vector3(
+            this.playerX + charBodyGroup.position.x,
+            this.playerMesh.position.y + charBodyGroup.position.y + 2.35,
+            charBodyGroup.position.z
+          );
+          const proj = headWorld.project(this.camera);
+          const sx = (proj.x * 0.5 + 0.5) * this.screenW;
+          const sy = (-proj.y * 0.5 + 0.5) * this.screenH;
+          const dizzyEl = document.getElementById('dizzy-tag');
+          dizzyEl.classList.remove('hidden');
+          dizzyEl.style.left = `${Math.max(60, Math.min(this.screenW - 60, sx))}px`;
+          dizzyEl.style.top = `${Math.max(60, Math.min(this.screenH - 60, sy))}px`;
+        }
+
+        // カメラ演出：前半0.45sは減衰シェイク、後半は転んだキャラへ優しくズームイン＆チルト！
+        const zoomP = Math.max(0, Math.min(1, (t - 0.35) / 0.85));
+        const easeZoom = 1 - Math.pow(1 - zoomP, 3);
+        const targetCamX = this.playerX + charBodyGroup.position.x + this.crashSide * 0.85;
+        const targetCamY = 2.65;
+        const targetCamZ = 5.15;
+
+        let camX = (this.playerX * 0.52) * (1 - easeZoom) + targetCamX * easeZoom;
+        let camY = (4.35 + this.playerY * 0.45) * (1 - easeZoom) + targetCamY * easeZoom;
+        let camZ = 7.4 * (1 - easeZoom) + targetCamZ * easeZoom;
+
+        if (t < 0.45) {
+          const shakeAmp = (1 - t / 0.45) * 0.55;
+          camX += (Math.random() - 0.5) * shakeAmp;
+          camY += (Math.random() - 0.5) * shakeAmp;
+        }
+
+        this.camera.position.set(camX, camY, camZ);
+        const lookX = (this.playerX * 0.35) * (1 - easeZoom) + (this.playerX + charBodyGroup.position.x) * easeZoom;
+        const lookY = 1.35 * (1 - easeZoom) + 1.15 * easeZoom;
+        const lookZ = -12 * (1 - easeZoom) + charBodyGroup.position.z * easeZoom;
+        this.camera.lookAt(lookX, lookY, lookZ);
+
+        // 1.45秒経過でリザルトモーダルへ遷移
+        if (t >= this.crashDuration) {
+          document.getElementById('dizzy-tag').classList.add('hidden');
+          this.finalizeGameOver();
+        }
+      }
+
+      finalizeGameOver() {
+        this.state = 'GAMEOVER';
 
         const isNewRecord = this.score > SaveData.highScore;
         if (isNewRecord) SaveData.highScore = this.score;
@@ -2871,7 +3307,10 @@
 
       document.getElementById('title-coins').textContent = SaveData.coins;
       document.getElementById('title-highscore').textContent = SaveData.highScore;
-      document.getElementById('pad-state-label').textContent = SaveData.touchPad ? 'ON' : 'OFF';
+      const padText = SaveData.touchPad ? 'ON' : 'OFF';
+      document.getElementById('pad-state-label').textContent = padText;
+      const pausePadLabel = document.getElementById('pad-state-label-pause');
+      if (pausePadLabel) pausePadLabel.textContent = padText;
 
       const cInfo = CHARACTERS.find(c => c.id === SaveData.selected) || CHARACTERS[0];
       document.getElementById('title-char-name').textContent = cInfo.name;
@@ -2881,108 +3320,150 @@
       document.getElementById('btn-mute-hud').textContent = muteIcon;
     }
 
-    // 各キャラクターの特徴がひと目で分かる可愛いリッチSVGイラスト生成
-    function getCharRichPreviewSVG(id) {
-      if (id === 'tomo') {
-        return `<svg width="74" height="74" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" fill="#e0f2fe"/>
-          <rect x="18" y="76" width="64" height="12" rx="6" fill="#dc2626"/>
-          <rect x="24" y="79" width="52" height="4" rx="2" fill="#f59e0b"/>
-          <rect x="31" y="54" width="38" height="24" rx="10" fill="#f472b6"/>
-          <rect x="28" y="51" width="44" height="9" rx="4.5" fill="#facc15"/>
-          <circle cx="50" cy="39" r="17" fill="#ffe0bd"/>
-          <circle cx="39" cy="42" r="3.5" fill="#fb7185"/>
-          <circle cx="61" cy="42" r="3.5" fill="#fb7185"/>
-          <circle cx="44" cy="38" r="2.5" fill="#0f172a"/>
-          <circle cx="56" cy="38" r="2.5" fill="#0f172a"/>
-          <path d="M33 34 A17 17 0 0 1 67 34 Z" fill="#ef4444"/>
-          <rect x="32" y="31" width="36" height="6" rx="3" fill="#ffffff"/>
-          <circle cx="50" cy="14" r="6" fill="#ffffff"/>
-        </svg>`;
-      } else if (id === 'kenta') {
-        return `<svg width="74" height="74" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" fill="#dbeafe"/>
-          <rect x="16" y="75" width="68" height="13" rx="6" fill="#1d4ed8"/>
-          <rect x="32" y="78" width="36" height="4" rx="2" fill="#facc15"/>
-          <rect x="31" y="54" width="38" height="24" rx="10" fill="#38bdf8"/>
-          <rect x="29" y="51" width="42" height="8" rx="4" fill="#1e40af"/>
-          <circle cx="50" cy="39" r="17" fill="#ffe0bd"/>
-          <circle cx="44" cy="40" r="2.5" fill="#0f172a"/>
-          <circle cx="56" cy="40" r="2.5" fill="#0f172a"/>
-          <path d="M32 36 A18 18 0 0 1 68 36 Z" fill="#2563eb"/>
-          <rect x="35" y="25" width="13" height="8" rx="4" fill="#f97316" stroke="#ffffff" stroke-width="1.5"/>
-          <rect x="52" y="25" width="13" height="8" rx="4" fill="#f97316" stroke="#ffffff" stroke-width="1.5"/>
-        </svg>`;
-      } else if (id === 'usagi') {
-        return `<svg width="74" height="74" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" fill="#fce7f3"/>
-          <rect x="18" y="76" width="64" height="12" rx="6" fill="#ec4899"/>
-          <rect x="24" y="75" width="52" height="4" rx="2" fill="#fff1f2"/>
-          <ellipse cx="40" cy="20" rx="5.5" ry="14" fill="#ffffff" stroke="#fbcfe8" stroke-width="2"/>
-          <ellipse cx="40" cy="21" rx="3" ry="10" fill="#f9a8d4"/>
-          <ellipse cx="60" cy="20" rx="5.5" ry="14" fill="#ffffff" stroke="#fbcfe8" stroke-width="2"/>
-          <ellipse cx="60" cy="21" rx="3" ry="10" fill="#f9a8d4"/>
-          <rect x="32" y="54" width="36" height="23" rx="11" fill="#ffffff"/>
-          <rect x="29" y="51" width="42" height="8" rx="4" fill="#f43f5e"/>
-          <circle cx="50" cy="41" r="16" fill="#ffffff"/>
-          <circle cx="44" cy="40" r="2.5" fill="#9f1239"/>
-          <circle cx="56" cy="40" r="2.5" fill="#9f1239"/>
-          <circle cx="38" cy="44" r="3.5" fill="#f472b6"/>
-          <circle cx="62" cy="44" r="3.5" fill="#f472b6"/>
-        </svg>`;
+    // キャラ選択モーダル用の可愛い2Dアイコン描画
+    function drawCharPreviewIcon(canvas, c) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 背景まるバッジ
+      const bg = ctx.createRadialGradient(44, 38, 8, 44, 44, 40);
+      bg.addColorStop(0, '#f0f9ff');
+      bg.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(44, 44, 38, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ミニソリ
+      ctx.strokeStyle = '#' + c.sledColor.toString(16).padStart(6, '0');
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(18, 68);
+      ctx.quadraticCurveTo(44, 74, 70, 64);
+      ctx.stroke();
+
+      if (c.id === 'usagi') {
+        // うさぎ耳
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(34, 22, 6, 15, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(54, 22, 6, 15, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f9a8d4';
+        ctx.beginPath();
+        ctx.ellipse(34, 23, 3, 10, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(54, 23, 3, 10, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        // 顔
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(44, 46, 18, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (c.id === 'penguin') {
+        // ペンギン頭＆お腹
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(44, 44, 19, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(44, 48, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(39, 45);
+        ctx.lineTo(49, 45);
+        ctx.lineTo(44, 51);
+        ctx.closePath();
+        ctx.fill();
       } else {
-        return `<svg width="74" height="74" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" fill="#cffafe"/>
-          <polygon points="16,86 24,74 76,74 84,86" fill="#22d3ee" stroke="#e0f2fe" stroke-width="2"/>
-          <ellipse cx="50" cy="58" rx="20" ry="20" fill="#1e293b"/>
-          <ellipse cx="50" cy="61" rx="13" ry="15" fill="#ffffff"/>
-          <rect x="30" y="48" width="40" height="8" rx="4" fill="#22c55e"/>
-          <circle cx="50" cy="36" r="16" fill="#1e293b"/>
-          <circle cx="44" cy="35" r="4" fill="#ffffff"/>
-          <circle cx="56" cy="35" r="4" fill="#ffffff"/>
-          <circle cx="44" cy="35" r="2" fill="#0f172a"/>
-          <circle cx="56" cy="35" r="2" fill="#0f172a"/>
-          <polygon points="45,40 55,40 50,46" fill="#f59e0b"/>
-        </svg>`;
+        // ともちゃん・けんたくん
+        ctx.fillStyle = '#ffe0bd';
+        ctx.beginPath();
+        ctx.arc(44, 46, 17, 0, Math.PI * 2);
+        ctx.fill();
+        // ニット帽
+        ctx.fillStyle = '#' + c.hatColor.toString(16).padStart(6, '0');
+        ctx.beginPath();
+        ctx.arc(44, 41, 18, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#' + c.pomColor.toString(16).padStart(6, '0');
+        ctx.beginPath();
+        ctx.arc(44, 19, 6, 0, Math.PI * 2);
+        ctx.fill();
       }
+
+      // 目とほっぺ
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(37, 44, 2.4, 0, Math.PI * 2);
+      ctx.arc(51, 44, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(31, 49, 3.5, 0, Math.PI * 2);
+      ctx.arc(57, 49, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // マフラー
+      ctx.fillStyle = '#' + c.scarfColor.toString(16).padStart(6, '0');
+      ctx.fillRect(28, 58, 32, 7);
     }
 
     function renderCharModal() {
       document.getElementById('modal-coins').textContent = SaveData.coins;
       const grid = document.getElementById('char-grid');
+      const msgEl = document.getElementById('char-msg');
       grid.innerHTML = '';
 
       CHARACTERS.forEach(c => {
-        const isUnlocked = SaveData.unlocked.includes(c.id);
+        const isOwned = SaveData.unlocked.includes(c.id);
         const isSelected = SaveData.selected === c.id;
 
         const card = document.createElement('div');
-        card.className = 'char-card' + (isSelected ? ' selected' : '') + (!isUnlocked ? ' locked' : '');
+        card.className = `char-card ${isSelected ? 'selected' : ''} ${!isOwned ? 'locked' : ''}`;
 
-        let statusHtml = '';
+        const iconCanvas = document.createElement('canvas');
+        iconCanvas.width = 88;
+        iconCanvas.height = 88;
+        iconCanvas.style.width = '68px';
+        iconCanvas.style.height = '68px';
+        drawCharPreviewIcon(iconCanvas, c);
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'char-name';
+        nameDiv.textContent = c.name;
+
+        const descDiv = document.createElement('div');
+        descDiv.className = 'char-desc';
+        descDiv.innerHTML = c.desc.split('|').map(t => `<span class="nb">${t}</span>`).join('<wbr>');
+
+        const statusDiv = document.createElement('div');
         if (isSelected) {
-          statusHtml = `<span class="char-status status-selected">えらび中！</span>`;
-        } else if (isUnlocked) {
-          statusHtml = `<span class="char-status status-owned">えらぶ</span>`;
+          statusDiv.className = 'char-status status-selected';
+          statusDiv.textContent = '✨ えらんでるよ！';
+        } else if (isOwned) {
+          statusDiv.className = 'char-status status-owned';
+          statusDiv.textContent = 'えらぶ';
         } else {
-          statusHtml = `<span class="char-status status-buy">🪙 ${c.price}</span>`;
+          statusDiv.className = 'char-status status-buy';
+          statusDiv.textContent = `🪙 ${c.price} でゲット`;
         }
 
-        card.innerHTML = `
-          ${getCharRichPreviewSVG(c.id)}
-          <div class="char-name">${c.name}</div>
-          <div class="char-desc">${c.desc.split('|').map(t => `<span class="nb">${t}</span>`).join('<wbr>')}</div>
-          ${statusHtml}
-        `;
+        card.appendChild(iconCanvas);
+        card.appendChild(nameDiv);
+        card.appendChild(descDiv);
+        card.appendChild(statusDiv);
 
         card.addEventListener('click', () => {
-          sound.init();
-          if (isUnlocked) {
+          if (isOwned) {
             SaveData.selected = c.id;
             SaveData.save();
-            game.rebuildPlayerCharacter(); // 背後のライブ3Dキャラクターもリアルタイム切り替え！
             sound.sfxCoin();
-            document.getElementById('char-msg').textContent = `「${c.name}」に きめたよ！`;
+            game.rebuildPlayerCharacter();
+            msgEl.style.color = '#0284c7';
+            msgEl.textContent = `「${c.name}」に のりかえたよ！`;
             renderCharModal();
             updateUIState();
           } else if (SaveData.coins >= c.price) {
@@ -2990,15 +3471,16 @@
             SaveData.unlocked.push(c.id);
             SaveData.selected = c.id;
             SaveData.save();
-            game.rebuildPlayerCharacter();
             sound.sfxStar();
-            document.getElementById('char-msg').textContent = `🎉 「${c.name}」を ゲットしたよ！`;
+            game.rebuildPlayerCharacter();
+            msgEl.style.color = '#16a34a';
+            msgEl.textContent = `🎉 ヤッター！「${c.name}」をゲットしたよ！`;
             renderCharModal();
             updateUIState();
           } else {
-            sound.sfxCrash();
-            const need = c.price - SaveData.coins;
-            document.getElementById('char-msg').textContent = `あと 🪙${need}まい コインを あつめよう！`;
+            sound.sfxDuck();
+            msgEl.style.color = '#ea580c';
+            msgEl.textContent = `コインが あと ${c.price - SaveData.coins}まい たりないよ！`;
           }
         });
 
@@ -3006,62 +3488,207 @@
       });
     }
 
-    // スワイプ操作（スマホ縦画面で反応抜群の低レイテンシ検知）
+    /**
+     * =========================================================================
+     * 7. タップしたまま連続スライド操作エンジン（指を離さず左右・折り返し・ジャンプ・しゃがみ対応）
+     * =========================================================================
+     */
     const appShell = document.getElementById('app-shell');
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let swipeDone = false;
+    const touchRingEl = document.getElementById('touch-ring');
+    let ringPulseTimeout = null;
 
-    appShell.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        swipeDone = false;
+    function updateTouchRingPos(clientX, clientY) {
+      if (game.state !== 'PLAYING' || SaveData.touchPad) {
+        touchRingEl.classList.add('hidden');
+        return;
       }
-    }, { passive: true });
+      const rect = appShell.getBoundingClientRect();
+      touchRingEl.style.left = `${clientX - rect.left}px`;
+      touchRingEl.style.top = `${clientY - rect.top}px`;
+      touchRingEl.classList.remove('hidden');
+    }
+
+    function pulseTouchRing(arrowSymbol) {
+      if (SaveData.touchPad) return;
+      touchRingEl.textContent = arrowSymbol;
+      touchRingEl.classList.add('pulse');
+      if (ringPulseTimeout) clearTimeout(ringPulseTimeout);
+      ringPulseTimeout = setTimeout(() => {
+        touchRingEl.classList.remove('pulse');
+        touchRingEl.textContent = '';
+      }, 180);
+    }
+
+    function hideTouchRing() {
+      touchRingEl.classList.add('hidden');
+      touchRingEl.classList.remove('pulse');
+      touchRingEl.textContent = '';
+    }
+
+    const HoldSlideGesture = {
+      active: false,
+      touchId: null,
+      isMouse: false,
+      anchorX: 0,
+      anchorY: 0,
+      lastHorizDir: 0,
+      lastHorizTime: 0,
+      lastVertDir: 0,
+      lastVertTime: 0,
+
+      isInteractiveUI(target) {
+        if (!target || !target.closest) return false;
+        return Boolean(target.closest('button, a, input, .modal-card, .result-box, #touch-pad'));
+      },
+
+      start(x, y, id = null, isMouse = false) {
+        this.active = true;
+        this.touchId = id;
+        this.isMouse = isMouse;
+        this.anchorX = x;
+        this.anchorY = y;
+        this.lastHorizDir = 0;
+        this.lastHorizTime = 0;
+        this.lastVertDir = 0;
+        this.lastVertTime = 0;
+        updateTouchRingPos(x, y);
+      },
+
+      move(x, y) {
+        if (!this.active) return;
+        if (game.state !== 'PLAYING') {
+          hideTouchRing();
+          return;
+        }
+
+        updateTouchRingPos(x, y);
+
+        const now = performance.now();
+        let dx = x - this.anchorX;
+        let dy = y - this.anchorY;
+
+        const STEP_X = Math.min(48, Math.max(30, window.innerWidth * 0.10));
+        const STEP_Y = Math.min(44, Math.max(28, window.innerHeight * 0.048));
+
+        // targetLane を 0..2 に変換（game.lane は -1, 0, 1）
+        const targetLane = game.lane + 1;
+
+        // 1. 水平方向の連続レーン移動（指を置いたままスイスイ左右＆即折り返し！）
+        if (Math.abs(dx) >= STEP_X && Math.abs(dx) >= Math.abs(dy) * 0.85) {
+          const dir = dx > 0 ? 1 : -1;
+          // 同じ方向への連続移動のみ70msクールダウン（1回の素早いフリックで2レーン飛び越え暴発を防止）
+          // 逆方向への折り返し（dir !== this.lastHorizDir）はクールダウン 0ms で即反応！
+          const sameDirCooldown = (dir === this.lastHorizDir) ? 70 : 0;
+
+          if (now - this.lastHorizTime >= sameDirCooldown) {
+            if (targetLane + dir >= 0 && targetLane + dir <= 2) {
+              game.changeLane(dir);
+              this.anchorX = x;
+              this.anchorY = y; // 左右操作中の縦ブレで誤ってジャンプ・しゃがみが暴発するのを防止
+              this.lastHorizDir = dir;
+              this.lastHorizTime = now;
+              pulseTouchRing(dir > 0 ? '▶' : '◀');
+              return;
+            } else {
+              // 端のレーン（左端でさらに左／右端でさらに右）にいる時もアンカーを追従更新！
+              // これにより画面端まで押し込んだ後に逆へ戻した瞬間、デッドゾーン無しで即座にレーン移動する！
+              this.anchorX = x;
+              this.anchorY = y;
+              return;
+            }
+          }
+        }
+
+        // 2. 垂直方向の連続ジャンプ＆しゃがみ（指を離さず上下スライド！）
+        // ジャンプ直後(300ms以内)にさらに指を上へ動かしている間は頂点アンカーを追従（そこからの引き下げで即しゃがみ・急降下！）
+        if (this.lastVertDir === -1 && y < this.anchorY && (now - this.lastVertTime < 300)) {
+          this.anchorY = y;
+          return;
+        }
+        // しゃがみ直後(300ms以内)にさらに指を下へ動かしている間は最下点アンカーを追従（そこからの引き上げで即ジャンプ！）
+        if (this.lastVertDir === 1 && y > this.anchorY && (now - this.lastVertTime < 300)) {
+          this.anchorY = y;
+          return;
+        }
+
+        if (Math.abs(dy) >= STEP_Y && Math.abs(dy) > Math.abs(dx) * 1.05) {
+          if (dy < 0) {
+            game.jump();
+            this.anchorY = y;
+            this.anchorX = x;
+            this.lastVertDir = -1;
+            this.lastVertTime = now;
+            pulseTouchRing('▲');
+          } else {
+            game.duck();
+            this.anchorY = y;
+            this.anchorX = x;
+            this.lastVertDir = 1;
+            this.lastVertTime = now;
+            pulseTouchRing('▼');
+          }
+        }
+      },
+
+      end() {
+        this.active = false;
+        this.touchId = null;
+        this.isMouse = false;
+        hideTouchRing();
+      }
+    };
+
+    // タッチイベント（passive: false でスクロール干渉を完全ブロックしつつUIボタン操作はそのまま通す）
+    appShell.addEventListener('touchstart', (e) => {
+      if (HoldSlideGesture.isInteractiveUI(e.target)) return;
+      if (game.state === 'PLAYING') e.preventDefault();
+      if (!HoldSlideGesture.active && e.changedTouches.length > 0) {
+        const t = e.changedTouches[0];
+        HoldSlideGesture.start(t.clientX, t.clientY, t.identifier, false);
+      }
+    }, { passive: false });
 
     appShell.addEventListener('touchmove', (e) => {
-      if (swipeDone || game.state !== 'PLAYING' || e.touches.length === 0) return;
-      const dx = e.touches[0].clientX - touchStartX;
-      const dy = e.touches[0].clientY - touchStartY;
-      const threshold = 24;
-
-      if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
-        swipeDone = true;
-        if (Math.abs(dx) > Math.abs(dy)) {
-          if (dx < 0) game.moveLeft();
-          else game.moveRight();
-        } else {
-          if (dy < 0) game.jump();
-          else game.duck();
+      if (!HoldSlideGesture.active || HoldSlideGesture.isMouse) return;
+      if (game.state === 'PLAYING') e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === HoldSlideGesture.touchId) {
+          HoldSlideGesture.move(t.clientX, t.clientY);
+          break;
         }
       }
-    }, { passive: true });
+    }, { passive: false });
 
-    // PCでのマウスドラッグ＆キーボード矢印キー対応
-    let mouseDragging = false;
-    appShell.addEventListener('mousedown', (e) => {
-      mouseDragging = true;
-      touchStartX = e.clientX;
-      touchStartY = e.clientY;
-      swipeDone = false;
-    });
-    window.addEventListener('mousemove', (e) => {
-      if (!mouseDragging || swipeDone || game.state !== 'PLAYING') return;
-      const dx = e.clientX - touchStartX;
-      const dy = e.clientY - touchStartY;
-      if (Math.abs(dx) > 26 || Math.abs(dy) > 26) {
-        swipeDone = true;
-        if (Math.abs(dx) > Math.abs(dy)) {
-          if (dx < 0) game.moveLeft();
-          else game.moveRight();
-        } else {
-          if (dy < 0) game.jump();
-          else game.duck();
+    const onTouchEndOrCancel = (e) => {
+      if (!HoldSlideGesture.active || HoldSlideGesture.isMouse) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === HoldSlideGesture.touchId) {
+          HoldSlideGesture.end();
+          break;
         }
       }
+    };
+    appShell.addEventListener('touchend', onTouchEndOrCancel, { passive: false });
+    appShell.addEventListener('touchcancel', onTouchEndOrCancel, { passive: false });
+
+    // PCでのマウスクリック＆ホールドドラッグ操作対応
+    appShell.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return; // タッチは上のtouch系で厳密に処理
+      if (HoldSlideGesture.isInteractiveUI(e.target)) return;
+      HoldSlideGesture.start(e.clientX, e.clientY, e.pointerId, true);
     });
-    window.addEventListener('mouseup', () => { mouseDragging = false; });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!HoldSlideGesture.active || !HoldSlideGesture.isMouse) return;
+      HoldSlideGesture.move(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (HoldSlideGesture.active && HoldSlideGesture.isMouse) {
+        HoldSlideGesture.end();
+      }
+    });
 
     window.addEventListener('keydown', (e) => {
       if (game.state !== 'PLAYING') return;
@@ -3086,18 +3713,31 @@
     document.getElementById('btn-mute-title').addEventListener('click', onToggleMute);
     document.getElementById('btn-mute-hud').addEventListener('click', onToggleMute);
 
-    document.getElementById('btn-toggle-pad').addEventListener('click', () => {
+    const onTogglePad = () => {
       SaveData.touchPad = !SaveData.touchPad;
       SaveData.save();
       sound.sfxCoin();
       updateUIState();
-    });
+    };
+    document.getElementById('btn-toggle-pad').addEventListener('click', onTogglePad);
+    document.getElementById('btn-toggle-pad-pause').addEventListener('click', onTogglePad);
 
-    // オンスクリーンボタン
-    document.getElementById('pad-left').addEventListener('pointerdown', (e) => { e.preventDefault(); game.moveLeft(); });
-    document.getElementById('pad-right').addEventListener('pointerdown', (e) => { e.preventDefault(); game.moveRight(); });
-    document.getElementById('pad-up').addEventListener('pointerdown', (e) => { e.preventDefault(); game.jump(); });
-    document.getElementById('pad-down').addEventListener('pointerdown', (e) => { e.preventDefault(); game.duck(); });
+    // オンスクリーンボタン（touchstart / pointerdown で即時レスポンス）
+    ['pad-left', 'pad-right', 'pad-up', 'pad-down'].forEach(id => {
+      const btn = document.getElementById(id);
+      const trigger = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (id === 'pad-left') game.moveLeft();
+        else if (id === 'pad-right') game.moveRight();
+        else if (id === 'pad-up') game.jump();
+        else if (id === 'pad-down') game.duck();
+      };
+      btn.addEventListener('touchstart', trigger, { passive: false });
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch') trigger(e);
+      });
+    });
 
     // モーダル開閉
     const openCharModal = () => {
