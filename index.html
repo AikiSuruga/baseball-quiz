@@ -3,6 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- アプリ化（PWA）：ホーム画面に追加すると URLバーなしで ひらけます -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#4cb0f8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ゲームひろば">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon-32.png">
+  <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
   <title>わくわくゲームひろば｜守備マスタークイズ・プロ野球クイズ2026・みんなでクイズ大会・サイバー野球・エアホッケー・杉並区民マラソン・丹後大学駅伝・カートレース・放課後ダッシュ！・ぷにぷにブロック・ともちゃんを探せ・クリスタル・デュエル・きらきら☆ドリームきせかえ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
@@ -47,6 +57,12 @@
     .body h3 { font-weight: 900; color: #1e293b; font-size: 14px; line-height: 1.35; }
     .body p { font-weight: 700; color: #64748b; font-size: 11px; line-height: 1.5; margin-top: 3px; flex: 1; }
     .hidden-by-filter { display: none !important; }
+    /* アプリにする ボタンと 説明シート */
+    .install-pill { margin-top: 12px; background: #fff; color: #4f46e5; font-weight: 900; font-size: 13px; padding: 7px 16px; border-radius: 999px; box-shadow: 0 4px 12px rgba(30,27,75,.2); }
+    .sheet-bg { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.45); display: flex; align-items: flex-end; justify-content: center; }
+    .sheet { width: 100%; max-width: 480px; background: #fff; border-radius: 24px 24px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); }
+    #install-steps li { display: flex; gap: 8px; align-items: flex-start; background: #f1f5f9; border-radius: 12px; padding: 9px 11px; }
+    #install-steps .num { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: #6366f1; color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; }
   </style>
 </head>
 <body>
@@ -54,7 +70,18 @@
     <header class="pt-6 sm:pt-10 text-center text-white">
       <h1 class="site-title font-black tracking-wide drop-shadow-lg">🎮 わくわくゲームひろば</h1>
       <p class="mt-2 font-bold text-white/95 text-[13px] sm:text-base leading-relaxed"><span class="nb">クイズも スポーツも レースも！</span><wbr><span class="nb">あそびたい ゲームを えらんでね</span></p>
+      <button id="install-btn" class="install-pill hidden-by-filter" type="button">📲 アプリにする</button>
     </header>
+
+    <!-- アプリにする方法（iPhoneなど） -->
+    <div id="install-sheet" class="sheet-bg hidden-by-filter" role="dialog" aria-modal="true">
+      <div class="sheet">
+        <div class="font-black text-slate-800 text-lg">📲 アプリにする</div>
+        <p class="text-sm font-bold text-slate-600 mt-1"><span class="nb">ホーム画面に 追加すると、</span><wbr><span class="nb">URLバーなしで</span><wbr><span class="nb">アプリのように あそべるよ</span></p>
+        <ol id="install-steps" class="mt-3 space-y-2 text-sm font-bold text-slate-700"></ol>
+        <button id="install-close" type="button" class="mt-4 w-full rounded-2xl bg-slate-800 text-white font-black py-3">とじる</button>
+      </div>
+    </div>
 
 
     <!-- ジャンルで しぼりこみ -->
@@ -178,6 +205,30 @@
       try { sessionStorage.setItem('gameFilter', f); } catch (e) {}
     }
     chips.forEach(c => c.addEventListener('click', () => applyFilter(c.dataset.filter)));
+    // ===== アプリにする（PWA） =====
+    (() => {
+      const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      if (standalone) return; // すでに アプリとして ひらいているときは 出さない
+      const btn = document.getElementById('install-btn'), sheet = document.getElementById('install-sheet');
+      const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      let promptEvent = null;
+      addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptEvent = e; btn.classList.remove('hidden-by-filter'); });
+      if (ios || /Android/.test(navigator.userAgent)) btn.classList.remove('hidden-by-filter');
+      // 「|」で区切った まとまりの とちゅうでは 改行しない
+      const steps = ios
+        ? ['Safariで|この ページを ひらく', '下（または上）の|<b>共有ボタン</b>|（四角に↑）を おす', '<b>「ホーム画面に追加」</b>を|えらんで「追加」']
+        : ['ブラウザの|<b>メニュー</b>（︙）を おす', '<b>「アプリをインストール」</b>か|<b>「ホーム画面に追加」</b>を|えらぶ'];
+      const chunk = (t) => t.split('|').map((c) => `<span class="nb">${c}</span>`).join('<wbr>');
+      document.getElementById('install-steps').innerHTML = steps.map((t, i) => `<li><span class="num">${i + 1}</span><span>${chunk(t)}</span></li>`).join('');
+      btn.addEventListener('click', async () => {
+        if (promptEvent) { promptEvent.prompt(); await promptEvent.userChoice.catch(() => {}); promptEvent = null; return; }
+        sheet.classList.remove('hidden-by-filter');
+      });
+      const close = () => sheet.classList.add('hidden-by-filter');
+      document.getElementById('install-close').addEventListener('click', close);
+      sheet.addEventListener('click', (e) => { if (e.target === sheet) close(); });
+      addEventListener('appinstalled', () => btn.classList.add('hidden-by-filter'));
+    })();
     try { const f = sessionStorage.getItem('gameFilter'); if (f && document.querySelector(`.chip[data-filter="${f}"]`)) applyFilter(f); } catch (e) {}
   </script>
 </body>

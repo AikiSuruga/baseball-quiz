@@ -3,6 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- アプリ化（PWA）：ホーム画面に追加すると URLバーなしで ひらけます -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3abef8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ゲームひろば">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
     <title>ともちゃんを探せ</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
@@ -1485,90 +1495,7 @@ function drawParent(ctx, x, y, s, isMom, t, worried = false) {
     ctx.restore();
 }
 
-// 群衆NPCを描く
-function drawNPC(ctx, npc, t) {
-    ctx.save();
-    ctx.translate(npc.x, npc.y);
-    ctx.scale(npc.scale, npc.scale);
-
-    const walk = Math.sin(t * npc.walkFreq + npc.phase);
-    const bob = Math.abs(walk) * 1.8;
-
-    // 影
-    ctx.fillStyle = 'rgba(15,23,42,0.18)';
-    ctx.beginPath(); ctx.ellipse(0, 0, 11, 3.6, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.translate(0, -bob);
-
-    const isChild = npc.type === 'child';
-    const bodyH = isChild ? 16 : 22;
-    const headY = isChild ? -34 : -43;
-
-    // 足
-    ctx.fillStyle = npc.pantsCol;
-    ctx.fillRect(-5, -13 + walk * 2.5, 4, 13);
-    ctx.fillRect(1, -13 - walk * 2.5, 4, 13);
-
-    // 体
-    ctx.fillStyle = npc.cloth.hex;
-    ctx.strokeStyle = npc.cloth.dark;
-    ctx.lineWidth = 1.1;
-    if (npc.skirt) {
-        ctx.beginPath();
-        ctx.moveTo(-7, -12 - bodyH); ctx.lineTo(7, -12 - bodyH);
-        ctx.lineTo(10.5, -10); ctx.lineTo(-10.5, -10);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else {
-        fillRoundRect(ctx, -8.5, -12 - bodyH, 17, bodyH + 1, 3);
-        ctx.stroke();
-    }
-
-    // 腕
-    ctx.strokeStyle = npc.cloth.hex;
-    ctx.lineWidth = 3.2; ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-8, -10 - bodyH + 3); ctx.lineTo(-11, -13 - bodyH / 2 + walk * 3);
-    ctx.moveTo(8, -10 - bodyH + 3);  ctx.lineTo(11, -13 - bodyH / 2 - walk * 3);
-    ctx.stroke();
-
-    // 頭＆髪
-    ctx.fillStyle = npc.hairCol;
-    ctx.beginPath(); ctx.arc(0, headY - 1, isChild ? 8.8 : 9.4, 0, Math.PI * 2); ctx.fill();
-    if (npc.hairStyle === 'long') {
-        ctx.fillRect(-9, headY, 18, 9);
-    } else if (npc.hairStyle === 'bun') {
-        ctx.beginPath(); ctx.arc(0, headY - 10, 4, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.fillStyle = '#fde6cd';
-    ctx.beginPath(); ctx.arc(0, headY + 0.8, isChild ? 7.6 : 8.0, 0, Math.PI * 2); ctx.fill();
-
-    // 帽子・メガネ・特殊アイテム
-    if (npc.hat) {
-        ctx.fillStyle = npc.hatCol;
-        ctx.beginPath(); ctx.arc(0, headY - 4, 8.5, Math.PI, 0); ctx.fill();
-        ctx.fillRect(-10.5, headY - 5, 21, 2.5);
-    }
-    if (npc.special === 'baker') {
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(0, headY - 9, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.fillRect(-6, headY - 7, 12, 4);
-    } else if (npc.special === 'cosplayer') {
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath(); ctx.moveTo(-8, headY - 6); ctx.lineTo(-11, headY - 14); ctx.lineTo(-3, headY - 8); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(8, headY - 6);  ctx.lineTo(11, headY - 14);  ctx.lineTo(3, headY - 8);  ctx.fill();
-    }
-
-    // 顔
-    ctx.fillStyle = '#1f2937';
-    ctx.beginPath(); ctx.arc(-2.6, headY + 0.6, 1.15, 0, Math.PI * 2); ctx.arc(2.6, headY + 0.6, 1.15, 0, Math.PI * 2); ctx.fill();
-    if (npc.glasses) {
-        ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.9;
-        ctx.strokeRect(-5, headY - 1, 4, 3); ctx.strokeRect(1, headY - 1, 4, 3);
-    }
-    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(0, headY + 3.2, 1.8, 0.1, Math.PI - 0.1); ctx.stroke();
-
-    ctx.restore();
-}
+// 群衆NPCの描画は「シーンごとの背景・登場人物」のところ（drawNPC）にあります
 
 // =====================================================================
 //  メニュー画面 & ともちゃんプレビュー
@@ -1881,39 +1808,37 @@ function setupScene() {
     const minY = 270, maxY = WORLD_H - 70;
     const tomoCol = getClothColor(settings.color);
 
-    // 1. 障害物・街のオブジェクト
+    // 1. このシーンの背景設定（10シーンのお話の何番目か）
+    const def = (SCENE_DEFS[st.id] || SCENE_DEFS.ogikubo)[storyIndex(si, G.totalScenes)];
+    G.sceneDef = def;
+
+    // 置く物（シーンに合った物だけ）
     G.obstacles = [];
     const obsCount = df.obs + Math.floor(si * 0.8);
     for (let i = 0; i < obsCount; i++) {
-        G.obstacles.push({
-            x: rnd(120, WORLD_W - 120),
-            y: rnd(minY + 30, maxY - 30),
-            kind: pick(['tree', 'bench', 'stall', 'lamp', 'flower'])
-        });
+        G.obstacles.push({ x: rnd(120, WORLD_W - 120), y: rnd(minY + 30, maxY - 30), kind: pickWeighted(def.props || { tree: 1 }) });
     }
 
-    // 2. 動く環境要素（車・船・電車・風の花びら・温泉の湯気）
+    // 2. 動く物（車・バス・ボート・船・鳥）
     G.ambients = [];
-    if (st.env === 'town' || st.env === 'neon' || st.env === 'kpop' || st.env === 'harajuku') {
-        for (let i = 0; i < 4; i++) {
-            const dir = i % 2 === 0 ? 1 : -1;
-            G.ambients.push({ kind: 'car', x: rnd(0, WORLD_W), y: dir > 0 ? 236 : 258, vx: dir * rnd(85, 145), col: pick(['#ef4444', '#3b82f6', '#facc15', '#ffffff', '#10b981']) });
-        }
-    }
-    if (st.env === 'park' || st.env === 'kobe') {
-        for (let i = 0; i < 3; i++) {
-            G.ambients.push({ kind: 'boat', x: rnd(100, WORLD_W - 100), y: rnd(175, 225), vx: (i % 2 ? 1 : -1) * rnd(20, 38) });
-        }
-    }
-    // 風・花びら・湯気・音符
+    const veh = def.vehicles;
+    if (veh === 'cars') for (let i = 0; i < 4; i++) { const dir = i % 2 === 0 ? 1 : -1; G.ambients.push({ kind: 'car', x: rnd(0, WORLD_W), y: dir > 0 ? 238 : 262, vx: dir * rnd(85, 145), col: pick(['#ef4444', '#3b82f6', '#facc15', '#ffffff', '#10b981']) }); }
+    if (veh === 'bus') { G.ambients.push({ kind: 'bus', x: rnd(0, WORLD_W), y: 264, vx: 42, col: '#16a34a' }); G.ambients.push({ kind: 'bus', x: rnd(0, WORLD_W), y: 264, vx: -36, col: '#2563eb' }); }
+    if (veh === 'boats') for (let i = 0; i < 3; i++) G.ambients.push({ kind: 'boat', x: rnd(100, WORLD_W - 100), y: rnd(212, 250), vx: (i % 2 ? 1 : -1) * rnd(14, 26) });
+    if (veh === 'swans') for (let i = 0; i < 4; i++) G.ambients.push({ kind: 'swan', x: rnd(100, WORLD_W - 100), y: rnd(205, 235), vx: (i % 2 ? 1 : -1) * rnd(10, 20) });
+    if (veh === 'ships') for (let i = 0; i < 2; i++) G.ambients.push({ kind: 'ship', x: rnd(100, WORLD_W - 100), y: 196 + i * 18, vx: (i % 2 ? 1 : -1) * rnd(8, 14) });
+    const an = def.animals || {};
+    for (let i = 0; i < (an.duck || 0); i++) G.ambients.push({ kind: 'duck', x: rnd(50, WORLD_W - 50), y: rnd(215, 262), vx: (Math.random() < 0.5 ? -1 : 1) * rnd(5, 12), phase: rnd(0, 6) });
+    // 地面を歩く動物（鳩・猫）
+    G.animals = [];
+    for (let i = 0; i < (an.pigeon || 0); i++) G.animals.push({ kind: 'pigeon', x: rnd(80, WORLD_W - 80), y: rnd(minY + 10, maxY - 10), dir: Math.random() < 0.5 ? -1 : 1, vx: 0, phase: rnd(0, 6), timer: rnd(1, 4) });
+    for (let i = 0; i < (an.cat || 0); i++) G.animals.push({ kind: 'cat', x: rnd(120, WORLD_W - 120), y: rnd(minY + 20, maxY - 40), col: pick(['#f59e0b', '#1f2937', '#f8fafc', '#a8a29e']), phase: rnd(0, 6) });
+
+    // 花びら・葉っぱ・湯気・キラキラ
     G.particles = [];
-    for (let i = 0; i < 22; i++) {
-        G.particles.push({
-            x: rnd(0, WORLD_W), y: rnd(40, WORLD_H),
-            vx: st.env === 'oita' ? rnd(-6, 6) : rnd(18, 42),
-            vy: st.env === 'oita' ? rnd(-28, -14) : rnd(8, 22),
-            size: rnd(3, 7), phase: rnd(0, 6.28)
-        });
+    const fx = def.fx || 'none';
+    if (fx !== 'none') for (let i = 0; i < (fx === 'steam' ? 26 : 22); i++) {
+        G.particles.push({ x: rnd(0, WORLD_W), y: rnd(40, WORLD_H), vx: fx === 'steam' || fx === 'sparkle' ? rnd(-6, 6) : rnd(18, 42), vy: fx === 'steam' ? rnd(-28, -14) : fx === 'sparkle' ? rnd(-4, 4) : rnd(8, 22), size: rnd(3, 7), phase: rnd(0, 6.28) });
     }
 
     // 3. ともちゃん配置
@@ -1944,33 +1869,41 @@ function setupScene() {
 
     for (let i = 0; i < npcCount; i++) {
         const isFake = Math.random() < df.fakeRatio;
-        const cloth = isFake ? tomoCol : pick(CLOTH_COLORS.filter(c => c.id !== tomoCol.id));
-        const isChild = isFake ? (Math.random() < 0.45) : (Math.random() < 0.22);
+        // シーンに合った役割（犬の散歩・先生・おまわりさん など）。同じ色の服の「にせもの」は普通の子どもか大人
+        let role = isFake ? (Math.random() < 0.5 ? 'child' : pick(['adult', 'shopper', 'tourist'])) : pickWeighted(def.cast);
+        const isChild = CHILD_ROLES.includes(role);
+        let cloth = isFake ? tomoCol : pick(CLOTH_COLORS.filter(c => c.id !== tomoCol.id));
+        if (!isFake && UNIFORMS[role]) cloth = { id: 'uni_' + role, name: role, light: UNIFORMS[role].hex, ...UNIFORMS[role] };
         const a = rnd(0, Math.PI * 2);
-        const spd = df.speed * rnd(0.5, 1.15) * speedMul;
+        const slow = role === 'elder' || role === 'stroller' ? 0.55 : role === 'jogger' || role === 'athlete' ? 1.5 : 1;
+        const spd = df.speed * rnd(0.5, 1.15) * speedMul * slow;
         let nx = rnd(70, WORLD_W - 70), ny = rnd(minY, maxY);
         // 大久保最終シーンはともちゃんの周りに人だかりを作る
-        if (isDance && i < 16) {
+        const ring = isDance && i < 16;
+        if (ring) {
             const ca = (i / 16) * Math.PI * 2;
             nx = clamp(tx + Math.cos(ca) * rnd(70, 120), 60, WORLD_W - 60);
             ny = clamp(ty + Math.sin(ca) * rnd(45, 85), minY, maxY);
         }
         G.npcs.push({
             x: nx, y: ny,
-            vx: (isDance && i < 16) ? 0 : Math.cos(a) * spd,
-            vy: (isDance && i < 16) ? 0 : Math.sin(a) * spd * 0.6,
-            scale: tomoScale * rnd(0.92, 1.08),
+            vx: ring ? 0 : Math.cos(a) * spd,
+            vy: ring ? 0 : Math.sin(a) * spd * 0.6,
+            scale: tomoScale * rnd(0.92, 1.08) * (isChild ? 1 : 1.04),
             type: isChild ? 'child' : 'adult',
+            role,
             cloth,
-            skirt: Math.random() < 0.45,
+            skirt: role !== 'police' && role !== 'staff' && role !== 'office' && Math.random() < 0.42,
             hairCol: pick(hairCols),
             hairStyle: pick(['short', 'long', 'bun']),
             pantsCol: pick(pantsCols),
-            hat: Math.random() < 0.22,
+            hat: Math.random() < 0.18,
             hatCol: pick(['#f59e0b', '#3b82f6', '#ef4444', '#10b981', '#1f2937']),
-            glasses: Math.random() < 0.2,
-            special: Math.random() < 0.14 ? st.specialNpc : null,
-            walkFreq: rnd(5.5, 8.5),
+            glasses: Math.random() < 0.18,
+            bagCol: pick(['#dc2626', '#1f2937', '#ec4899', '#f59e0b', '#3b82f6', '#a855f7']),
+            dog: role === 'dogwalker' ? { col: pick(['#f8fafc', '#d97706', '#78350f', '#1f2937', '#fde68a']), size: rnd(0.8, 1.25), dir: 1 } : null,
+            special: null,
+            walkFreq: rnd(5.5, 8.5) * (slow > 1 ? 1.4 : 1),
             phase: rnd(0, 6.28),
             turnTimer: rnd(1.5, 4.5)
         });
@@ -2249,6 +2182,15 @@ function updateGame(dt) {
         }
     });
 
+    // 鳩はときどき歩く（ともちゃんが近くに来たら飛びのく）
+    (G.animals || []).forEach(an => {
+        if (an.kind !== 'pigeon') return;
+        an.timer -= dt;
+        if (an.timer <= 0) { an.timer = rnd(1.5, 4); an.vx = Math.random() < 0.5 ? 0 : (Math.random() < 0.5 ? -1 : 1) * rnd(10, 22); if (an.vx) an.dir = Math.sign(an.vx); }
+        if (Math.hypot(an.x - G.tomo.x, an.y - G.tomo.y) < 40) { an.vx = (an.x < G.tomo.x ? -1 : 1) * 60; an.dir = Math.sign(an.vx); an.timer = 0.6; }
+        an.x = clamp(an.x + an.vx * dt, 30, WORLD_W - 30);
+    });
+
     // 環境オブジェクト移動
     G.ambients.forEach(a => {
         a.x += a.vx * dt;
@@ -2271,124 +2213,796 @@ function updateGame(dt) {
     G.missMarks = G.missMarks.filter(m => m.life > 0);
 }
 
-// 背景＆ステージ装飾描画
-function drawStageBackground(ctx, st, t) {
-    // 空
-    const gr = ctx.createLinearGradient(0, 0, 0, 260);
-    gr.addColorStop(0, st.sky[0]); gr.addColorStop(1, st.sky[1]);
-    ctx.fillStyle = gr; ctx.fillRect(0, 0, WORLD_W, 260);
+// =====================================================================
+//  シーンごとの背景・小物・登場人物（各ステージ10シーン）
+//  背景は「部品（layer）」の組み合わせで描く。y=222 が地平線、222〜270 が道路帯、270〜 が歩ける地面
+// =====================================================================
+const HY = 222, BAND = 270;
 
-    // 流れる雲
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    for (let i = 0; i < 6; i++) {
-        const cx = ((i * 290 + t * 14) % (WORLD_W + 200)) - 100;
-        const cy = 48 + (i % 3) * 28;
-        ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 6, 26, 0, Math.PI * 2); ctx.arc(cx + 46, cy, 20, 0, Math.PI * 2); ctx.fill();
-    }
+// 決まった乱数（同じシーンは毎回同じ絵になるように）
+function seeded(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
-    // 遠景（ステージ別）
-    if (st.env === 'kobe') {
-        // 鉢伏山＋ポートタワー＋海
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath(); ctx.moveTo(0, 170); ctx.quadraticCurveTo(320, 75, 680, 170); ctx.quadraticCurveTo(1080, 95, WORLD_W, 170); ctx.fill();
-        // ポートタワー風
-        ctx.fillStyle = '#ef4444'; ctx.fillRect(1180, 72, 16, 98); ctx.fillRect(1172, 92, 32, 12);
-        // 須磨海岸の海
-        ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, 168, WORLD_W, 82);
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2;
-        for (let i = 0; i < 14; i++) {
-            const wx = ((i * 120 + t * 22) % (WORLD_W + 80)) - 40;
-            const wy = 182 + (i % 3) * 22;
-            ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 20, wy - 5, wx + 40, wy); ctx.stroke();
-        }
-    } else if (st.env === 'park') {
-        // 井の頭公園の池と木々
-        ctx.fillStyle = '#22c55e';
-        for (let x = 0; x < WORLD_W; x += 90) {
-            ctx.beginPath(); ctx.arc(x + 40, 155, 48, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 168, WORLD_W, 78);
-    } else if (st.env === 'oita') {
-        // 緑の山と温泉街の湯気
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath(); ctx.moveTo(0, 210); ctx.quadraticCurveTo(350, 95, 760, 210); ctx.quadraticCurveTo(1150, 110, WORLD_W, 210); ctx.fill();
-        ctx.fillStyle = '#fef3c7';
-        for (let x = 80; x < WORLD_W; x += 220) {
-            ctx.fillRect(x, 145, 110, 75);
-            ctx.fillStyle = '#78350f'; ctx.fillRect(x - 8, 138, 126, 12);
-            ctx.fillStyle = '#fef3c7';
-        }
-    } else {
-        // 都会・商店街のビル群
-        const bCols = st.env === 'harajuku' ? ['#fbcfe8', '#fde68a', '#bae6fd', '#ddd6fe'] :
-                      st.env === 'kpop' ? ['#f472b6', '#818cf8', '#38bdf8', '#fb7185'] :
-                      st.env === 'neon' ? ['#475569', '#312e81', '#64748b', '#4c1d95'] :
-                      ['#e2e8f0', '#cbd5e1', '#fde68a', '#fed7aa'];
-        for (let i = 0; i < 14; i++) {
-            const bx = i * 112 + 8, bh = 85 + (i * 37 % 75);
-            ctx.fillStyle = bCols[i % bCols.length];
-            ctx.fillRect(bx, 222 - bh, 98, bh);
-            ctx.fillStyle = st.env === 'neon' ? '#fde047' : 'rgba(255,255,255,0.6)';
-            for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-                ctx.fillRect(bx + 12 + c * 28, 222 - bh + 16 + r * 22, 16, 12);
-            }
-        }
-        // 原宿の竹下通りアーチ / 大久保のビジョン
-        if (st.env === 'harajuku') {
-            ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 10;
-            ctx.beginPath(); ctx.arc(WORLD_W / 2, 222, 110, Math.PI, 0); ctx.stroke();
-            ctx.fillStyle = '#fff'; ctx.font = '900 18px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
-            ctx.fillText('TAKESHITA ST.', WORLD_W / 2, 145);
-        } else if (st.env === 'kpop') {
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(620, 95, 260, 95);
-            ctx.fillStyle = Math.sin(t * 4) > 0 ? '#ec4899' : '#38bdf8';
-            ctx.font = '900 26px "M PLUS Rounded 1c"'; ctx.textAlign = 'center';
-            ctx.fillText('♪ K-POP LIVE ♪', 750, 152);
-        }
-    }
+// ---------- 70シーンの設定 ----------
+// back: 背景の部品 / road: 道路帯 / ground: 地面 / props: 置く物（数は出やすさ） / cast: 登場人物（数は出やすさ）
+// animals: 鳩・猫など / vehicles: 車・バス・ボート / fx: 花びら・湯気など / time: day eve night indoor
+const SHOP = (label, icon, color) => [label, icon, color];
+const SCENE_DEFS = {
+    ogikubo: [
+        { time: 'day', back: [['houses'], ['treeline', { col: '#4ade80' }]], road: 'fence', ground: 'grass', props: { sakura: 3, tree: 2, bench: 2, flower: 2, bush: 2 }, cast: { child: 4, dogwalker: 3, stroller: 2, elder: 2, adult: 2, jogger: 1 }, animals: { pigeon: 5 }, fx: 'petal' },
+        { time: 'day', back: [['houses'], ['treeline', { col: '#86efac' }]], road: 'fence', ground: 'sand', props: { slide: 2, swing: 2, sandbox: 2, bench: 2, sakura: 1 }, cast: { child: 8, adult: 2, stroller: 1, dogwalker: 1 }, animals: { pigeon: 2 }, fx: 'petal' },
+        { time: 'day', back: [['school', { name: '小学校' }]], road: 'sidewalk', ground: 'tile', props: { sakura: 3, flower: 2, bicycle: 1 }, cast: { student: 9, teacher: 2, janitor: 1, guard: 1, adult: 1 }, fx: 'petal' },
+        { time: 'day', back: [['city', { pal: 'town' }], ['houses']], road: 'crosswalk', ground: 'tile', props: { lamp: 2, bush: 2, vending: 1, trafficcone: 1 }, cast: { student: 5, guard: 2, adult: 3, elder: 1, office: 1 }, vehicles: 'cars' },
+        { time: 'day', back: [['shops', { list: [SHOP('パン屋', '🥐', '#f59e0b'), SHOP('八百屋', '🥕', '#16a34a'), SHOP('魚屋', '🐟', '#0284c7'), SHOP('お肉屋', '🍖', '#dc2626'), SHOP('和菓子', '🍡', '#db2777')] }], ['arcade']], road: 'sidewalk', ground: 'tile', props: { stall: 2, signboard: 3, bicycle: 2 }, cast: { adult: 4, elder: 3, baker: 2, clerk: 2, child: 2, stroller: 1, shopper: 2 } },
+        { time: 'day', back: [['shops', { list: [SHOP('文房具', '✏️', '#2563eb'), SHOP('本屋', '📚', '#7c3aed'), SHOP('くつ屋', '👟', '#ea580c'), SHOP('薬局', '💊', '#059669'), SHOP('喫茶店', '☕', '#92400e')] }], ['arcade']], road: 'sidewalk', ground: 'tile', props: { signboard: 3, gacha: 2, bicycle: 2 }, cast: { student: 4, clerk: 2, adult: 3, elder: 2, shopper: 2 } },
+        { time: 'day', back: [['city', { pal: 'town', tall: true }], ['mall', { label: '駅ビル' }]], road: 'sidewalk', ground: 'tile', props: { planter: 3, lamp: 2, bench: 1 }, cast: { shopper: 5, adult: 3, student: 2, office: 2, stroller: 1 } },
+        { time: 'day', back: [['city', { pal: 'town' }], ['station', { label: '荻窪駅' }], ['busShelter']], road: 'busbay', ground: 'tile', props: { bench: 2, lamp: 1, planter: 1 }, cast: { adult: 3, elder: 3, student: 3, office: 3 }, vehicles: 'bus' },
+        { time: 'day', back: [['city', { pal: 'town' }], ['koban']], road: 'street', ground: 'tile', props: { lamp: 2, bicycle: 3, planter: 1 }, cast: { police: 2, adult: 4, office: 2, elder: 1, student: 2 }, animals: { pigeon: 4 }, vehicles: 'cars' },
+        { time: 'day', back: [['station', { label: '荻窪駅' }], ['flowershop']], road: 'sidewalk', ground: 'tile', props: { flowerBucket: 6, planter: 2, lamp: 1 }, cast: { florist: 2, adult: 4, elder: 2, child: 2, stroller: 1, shopper: 2 }, fx: 'petal' }
+    ],
+    kichijoji: [
+        { time: 'day', back: [['treeline', { col: '#22c55e' }], ['pond']], road: 'water', ground: 'grass', props: { tree: 4, bench: 2, bush: 2 }, cast: { dogwalker: 3, jogger: 2, child: 3, adult: 2, elder: 1, stroller: 1 }, animals: { duck: 5, pigeon: 3 }, vehicles: 'boats', fx: 'leaf' },
+        { time: 'day', back: [['treeline', { col: '#16a34a' }], ['pond', { dock: true }]], road: 'dock', ground: 'grass', props: { bench: 2, tree: 2, signboard: 1 }, cast: { adult: 5, child: 3, staff: 1, stroller: 1 }, animals: { duck: 4 }, vehicles: 'swans' },
+        { time: 'day', back: [['treeline', { col: '#4ade80' }], ['zoo']], road: 'fence', ground: 'dirt', props: { tree: 3, bench: 2, signboard: 2 }, cast: { child: 6, adult: 3, zookeeper: 2, stroller: 2 } },
+        { time: 'day', back: [['treeline', { col: '#22c55e' }], ['shops', { single: true, list: [SHOP('売店', '🍦', '#f97316')] }]], road: 'fence', ground: 'grass', props: { table: 3, bench: 2, tree: 2, vending: 1 }, cast: { child: 4, adult: 3, clerk: 1, dogwalker: 2 }, animals: { pigeon: 5 } },
+        { time: 'day', back: [['shops', { list: [SHOP('洋服', '👗', '#db2777'), SHOP('カフェ', '☕', '#92400e'), SHOP('ドラッグ', '💊', '#059669'), SHOP('メンチカツ', '🍖', '#ea580c'), SHOP('靴', '👟', '#2563eb')] }], ['arcade']], road: 'sidewalk', ground: 'tile', props: { signboard: 3, bicycle: 1, planter: 1 }, cast: { adult: 6, shopper: 4, student: 2, elder: 1 } },
+        { time: 'day', back: [['shops', { list: [SHOP('おもちゃ屋', '🧸', '#f59e0b'), SHOP('ゲーム', '🎮', '#7c3aed'), SHOP('パン屋', '🥐', '#d97706'), SHOP('雑貨', '🎀', '#ec4899')] }], ['arcade']], road: 'sidewalk', ground: 'tile', props: { gacha: 3, signboard: 2 }, cast: { child: 6, adult: 3, clerk: 1, stroller: 1 } },
+        { time: 'eve', back: [['treeline', { col: '#166534' }], ['pond', { sunset: true }]], road: 'water', ground: 'grass', props: { bench: 5, lamp: 3, tree: 2 }, cast: { elder: 3, dogwalker: 3, adult: 2, jogger: 1 }, animals: { duck: 2 }, fx: 'leaf' },
+        { time: 'day', back: [['city', { pal: 'town', tall: true }], ['station', { label: '吉祥寺駅' }]], road: 'sidewalk', ground: 'tile', props: { planter: 2, lamp: 2, bench: 2 }, cast: { adult: 4, office: 3, student: 2, shopper: 2 }, animals: { pigeon: 7 } },
+        { time: 'day', back: [['city', { pal: 'town' }], ['game']], road: 'sidewalk', ground: 'tile', props: { crane: 2, gacha: 2, vending: 1 }, cast: { gamer: 4, student: 3, adult: 2, clerk: 1 } },
+        { time: 'indoor', back: [['indoor', { wall: '#1e1b4b', neon: true, shops: [] }], ['neon']], road: 'none', ground: 'carpet', props: { crane: 6, gacha: 2 }, cast: { gamer: 5, adult: 2, clerk: 1, child: 2 }, fx: 'sparkle' }
+    ],
+    nakano: [
+        { time: 'day', back: [['shops', { list: [SHOP('100円ショップ', '🛍️', '#e11d48'), SHOP('ラーメン', '🍜', '#ea580c'), SHOP('薬局', '💊', '#059669'), SHOP('カフェ', '☕', '#92400e'), SHOP('洋服', '👕', '#2563eb')] }], ['arcade', { col: '#a855f7' }]], road: 'sidewalk', ground: 'tile', props: { signboard: 3, planter: 1 }, cast: { adult: 6, shopper: 3, student: 2, elder: 1, office: 1 } },
+        { time: 'day', back: [['shops', { list: [SHOP('たい焼き', '🐟', '#d97706'), SHOP('お茶屋', '🍵', '#16a34a'), SHOP('せんべい', '🍘', '#92400e'), SHOP('花屋', '🌷', '#ec4899')] }], ['arcade', { col: '#a855f7' }]], road: 'sidewalk', ground: 'tile', props: { stall: 2, signboard: 2, bench: 1 }, cast: { adult: 4, child: 3, cook: 2, elder: 2 }, fx: 'steam' },
+        { time: 'indoor', back: [['indoor', { wall: '#475569', shops: [SHOP('まんが', '📕', '#ef4444'), SHOP('ゲーム', '🎮', '#7c3aed'), SHOP('とけい', '⌚', '#0ea5e9'), SHOP('フィギュア', '🤖', '#f59e0b'), SHOP('カード', '🃏', '#10b981')] }]], road: 'none', ground: 'floor', props: { showcase: 2, signboard: 2 }, cast: { adult: 4, gamer: 3, cosplayer: 2, tourist: 2 } },
+        { time: 'indoor', back: [['indoor', { wall: '#334155', shops: [SHOP('フィギュア', '🤖', '#f59e0b'), SHOP('ドール', '🎎', '#ec4899'), SHOP('プラモ', '🛩️', '#3b82f6'), SHOP('レコード', '💿', '#8b5cf6')] }]], road: 'none', ground: 'floor', props: { showcase: 6 }, cast: { adult: 3, tourist: 3, gamer: 3 } },
+        { time: 'indoor', back: [['indoor', { wall: '#312e81', neon: true, shops: [SHOP('アニメ', '✨', '#ec4899'), SHOP('コスプレ', '👘', '#a855f7'), SHOP('同人誌', '📖', '#0ea5e9'), SHOP('グッズ', '🎀', '#f43f5e')] }], ['neon']], road: 'none', ground: 'floor', props: { showcase: 2, signboard: 2 }, cast: { cosplayer: 4, gamer: 3, adult: 3 }, fx: 'sparkle' },
+        { time: 'day', back: [['shops', { list: [SHOP('レトロおもちゃ', '🤖', '#ea580c'), SHOP('駄菓子', '🍬', '#db2777'), SHOP('古本', '📚', '#78350f'), SHOP('ゲーム', '👾', '#7c3aed')] }]], road: 'sidewalk', ground: 'tile', props: { gacha: 3, signboard: 2 }, cast: { elder: 2, child: 4, adult: 3, clerk: 1 } },
+        { time: 'night', back: [['city', { pal: 'night', tall: true }], ['neon']], road: 'none', ground: 'stone', props: { lamp: 3, bench: 2, vending: 2 }, cast: { adult: 4, gamer: 3, cosplayer: 2, office: 2 }, fx: 'sparkle' },
+        { time: 'day', back: [['city', { pal: 'glass', tall: true }], ['treeline', { col: '#22c55e' }]], road: 'none', ground: 'grass', props: { tree: 4, bench: 2 }, cast: { cosplayer: 4, photographer: 3, adult: 2, child: 2, dogwalker: 1 } },
+        { time: 'day', back: [['city', { pal: 'glass' }], ['photo']], road: 'sidewalk', ground: 'tile', props: { planter: 2, lamp: 1 }, cast: { cosplayer: 4, photographer: 4, tourist: 2, adult: 1 } },
+        { time: 'day', back: [['station', { label: '中野駅', modern: true }]], road: 'sidewalk', ground: 'tile', props: { planter: 3, lamp: 2, bench: 1 }, cast: { adult: 4, office: 3, staff: 1, cosplayer: 2, photographer: 1 }, animals: { pigeon: 3 } }
+    ],
+    okubo: [
+        { time: 'day', back: [['shops', { list: [SHOP('K-POP', '🎤', '#db2777'), SHOP('韓国コスメ', '💄', '#e11d48'), SHOP('CD', '💿', '#7c3aed'), SHOP('ポスター', '🖼️', '#0284c7')] }]], road: 'sidewalk', ground: 'tile', props: { signboard: 3, planter: 1 }, cast: { fan: 4, adult: 3, student: 3, tourist: 1 } },
+        { time: 'day', back: [['shops', { list: [SHOP('アイドルグッズ', '💖', '#ec4899'), SHOP('うちわ', '🪭', '#f59e0b'), SHOP('トレカ', '🃏', '#8b5cf6'), SHOP('K-POP', '🎤', '#db2777')] }]], road: 'sidewalk', ground: 'tile', props: { signboard: 2, planter: 1 }, cast: { fan: 7, adult: 2, clerk: 1 }, fx: 'sparkle' },
+        { time: 'day', back: [['shops', { list: [SHOP('韓国料理', '🍲', '#dc2626'), SHOP('ホットク', '🥞', '#d97706'), SHOP('トッポギ', '🌶️', '#b91c1c'), SHOP('チキン', '🍗', '#ea580c')] }]], road: 'sidewalk', ground: 'tile', props: { cart: 3, table: 2 }, cast: { adult: 4, cook: 2, tourist: 2, student: 3 }, fx: 'steam' },
+        { time: 'day', back: [['shops', { list: [SHOP('チーズハットグ', '🧀', '#f59e0b'), SHOP('タピオカ', '🧋', '#92400e'), SHOP('かき氷', '🍧', '#0ea5e9')] }]], road: 'sidewalk', ground: 'tile', props: { cart: 2, signboard: 2 }, cast: { student: 5, adult: 3, cook: 2 } },
+        { time: 'day', back: [['city', { pal: 'kpop', tall: true }], ['bigscreen', { text: '♪ K-POP LIVE ♪' }]], road: 'street', ground: 'tile', props: { lamp: 2, planter: 1 }, cast: { adult: 4, fan: 3, student: 2, office: 1 }, vehicles: 'cars' },
+        { time: 'day', back: [['shops', { list: [SHOP('コスメ', '💄', '#f43f5e'), SHOP('ネイル', '💅', '#ec4899'), SHOP('ヘアピン', '🎀', '#a855f7'), SHOP('香水', '🌸', '#db2777')] }]], road: 'sidewalk', ground: 'tile', props: { planter: 2, signboard: 2 }, cast: { shopper: 4, student: 3, clerk: 2, adult: 2 } },
+        { time: 'day', back: [['city', { pal: 'kpop' }], ['studio']], road: 'sidewalk', ground: 'tile', props: { bench: 2, vending: 1 }, cast: { dancer: 5, adult: 3, student: 2 } },
+        { time: 'day', back: [['studio', { close: true }]], road: 'sidewalk', ground: 'tile', props: { planter: 2 }, cast: { dancer: 6, student: 2, adult: 2 } },
+        { time: 'day', back: [['alley']], road: 'none', ground: 'stone', props: { signboard: 2, vending: 1, planter: 1 }, cast: { adult: 4, student: 3, tourist: 1 }, animals: { cat: 2 } },
+        { time: 'day', back: [['city', { pal: 'kpop', tall: true }], ['bigscreen', { text: 'STREET DANCE' }], ['neon']], road: 'none', ground: 'tile', props: { lamp: 2 }, cast: { adult: 5, fan: 3, dancer: 2, tourist: 1 }, fx: 'sparkle' }
+    ],
+    harajuku: [
+        { time: 'day', back: [['shops', { pastel: true, list: [SHOP('古着', '👚', '#a855f7'), SHOP('クレープ', '🍓', '#ec4899'), SHOP('雑貨', '🎀', '#f43f5e'), SHOP('アクセ', '💍', '#0ea5e9')] }], ['arch', { text: 'TAKESHITA ST.' }]], road: 'none', ground: 'tile', props: { signboard: 3 }, cast: { student: 5, shopper: 3, tourist: 3 } },
+        { time: 'day', back: [['shops', { pastel: true, list: [SHOP('アクセサリー', '💍', '#ec4899'), SHOP('ヘアゴム', '🎀', '#f43f5e'), SHOP('ピアス', '✨', '#8b5cf6')] }]], road: 'none', ground: 'tile', props: { signboard: 2, planter: 1 }, cast: { student: 5, shopper: 3, clerk: 2 } },
+        { time: 'day', back: [['shops', { pastel: true, list: [SHOP('クレープ', '🍓', '#ec4899'), SHOP('わたあめ', '🍭', '#a855f7'), SHOP('ジュース', '🥤', '#f59e0b')] }]], road: 'none', ground: 'tile', props: { signboard: 3, cart: 1 }, cast: { student: 5, adult: 2, clerk: 2, tourist: 1 } },
+        { time: 'day', back: [['city', { pal: 'pastel' }], ['treeline', { col: '#4ade80' }]], road: 'none', ground: 'tile', props: { bench: 4, planter: 3, tree: 2 }, cast: { adult: 3, student: 3, elder: 1, shopper: 2 } },
+        { time: 'day', back: [['shops', { pastel: true, list: [SHOP('スクイーズ', '🍩', '#f472b6'), SHOP('スライム', '🫧', '#22d3ee'), SHOP('ぬいぐるみ', '🧸', '#f59e0b')] }]], road: 'none', ground: 'tile', props: { signboard: 2, gacha: 2 }, cast: { child: 4, student: 3, clerk: 1, adult: 2 } },
+        { time: 'day', back: [['shops', { pastel: true, list: [SHOP('キャラクター', '🐰', '#f472b6'), SHOP('ぬいぐるみ', '🧸', '#d97706'), SHOP('文房具', '✏️', '#3b82f6')] }]], road: 'none', ground: 'tile', props: { gacha: 2, signboard: 2 }, cast: { child: 4, adult: 3, stroller: 1, clerk: 1 } },
+        { time: 'day', back: [['shops', { pastel: true, list: [SHOP('雑貨', '🎀', '#f43f5e'), SHOP('リボン', '🎁', '#a855f7'), SHOP('食器', '🍽️', '#0ea5e9')] }]], road: 'none', ground: 'tile', props: { signboard: 2, planter: 2 }, cast: { shopper: 4, student: 3, adult: 2, clerk: 1 } },
+        { time: 'day', back: [['city', { pal: 'glass', tall: true }], ['zelkova']], road: 'street', ground: 'tile', props: { planter: 2, lamp: 2 }, cast: { office: 3, shopper: 3, tourist: 2, dogwalker: 2, adult: 2 }, vehicles: 'cars' },
+        { time: 'eve', back: [['slope']], road: 'street', ground: 'tile', props: { lamp: 3, vending: 1 }, cast: { adult: 3, student: 3, office: 3 }, vehicles: 'cars' },
+        { time: 'eve', back: [['city', { pal: 'town' }], ['konbini']], road: 'sidewalk', ground: 'asphalt', props: { vending: 2, bicycle: 2 }, cast: { adult: 3, student: 3, office: 3, clerk: 1 } }
+    ],
+    kobe: [
+        { time: 'day', back: [['mountains'], ['houses']], road: 'fence', ground: 'grass', props: { tree: 3, bench: 2, swing: 1, slide: 1 }, cast: { child: 4, dogwalker: 2, elder: 2, stroller: 1, adult: 1 }, animals: { pigeon: 3 } },
+        { time: 'day', back: [['mountains'], ['house']], road: 'fence', ground: 'grass', props: { flower: 3, tree: 2, bicycle: 1, potplant: 2 }, cast: { elder: 2, child: 4, adult: 2 }, animals: { cat: 1 } },
+        { time: 'day', back: [['sea', { y: 120 }], ['mountains', { near: true }], ['treeline', { col: '#15803d' }]], road: 'none', ground: 'dirt', props: { tree: 5, rock: 3, bush: 2, signboard: 1 }, cast: { hiker: 6, elder: 2, child: 2 }, fx: 'leaf' },
+        { time: 'day', back: [['view']], road: 'railing', ground: 'wood', props: { telescope: 2, bench: 2 }, cast: { tourist: 4, hiker: 2, child: 2, adult: 2 } },
+        { time: 'day', back: [['sea', { y: 110 }]], road: 'surf', ground: 'sand', props: { parasol: 4, sandcastle: 2 }, cast: { swimmer: 5, adult: 3, child: 2, dogwalker: 1 } },
+        { time: 'day', back: [['harbor']], road: 'quay', ground: 'wood', props: { bench: 2, lamp: 3, planter: 1 }, cast: { adult: 4, tourist: 3, child: 2, stroller: 1 }, vehicles: 'ships' },
+        { time: 'day', back: [['shops', { list: [SHOP('肉まん', '🥟', '#dc2626'), SHOP('中華料理', '🍜', '#b91c1c'), SHOP('甘栗', '🌰', '#92400e'), SHOP('雑貨', '🏮', '#d97706')] }], ['chinagate'], ['lanterns']], road: 'none', ground: 'stone', props: { cart: 2, lanternPole: 2 }, cast: { tourist: 4, adult: 3, cook: 2, child: 2 }, fx: 'steam' },
+        { time: 'day', back: [['downtown']], road: 'street', ground: 'tile', props: { lamp: 2, planter: 2 }, cast: { office: 4, adult: 4, student: 2, shopper: 2 }, animals: { pigeon: 3 }, vehicles: 'cars' },
+        { time: 'day', back: [['mountains'], ['sportsgate']], road: 'none', ground: 'tile', props: { tree: 4, bench: 2 }, cast: { jogger: 4, athlete: 2, adult: 2, child: 2 } },
+        { time: 'day', back: [['stadium']], road: 'none', ground: 'track', props: { hurdle: 3 }, cast: { athlete: 5, jogger: 2, adult: 2, child: 2 } }
+    ],
+    oita: [
+        { time: 'day', back: [['mountains'], ['houses']], road: 'fence', ground: 'grass', props: { tree: 3, bench: 2, slide: 1, flower: 1 }, cast: { child: 4, dogwalker: 2, elder: 2, stroller: 1 }, fx: 'leaf' },
+        { time: 'day', back: [['mountains'], ['house', { farm: true }]], road: 'fence', ground: 'grass', props: { flower: 3, tree: 2, potplant: 2, bicycle: 1 }, cast: { elder: 4, child: 2, adult: 2 }, animals: { cat: 1 } },
+        { time: 'day', back: [['mountains'], ['onsen']], road: 'none', ground: 'stone', props: { lanternPole: 2, bench: 2, footbath: 1 }, cast: { yukata: 6, elder: 2, tourist: 2, child: 2 }, fx: 'steam' },
+        { time: 'day', back: [['mountains'], ['shops', { list: [SHOP('温泉たまご', '🥚', '#d97706'), SHOP('おみやげ', '🎁', '#dc2626'), SHOP('まんじゅう', '🍡', '#9333ea')] }]], road: 'none', ground: 'stone', props: { stall: 2, signboard: 2 }, cast: { yukata: 4, tourist: 3, child: 2, cook: 1 }, fx: 'steam' },
+        { time: 'day', back: [['city', { pal: 'town' }], ['dept', { label: '百貨店' }]], road: 'street', ground: 'tile', props: { planter: 2, lamp: 2 }, cast: { shopper: 5, adult: 3, elder: 2, stroller: 1 }, vehicles: 'cars' },
+        { time: 'eve', back: [['city', { pal: 'night' }], ['lanterns'], ['neon']], road: 'sidewalk', ground: 'stone', props: { lanternPole: 2, signboard: 2 }, cast: { adult: 5, office: 3, elder: 1 } },
+        { time: 'eve', back: [['mountains'], ['river']], road: 'riverbank', ground: 'grass', props: { tree: 2, bench: 2, bush: 2 }, cast: { jogger: 2, dogwalker: 3, elder: 2, child: 1 }, fx: 'leaf' },
+        { time: 'day', back: [['city', { pal: 'town' }], ['busShelter']], road: 'busbay', ground: 'tile', props: { bench: 2, lamp: 1 }, cast: { adult: 3, elder: 3, student: 2, office: 2 }, vehicles: 'bus' },
+        { time: 'indoor', back: [['indoor', { wall: '#e2e8f0', station: true, shops: [] }], ['gates']], road: 'none', ground: 'floor', props: { bench: 2 }, cast: { adult: 4, office: 3, staff: 2, elder: 2, tourist: 1 } },
+        { time: 'day', back: [['station', { label: '大分駅', modern: true }]], road: 'sidewalk', ground: 'tile', props: { planter: 3, lamp: 2, bench: 1 }, cast: { adult: 4, office: 2, elder: 2, tourist: 2, staff: 1 }, animals: { pigeon: 4 } }
+    ]
+};
 
-    // 道路・広場
-    ctx.fillStyle = st.road; ctx.fillRect(0, 222, WORLD_W, 48);
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 3; ctx.setLineDash([22, 18]);
-    ctx.beginPath(); ctx.moveTo(0, 246); ctx.lineTo(WORLD_W, 246); ctx.stroke(); ctx.setLineDash([]);
-
-    ctx.fillStyle = st.ground; ctx.fillRect(0, 270, WORLD_W, WORLD_H - 270);
-    // タイル模様
-    ctx.strokeStyle = 'rgba(15,23,42,0.06)'; ctx.lineWidth = 1;
-    for (let x = 0; x < WORLD_W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 270); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
-    for (let y = 270; y < WORLD_H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+// ---------- 小さな道具 ----------
+function sceneRect(ctx, x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); }
+function sceneText(ctx, text, x, y, size, col, weight = 900) {
+    ctx.fillStyle = col; ctx.font = `${weight} ${size}px "M PLUS Rounded 1c", sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y);
+}
+function sceneWindows(ctx, x, y, w, h, cols, rows, col) {
+    const gw = w / cols, gh = h / rows;
+    ctx.fillStyle = col;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) ctx.fillRect(x + c * gw + gw * 0.18, y + r * gh + gh * 0.2, gw * 0.64, gh * 0.55);
+}
+function sceneTree(ctx, x, y, s, col) {
+    ctx.fillStyle = '#78350f'; ctx.fillRect(x - 4 * s, y - 26 * s, 8 * s, 26 * s);
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(x, y - 38 * s, 20 * s, 0, Math.PI * 2); ctx.arc(x - 13 * s, y - 28 * s, 14 * s, 0, Math.PI * 2); ctx.arc(x + 13 * s, y - 28 * s, 14 * s, 0, Math.PI * 2); ctx.fill();
 }
 
+// ---------- 背景の部品 ----------
+const BG_LAYERS = {
+    houses(ctx, o, t, d) {
+        const R = seeded(11), cols = ['#fef3c7', '#e0f2fe', '#fce7f3', '#ecfccb', '#f5f5f4'], roofs = ['#b91c1c', '#1e3a8a', '#57534e', '#166534', '#92400e'];
+        for (let x = -20; x < WORLD_W; x += 150) {
+            const h = 70 + R() * 30, w = 120;
+            sceneRect(ctx, x, HY - h, w, h, cols[Math.floor(R() * 5)]);
+            ctx.fillStyle = roofs[Math.floor(R() * 5)];
+            ctx.beginPath(); ctx.moveTo(x - 10, HY - h); ctx.lineTo(x + w / 2, HY - h - 36); ctx.lineTo(x + w + 10, HY - h); ctx.closePath(); ctx.fill();
+            sceneWindows(ctx, x + 10, HY - h + 12, w - 20, h * 0.55, 3, 2, d.time === 'eve' || d.time === 'night' ? '#fde68a' : '#bae6fd');
+        }
+    },
+    treeline(ctx, o) {
+        const R = seeded(23); ctx.fillStyle = o.col || '#22c55e';
+        for (let x = -30; x < WORLD_W + 40; x += 70) { ctx.beginPath(); ctx.arc(x, 170 + R() * 25, 42 + R() * 18, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillRect(0, 175, WORLD_W, HY - 175);
+    },
+    mountains(ctx, o) {
+        ctx.fillStyle = o.near ? '#65a30d' : '#86efac';
+        ctx.beginPath(); ctx.moveTo(0, HY); ctx.quadraticCurveTo(260, o.near ? 40 : 90, 560, 150); ctx.quadraticCurveTo(800, 60, 1100, 140); ctx.quadraticCurveTo(1300, 90, WORLD_W, 130); ctx.lineTo(WORLD_W, HY); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = o.near ? '#4d7c0f' : '#4ade80';
+        ctx.beginPath(); ctx.moveTo(0, HY); ctx.quadraticCurveTo(380, 120, 760, 175); ctx.quadraticCurveTo(1100, 120, WORLD_W, 170); ctx.lineTo(WORLD_W, HY); ctx.closePath(); ctx.fill();
+    },
+    sea(ctx, o, t) {
+        const y0 = o.y || 140;
+        const g = ctx.createLinearGradient(0, y0, 0, BAND);
+        g.addColorStop(0, '#38bdf8'); g.addColorStop(1, '#0284c7');
+        ctx.fillStyle = g; ctx.fillRect(0, y0, WORLD_W, BAND - y0);
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
+        for (let i = 0; i < 26; i++) { const wx = ((i * 97 + t * 18) % (WORLD_W + 80)) - 40, wy = y0 + 14 + (i % 5) * ((BAND - y0 - 20) / 5); ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 18, wy - 5, wx + 36, wy); ctx.stroke(); }
+    },
+    pond(ctx, o, t, d) {
+        const g = ctx.createLinearGradient(0, 185, 0, BAND);
+        if (o.sunset) { g.addColorStop(0, '#fb923c'); g.addColorStop(1, '#7c2d12'); } else { g.addColorStop(0, '#7dd3fc'); g.addColorStop(1, '#0369a1'); }
+        ctx.fillStyle = g; ctx.fillRect(0, 185, WORLD_W, BAND - 185);
+        ctx.fillStyle = o.sunset ? 'rgba(254,215,170,0.5)' : 'rgba(255,255,255,0.35)';
+        for (let i = 0; i < 18; i++) { const x = (i * 131 + t * 6) % WORLD_W; ctx.fillRect(x, 200 + (i % 4) * 16, 40, 2); }
+        ctx.fillStyle = '#15803d';
+        for (let i = 0; i < 10; i++) { ctx.beginPath(); ctx.ellipse(60 + i * 150, 255 - (i % 2) * 20, 12, 5, 0, 0, Math.PI * 2); ctx.fill(); }
+        if (o.dock) {
+            sceneRect(ctx, 600, 230, 300, 40, '#a16207');
+            ctx.fillStyle = '#78350f'; for (let x = 600; x < 900; x += 20) ctx.fillRect(x, 230, 2, 40);
+            sceneRect(ctx, 690, 150, 120, 40, '#fef3c7'); sceneText(ctx, '🦢 ボート乗り場', 750, 170, 14, '#1e3a8a');
+        }
+    },
+    city(ctx, o, t, d) {
+        const pals = { town: ['#e2e8f0', '#cbd5e1', '#fde68a', '#fed7aa', '#bfdbfe'], kpop: ['#f9a8d4', '#a5b4fc', '#7dd3fc', '#fda4af', '#c4b5fd'], pastel: ['#fbcfe8', '#fde68a', '#bae6fd', '#ddd6fe', '#bbf7d0'], night: ['#334155', '#312e81', '#1e293b', '#3b0764', '#475569'], glass: ['#93c5fd', '#a5f3fc', '#cbd5e1', '#bfdbfe', '#e0e7ff'] };
+        const pal = pals[o.pal || 'town'], R = seeded(31), dark = d.time === 'night' || d.time === 'eve' || o.pal === 'night';
+        for (let x = -10; x < WORLD_W;) {
+            const w = 70 + R() * 60, h = (o.tall ? 110 : 70) + R() * (o.tall ? 100 : 60);
+            sceneRect(ctx, x, HY - h, w, h, pal[Math.floor(R() * pal.length)]);
+            sceneWindows(ctx, x + 6, HY - h + 8, w - 12, h - 20, Math.max(2, Math.floor(w / 26)), Math.max(2, Math.floor(h / 26)), dark ? 'rgba(253,224,71,0.85)' : 'rgba(255,255,255,0.55)');
+            x += w + 6 + R() * 10;
+        }
+    },
+    shops(ctx, o, t, d) {
+        const list = o.list, W = 210;
+        const draw = (x, s, big) => {
+            const [label, icon, col] = s;
+            const top = big ? 40 : 60;
+            sceneRect(ctx, x, top, W - 8, HY - top, o.pastel ? '#fff1f2' : '#fef3c7');
+            sceneRect(ctx, x - 4, top, W, 10, col);
+            // 看板
+            sceneRect(ctx, x + 12, top + 16, W - 32, big ? 44 : 36, '#ffffff');
+            ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.strokeRect(x + 12, top + 16, W - 32, big ? 44 : 36);
+            sceneText(ctx, `${icon} ${label}`, x + W / 2 - 4, top + 16 + (big ? 22 : 18), big ? 20 : Math.min(17, 200 / Math.max(4, label.length + 1)), col);
+            // ひさし
+            for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? '#ffffff' : col; ctx.beginPath(); ctx.moveTo(x - 4 + i * W / 8, 150); ctx.lineTo(x - 4 + (i + 1) * W / 8, 150); ctx.lineTo(x - 4 + (i + 1) * W / 8 - 4, 172); ctx.lineTo(x - 4 + i * W / 8 - 4, 172); ctx.closePath(); ctx.fill(); }
+            // ショーウインドウ
+            sceneRect(ctx, x + 10, 176, W - 70, 42, '#bae6fd');
+            sceneText(ctx, icon, x + 40, 198, 20, col); sceneText(ctx, icon, x + 80, 198, 20, col); sceneText(ctx, icon, x + 120, 198, 20, col);
+            sceneRect(ctx, x + W - 54, 176, 36, 46, '#92400e');
+        };
+        if (o.single) { draw(WORLD_W / 2 - W / 2, list[0], true); return; }
+        // 1軒目（このシーンの主役のお店）を真ん中に大きく、ほかは左右に並べる
+        const n = Math.ceil(WORLD_W / W) + 1, center = Math.floor(n / 2);
+        for (let i = 0; i < n; i++) {
+            const others = list.length - 1;
+            const k = (i === center || others < 1) ? 0 : 1 + (Math.abs(i - center) * 2 + (i > center ? 1 : 0)) % others;
+            draw(-60 + i * W, list[k], i === center);
+        }
+    },
+    arcade(ctx, o) {
+        ctx.fillStyle = 'rgba(226,232,240,0.55)'; ctx.fillRect(0, 0, WORLD_W, 34);
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+        for (let x = 0; x <= WORLD_W; x += 125) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 40); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(0, 34); ctx.lineTo(WORLD_W, 34); ctx.stroke();
+        for (let x = 60; x < WORLD_W; x += 250) { ctx.fillStyle = o.col || '#f472b6'; ctx.beginPath(); ctx.moveTo(x, 34); ctx.lineTo(x + 34, 34); ctx.lineTo(x + 34, 70); ctx.lineTo(x + 17, 62); ctx.lineTo(x, 70); ctx.closePath(); ctx.fill(); }
+    },
+    school(ctx, o, t) {
+        BG_LAYERS.treeline(ctx, { col: '#f9a8d4' });
+        sceneRect(ctx, 360, 70, 780, 152, '#f8fafc');
+        sceneRect(ctx, 360, 64, 780, 10, '#94a3b8');
+        sceneWindows(ctx, 380, 82, 740, 130, 14, 3, '#7dd3fc');
+        sceneRect(ctx, 700, 30, 100, 60, '#f8fafc');
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(750, 58, 22, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(750, 58); ctx.lineTo(750, 42); ctx.moveTo(750, 58); ctx.lineTo(762, 58); ctx.stroke();
+        // 校門
+        sceneRect(ctx, 640, 150, 26, 72, '#a8a29e'); sceneRect(ctx, 834, 150, 26, 72, '#a8a29e');
+        sceneRect(ctx, 600, 178, 40, 30, '#ffffff'); ctx.strokeStyle = '#57534e'; ctx.lineWidth = 2; ctx.strokeRect(600, 178, 40, 30);
+        sceneText(ctx, o.name || '小学校', 620, 193, 9, '#1f2937');
+        // 旗
+        sceneRect(ctx, 1180, 40, 4, 182, '#64748b'); sceneRect(ctx, 1184, 44, 40, 26, '#ffffff');
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(1204, 57, 7, 0, Math.PI * 2); ctx.fill();
+    },
+    station(ctx, o, t) {
+        const x0 = 430, x1 = 1070;
+        if (o.modern) {
+            const g = ctx.createLinearGradient(0, 50, 0, HY); g.addColorStop(0, '#bae6fd'); g.addColorStop(1, '#e0f2fe');
+            sceneRect(ctx, x0, 50, x1 - x0, HY - 50, '#e2e8f0'); ctx.fillStyle = g; ctx.fillRect(x0 + 10, 70, x1 - x0 - 20, HY - 80);
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; for (let x = x0 + 10; x < x1; x += 40) { ctx.beginPath(); ctx.moveTo(x, 70); ctx.lineTo(x, HY); ctx.stroke(); }
+            ctx.beginPath(); ctx.moveTo(x0, 50); ctx.quadraticCurveTo(750, 10, x1, 50); ctx.lineTo(x1, 60); ctx.lineTo(x0, 60); ctx.fill();
+        } else {
+            sceneRect(ctx, x0, 70, x1 - x0, HY - 70, '#fde68a');
+            sceneWindows(ctx, x0 + 10, 110, x1 - x0 - 20, 50, 12, 1, '#7dd3fc');
+            sceneRect(ctx, x0, 60, x1 - x0, 14, '#78716c');
+        }
+        sceneRect(ctx, 610, 76, 280, 34, '#1e3a8a'); sceneText(ctx, o.label || '駅', 750, 93, 20, '#ffffff');
+        for (let i = 0; i < 4; i++) sceneRect(ctx, 520 + i * 120, 170, 70, 52, '#334155');
+        // 線路と電車
+        sceneRect(ctx, 0, 34, WORLD_W, 6, '#64748b');
+        const tx = ((t * 120) % (WORLD_W + 600)) - 400;
+        sceneRect(ctx, tx, 12, 360, 22, '#f97316'); sceneRect(ctx, tx, 20, 360, 4, '#fde68a');
+        sceneWindows(ctx, tx + 6, 13, 348, 9, 12, 1, '#e0f2fe');
+    },
+    mall(ctx, o) {
+        sceneRect(ctx, 520, 14, 460, HY - 14, '#93c5fd');
+        ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2;
+        for (let x = 520; x <= 980; x += 46) { ctx.beginPath(); ctx.moveTo(x, 14); ctx.lineTo(x, HY); ctx.stroke(); }
+        for (let y = 14; y <= HY; y += 30) { ctx.beginPath(); ctx.moveTo(520, y); ctx.lineTo(980, y); ctx.stroke(); }
+        sceneRect(ctx, 650, 40, 200, 36, '#ffffff'); sceneText(ctx, o.label || '駅ビル', 750, 58, 20, '#1e3a8a');
+        sceneRect(ctx, 700, 168, 100, 54, '#1e293b');
+    },
+    koban(ctx) {
+        sceneRect(ctx, 670, 120, 160, 102, '#e2e8f0'); sceneRect(ctx, 660, 110, 180, 14, '#475569');
+        sceneRect(ctx, 700, 130, 100, 26, '#1e3a8a'); sceneText(ctx, '交番', 750, 143, 16, '#ffffff');
+        sceneRect(ctx, 720, 165, 60, 57, '#bae6fd');
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(750, 100, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(239,68,68,0.25)'; ctx.beginPath(); ctx.arc(750, 100, 20, 0, Math.PI * 2); ctx.fill();
+    },
+    busShelter(ctx) {
+        [420, 980].forEach(x => {
+            sceneRect(ctx, x, 168, 120, 8, '#475569'); sceneRect(ctx, x + 6, 176, 4, 46, '#64748b'); sceneRect(ctx, x + 110, 176, 4, 46, '#64748b');
+            sceneRect(ctx, x + 20, 205, 80, 6, '#92400e');
+            sceneRect(ctx, x + 140, 150, 4, 72, '#64748b');
+            ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(x + 142, 150, 14, 0, Math.PI * 2); ctx.fill();
+            sceneText(ctx, 'バス', x + 142, 150, 9, '#ffffff');
+        });
+    },
+    zoo(ctx, o, t) {
+        // 動物のシルエット
+        const sway = Math.sin(t * 1.5) * 4;
+        ctx.fillStyle = '#9ca3af'; ctx.beginPath(); ctx.ellipse(420, 168, 55, 34, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(475, 150, 24, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(488, 150 + sway * 0.3, 10, 44);
+        ctx.fillRect(385, 185, 14, 30); ctx.fillRect(445, 185, 14, 30);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(1040, 90, 16, 100); ctx.beginPath(); ctx.ellipse(1020, 190, 40, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(1060 + sway * 0.2, 86, 20, 11, 0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a16207'; [[1010, 180], [1035, 192], [1048, 120]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); });
+        // 柵と看板
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 5;
+        for (let x = 0; x < WORLD_W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 190); ctx.lineTo(x, HY); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(0, 196); ctx.lineTo(WORLD_W, 196); ctx.moveTo(0, 212); ctx.lineTo(WORLD_W, 212); ctx.stroke();
+        sceneRect(ctx, 650, 120, 200, 48, '#fef3c7'); ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 4; ctx.strokeRect(650, 120, 200, 48);
+        sceneText(ctx, '🐘 どうぶつえん 🦒', 750, 144, 18, '#166534');
+    },
+    game(ctx, o, t) {
+        sceneRect(ctx, 430, 60, 640, HY - 60, '#1e1b4b');
+        const hue = (t * 80) % 360;
+        ctx.strokeStyle = `hsl(${hue},90%,60%)`; ctx.lineWidth = 5; ctx.strokeRect(436, 66, 628, HY - 72);
+        sceneText(ctx, '🕹️ GAME CENTER', 750, 96, 28, `hsl(${(hue + 120) % 360},90%,70%)`);
+        for (let i = 0; i < 4; i++) {
+            const x = 470 + i * 150; sceneRect(ctx, x, 128, 120, 90, '#e0f2fe');
+            ['#f472b6', '#facc15', '#60a5fa', '#a3e635'].forEach((c, k) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + 22 + k * 25, 200 - (k % 2) * 12, 11, 0, Math.PI * 2); ctx.fill(); });
+            sceneRect(ctx, x + 56, 134, 8, 26, '#94a3b8');
+        }
+    },
+    indoor(ctx, o, t) {
+        const g = ctx.createLinearGradient(0, 0, 0, BAND); g.addColorStop(0, o.wall || '#475569'); g.addColorStop(1, '#0f172a');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, WORLD_W, BAND);
+        for (let x = 30; x < WORLD_W; x += 150) sceneRect(ctx, x, 12, 90, 8, o.wall === '#e2e8f0' ? '#ffffff' : '#fef9c3');
+        const shops = o.shops || [];
+        if (shops.length) {
+            for (let i = 0, x = 10; x < WORLD_W; i++, x += 190) {
+                const [label, icon, col] = shops[i % shops.length];
+                sceneRect(ctx, x, 60, 176, 190, '#1e293b');
+                sceneRect(ctx, x + 8, 66, 160, 32, col); sceneText(ctx, `${icon} ${label}`, x + 88, 82, 15, '#ffffff');
+                sceneRect(ctx, x + 10, 108, 156, 130, '#0f172a');
+                for (let k = 0; k < 9; k++) { ctx.fillStyle = ['#f472b6', '#facc15', '#60a5fa', '#a3e635', '#fb923c'][k % 5]; ctx.fillRect(x + 18 + (k % 3) * 50, 118 + Math.floor(k / 3) * 40, 34, 28); }
+            }
+        }
+        if (o.station) {
+            sceneRect(ctx, 0, BAND - 70, WORLD_W, 70, '#cbd5e1');
+            sceneRect(ctx, 560, 40, 380, 70, '#0f172a');
+            sceneText(ctx, '🚃 発車 10:24 特急 / 10:31 普通', 750, 62, 16, '#facc15');
+            sceneText(ctx, '改札口 →', 750, 92, 16, '#a7f3d0');
+            for (let x = 60; x < WORLD_W; x += 300) sceneRect(ctx, x, 30, 40, BAND - 100, '#94a3b8');
+        }
+        if (o.neon) { const hue = (t * 60) % 360; ctx.strokeStyle = `hsla(${hue},90%,60%,0.8)`; ctx.lineWidth = 3; for (let x = 0; x < WORLD_W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 40); ctx.lineTo(x + 30, 40); ctx.stroke(); } }
+    },
+    neon(ctx, o, t) {
+        const shapes = ['♥', '★', '♪', '◆'];
+        for (let i = 0; i < 12; i++) {
+            const x = 60 + i * 125, y = 40 + (i % 3) * 22, on = Math.sin(t * 3 + i) > -0.6;
+            ctx.save(); ctx.shadowColor = ['#f472b6', '#22d3ee', '#facc15', '#a78bfa'][i % 4]; ctx.shadowBlur = on ? 14 : 0;
+            sceneText(ctx, shapes[i % 4], x, y, 30, on ? ['#f472b6', '#22d3ee', '#facc15', '#a78bfa'][i % 4] : 'rgba(255,255,255,0.2)'); ctx.restore();
+        }
+    },
+    bigscreen(ctx, o, t) {
+        sceneRect(ctx, 540, 40, 420, 150, '#0f172a'); sceneRect(ctx, 548, 48, 404, 134, '#1e1b4b');
+        const hue = (t * 90) % 360;
+        for (let i = 0; i < 18; i++) { const h = 20 + Math.abs(Math.sin(t * 6 + i)) * 50; ctx.fillStyle = `hsl(${(hue + i * 20) % 360},85%,60%)`; ctx.fillRect(560 + i * 21, 175 - h, 14, h); }
+        sceneText(ctx, o.text || 'LIVE', 750, 90, 34, `hsl(${hue},90%,72%)`);
+        sceneRect(ctx, 740, 190, 20, 32, '#334155');
+    },
+    studio(ctx, o, t) {
+        const big = !!o.close;
+        const x0 = big ? 80 : 460, x1 = big ? 1420 : 1040, y0 = big ? 30 : 70;
+        sceneRect(ctx, x0, y0, x1 - x0, HY - y0, '#f1f5f9');
+        sceneRect(ctx, x0 + 20, y0 + 10, 240, 34, '#ec4899'); sceneText(ctx, '💃 DANCE STUDIO', x0 + 140, y0 + 27, 17, '#ffffff');
+        const n = big ? 6 : 3, ww = (x1 - x0 - 40) / n;
+        for (let i = 0; i < n; i++) {
+            const wx = x0 + 20 + i * ww;
+            sceneRect(ctx, wx + 6, y0 + 56, ww - 12, HY - y0 - 66, '#c7d2fe');
+            const cx = wx + ww / 2, cy = HY - 30, a = Math.sin(t * 6 + i * 1.3);
+            ctx.strokeStyle = '#312e81'; ctx.fillStyle = '#312e81'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(cx, cy - 64, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(cx, cy - 52); ctx.lineTo(cx, cy - 20); ctx.moveTo(cx, cy - 44); ctx.lineTo(cx - 20, cy - 60 + a * 14); ctx.moveTo(cx, cy - 44); ctx.lineTo(cx + 20, cy - 34 - a * 14);
+            ctx.moveTo(cx, cy - 20); ctx.lineTo(cx - 12, cy + a * 4); ctx.moveTo(cx, cy - 20); ctx.lineTo(cx + 12, cy - a * 4); ctx.stroke();
+        }
+    },
+    alley(ctx, o, t) {
+        const g = ctx.createLinearGradient(0, 0, 0, HY); g.addColorStop(0, '#fde68a'); g.addColorStop(1, '#fed7aa');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, WORLD_W, BAND);
+        for (let x = 0; x < WORLD_W; x += 300) {
+            sceneRect(ctx, x, 0, 220, BAND, '#9a3412');
+            ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1;
+            for (let y = 0; y < BAND; y += 16) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 220, y); ctx.stroke(); }
+            sceneRect(ctx, x + 40, 60, 60, 40, '#94a3b8'); sceneRect(ctx, x + 130, 120, 60, 80, '#fde047');
+            sceneRect(ctx, x + 228, 70, 60, 26, ['#ec4899', '#22d3ee', '#a3e635'][(x / 300) % 3]); sceneText(ctx, ['♪', '★', '♥'][(x / 300) % 3], x + 258, 83, 16, '#fff');
+        }
+        ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 30); ctx.quadraticCurveTo(750, 70, WORLD_W, 30); ctx.stroke();
+    },
+    arch(ctx, o) {
+        ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 16;
+        ctx.beginPath(); ctx.arc(750, HY, 150, Math.PI, 0); ctx.stroke();
+        sceneRect(ctx, 610, 66, 280, 44, '#ffffff'); ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 4; ctx.strokeRect(610, 66, 280, 44);
+        sceneText(ctx, o.text || 'WELCOME', 750, 88, 24, '#db2777');
+    },
+    zelkova(ctx) {
+        for (let x = 40; x < WORLD_W; x += 160) {
+            sceneRect(ctx, x - 5, 120, 10, 102, '#57534e');
+            ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.ellipse(x, 100, 70, 60, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.ellipse(x - 18, 86, 40, 32, 0, 0, Math.PI * 2); ctx.fill();
+        }
+    },
+    slope(ctx, o, t, d) {
+        for (let i = 0; i < 12; i++) {
+            const x = i * 130, base = HY - i * 10;
+            sceneRect(ctx, x, base - 90 - (i % 3) * 20, 120, 90 + (i % 3) * 20, ['#475569', '#64748b', '#334155'][i % 3]);
+            sceneWindows(ctx, x + 6, base - 84 - (i % 3) * 20, 108, 70, 4, 3, '#fde68a');
+        }
+        ctx.fillStyle = '#57534e'; ctx.beginPath(); ctx.moveTo(0, HY); ctx.lineTo(WORLD_W, HY - 120); ctx.lineTo(WORLD_W, BAND); ctx.lineTo(0, BAND); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.setLineDash([20, 16]); ctx.beginPath(); ctx.moveTo(0, HY + 20); ctx.lineTo(WORLD_W, HY - 100); ctx.stroke(); ctx.setLineDash([]);
+    },
+    konbini(ctx, o, t) {
+        sceneRect(ctx, 480, 70, 540, HY - 70, '#ffffff');
+        [['#14b8a6', 80], ['#f97316', 92], ['#3b82f6', 104]].forEach(([c, y]) => sceneRect(ctx, 480, y, 540, 10, c));
+        sceneText(ctx, 'コンビニ 24H', 750, 128, 22, '#0f766e');
+        sceneRect(ctx, 500, 146, 500, 76, '#fef9c3');
+        for (let k = 0; k < 3; k++) sceneRect(ctx, 510, 160 + k * 20, 480, 4, '#a16207');
+        for (let k = 0; k < 24; k++) { ctx.fillStyle = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b'][k % 4]; ctx.fillRect(516 + (k % 12) * 40, 150 + Math.floor(k / 12) * 20, 22, 10); }
+        sceneRect(ctx, 720, 160, 60, 62, 'rgba(14,165,233,0.4)');
+    },
+    house(ctx, o) {
+        sceneRect(ctx, 520, 100, 460, 122, '#f5f5f4');
+        ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.moveTo(490, 104); ctx.lineTo(750, 36); ctx.lineTo(1010, 104); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 6; for (let x = 520; x <= 980; x += 92) { ctx.beginPath(); ctx.moveTo(x, 104); ctx.lineTo(x, HY); ctx.stroke(); }
+        sceneRect(ctx, 560, 130, 120, 60, '#fef3c7'); sceneRect(ctx, 820, 130, 120, 60, '#fef3c7');
+        sceneRect(ctx, 700, 150, 100, 72, '#a16207');
+        sceneRect(ctx, 520, 206, 460, 16, '#92400e');
+        sceneTree(ctx, 380, HY, 1.6, '#16a34a');
+        ctx.fillStyle = '#f97316'; [[365, 160], [395, 170], [380, 150]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); });
+        if (o.farm) { sceneRect(ctx, 1080, 160, 300, 62, '#a3e635'); ctx.strokeStyle = '#65a30d'; ctx.lineWidth = 3; for (let x = 1090; x < 1380; x += 20) { ctx.beginPath(); ctx.moveTo(x, 162); ctx.lineTo(x, 220); ctx.stroke(); } }
+    },
+    view(ctx, o, t) {
+        const g = ctx.createLinearGradient(0, 110, 0, 200); g.addColorStop(0, '#38bdf8'); g.addColorStop(1, '#0369a1');
+        ctx.fillStyle = g; ctx.fillRect(0, 110, WORLD_W, 92);
+        ctx.fillStyle = 'rgba(255,255,255,0.7)'; for (let i = 0; i < 40; i++) ctx.fillRect((i * 83 + t * 10) % WORLD_W, 120 + (i % 6) * 13, 18, 2);
+        const R = seeded(41);
+        for (let x = 0; x < WORLD_W; x += 14) sceneRect(ctx, x, HY - 6 - R() * 18, 12, 30, ['#e2e8f0', '#cbd5e1', '#f1f5f9'][Math.floor(R() * 3)]);
+        sceneRect(ctx, 1000, 150, 6, 52, '#ef4444');
+        ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.moveTo(0, 110); ctx.quadraticCurveTo(200, 70, 380, 110); ctx.fill();
+    },
+    harbor(ctx, o, t) {
+        BG_LAYERS.city(ctx, { pal: 'town' }, t, { time: 'day' });
+        BG_LAYERS.sea(ctx, { y: 170 }, t);
+        // 観覧車
+        const cx = 1120, cy = 110, r = 90, a0 = t * 0.25;
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 12; i++) {
+            const a = a0 + i * Math.PI / 6;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.stroke();
+            ctx.fillStyle = ['#f472b6', '#facc15', '#60a5fa', '#34d399'][i % 4]; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r + 6, 8, 0, Math.PI * 2); ctx.fill();
+        }
+        sceneRect(ctx, cx - 6, cy, 12, 112, '#cbd5e1');
+        // 赤いタワー（つづみの形）
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(360, HY - 50); ctx.quadraticCurveTo(395, 120, 370, 30); ctx.lineTo(410, 30); ctx.quadraticCurveTo(385, 120, 420, HY - 50); ctx.closePath(); ctx.fill();
+        sceneRect(ctx, 362, 22, 56, 12, '#b91c1c');
+    },
+    chinagate(ctx) {
+        sceneRect(ctx, 610, 70, 24, 152, '#dc2626'); sceneRect(ctx, 866, 70, 24, 152, '#dc2626');
+        sceneRect(ctx, 580, 60, 340, 22, '#dc2626');
+        ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.moveTo(560, 62); ctx.lineTo(940, 62); ctx.lineTo(900, 32); ctx.lineTo(600, 32); ctx.closePath(); ctx.fill();
+        sceneRect(ctx, 690, 88, 120, 34, '#facc15'); sceneText(ctx, '南京町', 750, 105, 20, '#b91c1c');
+    },
+    lanterns(ctx, o, t) {
+        ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2;
+        for (let row = 0; row < 2; row++) {
+            const y = 24 + row * 34;
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
+            for (let x = 30 + row * 40; x < WORLD_W; x += 80) {
+                const sw = Math.sin(t * 2 + x) * 2;
+                ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(x + sw, y + 14, 11, 14, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(254,240,138,0.35)'; ctx.beginPath(); ctx.arc(x + sw, y + 14, 18, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+    },
+    downtown(ctx, o, t) {
+        BG_LAYERS.city(ctx, { pal: 'glass', tall: true }, t, { time: 'day' });
+        sceneRect(ctx, 0, 150, WORLD_W, 12, '#94a3b8');
+        for (let x = 40; x < WORLD_W; x += 200) sceneRect(ctx, x, 162, 14, 60, '#94a3b8');
+        const tx = ((t * 150) % (WORLD_W + 600)) - 400;
+        sceneRect(ctx, tx, 128, 380, 22, '#f8fafc'); sceneRect(ctx, tx, 140, 380, 4, '#16a34a'); sceneWindows(ctx, tx + 6, 129, 368, 10, 14, 1, '#7dd3fc');
+    },
+    sportsgate(ctx) {
+        BG_LAYERS.treeline(ctx, { col: '#16a34a' });
+        sceneRect(ctx, 600, 90, 30, 132, '#e2e8f0'); sceneRect(ctx, 870, 90, 30, 132, '#e2e8f0');
+        sceneRect(ctx, 590, 80, 320, 40, '#1e3a8a'); sceneText(ctx, '🏃 総合運動公園', 750, 100, 20, '#ffffff');
+        ['#ef4444', '#facc15', '#22c55e'].forEach((c, i) => { sceneRect(ctx, 960 + i * 70, 60, 4, 162, '#94a3b8'); sceneRect(ctx, 964 + i * 70, 64, 36, 22, c); });
+    },
+    stadium(ctx, o, t) {
+        ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(0, HY); ctx.lineTo(0, 120); ctx.quadraticCurveTo(750, 30, WORLD_W, 120); ctx.lineTo(WORLD_W, HY); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#64748b'; for (let y = 120; y < HY; y += 18) ctx.fillRect(0, y, WORLD_W, 3);
+        const R = seeded(7); for (let i = 0; i < 260; i++) { ctx.fillStyle = ['#ef4444', '#3b82f6', '#facc15', '#f8fafc'][i % 4]; ctx.fillRect(R() * WORLD_W, 110 + R() * 105, 4, 4); }
+        [120, 1380].forEach(x => { sceneRect(ctx, x - 4, 10, 8, 140, '#94a3b8'); sceneRect(ctx, x - 40, 4, 80, 26, '#f8fafc'); });
+        sceneRect(ctx, 650, 60, 200, 40, '#0f172a'); sceneText(ctx, '陸上競技場', 750, 80, 18, '#facc15');
+    },
+    onsen(ctx, o, t) {
+        for (let i = 0; i < 6; i++) {
+            const x = 20 + i * 250;
+            sceneRect(ctx, x, 110, 220, 112, '#fef3c7');
+            ctx.fillStyle = '#44403c'; ctx.beginPath(); ctx.moveTo(x - 14, 112); ctx.lineTo(x + 110, 74); ctx.lineTo(x + 234, 112); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4; for (let k = 0; k <= 4; k++) { ctx.beginPath(); ctx.moveTo(x + k * 55, 112); ctx.lineTo(x + k * 55, HY); ctx.stroke(); }
+            sceneRect(ctx, x + 80, 160, 60, 40, '#1e3a8a'); sceneText(ctx, '♨', x + 110, 178, 20, '#ffffff');
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        for (let i = 0; i < 14; i++) { const x = 60 + i * 105, y = 100 - ((t * 20 + i * 30) % 90); ctx.beginPath(); ctx.arc(x + Math.sin(t + i) * 8, y, 16, 0, Math.PI * 2); ctx.fill(); }
+    },
+    dept(ctx, o) {
+        sceneRect(ctx, 480, 30, 540, HY - 30, '#f5f5f4'); sceneRect(ctx, 470, 22, 560, 14, '#a16207');
+        sceneWindows(ctx, 500, 90, 500, 90, 10, 3, '#bfdbfe');
+        sceneRect(ctx, 640, 44, 220, 38, '#7f1d1d'); sceneText(ctx, o.label || '百貨店', 750, 63, 20, '#fde68a');
+        ['#ef4444', '#3b82f6'].forEach((c, i) => sceneRect(ctx, 520 + i * 420, 40, 40, 120, c));
+        sceneRect(ctx, 700, 180, 100, 42, '#1e293b');
+    },
+    river(ctx, o, t) {
+        const g = ctx.createLinearGradient(0, 165, 0, 240); g.addColorStop(0, '#fb923c'); g.addColorStop(1, '#9a3412');
+        ctx.fillStyle = g; ctx.fillRect(0, 165, WORLD_W, 75);
+        ctx.fillStyle = 'rgba(254,240,138,0.55)'; for (let i = 0; i < 14; i++) ctx.fillRect(700 - i * 6 + Math.sin(t * 2 + i) * 6, 170 + i * 5, 100 + i * 12, 2);
+        ctx.fillStyle = '#57534e'; ctx.fillRect(0, 150, WORLD_W, 8);
+        for (let x = 80; x < WORLD_W; x += 220) ctx.fillRect(x, 158, 10, 40);
+    },
+    gates(ctx, o, t) {
+        for (let i = 0; i < 8; i++) {
+            const x = 330 + i * 110;
+            sceneRect(ctx, x, 196, 26, 70, '#94a3b8'); sceneRect(ctx, x, 192, 26, 8, '#1e293b');
+            ctx.fillStyle = Math.sin(t * 2 + i) > 0 ? '#22c55e' : '#ef4444'; ctx.beginPath(); ctx.arc(x + 13, 210, 4, 0, Math.PI * 2); ctx.fill();
+            sceneRect(ctx, x + 26, 230, 84, 4, 'rgba(148,163,184,0.6)');
+        }
+    },
+    photo(ctx, o, t) {
+        sceneRect(ctx, 620, 50, 260, 172, '#fdf2f8'); ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 8; ctx.strokeRect(620, 50, 260, 172);
+        sceneText(ctx, '📸 PHOTO SPOT', 750, 78, 22, '#db2777');
+        ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(728, 140, 22, 0, Math.PI * 2); ctx.arc(772, 140, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(706, 148); ctx.lineTo(750, 198); ctx.lineTo(794, 148); ctx.fill();
+        for (let i = 0; i < 10; i++) { ctx.fillStyle = ['#facc15', '#a78bfa', '#34d399'][i % 3]; ctx.beginPath(); ctx.arc(630 + i * 27, 214 + Math.sin(t * 3 + i) * 2, 6, 0, Math.PI * 2); ctx.fill(); }
+    },
+    flowershop(ctx, o) {
+        sceneRect(ctx, 520, 90, 460, HY - 90, '#fdf2f8');
+        sceneRect(ctx, 510, 82, 480, 16, '#16a34a');
+        sceneRect(ctx, 610, 104, 280, 40, '#ffffff'); ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 4; ctx.strokeRect(610, 104, 280, 40);
+        sceneText(ctx, '💐 お花屋さん', 750, 124, 22, '#db2777');
+        const cols = ['#f472b6', '#facc15', '#fb7185', '#a78bfa', '#f97316', '#ffffff'];
+        for (let i = 0; i < 40; i++) { ctx.fillStyle = cols[i % cols.length]; ctx.beginPath(); ctx.arc(536 + (i % 20) * 22, 170 + Math.floor(i / 20) * 22, 8, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = '#15803d'; ctx.fillRect(530, 206, 440, 16);
+    }
+};
+
+// 空（時間帯つき）
+function drawSceneSky(ctx, d, t) {
+    if (d.time === 'indoor') return;
+    const g = ctx.createLinearGradient(0, 0, 0, HY);
+    const c = d.time === 'eve' ? ['#f97316', '#fde68a'] : d.time === 'night' ? ['#0f172a', '#4338ca'] : ['#60a5fa', '#e0f2fe'];
+    g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, WORLD_W, BAND);
+    if (d.time === 'night') { const R = seeded(5); ctx.fillStyle = '#fff'; for (let i = 0; i < 70; i++) { ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t + i)); ctx.fillRect(R() * WORLD_W, R() * 150, 2, 2); } ctx.globalAlpha = 1; }
+    else {
+        ctx.fillStyle = d.time === 'eve' ? 'rgba(254,215,170,0.75)' : 'rgba(255,255,255,0.8)';
+        for (let i = 0; i < 6; i++) { const cx = ((i * 290 + t * 12) % (WORLD_W + 200)) - 100, cy = 40 + (i % 3) * 24; ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 6, 24, 0, Math.PI * 2); ctx.arc(cx + 44, cy, 18, 0, Math.PI * 2); ctx.fill(); }
+        if (d.time === 'eve') { ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(1250, 150, 34, 0, Math.PI * 2); ctx.fill(); }
+    }
+}
+
+// 道路帯（y=222〜270）
+function drawSceneRoad(ctx, d, t) {
+    const r = d.road || 'none';
+    if (r === 'none' || r === 'water') return;
+    if (r === 'street' || r === 'crosswalk' || r === 'busbay') {
+        sceneRect(ctx, 0, HY, WORLD_W, BAND - HY, '#64748b');
+        ctx.strokeStyle = r === 'busbay' ? '#facc15' : 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3; ctx.setLineDash([22, 18]);
+        ctx.beginPath(); ctx.moveTo(0, 246); ctx.lineTo(WORLD_W, 246); ctx.stroke(); ctx.setLineDash([]);
+        if (r === 'busbay') sceneText(ctx, 'バ ス', 750, 258, 14, '#facc15');
+        if (r === 'crosswalk') {
+            ctx.fillStyle = '#ffffff'; for (let k = 0; k < 9; k++) ctx.fillRect(640 + k * 26, HY + 2, 14, BAND - HY - 4);
+            [610, 900].forEach((x, i) => {
+                sceneRect(ctx, x, 120, 6, 102, '#475569'); sceneRect(ctx, x - 12, 110, 30, 50, '#1e293b');
+                const go = Math.sin(t * 0.8) > 0;
+                ctx.fillStyle = go ? '#334155' : '#ef4444'; ctx.beginPath(); ctx.arc(x + 3, 124, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = go ? '#22c55e' : '#334155'; ctx.beginPath(); ctx.arc(x + 3, 146, 7, 0, Math.PI * 2); ctx.fill();
+            });
+        }
+        return;
+    }
+    if (r === 'sidewalk') { sceneRect(ctx, 0, HY, WORLD_W, BAND - HY, '#d6d3d1'); ctx.strokeStyle = 'rgba(0,0,0,0.08)'; for (let x = 0; x < WORLD_W; x += 40) { ctx.beginPath(); ctx.moveTo(x, HY); ctx.lineTo(x, BAND); ctx.stroke(); } sceneRect(ctx, 0, BAND - 4, WORLD_W, 4, '#a8a29e'); return; }
+    if (r === 'fence') { sceneRect(ctx, 0, HY, WORLD_W, BAND - HY, '#4ade80'); ctx.fillStyle = '#16a34a'; for (let x = 0; x < WORLD_W; x += 36) { ctx.beginPath(); ctx.arc(x, 236, 22, 0, Math.PI * 2); ctx.fill(); } ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 246); ctx.lineTo(WORLD_W, 246); ctx.moveTo(0, 262); ctx.lineTo(WORLD_W, 262); ctx.stroke(); for (let x = 0; x < WORLD_W; x += 50) { ctx.beginPath(); ctx.moveTo(x, 240); ctx.lineTo(x, BAND); ctx.stroke(); } return; }
+    if (r === 'dock') { sceneRect(ctx, 0, 248, WORLD_W, 22, '#a16207'); ctx.fillStyle = '#78350f'; for (let x = 0; x < WORLD_W; x += 24) ctx.fillRect(x, 248, 2, 22); return; }
+    if (r === 'railing' || r === 'quay') { if (r === 'quay') sceneRect(ctx, 0, 250, WORLD_W, 20, '#a8a29e'); ctx.strokeStyle = '#475569'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 236); ctx.lineTo(WORLD_W, 236); ctx.stroke(); for (let x = 0; x < WORLD_W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 236); ctx.lineTo(x, BAND); ctx.stroke(); } return; }
+    if (r === 'surf') { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.moveTo(0, 252); for (let x = 0; x <= WORLD_W; x += 40) ctx.quadraticCurveTo(x + 20, 244 + Math.sin(t * 2 + x * 0.05) * 4, x + 40, 252); ctx.lineTo(WORLD_W, BAND); ctx.lineTo(0, BAND); ctx.closePath(); ctx.fill(); return; }
+    if (r === 'riverbank') { sceneRect(ctx, 0, 240, WORLD_W, 30, '#65a30d'); return; }
+}
+
+// 地面（y=270〜）
+function drawSceneGround(ctx, d) {
+    const gnd = d.ground || 'tile';
+    const base = { grass: '#86efac', sand: '#fde68a', tile: '#e7e5e4', asphalt: '#94a3b8', wood: '#d6a76c', track: '#c2410c', carpet: '#3b0764', stone: '#d6d3d1', dirt: '#e7c9a0', floor: '#e2e8f0' }[gnd] || '#e7e5e4';
+    ctx.fillStyle = base; ctx.fillRect(0, BAND, WORLD_W, WORLD_H - BAND);
+    const R = seeded(gnd.length * 97 + 3);
+    // 地面の目印（公園の小道・歩道の点字ブロック・駐車場の白線）
+    if (gnd === 'grass') {
+        ctx.strokeStyle = '#e7c9a0'; ctx.lineWidth = 46; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-20, 520); ctx.bezierCurveTo(400, 380, 700, 760, 1100, 560); ctx.quadraticCurveTo(1300, 470, WORLD_W + 20, 640); ctx.stroke();
+    } else if (gnd === 'tile') {
+        sceneRect(ctx, 0, 560, WORLD_W, 90, '#d6c3a5');
+        ctx.strokeStyle = 'rgba(120,53,15,0.15)'; ctx.lineWidth = 1; for (let x = 0; x < WORLD_W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 560); ctx.lineTo(x, 650); ctx.stroke(); }
+        sceneRect(ctx, 0, 300, WORLD_W, 14, '#facc15');
+        ctx.fillStyle = 'rgba(161,98,7,0.4)'; for (let x = 4; x < WORLD_W; x += 10) ctx.fillRect(x, 303, 5, 8);
+    } else if (gnd === 'asphalt') {
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4; for (let x = 120; x < WORLD_W; x += 150) { ctx.beginPath(); ctx.moveTo(x, BAND + 20); ctx.lineTo(x, BAND + 200); ctx.stroke(); }
+    }
+    if (gnd === 'grass') { ctx.fillStyle = '#4ade80'; for (let i = 0; i < 260; i++) { const x = R() * WORLD_W, y = BAND + R() * (WORLD_H - BAND); ctx.fillRect(x, y, 2, 6); ctx.fillRect(x + 3, y + 1, 2, 5); } }
+    else if (gnd === 'sand' || gnd === 'dirt') { ctx.fillStyle = 'rgba(146,64,14,0.18)'; for (let i = 0; i < 300; i++) ctx.fillRect(R() * WORLD_W, BAND + R() * (WORLD_H - BAND), 3, 3); }
+    else if (gnd === 'wood') { ctx.strokeStyle = 'rgba(120,53,15,0.35)'; ctx.lineWidth = 2; for (let y = BAND; y < WORLD_H; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); } }
+    else if (gnd === 'track') { ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3; for (let y = BAND + 60; y < WORLD_H; y += 90) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); } }
+    else if (gnd === 'carpet') { ctx.fillStyle = 'rgba(244,114,182,0.25)'; for (let y = BAND + 20; y < WORLD_H; y += 60) for (let x = 20; x < WORLD_W; x += 60) { ctx.beginPath(); ctx.arc(x + (y / 60 % 2) * 30, y, 6, 0, Math.PI * 2); ctx.fill(); } }
+    else if (gnd === 'stone') { ctx.strokeStyle = 'rgba(0,0,0,0.1)'; ctx.lineWidth = 1; for (let y = BAND; y < WORLD_H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); for (let x = ((y / 40) % 2) * 40; x < WORLD_W; x += 80) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 40); ctx.stroke(); } } }
+    else if (gnd === 'floor') { ctx.fillStyle = 'rgba(255,255,255,0.45)'; for (let y = BAND; y < WORLD_H; y += 80) for (let x = ((y / 80) % 2) * 80; x < WORLD_W; x += 160) ctx.fillRect(x, y, 80, 80); }
+    else { ctx.strokeStyle = 'rgba(15,23,42,0.07)'; ctx.lineWidth = 1; for (let x = 0; x < WORLD_W; x += 80) { ctx.beginPath(); ctx.moveTo(x, BAND); ctx.lineTo(x, WORLD_H); ctx.stroke(); } for (let y = BAND; y < WORLD_H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); } }
+}
+
+function drawSceneBackground(ctx, d, t) {
+    drawSceneSky(ctx, d, t);
+    (d.back || []).forEach(([name, o]) => { const f = BG_LAYERS[name]; if (f) f(ctx, o || {}, t, d); });
+    drawSceneRoad(ctx, d, t);
+    drawSceneGround(ctx, d);
+}
+
+// ---------- 置く物 ----------
 function drawObstacle(ctx, o, t) {
     ctx.save();
     ctx.translate(o.x, o.y);
     const sway = Math.sin(t * 2.4 + o.x * 0.02) * 3;
     ctx.fillStyle = 'rgba(15,23,42,0.16)';
     ctx.beginPath(); ctx.ellipse(0, 0, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
-
-    if (o.kind === 'tree') {
+    const k = o.kind;
+    if (k === 'tree' || k === 'sakura') {
         ctx.fillStyle = '#78350f'; ctx.fillRect(-5, -34, 10, 34);
-        ctx.fillStyle = G.stage.id === 'ogikubo' ? '#f9a8d4' : '#22c55e';
+        ctx.fillStyle = k === 'sakura' ? '#f9a8d4' : '#22c55e';
         ctx.beginPath(); ctx.arc(sway, -48, 24, 0, Math.PI * 2); ctx.arc(-14 + sway, -38, 16, 0, Math.PI * 2); ctx.arc(14 + sway, -38, 16, 0, Math.PI * 2); ctx.fill();
-    } else if (o.kind === 'bench') {
-        ctx.fillStyle = '#92400e'; ctx.fillRect(-26, -16, 52, 8); ctx.fillRect(-26, -26, 52, 7);
-        ctx.fillStyle = '#334155'; ctx.fillRect(-22, -16, 4, 16); ctx.fillRect(18, -16, 4, 16);
-    } else if (o.kind === 'stall') {
-        ctx.fillStyle = '#fef3c7'; ctx.fillRect(-28, -32, 56, 32);
-        for (let i = 0; i < 6; i++) {
-            ctx.fillStyle = i % 2 ? '#fff' : G.stage.accent;
-            ctx.fillRect(-30 + i * 10, -44, 10, 14);
-        }
-    } else if (o.kind === 'flower') {
-        ctx.fillStyle = '#d97706'; ctx.fillRect(-18, -12, 36, 12);
-        ctx.fillStyle = '#22c55e'; ctx.fillRect(-16, -20, 32, 8);
-        ['#f472b6', '#facc15', '#fb7185', '#a855f7'].forEach((c, i) => {
-            ctx.fillStyle = c; ctx.beginPath(); ctx.arc(-12 + i * 8 + sway * 0.3, -22, 4.5, 0, Math.PI * 2); ctx.fill();
-        });
-    } else {
-        ctx.fillStyle = '#334155'; ctx.fillRect(-2.5, -54, 5, 54);
-        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, -56, 7, 0, Math.PI * 2); ctx.fill();
+    } else if (k === 'bush') { ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(-10, -10, 13, 0, Math.PI * 2); ctx.arc(8, -12, 15, 0, Math.PI * 2); ctx.arc(0, -20, 12, 0, Math.PI * 2); ctx.fill(); }
+    else if (k === 'bench') { ctx.fillStyle = '#92400e'; ctx.fillRect(-26, -16, 52, 8); ctx.fillRect(-26, -26, 52, 7); ctx.fillStyle = '#334155'; ctx.fillRect(-22, -16, 4, 16); ctx.fillRect(18, -16, 4, 16); }
+    else if (k === 'stall') { ctx.fillStyle = '#fef3c7'; ctx.fillRect(-28, -32, 56, 32); for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#fff' : G.stage.accent; ctx.fillRect(-30 + i * 10, -44, 10, 14); } }
+    else if (k === 'flower') { ctx.fillStyle = '#d97706'; ctx.fillRect(-18, -12, 36, 12); ctx.fillStyle = '#22c55e'; ctx.fillRect(-16, -20, 32, 8); ['#f472b6', '#facc15', '#fb7185', '#a855f7'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(-12 + i * 8 + sway * 0.3, -22, 4.5, 0, Math.PI * 2); ctx.fill(); }); }
+    else if (k === 'flowerBucket') { ctx.fillStyle = '#64748b'; ctx.fillRect(-12, -16, 24, 16); ['#f472b6', '#facc15', '#fb7185', '#ffffff', '#a78bfa'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(-10 + i * 5, -22 - (i % 2) * 5, 5, 0, Math.PI * 2); ctx.fill(); }); }
+    else if (k === 'potplant') { ctx.fillStyle = '#b45309'; ctx.fillRect(-9, -12, 18, 12); ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(0, -18, 10, 0, Math.PI * 2); ctx.fill(); }
+    else if (k === 'planter') { ctx.fillStyle = '#a8a29e'; ctx.fillRect(-24, -14, 48, 14); ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(-12, -18, 9, 0, Math.PI * 2); ctx.arc(0, -22, 10, 0, Math.PI * 2); ctx.arc(12, -18, 9, 0, Math.PI * 2); ctx.fill(); }
+    else if (k === 'slide') { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(10, -46); ctx.lineTo(18, -46); ctx.lineTo(-22, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#3b82f6'; ctx.fillRect(10, -50, 8, 50); ctx.fillRect(24, -50, 4, 50); for (let y = -44; y < 0; y += 9) ctx.fillRect(18, y, 8, 2); }
+    else if (k === 'swing') { ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(-18, -54); ctx.lineTo(18, -54); ctx.lineTo(26, 0); ctx.stroke(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#475569'; const a = Math.sin(t * 2 + o.x) * 6; [-8, 8].forEach(x => { ctx.beginPath(); ctx.moveTo(x, -54); ctx.lineTo(x + a, -14); ctx.stroke(); ctx.fillStyle = '#92400e'; ctx.fillRect(x + a - 6, -14, 12, 3); }); }
+    else if (k === 'sandbox') { ctx.fillStyle = '#a16207'; ctx.fillRect(-30, -8, 60, 8); ctx.fillStyle = '#fde68a'; ctx.fillRect(-27, -8, 54, 5); ctx.fillStyle = '#ef4444'; ctx.fillRect(10, -14, 8, 6); ctx.fillStyle = '#3b82f6'; ctx.fillRect(-14, -12, 6, 4); }
+    else if (k === 'lamp') { ctx.fillStyle = '#334155'; ctx.fillRect(-2.5, -54, 5, 54); ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, -56, 7, 0, Math.PI * 2); ctx.fill(); }
+    else if (k === 'vending') { ctx.fillStyle = '#dc2626'; ctx.fillRect(-14, -46, 28, 46); ctx.fillStyle = '#e0f2fe'; ctx.fillRect(-10, -42, 20, 18); for (let i = 0; i < 6; i++) { ctx.fillStyle = ['#22c55e', '#f59e0b', '#3b82f6'][i % 3]; ctx.fillRect(-9 + (i % 3) * 7, -40 + Math.floor(i / 3) * 8, 5, 6); } ctx.fillStyle = '#1f2937'; ctx.fillRect(-8, -12, 16, 6); }
+    else if (k === 'bicycle') { ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(-14, -9, 9, 0, Math.PI * 2); ctx.arc(14, -9, 9, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#3b82f6'; ctx.beginPath(); ctx.moveTo(-14, -9); ctx.lineTo(-2, -22); ctx.lineTo(10, -22); ctx.lineTo(14, -9); ctx.moveTo(-2, -22); ctx.lineTo(2, -9); ctx.stroke(); }
+    else if (k === 'signboard') { ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-8, -34); ctx.lineTo(8, -34); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-7, -30, 14, 20); ctx.fillStyle = G.stage.accent; ctx.fillRect(-5, -26, 10, 3); ctx.fillRect(-5, -20, 10, 3); }
+    else if (k === 'gacha') { [-10, 10].forEach(x => { ctx.fillStyle = '#ef4444'; ctx.fillRect(x - 9, -18, 18, 18); ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(x, -26, 9, 0, Math.PI * 2); ctx.fill(); ['#facc15', '#22c55e', '#a855f7'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x - 4 + i * 4, -26 + (i % 2) * 3, 2.5, 0, Math.PI * 2); ctx.fill(); }); }); }
+    else if (k === 'crane') { ctx.fillStyle = '#ec4899'; ctx.fillRect(-20, -62, 40, 62); ctx.fillStyle = '#e0f2fe'; ctx.fillRect(-16, -56, 32, 30); ['#facc15', '#60a5fa', '#a3e635'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(-9 + i * 9, -32, 4.5, 0, Math.PI * 2); ctx.fill(); }); ctx.fillStyle = '#94a3b8'; ctx.fillRect(-2 + Math.sin(t * 1.5 + o.x) * 8, -56, 4, 10); ctx.fillStyle = '#fef08a'; ctx.fillRect(-18, -66, 36, 6); }
+    else if (k === 'showcase') { ctx.fillStyle = '#94a3b8'; ctx.fillRect(-24, -10, 48, 10); ctx.fillStyle = 'rgba(186,230,253,0.6)'; ctx.fillRect(-22, -52, 44, 42); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.strokeRect(-22, -52, 44, 42); ['#f472b6', '#facc15', '#60a5fa'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-16 + i * 12, -30, 8, 18); ctx.beginPath(); ctx.arc(-12 + i * 12, -34, 4, 0, Math.PI * 2); ctx.fill(); }); }
+    else if (k === 'table') { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(-26, -48); ctx.lineTo(0, -60); ctx.lineTo(26, -48); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#e5e7eb'; ctx.fillRect(-1.5, -50, 3, 36); ctx.fillStyle = '#f8fafc'; ctx.fillRect(-18, -16, 36, 4); ctx.fillRect(-2, -12, 4, 12); }
+    else if (k === 'cart') { ctx.fillStyle = '#b91c1c'; ctx.fillRect(-26, -30, 52, 24); ctx.fillStyle = '#fde68a'; ctx.fillRect(-26, -40, 52, 10); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-16, -4, 5, 0, Math.PI * 2); ctx.arc(16, -4, 5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(-6, -48 - (t * 10 % 10), 5, 0, Math.PI * 2); ctx.fill(); }
+    else if (k === 'lanternPole') { ctx.fillStyle = '#44403c'; ctx.fillRect(-2, -56, 4, 56); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(0, -60, 9, 12, 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (k === 'rock') { ctx.fillStyle = '#a8a29e'; ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(-14, -16); ctx.lineTo(4, -22); ctx.lineTo(18, -10); ctx.lineTo(20, 0); ctx.closePath(); ctx.fill(); }
+    else if (k === 'telescope') { ctx.fillStyle = '#475569'; ctx.fillRect(-2, -30, 4, 30); ctx.fillStyle = '#1e40af'; ctx.save(); ctx.translate(0, -34); ctx.rotate(-0.3); ctx.fillRect(-14, -5, 28, 10); ctx.restore(); }
+    else if (k === 'parasol') { ctx.fillStyle = '#e5e7eb'; ctx.fillRect(-1.5, -50, 3, 50); for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#ffffff' : '#ef4444'; ctx.beginPath(); ctx.moveTo(0, -60); ctx.lineTo(-30 + i * 10, -46); ctx.lineTo(-20 + i * 10, -46); ctx.closePath(); ctx.fill(); } ctx.fillStyle = '#38bdf8'; ctx.fillRect(-24, -4, 30, 4); }
+    else if (k === 'sandcastle') { ctx.fillStyle = '#d97706'; ctx.fillRect(-16, -14, 32, 14); ctx.fillRect(-12, -24, 8, 10); ctx.fillRect(4, -24, 8, 10); ctx.fillStyle = '#ef4444'; ctx.fillRect(7, -32, 2, 8); ctx.fillRect(9, -32, 6, 4); }
+    else if (k === 'hurdle') { ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(-18, -26); ctx.moveTo(18, 0); ctx.lineTo(18, -26); ctx.stroke(); ctx.fillStyle = '#facc15'; ctx.fillRect(-20, -30, 40, 6); }
+    else if (k === 'footbath') { ctx.fillStyle = '#78350f'; ctx.fillRect(-34, -10, 68, 10); ctx.fillStyle = '#7dd3fc'; ctx.fillRect(-30, -10, 60, 6); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(-10, -18 - (t * 12 % 12), 6, 0, Math.PI * 2); ctx.arc(10, -22 - ((t * 12 + 6) % 12), 6, 0, Math.PI * 2); ctx.fill(); }
+    else if (k === 'trafficcone') { ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(0, -24); ctx.lineTo(8, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-4, -12, 8, 3); }
+    else { ctx.fillStyle = '#334155'; ctx.fillRect(-2.5, -54, 5, 54); ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, -56, 7, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+}
+
+// ---------- 動物 ----------
+function drawDog(ctx, x, y, dog, t, walk) {
+    ctx.save(); ctx.translate(x, y);
+    const s = dog.size, c = dog.col;
+    ctx.fillStyle = 'rgba(15,23,42,0.15)'; ctx.beginPath(); ctx.ellipse(0, 0, 10 * s, 3 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c;
+    ctx.fillRect(-7 * s, -6 * s + walk * s, 2.5 * s, 6 * s); ctx.fillRect(5 * s, -6 * s - walk * s, 2.5 * s, 6 * s);
+    ctx.beginPath(); ctx.ellipse(0, -9 * s, 10 * s, 5 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(dog.dir * 10 * s, -14 * s, 5 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(dog.dir * 8 * s, -18 * s, 2 * s, 4 * s, dog.dir * 0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = c; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(-dog.dir * 9 * s, -10 * s); ctx.lineTo(-dog.dir * 13 * s, -15 * s + Math.sin(t * 12) * 2); ctx.stroke();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(dog.dir * 12 * s, -15 * s, 0.9 * s, 0, Math.PI * 2); ctx.arc(dog.dir * 15 * s, -13 * s, 1.1 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+}
+function drawAnimal(ctx, a, t) {
+    ctx.save(); ctx.translate(a.x, a.y);
+    if (a.kind === 'pigeon') {
+        const peck = Math.max(0, Math.sin(t * 5 + a.phase)) * 3;
+        ctx.fillStyle = 'rgba(15,23,42,0.12)'; ctx.beginPath(); ctx.ellipse(0, 0, 6, 2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.ellipse(0, -5, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.arc(a.dir * 6, -8 + peck, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(a.dir * 8.5 - 1, -8.5 + peck, 2.5, 1.5);
+    } else if (a.kind === 'cat') {
+        ctx.fillStyle = 'rgba(15,23,42,0.12)'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = a.col; ctx.beginPath(); ctx.ellipse(0, -7, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(7, -14, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(4, -17); ctx.lineTo(5, -22); ctx.lineTo(8, -18); ctx.moveTo(8, -18); ctx.lineTo(11, -22); ctx.lineTo(11, -16); ctx.fill();
+        ctx.strokeStyle = a.col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-8, -8); ctx.quadraticCurveTo(-16, -14 + Math.sin(t * 3 + a.phase) * 4, -12, -20); ctx.stroke();
     }
+    ctx.restore();
+}
+
+// ---------- 登場人物（役割つき） ----------
+const CHILD_ROLES = ['child', 'student', 'swimmer'];
+const UNIFORMS = {
+    police: { hex: '#1e3a8a', dark: '#172554' }, staff: { hex: '#1e3a8a', dark: '#172554' },
+    janitor: { hex: '#6b7280', dark: '#374151' }, zookeeper: { hex: '#65a30d', dark: '#3f6212' },
+    cook: { hex: '#f8fafc', dark: '#94a3b8' }, office: { hex: '#334155', dark: '#1e293b' }
+};
+function pickWeighted(obj) {
+    const ent = Object.entries(obj || { adult: 1 }); const sum = ent.reduce((a, [, w]) => a + w, 0);
+    let r = Math.random() * sum; for (const [k, w] of ent) { r -= w; if (r <= 0) return k; } return ent[0][0];
+}
+function drawNPC(ctx, npc, t) {
+    ctx.save();
+    ctx.translate(npc.x, npc.y);
+    ctx.scale(npc.scale, npc.scale);
+    const role = npc.role || '';
+    const walk = Math.sin(t * npc.walkFreq + npc.phase);
+    const bob = Math.abs(walk) * 1.8;
+    const dir = (npc.vx || 0) < 0 ? -1 : 1;
+
+    ctx.fillStyle = 'rgba(15,23,42,0.18)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 11, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+    if (npc.dog) { npc.dog.dir = dir; drawDog(ctx, dir * 26, 2, npc.dog, t, walk); }
+    if (role === 'stroller') {
+        ctx.save(); ctx.translate(dir * 22, 0);
+        ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-6, -3, 3, 0, Math.PI * 2); ctx.arc(7, -3, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#93c5fd'; ctx.beginPath(); ctx.ellipse(0, -12, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(-dir * 2, -16, 8, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#fde6cd'; ctx.beginPath(); ctx.arc(dir * 3, -14, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+    }
+    ctx.translate(0, -bob);
+
+    const isChild = npc.type === 'child';
+    const bodyH = isChild ? 16 : 22;
+    const headY = isChild ? -34 : -43;
+
+    // ランドセル（背中から少し見える）
+    if (role === 'student') { ctx.fillStyle = npc.bagCol; fillRoundRect(ctx, -9, -10 - bodyH - 2, 18, 14, 3); }
+    if (role === 'hiker') { ctx.fillStyle = '#b45309'; fillRoundRect(ctx, -9, -10 - bodyH - 2, 18, 18, 4); }
+
+    // 足
+    ctx.fillStyle = role === 'swimmer' ? '#fde6cd' : npc.pantsCol;
+    ctx.fillRect(-5, -13 + walk * 2.5, 4, 13);
+    ctx.fillRect(1, -13 - walk * 2.5, 4, 13);
+
+    // 体
+    const cloth = npc.cloth;
+    ctx.fillStyle = cloth.hex;
+    ctx.strokeStyle = cloth.dark;
+    ctx.lineWidth = 1.1;
+    if (npc.skirt || role === 'yukata') {
+        ctx.beginPath();
+        ctx.moveTo(-7, -12 - bodyH); ctx.lineTo(7, -12 - bodyH);
+        ctx.lineTo(role === 'yukata' ? 8 : 10.5, -10); ctx.lineTo(role === 'yukata' ? -8 : -10.5, -10);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+        fillRoundRect(ctx, -8.5, -12 - bodyH, 17, bodyH + 1, 3);
+        ctx.stroke();
+    }
+    // 役割ごとの服の飾り
+    if (role === 'yukata') { ctx.fillStyle = 'rgba(255,255,255,0.7)'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(-4 + (i % 3) * 4, -12 - bodyH + 6 + i * 4, 1.4, 0, Math.PI * 2); ctx.fill(); } ctx.fillStyle = '#facc15'; ctx.fillRect(-7.5, -12 - bodyH * 0.55, 15, 4); }
+    if (role === 'guard') { ctx.fillStyle = '#facc15'; ctx.fillRect(-8.5, -12 - bodyH, 17, bodyH * 0.7); ctx.fillStyle = '#ffffff'; ctx.fillRect(-8.5, -12 - bodyH * 0.6, 17, 2); }
+    if (role === 'clerk' || role === 'florist' || role === 'baker' || role === 'cook') { ctx.fillStyle = role === 'florist' ? '#15803d' : role === 'clerk' ? '#7c2d12' : '#ffffff'; ctx.fillRect(-6, -12 - bodyH * 0.75, 12, bodyH * 0.75 + 2); }
+    if (role === 'athlete' || role === 'jogger') { ctx.fillStyle = '#ffffff'; ctx.fillRect(-5, -12 - bodyH * 0.7, 10, 8); ctx.fillStyle = '#1f2937'; ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(role === 'athlete' ? '7' : '', 0, -12 - bodyH * 0.7 + 6); }
+    if (role === 'swimmer') { ctx.strokeStyle = '#f97316'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, -14, 12, 4, 0, 0, Math.PI * 2); ctx.stroke(); }
+    if (role === 'office') { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-3, -12 - bodyH); ctx.lineTo(3, -12 - bodyH); ctx.lineTo(0, -12 - bodyH + 8); ctx.fill(); ctx.fillStyle = '#dc2626'; ctx.fillRect(-1, -12 - bodyH + 2, 2, 7); }
+
+    // 腕
+    ctx.strokeStyle = (role === 'swimmer') ? '#fde6cd' : cloth.hex;
+    ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    const handL = { x: -11, y: -13 - bodyH / 2 + walk * 3 }, handR = { x: 11, y: -13 - bodyH / 2 - walk * 3 };
+    if (role === 'fan' || role === 'dancer') { handR.y = -10 - bodyH - 12 + Math.sin(t * 8 + npc.phase) * 4; handR.x = 12; }
+    if (role === 'photographer' || role === 'tourist') { handR.x = 6; handR.y = headY + 6; }
+    ctx.beginPath();
+    ctx.moveTo(-8, -10 - bodyH + 3); ctx.lineTo(handL.x, handL.y);
+    ctx.moveTo(8, -10 - bodyH + 3); ctx.lineTo(handR.x, handR.y);
+    ctx.stroke();
+
+    // 手に持つもの
+    if (npc.dog) { ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(dir * 11, dir > 0 ? handR.y : handL.y); ctx.lineTo(dir * 30, -12 + bob); ctx.stroke(); }
+    if (role === 'shopper') { ctx.fillStyle = npc.bagCol; ctx.fillRect(handL.x - 5, handL.y, 10, 11); ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(handL.x, handL.y, 3, Math.PI, 0); ctx.stroke(); }
+    if (role === 'teacher') { ctx.fillStyle = '#1d4ed8'; ctx.fillRect(handL.x - 4, handL.y - 6, 9, 11); }
+    if (role === 'janitor') { ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(handR.x, handR.y - 14); ctx.lineTo(handR.x + 2, handR.y + 14); ctx.stroke(); ctx.fillStyle = '#fbbf24'; ctx.fillRect(handR.x - 3, handR.y + 12, 10, 4); }
+    if (role === 'guard') { ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(handR.x, handR.y); ctx.lineTo(handR.x + 2, handR.y - 18); ctx.stroke(); ctx.fillStyle = '#facc15'; ctx.fillRect(handR.x + 2, handR.y - 18, 11, 7); }
+    if (role === 'fan') { ctx.fillStyle = npc.bagCol; ctx.shadowColor = npc.bagCol; ctx.shadowBlur = 8; ctx.fillRect(handR.x - 1.5, handR.y - 12, 3, 12); ctx.shadowBlur = 0; }
+    if (role === 'photographer' || role === 'tourist') { ctx.fillStyle = '#111827'; ctx.fillRect(handR.x - 6, handR.y - 4, 10, 7); ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.arc(handR.x - 1, handR.y - 0.5, 2, 0, Math.PI * 2); ctx.fill(); }
+    if (role === 'florist') { ['#f472b6', '#facc15', '#fb7185'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(handL.x - 3 + i * 3, handL.y - 4, 2.6, 0, Math.PI * 2); ctx.fill(); }); }
+    if (role === 'elder') { ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(handR.x, handR.y); ctx.lineTo(handR.x + 3, 0); ctx.stroke(); }
+    if (role === 'gamer') { ctx.fillStyle = '#111827'; ctx.fillRect(handL.x - 3, handL.y - 3, 8, 5); }
+
+    // 頭・髪
+    ctx.fillStyle = role === 'elder' ? '#d1d5db' : npc.hairCol;
+    ctx.beginPath(); ctx.arc(0, headY - 1, isChild ? 8.8 : 9.4, 0, Math.PI * 2); ctx.fill();
+    if (npc.hairStyle === 'long') ctx.fillRect(-9, headY, 18, 9);
+    else if (npc.hairStyle === 'bun') { ctx.beginPath(); ctx.arc(0, headY - 10, 4, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#fde6cd';
+    ctx.beginPath(); ctx.arc(0, headY + 0.8, isChild ? 7.6 : 8.0, 0, Math.PI * 2); ctx.fill();
+
+    // 帽子・頭の飾り
+    const cap = (col, brim = true) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, headY - 4, 8.5, Math.PI, 0); ctx.fill(); if (brim) ctx.fillRect(dir > 0 ? -2 : -11, headY - 5, 13, 2.5); };
+    if (role === 'police') { cap('#1e3a8a'); ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, headY - 8, 1.8, 0, Math.PI * 2); ctx.fill(); }
+    else if (role === 'staff') { cap('#1e3a8a'); ctx.fillStyle = '#e5e7eb'; ctx.fillRect(-6, headY - 7, 12, 1.5); }
+    else if (role === 'janitor') cap('#6b7280');
+    else if (role === 'zookeeper' || role === 'hiker') cap(role === 'hiker' ? '#a16207' : '#65a30d');
+    else if (role === 'guard') cap('#facc15');
+    else if (role === 'student' && npc.type === 'child' && npc.hat) cap('#facc15', false);
+    else if (role === 'baker' || role === 'cook') { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, headY - 9, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(-6, headY - 7, 12, 4); }
+    else if (role === 'cosplayer') { ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(-8, headY - 6); ctx.lineTo(-11, headY - 14); ctx.lineTo(-3, headY - 8); ctx.fill(); ctx.beginPath(); ctx.moveTo(8, headY - 6); ctx.lineTo(11, headY - 14); ctx.lineTo(3, headY - 8); ctx.fill(); }
+    else if (role === 'dancer') { cap('#111827'); }
+    else if (role === 'athlete' || role === 'jogger') { ctx.fillStyle = '#ef4444'; ctx.fillRect(-8.5, headY - 5, 17, 3); }
+    else if (role === 'gamer') { ctx.strokeStyle = '#111827'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, headY - 1, 9.5, Math.PI, 0); ctx.stroke(); ctx.fillStyle = '#111827'; ctx.fillRect(-11, headY - 2, 4, 6); ctx.fillRect(7, headY - 2, 4, 6); }
+    else if (role === 'yukata' && npc.hairStyle !== 'short') { ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(5, headY - 8, 2.5, 0, Math.PI * 2); ctx.fill(); }
+    else if (npc.hat) { cap(npc.hatCol); }
+    if (npc.special === 'baker' && role !== 'baker') { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, headY - 9, 7, 0, Math.PI * 2); ctx.fill(); }
+
+    // 顔
+    ctx.fillStyle = '#1f2937';
+    ctx.beginPath(); ctx.arc(-2.6, headY + 0.6, 1.15, 0, Math.PI * 2); ctx.arc(2.6, headY + 0.6, 1.15, 0, Math.PI * 2); ctx.fill();
+    if (npc.glasses || role === 'teacher') { ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.9; ctx.strokeRect(-5, headY - 1, 4, 3); ctx.strokeRect(1, headY - 1, 4, 3); }
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, headY + 3.2, 1.8, 0.1, Math.PI - 0.1); ctx.stroke();
     ctx.restore();
 }
 
@@ -2407,19 +3021,39 @@ function renderGame(t) {
     ctx.scale(G.cam.zoom, G.cam.zoom);
     ctx.translate(-G.cam.x, -G.cam.y);
 
-    drawStageBackground(ctx, G.stage, t);
+    drawSceneBackground(ctx, G.sceneDef, t);
 
-    // 動く車・船
+    // 動く車・バス・ボート・船・水鳥
     G.ambients.forEach(a => {
         ctx.save(); ctx.translate(a.x, a.y);
+        const fl = a.vx < 0 ? -1 : 1;
         if (a.kind === 'car') {
             ctx.fillStyle = a.col; fillRoundRect(ctx, -24, -14, 48, 14, 4); fillRoundRect(ctx, -14, -24, 28, 12, 4);
             ctx.fillStyle = '#bae6fd'; ctx.fillRect(-10, -22, 20, 8);
             ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-14, 0, 5, 0, Math.PI * 2); ctx.arc(14, 0, 5, 0, Math.PI * 2); ctx.fill();
+        } else if (a.kind === 'bus') {
+            ctx.fillStyle = a.col; fillRoundRect(ctx, -60, -44, 120, 40, 6);
+            ctx.fillStyle = '#e0f2fe'; for (let k = 0; k < 6; k++) ctx.fillRect(-54 + k * 18, -38, 13, 14);
+            ctx.fillStyle = '#fef08a'; ctx.fillRect(fl * 50, -30, 8 * fl, 6);
+            ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-36, -4, 7, 0, Math.PI * 2); ctx.arc(36, -4, 7, 0, Math.PI * 2); ctx.fill();
         } else if (a.kind === 'boat') {
             ctx.fillStyle = '#ffffff';
             ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(22, 0); ctx.lineTo(15, 9); ctx.lineTo(-15, 9); ctx.closePath(); ctx.fill();
             ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(14, -2); ctx.lineTo(0, -2); ctx.fill();
+        } else if (a.kind === 'swan') {
+            ctx.scale(fl, 1);
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 11, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(14, -4); ctx.quadraticCurveTo(26, -10, 18, -28); ctx.stroke();
+            ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(18, -30); ctx.lineTo(27, -27); ctx.lineTo(18, -25); ctx.fill();
+            ctx.fillStyle = '#fde6cd'; ctx.beginPath(); ctx.arc(-4, -10, 4, 0, Math.PI * 2); ctx.arc(6, -10, 4, 0, Math.PI * 2); ctx.fill();
+        } else if (a.kind === 'ship') {
+            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(-50, -8); ctx.lineTo(50, -8); ctx.lineTo(40, 6); ctx.lineTo(-40, 6); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#1e3a8a'; ctx.fillRect(-30, -22, 50, 14); ctx.fillStyle = '#ef4444'; ctx.fillRect(10, -34, 10, 12);
+        } else if (a.kind === 'duck') {
+            ctx.scale(fl, 1); const b = Math.sin(G.elapsed * 3 + a.phase) * 1.2;
+            ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.ellipse(0, b, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(7, -5 + b, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(10, -5 + b, 4, 2);
         }
         ctx.restore();
     });
@@ -2428,6 +3062,7 @@ function renderGame(t) {
     const drawList = [];
     G.obstacles.forEach(o => drawList.push({ y: o.y, kind: 'obs', o }));
     G.npcs.forEach(n => drawList.push({ y: n.y, kind: 'npc', n }));
+    (G.animals || []).forEach(a => drawList.push({ y: a.y, kind: 'animal', a }));
     drawList.push({ y: G.tomo.y, kind: 'tomo', t: G.tomo });
     drawList.sort((a, b) => a.y - b.y);
 
@@ -2435,6 +3070,7 @@ function renderGame(t) {
     drawList.forEach(item => {
         if (item.kind === 'obs') drawObstacle(ctx, item.o, t);
         else if (item.kind === 'npc') drawNPC(ctx, item.n, t);
+        else if (item.kind === 'animal') drawAnimal(ctx, item.a, t);
         else {
             const tm = item.t;
             drawTomochan(ctx, tm.x, tm.y, tm.scale, tomoCol, t, {
@@ -2448,16 +3084,13 @@ function renderGame(t) {
         }
     });
 
-    // 風の花びら・温泉湯気
+    // 花びら・葉っぱ・湯気・キラキラ
+    const fxKind = (G.sceneDef && G.sceneDef.fx) || 'none';
     G.particles.forEach(p => {
         ctx.save();
-        if (G.stage.env === 'oita') {
-            ctx.fillStyle = 'rgba(255,255,255,0.45)';
-            ctx.beginPath(); ctx.arc(p.x + Math.sin(t * 2 + p.phase) * 8, p.y, p.size * 2.2, 0, Math.PI * 2); ctx.fill();
-        } else {
-            ctx.fillStyle = G.stage.id === 'ogikubo' ? 'rgba(249,168,212,0.85)' : 'rgba(255,255,255,0.65)';
-            ctx.beginPath(); ctx.ellipse(p.x, p.y, p.size, p.size * 0.55, t + p.phase, 0, Math.PI * 2); ctx.fill();
-        }
+        if (fxKind === 'steam') { ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.beginPath(); ctx.arc(p.x + Math.sin(t * 2 + p.phase) * 8, p.y, p.size * 2.2, 0, Math.PI * 2); ctx.fill(); }
+        else if (fxKind === 'sparkle') { ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 3 + p.phase)); ctx.fillStyle = ['#f472b6', '#22d3ee', '#facc15', '#a78bfa'][Math.floor(p.phase) % 4]; ctx.font = `${p.size * 2.4}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('✦', p.x, p.y); }
+        else { ctx.fillStyle = fxKind === 'petal' ? 'rgba(249,168,212,0.85)' : 'rgba(132,204,22,0.75)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.size, p.size * 0.55, t + p.phase, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
     });
 

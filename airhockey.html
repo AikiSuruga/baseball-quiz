@@ -3,6 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- アプリ化（PWA）：ホーム画面に追加すると URLバーなしで ひらけます -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0d18">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ゲームひろば">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
   <title>ハイパー エアホッケー 〜ネオンバトル〜</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1170,7 +1180,6 @@ var __firebase_config = '{"peer":true}';
 
     const EDGE_MARGIN = 10;
     const CENTER_MARGIN = 6;
-    const CORNER_CUT = 36;
 
     const SUBSTEPS = 8;
     const FRICTION = 0.993;
@@ -1447,8 +1456,7 @@ var __firebase_config = '{"peer":true}';
         color: isTop ? CYAN : MAGENTA,
         glow: isTop ? 'rgba(0, 243, 255, 0.78)' : 'rgba(255, 0, 127, 0.78)',
         touchId: null,
-        active: false,
-        aiRetreatTimer: 0
+        active: false
       };
     }
 
@@ -1463,8 +1471,7 @@ var __firebase_config = '{"peer":true}';
       vx: 0,
       vy: 0,
       r: PUCK_R,
-      trail: [],
-      stuckFrames: 0
+      trail: []
     };
 
     const particles = [];
@@ -2088,14 +2095,12 @@ var __firebase_config = '{"peer":true}';
       p1.vx = p1.vy = 0;
       p1.touchId = null;
       p1.active = false;
-      p1.aiRetreatTimer = 0;
 
       p2.x = p2.targetX = CENTER_X;
       p2.y = p2.targetY = WORLD_H - 120;
       p2.vx = p2.vy = 0;
       p2.touchId = null;
       p2.active = false;
-      p2.aiRetreatTimer = 0;
 
       // 通信対戦時の色設定（ホスト：下がピンク・上があお / ゲスト：下が青・上がピンク）
       if (state.mode === 'online' && net.role === 'guest') {
@@ -2117,7 +2122,6 @@ var __firebase_config = '{"peer":true}';
       puck.vx = 0;
       puck.vy = 0;
       puck.trail = [];
-      puck.stuckFrames = 0;
 
       if (demoKick) {
         const angle = (Math.random() * 0.6 + 0.2) * Math.PI * (Math.random() < 0.5 ? 1 : -1);
@@ -2339,46 +2343,22 @@ var __firebase_config = '{"peer":true}';
       let tx = CENTER_X;
       let ty = isTop ? 105 : WORLD_H - 105;
 
-      const puckSpeed = Math.hypot(puck.vx, puck.vy);
-      const distToPuck = Math.hypot(puck.x - paddle.x, puck.y - paddle.y);
-      const nearSideWall = puck.x < 56 || puck.x > WORLD_W - 56;
-      const nearEndWall = isTop ? (puck.y < 64) : (puck.y > WORLD_H - 64);
+      const inZone = isTop ? (puck.y < cfg.aggroY) : (puck.y > WORLD_H - cfg.aggroY);
 
-      // 壁際や角でパックを挟み込んでいる／後ろに潜り込んだら一時退避してスペースを作る
-      if (paddle.aiRetreatTimer <= 0 && (nearSideWall || nearEndWall)) {
-        const trappedBehind = isTop ? (puck.y < paddle.y - 4) : (puck.y > paddle.y + 4);
-        if (distToPuck < PADDLE_R + PUCK_R + 20 && (puckSpeed < 3.5 || trappedBehind)) {
-          paddle.aiRetreatTimer = 26;
-        }
-      }
-
-      if (paddle.aiRetreatTimer > 0) {
-        paddle.aiRetreatTimer--;
-        // 中央・少し手前へスッと引いてパックが出てくる道を開ける
-        tx = CENTER_X + (puck.x < CENTER_X ? 40 : -40);
-        ty = isTop ? 155 : WORLD_H - 155;
-      } else {
-        const inZone = isTop ? (puck.y < cfg.aggroY) : (puck.y > WORLD_H - cfg.aggroY);
-
-        if (inZone) {
-          tx = puck.x + puck.vx * cfg.predict * 4;
-          // 角・壁際にあるときは壁に蓋をしないよう少し中央寄りにずらす
-          if (nearEndWall && nearSideWall) {
-            tx = puck.x < CENTER_X ? Math.max(tx, 76) : Math.min(tx, WORLD_W - 76);
-            ty = isTop ? Math.max(puck.y + 34, 88) : Math.min(puck.y - 34, WORLD_H - 88);
-          } else if (isTop) {
-            ty = puck.y < paddle.y
-              ? Math.max(PADDLE_R + EDGE_MARGIN + 8, puck.y + 16)
-              : Math.min(CENTER_Y - PADDLE_R - CENTER_MARGIN, puck.y - 10);
-          } else {
-            ty = puck.y > paddle.y
-              ? Math.min(WORLD_H - PADDLE_R - EDGE_MARGIN - 8, puck.y - 16)
-              : Math.max(CENTER_Y + PADDLE_R + CENTER_MARGIN, puck.y + 10);
-          }
+      if (inZone) {
+        tx = puck.x + puck.vx * cfg.predict * 4;
+        if (isTop) {
+          ty = puck.y < paddle.y
+            ? Math.max(PADDLE_R + EDGE_MARGIN, puck.y - 24)
+            : Math.min(CENTER_Y - PADDLE_R - CENTER_MARGIN, puck.y - 10);
         } else {
-          tx = CENTER_X + (puck.x - CENTER_X) * 0.45;
-          ty = isTop ? 95 : WORLD_H - 95;
+          ty = puck.y > paddle.y
+            ? Math.min(WORLD_H - PADDLE_R - EDGE_MARGIN, puck.y + 24)
+            : Math.max(CENTER_Y + PADDLE_R + CENTER_MARGIN, puck.y + 10);
         }
+      } else {
+        tx = CENTER_X + (puck.x - CENTER_X) * 0.45;
+        ty = isTop ? 95 : WORLD_H - 95;
       }
 
       const clamped = clampPaddlePos(paddle, tx, ty);
@@ -2506,47 +2486,19 @@ var __firebase_config = '{"peer":true}';
           }
         }
 
-        resolveCornerBumpers();
         resolvePaddleCollision(p1, isAttract);
         resolvePaddleCollision(p2, isAttract);
-        // パドルに押し出された直後に壁外へめり込まないよう再クランプ＆コーナー押し戻し
-        clampPuckInsideWalls();
-        resolveCornerBumpers();
       }
 
-      // 壁際・角での挟まり／膠着を検知して確実に脱出させるフェイルセーフ
-      const curSpeed = Math.hypot(puck.vx, puck.vy);
-      const nearLeft = puck.x < 62;
-      const nearRight = puck.x > WORLD_W - 62;
-      const nearTop = puck.y < 62;
-      const nearBottom = puck.y > WORLD_H - 62;
-      const inCorner = (nearLeft || nearRight) && (nearTop || nearBottom);
-      const nearAnyWall = nearLeft || nearRight || nearTop || nearBottom;
-      const closeToP1 = Math.hypot(puck.x - p1.x, puck.y - p1.y) < PADDLE_R + PUCK_R + 14;
-      const closeToP2 = Math.hypot(puck.x - p2.x, puck.y - p2.y) < PADDLE_R + PUCK_R + 14;
-
-      if ((inCorner && curSpeed < 2.4) || (nearAnyWall && (closeToP1 || closeToP2) && curSpeed < 2.2)) {
-        puck.stuckFrames++;
-        if (puck.stuckFrames > 30) {
-          // 中央方向へ強めに弾き出し、CPUも退避させる
-          const toCenterX = CENTER_X - puck.x;
-          const toCenterY = CENTER_Y - puck.y;
-          const len = Math.hypot(toCenterX, toCenterY) || 1;
-          const ux = toCenterX / len;
-          const uy = toCenterY / len;
-          puck.x += ux * 10;
-          puck.y += uy * 10;
-          puck.vx = ux * 9.5 + (Math.random() - 0.5) * 2.0;
-          puck.vy = uy * 9.5 + (Math.random() - 0.5) * 2.0;
-          puck.stuckFrames = 0;
-          if (state.mode === 'cpu' || isAttract) p1.aiRetreatTimer = 34;
-          if (isAttract) p2.aiRetreatTimer = 34;
-          spawnSparks(puck.x, puck.y, '#ffffff', 14, 1.0);
-          spawnShockwave(puck.x, puck.y, CYAN, 55);
-          Sound.playWallHit(12);
-        }
-      } else {
-        puck.stuckFrames = Math.max(0, puck.stuckFrames - 2);
+      // 角スタック防止
+      const cornerDist = 42;
+      const nearLeft = puck.x < cornerDist;
+      const nearRight = puck.x > WORLD_W - cornerDist;
+      const nearTop = puck.y < cornerDist;
+      const nearBottom = puck.y > WORLD_H - cornerDist;
+      if ((nearLeft || nearRight) && (nearTop || nearBottom) && Math.hypot(puck.vx, puck.vy) < 1.2) {
+        puck.vx += nearLeft ? 0.6 : -0.6;
+        puck.vy += nearTop ? 0.6 : -0.6;
       }
 
       puck.vx *= FRICTION;
@@ -2561,57 +2513,6 @@ var __firebase_config = '{"peer":true}';
 
       if (state.mode === 'online' && net.role === 'host') {
         syncNetwork();
-      }
-    }
-
-    // 四隅の斜め45度コーナーバンパー（角へのすっぽり挟まりを物理的に防止）
-    function resolveCornerBumpers() {
-      const invSqrt2 = Math.SQRT1_2;
-      const limit = CORNER_CUT * invSqrt2 + puck.r;
-      const corners = [
-        { d: (puck.x + puck.y) * invSqrt2, nx: invSqrt2, ny: invSqrt2, color: p1.color },
-        { d: ((WORLD_W - puck.x) + puck.y) * invSqrt2, nx: -invSqrt2, ny: invSqrt2, color: p1.color },
-        { d: (puck.x + (WORLD_H - puck.y)) * invSqrt2, nx: invSqrt2, ny: -invSqrt2, color: p2.color },
-        { d: ((WORLD_W - puck.x) + (WORLD_H - puck.y)) * invSqrt2, nx: -invSqrt2, ny: -invSqrt2, color: p2.color }
-      ];
-      for (let i = 0; i < corners.length; i++) {
-        const c = corners[i];
-        if (c.d < limit) {
-          const pen = limit - c.d;
-          puck.x += c.nx * (pen + 0.5);
-          puck.y += c.ny * (pen + 0.5);
-          const vn = puck.vx * c.nx + puck.vy * c.ny;
-          if (vn < 0) {
-            puck.vx -= (1 + WALL_RESTITUTION) * vn * c.nx;
-            puck.vy -= (1 + WALL_RESTITUTION) * vn * c.ny;
-            const spd = Math.hypot(puck.vx, puck.vy);
-            if (spd > 2.5) {
-              Sound.playWallHit(spd);
-              spawnSparks(puck.x - c.nx * puck.r, puck.y - c.ny * puck.r, c.color, 6, 0.7);
-            }
-          }
-        }
-      }
-    }
-
-    // パドル衝突直後の壁めり込みを防止
-    function clampPuckInsideWalls() {
-      if (puck.x < puck.r) {
-        puck.x = puck.r;
-        if (puck.vx < 0) puck.vx = Math.abs(puck.vx) * 0.8;
-      } else if (puck.x > WORLD_W - puck.r) {
-        puck.x = WORLD_W - puck.r;
-        if (puck.vx > 0) puck.vx = -Math.abs(puck.vx) * 0.8;
-      }
-      const inGoalX = puck.x > GOAL_LEFT + puck.r * 0.42 && puck.x < GOAL_RIGHT - puck.r * 0.42;
-      if (!inGoalX) {
-        if (puck.y < puck.r) {
-          puck.y = puck.r;
-          if (puck.vy < 0) puck.vy = Math.abs(puck.vy) * 0.8;
-        } else if (puck.y > WORLD_H - puck.r) {
-          puck.y = WORLD_H - puck.r;
-          if (puck.vy > 0) puck.vy = -Math.abs(puck.vy) * 0.8;
-        }
       }
     }
 
@@ -2717,20 +2618,6 @@ var __firebase_config = '{"peer":true}';
       ctx.beginPath();
       ctx.moveTo(2, 2); ctx.lineTo(2, WORLD_H - 2);
       ctx.moveTo(WORLD_W - 2, 2); ctx.lineTo(WORLD_W - 2, WORLD_H - 2);
-      ctx.stroke();
-
-      // 四隅の斜めコーナーバンパー描画
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = p1.color === CYAN ? 'rgba(0, 243, 255, 0.55)' : 'rgba(255, 0, 127, 0.55)';
-      ctx.beginPath();
-      ctx.moveTo(2, CORNER_CUT); ctx.lineTo(CORNER_CUT, 2);
-      ctx.moveTo(WORLD_W - CORNER_CUT, 2); ctx.lineTo(WORLD_W - 2, CORNER_CUT);
-      ctx.stroke();
-
-      ctx.strokeStyle = p2.color === MAGENTA ? 'rgba(255, 0, 127, 0.55)' : 'rgba(0, 243, 255, 0.55)';
-      ctx.beginPath();
-      ctx.moveTo(2, WORLD_H - CORNER_CUT); ctx.lineTo(CORNER_CUT, WORLD_H - 2);
-      ctx.moveTo(WORLD_W - CORNER_CUT, WORLD_H - 2); ctx.lineTo(WORLD_W - 2, WORLD_H - CORNER_CUT);
       ctx.stroke();
 
       if (state.screen !== 'start') drawScores();

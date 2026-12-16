@@ -1,0 +1,40 @@
+/* わくわくゲームひろば：オフラインでも ひらけるようにする しくみ（サービスワーカー）
+   ・このサイトの ファイルは「さいしんを とりにいく → つながらないときは 保存しておいたもの」
+     → GitHubで ファイルを 更新したら、つぎに ひらいたときに すぐ さいしんになります
+   ・Tailwind・フォント・PeerJS などの 外部ファイルは「保存しておいたものを すぐ使い、うらで 更新」 */
+const VERSION = 'hiroba-v1';
+const CORE = [
+  './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png',
+  './defense.html', './pro.html', './party.html', './baseball.html', './airhockey.html', './marathon.html', './tango_ekiden.html',
+  './kart.html', './afterschool_dash.html', './puni_block.html', './tomochan.html', './crystal_duel.html', './kisekae.html'
+];
+const CDN = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin === location.origin) {
+    // さいしんを 優先（つながらないときだけ 保存したものを つかう）
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('./index.html')))
+    );
+  } else if (CDN.includes(url.hostname)) {
+    // 外部ファイル：保存したものを すぐ使い、うらで 更新
+    e.respondWith(
+      caches.open(VERSION).then((c) => c.match(req).then((hit) => {
+        const net = fetch(req).then((res) => { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; }).catch(() => hit);
+        return hit || net;
+      }))
+    );
+  }
+});
