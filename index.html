@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" href="favicon-32.png">
   <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
-  <title>わくわくゲームひろば｜守備マスタークイズ・プロ野球クイズ2026・みんなでクイズ大会・サイバー野球・エアホッケー・杉並区民マラソン・丹後大学駅伝・カートレース・放課後ダッシュ！・ゆきやまソリ・サーファーズ！・ドッカン！せんしゃバトル・ぷにぷにブロック・ともちゃんを探せ・クリスタル・デュエル・キッズビート★パーティー！・きらきら☆ドリームきせかえ</title>
+  <title>わくわくゲームひろば｜守備マスタークイズ・プロ野球クイズ2026・みんなでクイズ大会・サイバー野球・エアホッケー・杉並区民マラソン・丹後大学駅伝・カートレース・放課後ダッシュ！・ゆきやまソリ・サーファーズ！・ドッカン！せんしゃバトル・ぷにぷにブロック・ともちゃんを探せ・クリスタル・デュエル・キッズビート★パーティー！・ドカン！だいばくはつ・きらきら☆ドリームきせかえ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -92,6 +92,7 @@
       <button class="chip" data-filter="race">🏎️ レース・アクション</button>
       <button class="chip" data-filter="puzzle">🧩 パズル・カード</button>
       <button class="chip" data-filter="music">🎵 リズム</button>
+      <button class="chip" data-filter="party">🎲 パーティー</button>
       <button class="chip" data-filter="dress">👗 きせかえ</button>
       <button class="chip chip-vs" data-filter="vs">📱 スマホでたいせん</button>
     </nav>
@@ -182,6 +183,15 @@
         <a href="beat.html" class="game card" data-genre="music" data-vs="1">
           <div class="thumb bg-gradient-to-br from-violet-600 to-fuchsia-500"><span class="icon">🎧</span></div>
           <div class="body"><h3><span class="nb">キッズビート</span><wbr><span class="nb">★パーティー！</span></h3><p><span class="nb">リズムに あわせて</span><wbr><span class="nb">タップ！</span><wbr><span class="nb">みんなで</span><wbr><span class="nb">スコア<ruby>対決<rt>たいけつ</rt></ruby></span></p><div class="badges"><span class="tag bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">📱 4人たいせん</span></div></div>
+        </a>
+      </div>
+    </section>
+    <section class="genre" data-genre="party">
+      <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-rose-500 to-amber-400">🎲</span>パーティー<span class="count">1</span></h2>
+      <div class="grid-games">
+        <a href="dokan.html" class="game card" data-genre="party" data-vs="1">
+          <div class="thumb bg-gradient-to-br from-rose-500 to-amber-400"><span class="icon">💣</span></div>
+          <div class="body"><h3><span class="nb">ドカン！</span><wbr><span class="nb">だいばくはつ</span></h3><p><span class="nb">ばくだんの</span><wbr><span class="nb">スイッチを</span><wbr><span class="nb">おすのは</span><wbr><span class="nb">だれだ！？</span></p><div class="badges"><span class="tag bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200">👥 1台で4人</span><span class="tag bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">📱 4人たいせん</span></div></div>
         </a>
       </div>
     </section>

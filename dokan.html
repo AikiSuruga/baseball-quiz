@@ -1,0 +1,3596 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- アプリ化（PWA）：ゲームひろば 共通の設定 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#ff5f6d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ゲームひろば">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon-32.png">
+  <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+  <title>ドカン！だいばくはつ</title>
+
+  <!-- Google Fonts: M PLUS Rounded 1c -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+
+  <style>
+    :root {
+      --font-pop: 'M PLUS Rounded 1c', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-pop);
+      background: radial-gradient(circle at 50% 25%, #3a1c71 0%, #1d1042 55%, #0e0722 100%);
+      color: #fff;
+    }
+
+    /* スマホ縦型筐体コンテナ */
+    #app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #ff5f6d 0%, #ff9966 42%, #ffd452 100%);
+      box-shadow: 0 0 60px rgba(0,0,0,0.65);
+    }
+
+    /* ピンチ時の背景 */
+    #app-shell.state-nervous {
+      background: linear-gradient(180deg, #8e2de2 0%, #d91e5b 50%, #ff6a00 100%);
+    }
+
+    /* ステージ用背景パターン */
+    .stage-bg-pattern {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(255,255,255,0.22) 2px, transparent 2px),
+        radial-gradient(rgba(255,255,255,0.12) 2px, transparent 2px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* スポットライト */
+    .spotlight {
+      position: absolute;
+      top: -20%;
+      width: 120%;
+      height: 120%;
+      background: conic-gradient(from 180deg at 50% 0%, transparent 150deg, rgba(255,255,255,0.28) 172deg, rgba(255,255,255,0.06) 180deg, rgba(255,255,255,0.28) 188deg, transparent 210deg);
+      left: -10%;
+      transform-origin: 50% 0%;
+      animation: swingLight 6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .state-nervous .spotlight {
+      animation: swingLightFast 0.9s ease-in-out infinite;
+      background: conic-gradient(from 180deg at 50% 0%, transparent 145deg, rgba(255,60,90,0.45) 172deg, rgba(255,240,120,0.22) 180deg, rgba(255,60,90,0.45) 188deg, transparent 215deg);
+    }
+    @keyframes swingLight {
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(18deg); }
+    }
+    @keyframes swingLightFast {
+      0%, 100% { transform: rotate(-28deg); opacity: 0.9; }
+      50% { transform: rotate(28deg); opacity: 0.45; }
+    }
+
+    /* 白フチポップ文字 */
+    .text-pop {
+      text-shadow:
+        -2.5px -2.5px 0 #fff, 2.5px -2.5px 0 #fff,
+        -2.5px  2.5px 0 #fff, 2.5px  2.5px 0 #fff,
+         0px   -2.5px 0 #fff, 0px    2.5px 0 #fff,
+        -2.5px  0px   0 #fff, 2.5px  0px   0 #fff,
+         0px    6px   0 rgba(60, 15, 35, 0.35);
+    }
+    .text-pop-dark {
+      text-shadow:
+        -2px -2px 0 #2a1029, 2px -2px 0 #2a1029,
+        -2px  2px 0 #2a1029, 2px  2px 0 #2a1029,
+         0px -2px 0 #2a1029, 0px  2px 0 #2a1029,
+        -2px  0px 0 #2a1029, 2px  0px 0 #2a1029,
+         0px  4px 0 rgba(0,0,0,0.35);
+    }
+    .text-pop-sm {
+      text-shadow:
+        -1.8px -1.8px 0 #fff, 1.8px -1.8px 0 #fff,
+        -1.8px  1.8px 0 #fff, 1.8px  1.8px 0 #fff,
+         0px    3px   0 rgba(0,0,0,0.22);
+    }
+
+    /* 立体グロスボタン */
+    .btn-gloss {
+      position: relative;
+      border-radius: 9999px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      border: 4px solid #fff;
+      box-shadow: 0 7px 0 rgba(0,0,0,0.25), 0 12px 20px rgba(0,0,0,0.22), inset 0 -6px 0 rgba(0,0,0,0.16);
+      transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.15s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .btn-gloss::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 12%;
+      right: 12%;
+      height: 36%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.08) 100%);
+      border-radius: 9999px;
+      pointer-events: none;
+    }
+    .btn-gloss:active:not(:disabled) {
+      transform: translateY(5px) scale(0.97);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.25), 0 4px 10px rgba(0,0,0,0.2), inset 0 -2px 0 rgba(0,0,0,0.16);
+    }
+    .btn-gloss:disabled {
+      filter: grayscale(0.6) brightness(0.85);
+      cursor: not-allowed;
+    }
+
+    .btn-red { background: linear-gradient(180deg, #ff5e7e 0%, #e61c46 100%); color: #fff; }
+    .btn-blue { background: linear-gradient(180deg, #3fd0ff 0%, #0077ee 100%); color: #fff; }
+    .btn-yellow { background: linear-gradient(180deg, #ffe855 0%, #ff9d00 100%); color: #4a2000; }
+    .btn-green { background: linear-gradient(180deg, #6cf06c 0%, #16a83a 100%); color: #fff; }
+    .btn-purple { background: linear-gradient(180deg, #c77dff 0%, #7b2cbf 100%); color: #fff; }
+    .btn-white { background: linear-gradient(180deg, #ffffff 0%, #e6edf5 100%); color: #333; }
+
+    /* スイッチ台座＆ドーム型スイッチ */
+    .switch-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 66px;
+      height: 76px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .switch-base {
+      position: absolute;
+      bottom: 2px;
+      width: 62px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #d7dfe8 0%, #7e8b9b 100%);
+      border: 3px solid #3c4654;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.3);
+    }
+    .switch-dome {
+      position: relative;
+      z-index: 2;
+      width: 52px;
+      height: 44px;
+      margin-bottom: 10px;
+      border-radius: 26px 26px 14px 14px;
+      border: 3px solid rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: inset 0 -6px 0 rgba(0,0,0,0.25), 0 4px 8px rgba(0,0,0,0.25);
+      transition: transform 0.12s cubic-bezier(.22,1.5,.36,1), filter 0.15s ease;
+    }
+    .switch-dome::before {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 10px;
+      width: 24px;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.6);
+      transform: rotate(-8deg);
+    }
+    .switch-btn.is-selected .switch-dome {
+      transform: translateY(-6px) scale(1.06);
+      box-shadow: 0 0 0 4px #fff, 0 0 18px #ffe600, inset 0 -6px 0 rgba(0,0,0,0.25);
+    }
+    .switch-btn.is-cursor .switch-dome {
+      transform: translateY(-8px) scale(1.08);
+      box-shadow: 0 0 0 4px #fff, 0 0 22px #fff;
+    }
+    .switch-btn:active:not(:disabled) .switch-dome,
+    .switch-btn.is-pressing .switch-dome {
+      transform: translateY(11px) scaleY(0.84);
+    }
+    .switch-btn.is-pressed {
+      cursor: default;
+      pointer-events: none;
+    }
+    .switch-btn.is-pressed .switch-dome {
+      transform: translateY(13px) scaleY(0.55);
+      filter: grayscale(0.85) brightness(0.65);
+      opacity: 0.7;
+    }
+
+    /* キャラアニメーション */
+    .char-stage-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+    .char-anim-idle {
+      animation: charIdle 2.2s ease-in-out infinite;
+    }
+    @keyframes charIdle {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-10px) scale(1.02, 0.98); }
+    }
+    .char-anim-nervous {
+      animation: charNervous 0.16s linear infinite;
+    }
+    @keyframes charNervous {
+      0% { transform: translate(-2.5px, 0) rotate(-1.5deg); }
+      25% { transform: translate(2.5px, -2px) rotate(1.5deg); }
+      50% { transform: translate(-2px, 1.5px) rotate(-1deg); }
+      75% { transform: translate(2px, 0px) rotate(1deg); }
+      100% { transform: translate(-2.5px, 0) rotate(-1.5deg); }
+    }
+    .char-anim-safe {
+      animation: charSafe 0.65s cubic-bezier(.22,1.6,.36,1);
+    }
+    @keyframes charSafe {
+      0% { transform: scale(1.18, 0.8) translateY(12px); }
+      40% { transform: scale(0.92, 1.15) translateY(-24px); }
+      70% { transform: scale(1.05, 0.96) translateY(0); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+    .char-anim-boom {
+      animation: charFlyAway 1.25s cubic-bezier(.22,.8,.36,1) forwards;
+    }
+    @keyframes charFlyAway {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      15% { transform: translate(-8px, 10px) scale(1.22, 0.82) rotate(-18deg); opacity: 1; }
+      100% { transform: translate(175px, -290px) scale(0.05) rotate(1080deg); opacity: 0; }
+    }
+
+    /* 瞬きアニメーション */
+    .char-eye-blink {
+      transform-origin: center;
+      animation: eyeBlink 4.2s infinite;
+    }
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    /* 導火線の火花 */
+    .fuse-spark {
+      transform-origin: center;
+      animation: sparkPulse 0.18s alternate infinite;
+    }
+    @keyframes sparkPulse {
+      from { transform: scale(0.75) rotate(-12deg); opacity: 0.85; }
+      to { transform: scale(1.28) rotate(14deg); opacity: 1; }
+    }
+
+    /* 汗ドロップ */
+    .sweat-drop {
+      animation: sweatFall 0.9s ease-in infinite;
+    }
+    @keyframes sweatFall {
+      0% { transform: translateY(0); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(28px); opacity: 0; }
+    }
+
+    /* 画面シェイク */
+    .shake-light {
+      animation: shakeLight 0.18s linear infinite;
+    }
+    @keyframes shakeLight {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-3px, 2px); }
+      50% { transform: translate(3px, -2px); }
+      75% { transform: translate(-2px, -3px); }
+    }
+    .shake-hard {
+      animation: shakeHard 0.55s ease-out;
+    }
+    @keyframes shakeHard {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-14px, 10px) rotate(-1.5deg); }
+      25% { transform: translate(14px, -12px) rotate(1.5deg); }
+      40% { transform: translate(-10px, 8px) rotate(-1deg); }
+      55% { transform: translate(10px, -6px) rotate(1deg); }
+      70% { transform: translate(-6px, 4px); }
+      85% { transform: translate(4px, -2px); }
+    }
+
+    /* ホワイトフラッシュ */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+    #flash-overlay.flash-go {
+      animation: flashBang 0.55s ease-out forwards;
+    }
+    @keyframes flashBang {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    /* キラーン！の星閃光 */
+    #twinkle-star {
+      position: absolute;
+      top: 12%;
+      right: 9%;
+      width: 90px;
+      height: 90px;
+      pointer-events: none;
+      z-index: 55;
+      opacity: 0;
+      transform: scale(0);
+    }
+    #twinkle-star.star-go {
+      animation: twinkleGo 0.85s ease-out forwards;
+    }
+    @keyframes twinkleGo {
+      0% { opacity: 0; transform: scale(0) rotate(0deg); }
+      35% { opacity: 1; transform: scale(1.35) rotate(25deg); }
+      65% { opacity: 1; transform: scale(0.95) rotate(45deg); }
+      100% { opacity: 0; transform: scale(0.1) rotate(90deg); }
+    }
+
+    /* ケーブルの電流アニメーション */
+    .cable-spark {
+      stroke-dasharray: 18 180;
+      stroke-dashoffset: 198;
+      opacity: 0;
+    }
+    .cable-spark.spark-run {
+      opacity: 1;
+      animation: cableRun var(--spark-dur, 0.7s) linear forwards;
+    }
+    @keyframes cableRun {
+      0% { stroke-dashoffset: 198; opacity: 1; }
+      90% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0; }
+    }
+
+    /* 紙吹雪 */
+    .confetti-piece {
+      position: absolute;
+      width: 11px;
+      height: 15px;
+      border-radius: 3px;
+      top: -20px;
+      animation: confettiFall linear infinite;
+      pointer-events: none;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110dvh) rotate(720deg); opacity: 0.9; }
+    }
+
+    /* タイトルロゴのふわふわ */
+    .logo-bounce {
+      animation: logoBounce 2.6s ease-in-out infinite;
+    }
+    @keyframes logoBounce {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-8px) rotate(1.5deg); }
+    }
+
+    /* 吹き出し */
+    .speech-bubble {
+      position: relative;
+      background: #fff;
+      color: #2c1630;
+      border: 4px solid #2c1630;
+      border-radius: 24px;
+      padding: 8px 16px;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.22);
+      z-index: 8;
+      max-width: 92%;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 12px 10px 0 10px;
+      border-style: solid;
+      border-color: #2c1630 transparent transparent transparent;
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 9px 7px 0 7px;
+      border-style: solid;
+      border-color: #fff transparent transparent transparent;
+      z-index: 1;
+    }
+
+    /* 画面切り替え */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      z-index: 10;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 6, 36, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 80;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    /* プレイヤーバッジの強調 */
+    .p-badge-active {
+      transform: translateY(-4px) scale(1.06);
+      box-shadow: 0 0 0 4px #fff, 0 0 16px #ffe600, 0 6px 0 rgba(0,0,0,0.28) !important;
+    }
+    .p-badge-out {
+      filter: grayscale(1) brightness(0.7);
+      opacity: 0.75;
+    }
+    .fade-in-pop {
+      animation: fadeInPop 0.35s cubic-bezier(.22,1.5,.36,1);
+    }
+    @keyframes fadeInPop {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* キラーン（左飛翔用） */
+    #twinkle-star-left {
+      position: absolute;
+      top: 14%;
+      left: 7%;
+      width: 78px;
+      height: 78px;
+      pointer-events: none;
+      z-index: 55;
+      opacity: 0;
+      transform: scale(0);
+    }
+    #twinkle-star-left.star-go {
+      animation: twinkleGo 0.85s ease-out forwards;
+    }
+
+    /* 押すアクション用キャラ & 演出 */
+    .press-actor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 78px;
+      height: 78px;
+      pointer-events: none;
+      transform-origin: 50% 85%;
+      will-change: transform, opacity;
+      z-index: 32;
+    }
+    .press-actor-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 5px 5px rgba(0,0,0,0.35));
+    }
+    .press-actor-tag {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      border: 2px solid #fff;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .press-actor.state-nervous .press-actor-inner {
+      animation: charNervous 0.14s linear infinite;
+    }
+    .press-actor.state-safe .press-actor-inner {
+      animation: playerSafeHop 0.65s cubic-bezier(.22,1.6,.36,1) both;
+    }
+    @keyframes playerSafeHop {
+      0% { transform: scale(1.18, 0.82) translateY(0); }
+      35% { transform: scale(0.9, 1.15) translateY(-28px); }
+      70% { transform: scale(1.06, 0.96) translateY(-4px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+    .impact-ring {
+      position: absolute;
+      width: 34px;
+      height: 16px;
+      border-radius: 50%;
+      border: 5px solid #fff36b;
+      box-shadow: 0 0 12px #ff9d00;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.3);
+      animation: impactRingGo 0.45s ease-out forwards;
+      z-index: 31;
+    }
+    @keyframes impactRingGo {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+    }
+    .impact-text {
+      position: absolute;
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffe600;
+      pointer-events: none;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      text-shadow:
+        -2.5px -2.5px 0 #c81d4e, 2.5px -2.5px 0 #c81d4e,
+        -2.5px  2.5px 0 #c81d4e, 2.5px  2.5px 0 #c81d4e,
+         0px    4px   0 rgba(0,0,0,0.35);
+      animation: impactTextGo 0.65s cubic-bezier(.22,1.5,.36,1) forwards;
+      z-index: 38;
+    }
+    @keyframes impactTextGo {
+      0% { transform: translate(-50%, -20%) scale(0.3) rotate(-10deg); opacity: 0; }
+      30% { transform: translate(-50%, -75%) scale(1.25) rotate(6deg); opacity: 1; }
+      100% { transform: translate(-50%, -125%) scale(0.95) rotate(0deg); opacity: 0; }
+    }
+    .avatar-svg-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ===== スマホ表示の調整（ゲームひろば） ===== */
+    .nb { display: inline-block; white-space: nowrap; }
+    .hdr { white-space: nowrap; font-size: clamp(15px, 4.8vw, 20px) !important; }
+    .back-btn { white-space: nowrap; flex-shrink: 0; }
+    .char-mini-name { white-space: nowrap; font-size: 8.5px !important; letter-spacing: -0.04em; overflow: visible !important; text-overflow: clip !important; }
+    #game-banner { font-size: clamp(12px, 4vw, 15px) !important; }
+    .roster-sub { white-space: nowrap; overflow: visible !important; text-overflow: clip !important; font-size: 9.5px !important; letter-spacing: -0.03em; }
+    #game-players-bar { margin-top: 30px !important; } /* 右上の おとボタンと かさならないように */
+    #game-bubble { margin-top: 30px; max-width: calc(100% - 16px); }
+    @media (max-width: 380px) {
+      .back-btn { padding-left: 10px !important; padding-right: 10px !important; font-size: 12px !important; }
+      .roster-name { font-size: 12px !important; }
+      #avatar-picker-title { font-size: 16px !important; }
+    }
+    /* たてが みじかい スマホでは キャラを すこし 小さくして ボタンが かくれないように */
+    @media (max-height: 700px) {
+      #title-char-wrap { width: 150px !important; height: 150px !important; }
+      #screen-title { padding-top: 40px !important; padding-bottom: 14px !important; }
+      #screen-title h1 span:first-child { font-size: 46px !important; }
+      #screen-title .btn-gloss { padding-top: 11px !important; padding-bottom: 11px !important; font-size: 19px !important; }
+      #game-char-wrap { width: 150px !important; height: 150px !important; }
+      #char-preview-stage { width: 140px !important; height: 140px !important; }
+      #screen-local-setup > div.my-auto { padding: 12px !important; }
+      #screen-local-setup .local-cnt-btn { padding-top: 8px !important; padding-bottom: 8px !important; }
+      #screen-local-setup .local-cnt-btn + .local-cnt-btn, #screen-local-setup .grid.mb-4 { margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- 背景デコレーション -->
+    <div class="stage-bg-pattern"></div>
+    <div class="spotlight"></div>
+
+    <!-- ガーランド装飾（上部） -->
+    <svg class="absolute top-0 left-0 w-full h-9 pointer-events-none z-[2]" viewBox="0 0 480 36" preserveAspectRatio="none">
+      <path d="M0,4 Q120,26 240,6 Q360,26 480,4" fill="none" stroke="#fff" stroke-width="3" />
+      <polygon points="30,10 56,14 40,32" fill="#ff3b5c" stroke="#fff" stroke-width="2" />
+      <polygon points="82,16 108,18 94,35" fill="#ffe600" stroke="#fff" stroke-width="2" />
+      <polygon points="136,17 162,15 150,33" fill="#00d2ff" stroke="#fff" stroke-width="2" />
+      <polygon points="190,12 216,9 204,28" fill="#52e552" stroke="#fff" stroke-width="2" />
+      <polygon points="264,9 290,12 276,28" fill="#ff7b00" stroke="#fff" stroke-width="2" />
+      <polygon points="318,15 344,17 330,33" fill="#c77dff" stroke="#fff" stroke-width="2" />
+      <polygon points="372,18 398,16 386,35" fill="#ff3b5c" stroke="#fff" stroke-width="2" />
+      <polygon points="424,14 450,10 440,32" fill="#ffe600" stroke="#fff" stroke-width="2" />
+    </svg>
+
+    <!-- 常時右上：おとON/OFF -->
+    <button id="btn-mute" onclick="toggleMute()" aria-label="おと きりかえ"
+      class="absolute top-3 right-3 z-50 w-12 h-12 rounded-full bg-white/95 border-[3px] border-[#3d1c45] shadow-[0_4px_0_rgba(0,0,0,0.28)] flex flex-col items-center justify-center active:translate-y-1 transition">
+      <span id="mute-icon" class="text-xl leading-none">🔊</span>
+      <span id="mute-label" class="text-[9px] font-black text-[#3d1c45] leading-none mt-0.5">ON</span>
+    </button>
+
+    <!-- ホワイトフラッシュ & キラーン -->
+    <div id="flash-overlay"></div>
+    <svg id="twinkle-star" viewBox="0 0 100 100">
+      <path d="M50 2 L59 38 L98 50 L59 62 L50 98 L41 62 L2 50 L41 38 Z" fill="#fffde0" stroke="#ffd000" stroke-width="4" />
+      <circle cx="50" cy="50" r="10" fill="#fff" />
+    </svg>
+    <svg id="twinkle-star-left" viewBox="0 0 100 100">
+      <path d="M50 2 L59 38 L98 50 L59 62 L50 98 L41 62 L2 50 L41 38 Z" fill="#fffde0" stroke="#70e1ff" stroke-width="4" />
+      <circle cx="50" cy="50" r="10" fill="#fff" />
+    </svg>
+
+    <!-- パーティクル用キャンバス -->
+    <canvas id="fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+    <!-- ==================== 1. タイトル画面 ==================== -->
+    <section id="screen-title" class="screen active items-center justify-between pt-11 pb-5 px-5">
+      <div class="w-full flex flex-col items-center logo-bounce">
+        <div class="px-4 py-1 rounded-full bg-[#2c103b]/80 border-2 border-[#ffe600] text-[#ffe600] text-xs font-black tracking-wider mb-1 shadow whitespace-nowrap">
+          ★ ドキドキ うんだめし パーティー ★
+        </div>
+        <h1 class="text-center leading-[1.02] select-none">
+          <span class="block text-[54px] font-black text-[#ff224c] text-pop tracking-tight">ドカン！</span>
+          <span class="block text-[33px] font-black text-[#ffe600] text-pop-dark mt-0.5">だいばくはつ</span>
+        </h1>
+      </div>
+
+      <!-- 中央ステージプレビュー -->
+      <div class="relative flex flex-col items-center justify-center my-auto">
+        <div class="absolute bottom-2 w-48 h-10 rounded-[50%] bg-black/25 blur-[2px]"></div>
+        <div id="title-char-wrap" class="char-stage-wrap char-anim-idle cursor-pointer" onclick="openCharSelect('title')"></div>
+        <button onclick="openCharSelect('title')"
+          class="mt-1 px-5 py-1.5 rounded-full bg-white text-[#e61c46] border-[3px] border-[#e61c46] font-black text-sm shadow-[0_4px_0_rgba(0,0,0,0.2)] active:translate-y-0.5 flex items-center gap-1.5">
+          <span>✨</span>
+          <span id="title-char-name">おじいちゃん</span>
+          <span class="text-xs bg-[#ffe600] text-[#4a2000] px-2 py-0.5 rounded-full ml-1">かえる</span>
+        </button>
+      </div>
+
+      <!-- メインボタン群 -->
+      <div class="w-full flex flex-col gap-3 max-w-[340px]">
+        <button onclick="openLocalSetup()" class="btn-gloss btn-red w-full py-3.5 text-[21px] flex items-center justify-center gap-2">
+          <span>🎮</span><span>1だいで あそぶ</span>
+        </button>
+        <button onclick="openOnlineMenu()" class="btn-gloss btn-blue w-full py-3.5 text-[21px] flex items-center justify-center gap-2">
+          <span>📡</span><span>4だいで つうしん</span>
+        </button>
+        <div class="flex items-center justify-center gap-3 mt-1">
+          <button onclick="openCharSelect('title')" class="px-4 py-1.5 rounded-full bg-[#ffe600] text-[#4a2000] border-2 border-white font-black text-xs shadow active:translate-y-0.5">
+            キャラを えらぶ
+          </button>
+          <a href="index.html" class="px-4 py-1.5 rounded-full bg-white/85 text-[#3d1c45] border-2 border-[#3d1c45]/30 font-extrabold text-xs shadow active:translate-y-0.5 whitespace-nowrap no-underline">
+            🏠 メニュー
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. キャラ選択画面 ==================== -->
+    <section id="screen-chars" class="screen pt-4 pb-5 px-4">
+      <div class="flex items-center justify-between pr-14 mb-2">
+        <button onclick="closeCharSelect()" class="back-btn px-3.5 py-1.5 rounded-full bg-white text-[#3d1c45] border-[3px] border-[#3d1c45] font-black text-sm shadow">
+          ◀ もどる
+        </button>
+        <h2 class="hdr text-xl font-black text-[#fff] text-pop-dark">キャラを えらぶ</h2>
+      </div>
+
+      <!-- 大きなプレビューカード -->
+      <div class="w-full flex-1 min-h-0 flex flex-col items-center justify-center bg-white/90 rounded-[28px] border-[5px] border-white shadow-[0_10px_0_rgba(0,0,0,0.2)] p-3 mb-3">
+        <div id="char-preview-bubble" class="speech-bubble mb-1 text-[15px]">わしを とばすなよ〜</div>
+        <div id="char-preview-stage" class="char-stage-wrap char-anim-idle" style="width:185px;height:185px;"></div>
+        <div id="char-preview-name" class="text-2xl font-black text-[#e61c46] mt-1">げんきな おじいちゃん</div>
+      </div>
+
+      <!-- 5体のアイコンボタン -->
+      <div id="char-grid" class="grid grid-cols-5 gap-2 mb-3"></div>
+
+      <button onclick="confirmCharSelect()" class="btn-gloss btn-yellow w-full py-3 text-xl">
+        この キャラに きめる！
+      </button>
+    </section>
+
+    <!-- ==================== 3. 1だいモード人数設定 ==================== -->
+    <section id="screen-local-setup" class="screen pt-4 pb-5 px-5 justify-between">
+      <div class="flex items-center justify-between pr-14">
+        <button onclick="showScreen('title')" class="back-btn px-3.5 py-1.5 rounded-full bg-white text-[#3d1c45] border-[3px] border-[#3d1c45] font-black text-sm shadow">
+          ◀ もどる
+        </button>
+        <h2 class="hdr text-xl font-black text-[#fff] text-pop-dark">1だいで あそぶ</h2>
+      </div>
+
+      <div class="bg-white/92 rounded-[30px] border-[5px] border-white shadow-[0_10px_0_rgba(0,0,0,0.22)] p-5 flex flex-col items-center my-auto">
+        <div class="text-xl font-black text-[#3d1c45] mb-3">なんにんで あそぶ？</div>
+        <div class="grid grid-cols-2 gap-3 w-full mb-4">
+          <button onclick="selectLocalCount(1)" data-count="1" class="local-cnt-btn btn-gloss btn-white py-3 text-xl">1にん</button>
+          <button onclick="selectLocalCount(2)" data-count="2" class="local-cnt-btn btn-gloss btn-white py-3 text-xl">2にん</button>
+          <button onclick="selectLocalCount(3)" data-count="3" class="local-cnt-btn btn-gloss btn-white py-3 text-xl">3にん</button>
+          <button onclick="selectLocalCount(4)" data-count="4" class="local-cnt-btn btn-gloss btn-white py-3 text-xl">4にん</button>
+        </div>
+
+        <div id="local-roster-preview" class="w-full grid grid-cols-2 gap-2 mb-2"></div>
+        <div class="text-xs font-extrabold text-[#6b4d78] text-center leading-snug">
+          <span class="nb">※カードを タップすると</span><wbr><span class="nb"><b>キャラを かえられるよ！</b></span><br>
+          <span class="nb">たりない にんずうは</span><wbr><span class="nb">CPUが はいって</span><wbr><span class="nb">4にん たいせん！</span>
+        </div>
+      </div>
+
+      <button onclick="startLocalGame()" class="btn-gloss btn-green w-full py-3.5 text-2xl">
+        スタート！
+      </button>
+    </section>
+
+    <!-- ==================== 4. 4だいで つうしん メニュー ==================== -->
+    <section id="screen-online-menu" class="screen pt-4 pb-5 px-5 justify-between">
+      <div class="flex items-center justify-between pr-14">
+        <button onclick="showScreen('title')" class="back-btn px-3.5 py-1.5 rounded-full bg-white text-[#3d1c45] border-[3px] border-[#3d1c45] font-black text-sm shadow">
+          ◀ もどる
+        </button>
+        <h2 class="hdr text-xl font-black text-[#fff] text-pop-dark">4だいで つうしん</h2>
+      </div>
+
+      <div class="bg-white/92 rounded-[30px] border-[5px] border-white shadow-[0_10px_0_rgba(0,0,0,0.22)] p-5 flex flex-col gap-4 my-auto">
+        <div class="text-center">
+          <div class="text-lg font-black text-[#3d1c45]">あそぶ へやを えらんでね！</div>
+          <div id="online-status-text" class="text-xs font-extrabold text-[#0077ee] mt-1">つうしん じゅんびOK</div>
+        </div>
+        <button onclick="createOnlineRoom()" class="btn-gloss btn-red w-full py-4 text-xl flex items-center justify-center gap-2">
+          <span>🏠</span><span>へやを つくる</span>
+        </button>
+        <button onclick="openJoinKeypad()" class="btn-gloss btn-blue w-full py-4 text-xl flex items-center justify-center gap-2">
+          <span>🔑</span><span>へやに はいる</span>
+        </button>
+        <div class="text-xs font-extrabold text-[#6b4d78] text-center leading-relaxed">
+          <span class="nb">4ケタの ばんごうで</span><wbr><span class="nb">おともだちの スマホと</span><br><span class="nb">いっしょに ドキドキたいせん！</span>
+        </div>
+      </div>
+
+      <div class="h-4"></div>
+    </section>
+
+    <!-- ==================== 5. へやに はいる（テンキー） ==================== -->
+    <section id="screen-online-join" class="screen pt-4 pb-5 px-5 justify-between">
+      <div class="flex items-center justify-between pr-14">
+        <button onclick="showScreen('online-menu')" class="back-btn px-3.5 py-1.5 rounded-full bg-white text-[#3d1c45] border-[3px] border-[#3d1c45] font-black text-sm shadow">
+          ◀ もどる
+        </button>
+        <h2 class="hdr text-xl font-black text-[#fff] text-pop-dark">ばんごうを いれる</h2>
+      </div>
+
+      <div class="bg-white/95 rounded-[28px] border-[5px] border-white shadow-[0_10px_0_rgba(0,0,0,0.22)] p-4 flex flex-col items-center my-auto">
+        <div class="text-sm font-black text-[#3d1c45] mb-2">へやばんごうを いれてね</div>
+        <div id="join-code-display" class="w-full py-2.5 rounded-2xl bg-[#f0f4fa] border-[3px] border-[#3d1c45] text-center text-4xl font-black tracking-[0.45em] text-[#e61c46] pl-[0.45em] mb-3">
+          ----
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 w-full max-w-[260px]">
+          <button onclick="keypadPress('1')" class="btn-gloss btn-white py-2.5 text-2xl">1</button>
+          <button onclick="keypadPress('2')" class="btn-gloss btn-white py-2.5 text-2xl">2</button>
+          <button onclick="keypadPress('3')" class="btn-gloss btn-white py-2.5 text-2xl">3</button>
+          <button onclick="keypadPress('4')" class="btn-gloss btn-white py-2.5 text-2xl">4</button>
+          <button onclick="keypadPress('5')" class="btn-gloss btn-white py-2.5 text-2xl">5</button>
+          <button onclick="keypadPress('6')" class="btn-gloss btn-white py-2.5 text-2xl">6</button>
+          <button onclick="keypadPress('7')" class="btn-gloss btn-white py-2.5 text-2xl">7</button>
+          <button onclick="keypadPress('8')" class="btn-gloss btn-white py-2.5 text-2xl">8</button>
+          <button onclick="keypadPress('9')" class="btn-gloss btn-white py-2.5 text-2xl">9</button>
+          <button onclick="keypadClear()" class="btn-gloss btn-yellow py-2.5 text-base">けす</button>
+          <button onclick="keypadPress('0')" class="btn-gloss btn-white py-2.5 text-2xl">0</button>
+          <button onclick="keypadBack()" class="btn-gloss btn-purple py-2.5 text-base">⌫</button>
+        </div>
+      </div>
+
+      <button onclick="joinOnlineRoom()" id="btn-join-go" class="btn-gloss btn-green w-full py-3.5 text-2xl" disabled>
+        へやに はいる！
+      </button>
+    </section>
+
+    <!-- ==================== 6. 通信ロビー画面 ==================== -->
+    <section id="screen-online-lobby" class="screen pt-4 pb-4 px-4 justify-between">
+      <div class="flex items-center justify-between pr-14">
+        <button onclick="leaveOnlineRoom()" class="back-btn px-3 py-1.5 rounded-full bg-white text-[#3d1c45] border-[3px] border-[#3d1c45] font-black text-xs shadow">
+          ◀ でる
+        </button>
+        <div class="px-3 py-1 rounded-full bg-[#ffe600] border-[3px] border-white text-[#4a2000] font-black text-sm shadow whitespace-nowrap">
+          へや：<span id="lobby-room-code" class="text-lg tracking-widest">0000</span>
+        </div>
+      </div>
+
+      <div class="bg-white/94 rounded-[26px] border-[4px] border-white shadow-[0_8px_0_rgba(0,0,0,0.2)] p-3.5 flex flex-col gap-2.5 my-auto">
+        <!-- 参加者4枠 -->
+        <div>
+          <div class="text-xs font-black text-[#3d1c45] mb-1.5 flex justify-between items-end gap-2">
+            <span class="leading-tight"><span class="nb">さんかメンバー</span><br><span class="nb text-[10px] text-[#6b4d78]">じぶんを タップで キャラを かえる</span></span>
+            <span id="lobby-role-badge" class="text-[#e61c46] whitespace-nowrap">ホスト</span>
+          </div>
+          <div id="lobby-players" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- キャラ設定 -->
+        <div class="flex items-center justify-between bg-[#f4f1ff] rounded-2xl p-2 border-2 border-[#d9ccf5]">
+          <div class="flex items-center gap-2">
+            <div id="lobby-char-mini" class="w-11 h-11"></div>
+            <div>
+              <div class="text-[10px] font-bold text-[#6b4d78]">とぶ キャラ</div>
+              <div id="lobby-char-name" class="text-sm font-black text-[#3d1c45]">おじいちゃん</div>
+            </div>
+          </div>
+          <button id="btn-lobby-char" onclick="openCharSelect('lobby')" class="px-3 py-1.5 rounded-full bg-[#ffe600] text-[#4a2000] border-2 border-white font-black text-xs shadow">
+            かえる
+          </button>
+        </div>
+
+        <!-- ルールプラン切替 -->
+        <div>
+          <div class="text-xs font-black text-[#3d1c45] mb-1">あそびかた プラン</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-plan-turn" onclick="setOnlinePlan('turn')"
+              class="rounded-2xl p-2 border-[3px] text-left transition font-black">
+              <div class="text-xs">プランA</div>
+              <div class="text-[13px] leading-tight mt-0.5">じゅんばんに<br>ひとりずつ おす</div>
+            </button>
+            <button id="btn-plan-overlap" onclick="setOnlinePlan('overlap')"
+              class="rounded-2xl p-2 border-[3px] text-left transition font-black">
+              <div class="text-xs">プランB ★</div>
+              <div class="text-[13px] leading-tight mt-0.5">かさなったら<br>いっしょに おす</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="lobby-footer-host">
+        <button onclick="hostStartOnlineGame()" class="btn-gloss btn-green w-full py-3.5 text-2xl">
+          みんなで スタート！
+        </button>
+      </div>
+      <div id="lobby-footer-guest" class="hidden text-center whitespace-nowrap py-3 rounded-full bg-[#2c103b]/80 border-2 border-white text-white font-black text-base">
+        ホストが はじめるのを まっているよ…
+      </div>
+    </section>
+
+    <!-- ==================== 7. ゲームメイン画面 ==================== -->
+    <section id="screen-game" class="screen pt-2 pb-2.5 px-2.5 justify-between">
+      <!-- ヘッダー -->
+      <div class="flex items-center justify-between pr-14 z-20">
+        <button onclick="confirmBackToTitle()" class="back-btn px-3 py-1 rounded-full bg-white/95 text-[#3d1c45] border-[2.5px] border-[#3d1c45] font-black text-xs shadow">
+          ◀ トップ
+        </button>
+        <div class="flex items-center gap-1.5">
+          <span id="game-mode-badge" class="px-2.5 py-0.5 rounded-full bg-[#2c103b]/85 border-2 border-white text-[#ffe600] font-black text-[11px]">
+            1だい
+          </span>
+          <span id="game-round-badge" class="px-2.5 py-0.5 rounded-full bg-white border-2 border-[#e61c46] text-[#e61c46] font-black text-[11px]">
+            ラウンド 1
+          </span>
+        </div>
+      </div>
+
+      <!-- プレイヤー4人のバッジ -->
+      <div id="game-players-bar" class="grid grid-cols-4 gap-1.5 mt-1.5 z-20"></div>
+
+      <!-- 中央ステージ（ふきだし・キャラ・ケーブル） -->
+      <div class="relative flex-1 min-h-0 flex flex-col items-center justify-center z-10">
+        <!-- 同時選択タイマー -->
+        <div id="simultaneous-timer-wrap" class="hidden absolute top-0 left-2 px-3 py-1 rounded-full bg-[#ff224c] border-[3px] border-white text-white font-black text-sm shadow z-30">
+          ⏱ <span id="simultaneous-timer">15</span>
+        </div>
+        <!-- 残りスイッチ数バッジ -->
+        <div id="remaining-badge" class="absolute top-0 right-2 px-2.5 py-1 rounded-full bg-[#2c103b]/85 border-2 border-[#ffe600] text-[#ffe600] font-black text-[11px] z-30">
+          のこり 5こ
+        </div>
+
+        <div id="game-bubble" class="speech-bubble mb-0.5">わしを とばすなよ〜</div>
+
+        <!-- キャラ本体 -->
+        <div class="relative flex items-center justify-center">
+          <div class="absolute bottom-2 w-40 h-8 rounded-[50%] bg-black/28 blur-[2px]"></div>
+          <div id="game-char-wrap" class="char-stage-wrap char-anim-idle" style="width:190px;height:190px;"></div>
+        </div>
+
+        <!-- ケーブルSVG -->
+        <svg id="cables-svg" class="w-full h-14 -mt-3 overflow-visible pointer-events-none" viewBox="0 0 360 58" preserveAspectRatio="none"></svg>
+      </div>
+
+      <!-- 案内バー -->
+      <div id="game-banner" class="w-full whitespace-nowrap py-1.5 px-3 rounded-full bg-[#2c103b]/88 border-[3px] border-white text-center font-black text-[15px] text-[#ffe600] shadow-md mb-2 z-20">
+        じゅんばんを きめているよ…
+      </div>
+
+      <!-- 下部：立体ドーム型スイッチ列 -->
+      <div class="w-full bg-[#2c103b]/55 rounded-[26px] border-[3px] border-white/80 py-2 px-1.5 shadow-inner z-20">
+        <div id="switches-row" class="flex items-end justify-around w-full min-h-[82px]"></div>
+      </div>
+
+      <!-- ボタン押しアクション演出レイヤー（ジャンプ・ドスン・飛翔） -->
+      <div id="actor-layer" class="absolute inset-0 pointer-events-none z-30 overflow-hidden"></div>
+    </section>
+
+    <!-- ==================== 8. じゅんばんきめ / かさなり オーバーレイ ==================== -->
+    <div id="overlay-banner" class="hidden absolute inset-0 z-50 flex items-center justify-center pointer-events-none px-4">
+      <div id="overlay-banner-card" class="fade-in-pop bg-white/96 border-[6px] border-[#e61c46] rounded-[32px] px-6 py-5 shadow-[0_12px_0_rgba(0,0,0,0.3)] text-center max-w-[340px] w-full">
+        <div id="overlay-banner-title" class="text-2xl font-black text-[#e61c46] mb-1">じゅんばんきめ！</div>
+        <div id="overlay-banner-body" class="text-base font-black text-[#3d1c45] leading-relaxed"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 9. 優勝画面 ==================== -->
+    <section id="screen-result" class="screen items-center justify-between pt-12 pb-6 px-5 overflow-hidden">
+      <div id="confetti-layer" class="absolute inset-0 pointer-events-none"></div>
+
+      <div class="text-center z-10 fade-in-pop">
+        <div class="text-5xl mb-1">🏆</div>
+        <h2 class="text-[38px] font-black text-[#ffe600] text-pop-dark leading-tight">ゆうしょう！</h2>
+      </div>
+
+      <div class="bg-white/95 rounded-[34px] border-[6px] border-[#ffe600] shadow-[0_12px_0_rgba(0,0,0,0.25)] p-6 flex flex-col items-center z-10 w-full max-w-[310px] fade-in-pop">
+        <div id="winner-avatar" class="avatar-svg-box w-28 h-28 rounded-full border-[6px] border-white shadow-lg flex items-center justify-center p-1.5 mb-3 overflow-hidden"></div>
+        <div id="winner-name" class="text-3xl font-black text-[#e61c46]">P1</div>
+        <div class="text-base font-black text-[#3d1c45] mt-1">おめでとう〜！！🎉</div>
+      </div>
+
+      <div class="w-full max-w-[320px] flex flex-col gap-2.5 z-10">
+        <button onclick="playAgain()" class="btn-gloss btn-red w-full py-3.5 text-xl">
+          もう1かい あそぶ
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="openCharSelect('title')" class="btn-gloss btn-yellow py-2.5 text-base">
+            キャラを えらぶ
+          </button>
+          <button onclick="backToTitleClean()" class="btn-gloss btn-blue py-2.5 text-base">
+            トップへ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== モーダル：つうしんエラー／案内 ==================== -->
+    <div id="modal-info" class="modal-backdrop">
+      <div class="bg-white rounded-[28px] border-[5px] border-[#e61c46] p-5 max-w-[330px] w-full text-[#3d1c45] shadow-2xl text-center">
+        <div id="modal-info-icon" class="text-4xl mb-2">⚠️</div>
+        <h3 id="modal-info-title" class="text-xl font-black text-[#e61c46] mb-2">おしらせ</h3>
+        <p id="modal-info-msg" class="text-sm font-extrabold leading-relaxed mb-4"></p>
+        <button onclick="closeInfoModal()" class="btn-gloss btn-blue w-full py-2.5 text-lg">わかった！</button>
+      </div>
+    </div>
+
+    <!-- ==================== モーダル：さんかメンバーのキャラ選択（12種） ==================== -->
+    <div id="modal-player-avatar" class="modal-backdrop" onclick="if(event.target===this) closePlayerAvatarPicker()">
+      <div class="bg-white rounded-[28px] border-[5px] border-[#ff5f6d] p-3.5 max-w-[400px] w-full max-h-[92dvh] overflow-y-auto text-[#3d1c45] shadow-2xl flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h3 id="avatar-picker-title" class="text-lg font-black text-[#e61c46]">キャラを えらぼう！</h3>
+          <button onclick="closePlayerAvatarPicker()" class="w-8 h-8 rounded-full bg-[#f1f3f5] border-2 border-[#ced4da] font-black text-sm leading-none">✖</button>
+        </div>
+        <!-- プレビュー -->
+        <div class="bg-gradient-to-b from-[#fff5f8] to-[#fff9e0] rounded-2xl border-[3px] border-[#ffd6de] py-2 px-3 flex items-center justify-center gap-3">
+          <div id="avatar-picker-preview" class="avatar-svg-box w-20 h-20 char-anim-idle flex-shrink-0"></div>
+          <div class="min-w-0">
+            <div id="avatar-picker-name" class="text-xl font-black text-[#e61c46] leading-tight">おとこのこ</div>
+            <div id="avatar-picker-desc" class="text-xs font-extrabold text-[#6b4d78] mt-0.5">げんきいっぱい！</div>
+          </div>
+        </div>
+        <!-- 12キャラクター選択グリッド -->
+        <div id="avatar-picker-grid" class="grid grid-cols-4 gap-1.5"></div>
+        <button onclick="confirmPlayerAvatar()" class="btn-gloss btn-yellow w-full py-2.5 text-lg mt-0.5">
+          これに きめる！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & Game Script -->
+  <script>
+/* ===== Firebaseのかわりに PeerJS（スマホどうし直接つうしん）で へやを共有する しくみ（ふくすう人・ふくすうデータ対応） =====
+   GitHub Pages など どこに置いても たいせんできるように、Firestoreと おなじ書き方
+   （doc / getDoc / setDoc / updateDoc / onSnapshot / onAuthStateChanged）で つかえるようにしています。
+   ・へやばんごう（4けた）が おなじ データは、ぜんぶ 1つの へやに まとめます
+   ・へやを つくった人の スマホが データを もち、はいった人（さいだい7人）に 変更を くばります */
+var __firebase_config = '{"peer":true}';
+(function () {
+  var PEER_SRC = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+  var APP = ((location.pathname.split('/').pop() || 'index').replace(/\.html?$/, '').replace(/[^a-z0-9]/gi, '') || 'app').toLowerCase();
+  var MAX_GUESTS = 7;
+  var UID = 'u' + Math.random().toString(36).slice(2, 10);
+  var R = { code: null, role: null, peer: null, host: null, guests: [], docs: {}, lost: false };
+  var subs = [];
+
+  function loadPeer() {
+    return new Promise(function (res, rej) {
+      if (window.Peer) return res();
+      var s = document.createElement('script'); s.src = PEER_SRC;
+      s.onload = function () { window.Peer ? res() : rej(new Error('load')); };
+      s.onerror = function () { rej(new Error('つうしんの じゅんびが できませんでした。')); };
+      document.head.appendChild(s);
+    });
+  }
+  function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+  function peerId(code) { return 'hrkids-' + APP + '-' + code; }
+  function snap(d) { var c = clone(d); return { exists: function () { return c != null; }, data: function () { return clone(c); } }; }
+  function notify(path) {
+    subs.forEach(function (s) { if (s.path === path) { var d = R.docs[path]; setTimeout(function () { if (subs.indexOf(s) >= 0) s.cb(snap(d)); }, 0); } });
+  }
+  function notifyAll() { Object.keys(R.docs).forEach(notify); }
+  function merge(path, patch) {
+    var d = R.docs[path]; if (!d) return false;
+    Object.keys(patch).forEach(function (k) {
+      var parts = k.split('.'), o = d;
+      for (var i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== 'object' || !o[parts[i]]) o[parts[i]] = {}; o = o[parts[i]]; }
+      o[parts[parts.length - 1]] = clone(patch[k]);
+    });
+    return true;
+  }
+  function apply(m) {
+    if (m.t === 'set') { R.docs[m.path] = clone(m.data); notify(m.path); }
+    else if (m.t === 'upd') { if (merge(m.path, m.patch)) notify(m.path); }
+  }
+  function sendTo(c, m) { if (c && c.open) { try { c.send(m); } catch (e) {} } }
+  function broadcast(m, except) { R.guests.forEach(function (c) { if (c !== except) sendTo(c, m); }); }
+  function write(m) { if (R.role === 'host') broadcast(m); else if (R.role === 'guest') sendTo(R.host, m); }
+  function reset() {
+    var p = R.peer, h = R.host, gs = R.guests;
+    R.code = null; R.role = null; R.peer = null; R.host = null; R.guests = []; R.docs = {}; R.lost = false;
+    try { h && h.close(); } catch (e) {} gs.forEach(function (c) { try { c.close(); } catch (e) {} });
+    try { p && p.destroy(); } catch (e) {}
+  }
+  // へやとの つうしんが きれたときの おしらせ
+  function banner(msg) {
+    var el = document.getElementById('peerfs-banner');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'peerfs-banner';
+      el.style.cssText = 'position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;background:rgba(15,23,42,.92);color:#fff;font:900 13px/1.4 sans-serif;padding:9px 16px;border-radius:999px;border:2px solid #fde047;max-width:92vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.35)';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg; el.style.display = 'block';
+    clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = 'none'; }, 6000);
+  }
+  function hostLost() {
+    if (R.role !== 'guest' || R.lost) return;
+    R.lost = true;
+    banner('へやを つくった人との つうしんが きれました');
+    subs.forEach(function (s) { if (s.err) setTimeout(function () { s.err(new Error('disconnected')); }, 0); });
+  }
+  // へやを つくる（このスマホが へやの もち主）
+  function openHost(code) {
+    reset();
+    return loadPeer().then(function () {
+      return new Promise(function (res, rej) {
+        var peer = new Peer(peerId(code)), done = false;
+        R.peer = peer; R.role = 'host'; R.code = code;
+        peer.on('open', function () { done = true; res(); });
+        peer.on('error', function (err) {
+          if (R.peer !== peer) return;
+          if (!done) { done = true; reset(); rej(new Error(err && err.type === 'unavailable-id' ? 'その ばんごうは つかわれていたよ。もういちど ためしてね。' : 'つうしんサーバーに つながりませんでした。インターネットを たしかめてね。')); }
+        });
+        peer.on('connection', function (conn) {
+          if (R.peer !== peer) return;
+          if (R.guests.length >= MAX_GUESTS) { conn.on('open', function () { setTimeout(function () { try { conn.close(); } catch (e) {} }, 300); }); return; }
+          R.guests.push(conn);
+          conn.on('data', function (m) {
+            if (!m || !m.t) return;
+            if (m.t === 'hello') sendTo(conn, { t: 'all', docs: R.docs });
+            else if (m.t === 'set' || m.t === 'upd') { apply(m); broadcast(m, conn); }
+          });
+          var drop = function () { var i = R.guests.indexOf(conn); if (i >= 0) R.guests.splice(i, 1); };
+          conn.on('close', drop); conn.on('error', drop);
+        });
+      });
+    });
+  }
+  // へやに はいる（見つからなければ false）
+  function joinGuest(code) {
+    reset();
+    return loadPeer().then(function () {
+      return new Promise(function (res, rej) {
+        var peer = new Peer(), done = false;
+        R.peer = peer; R.role = 'guest'; R.code = code;
+        var finish = function (ok) { if (done) return; done = true; clearTimeout(tm); if (!ok) reset(); res(ok); };
+        var tm = setTimeout(function () { finish(false); }, 10000);
+        peer.on('open', function () {
+          var conn = peer.connect(peerId(code), { reliable: true });
+          R.host = conn;
+          conn.on('open', function () { conn.send({ t: 'hello' }); });
+          conn.on('data', function (m) {
+            if (!m || !m.t) return;
+            if (m.t === 'all') { R.docs = clone(m.docs) || {}; notifyAll(); finish(true); }
+            else apply(m);
+          });
+          conn.on('close', function () { if (R.host === conn) { if (!done) finish(false); else hostLost(); } });
+          conn.on('error', function () { if (R.host === conn && done) hostLost(); });
+        });
+        peer.on('error', function (err) {
+          if (R.peer !== peer) return;
+          if (!done) { if (err && err.type === 'peer-unavailable') finish(false); else { done = true; clearTimeout(tm); reset(); rej(new Error('つうしんサーバーに つながりませんでした。インターネットを たしかめてね。')); } }
+          else hostLost();
+        });
+      });
+    });
+  }
+  var inRoom = function (ref) { return R.role && R.code === ref.code && !R.lost; };
+  var user = { uid: UID, isAnonymous: true };
+
+  window.PeerFS = {
+    initializeApp: function () { return {}; },
+    // インターネットに つながっていないときは「たいせん できない」と つたえて、ひとりモードで あそべるようにする
+    getAuth: function () { return { currentUser: navigator.onLine === false ? null : user }; },
+    getFirestore: function () { return {}; },
+    signInAnonymously: function () { return navigator.onLine === false ? Promise.reject(new Error('offline')) : Promise.resolve({ user: user }); },
+    signInWithCustomToken: function () { return navigator.onLine === false ? Promise.reject(new Error('offline')) : Promise.resolve({ user: user }); },
+    onAuthStateChanged: function (auth, cb) { setTimeout(function () { cb(navigator.onLine === false ? null : user); }, 0); return function () {}; },
+    doc: function () {
+      var segs = [].slice.call(arguments, 1).map(String), last = segs[segs.length - 1];
+      var m = last.match(/\d{4}/);
+      return { path: segs.join('/'), code: m ? m[0] : last };
+    },
+    getDoc: function (ref) {
+      if (inRoom(ref)) return Promise.resolve(snap(R.docs[ref.path]));
+      return joinGuest(ref.code).then(function (ok) { return snap(ok ? R.docs[ref.path] : null); });
+    },
+    setDoc: function (ref, data) {
+      var go = function () { var m = { t: 'set', path: ref.path, data: clone(data) }; apply(m); write(m); };
+      if (inRoom(ref)) { go(); return Promise.resolve(); }
+      return openHost(ref.code).then(go);
+    },
+    updateDoc: function (ref, patch) {
+      if (!inRoom(ref) || !R.docs[ref.path]) return Promise.resolve();
+      var m = { t: 'upd', path: ref.path, patch: clone(patch) }; apply(m); write(m);
+      return Promise.resolve();
+    },
+    onSnapshot: function (ref, cb, err) {
+      var s = { path: ref.path, cb: cb, err: err }; subs.push(s);
+      if (inRoom(ref)) { var d = R.docs[ref.path]; setTimeout(function () { if (subs.indexOf(s) >= 0) s.cb(snap(d)); }, 0); }
+      return function () { var i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); };
+    }
+  };
+})();
+</script>
+  <script type="module">
+    // Firebaseのかわりに PeerJS（スマホどうし直接つうしん）をつかう → GitHub Pagesでも たいせんできる
+    const { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, deleteDoc } = window.PeerFS;
+
+    /* ============================================================
+       1. キャラクター定義 & 極上の多層SVGイラスト
+    ============================================================ */
+    const CHARACTERS = [
+      {
+        id: 'grandpa',
+        name: 'おじいちゃん',
+        fullName: 'げんきな おじいちゃん',
+        lines: {
+          idle: ['わしを とばすなよ〜', 'まだまだ げんきじゃ！', 'さあ、どれを おすかの？'],
+          nervous: ['ひ、ひぃ〜！あぶないぞ！', 'わしの こしが〜っ！', 'たのむから セーフにせい！'],
+          safe: ['セーフじゃ！ほっほっほ！', 'おお〜 たすかったわい！', 'ナイス じゃな！'],
+          boom: 'あ〜れぇぇ〜！'
+        },
+        svg: () => `
+          <svg viewBox="0 0 220 220" class="w-full h-full overflow-visible">
+            <defs>
+              <radialGradient id="gpSkin" cx="40%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#ffe5cc"/><stop offset="70%" stop-color="#f7b992"/><stop offset="100%" stop-color="#dc8e66"/>
+              </radialGradient>
+              <linearGradient id="gpVest" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ff4d6d"/><stop offset="100%" stop-color="#b31237"/>
+              </linearGradient>
+              <linearGradient id="gpBeard" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dbe4f0"/>
+              </linearGradient>
+            </defs>
+            <!-- 杖 -->
+            <g transform="translate(158, 128) rotate(12)">
+              <rect x="-5" y="0" width="10" height="78" rx="5" fill="#9c5a2a" stroke="#4d260b" stroke-width="3.5"/>
+              <path d="M-5 8 Q-5 -12 14 -12 Q28 -12 28 8" fill="none" stroke="#9c5a2a" stroke-width="10" stroke-linecap="round"/>
+              <path d="M-5 8 Q-5 -12 14 -12 Q28 -12 28 8" fill="none" stroke="#4d260b" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+            <!-- 体（赤いベスト＋白いシャツ） -->
+            <path d="M62 152 Q110 132 158 152 L166 202 Q110 212 54 202 Z" fill="url(#gpVest)" stroke="#5c0a1e" stroke-width="5" stroke-linejoin="round"/>
+            <polygon points="86,144 134,144 110,180" fill="#ffffff" stroke="#5c0a1e" stroke-width="4" stroke-linejoin="round"/>
+            <!-- 蝶ネクタイ -->
+            <polygon points="94,148 110,155 94,162" fill="#ffd000" stroke="#7a4b00" stroke-width="2.5"/>
+            <polygon points="126,148 110,155 126,162" fill="#ffd000" stroke="#7a4b00" stroke-width="2.5"/>
+            <circle cx="110" cy="155" r="5" fill="#ff9d00" stroke="#7a4b00" stroke-width="2"/>
+            <!-- ボタン -->
+            <circle cx="110" cy="186" r="4.5" fill="#ffd000" stroke="#7a4b00" stroke-width="2"/>
+            <!-- 耳 -->
+            <circle cx="52" cy="100" r="14" fill="url(#gpSkin)" stroke="#6b341b" stroke-width="4.5"/>
+            <circle cx="168" cy="100" r="14" fill="url(#gpSkin)" stroke="#6b341b" stroke-width="4.5"/>
+            <!-- 頭 -->
+            <ellipse cx="110" cy="92" rx="60" ry="56" fill="url(#gpSkin)" stroke="#6b341b" stroke-width="5"/>
+            <!-- つやつやハイライト -->
+            <ellipse cx="90" cy="54" rx="22" ry="11" transform="rotate(-14 90 54)" fill="rgba(255,255,255,0.65)"/>
+            <!-- ほっぺ -->
+            <ellipse cx="72" cy="112" rx="11" ry="6.5" fill="rgba(255,105,125,0.45)"/>
+            <ellipse cx="148" cy="112" rx="11" ry="6.5" fill="rgba(255,105,125,0.45)"/>
+            <!-- ふわふわの白髪（サイド） -->
+            <path d="M46 86 Q36 68 54 62 Q48 80 56 96 Z" fill="url(#gpBeard)" stroke="#5c6c82" stroke-width="3.5"/>
+            <path d="M174 86 Q184 68 166 62 Q172 80 164 96 Z" fill="url(#gpBeard)" stroke="#5c6c82" stroke-width="3.5"/>
+            <!-- あごひげ -->
+            <path d="M68 124 Q110 176 152 124 Q138 142 110 140 Q82 142 68 124 Z" fill="url(#gpBeard)" stroke="#5c6c82" stroke-width="4" stroke-linejoin="round"/>
+            <!-- 目 & 金縁丸眼鏡 -->
+            <g class="char-eye-blink">
+              <circle cx="88" cy="96" r="16" fill="rgba(255,255,255,0.5)" stroke="#d49400" stroke-width="5"/>
+              <circle cx="132" cy="96" r="16" fill="rgba(255,255,255,0.5)" stroke="#d49400" stroke-width="5"/>
+              <line x1="104" y1="96" x2="116" y2="96" stroke="#d49400" stroke-width="5"/>
+              <circle cx="88" cy="97" r="6" fill="#23120b"/>
+              <circle cx="132" cy="97" r="6" fill="#23120b"/>
+              <circle cx="86" cy="94" r="2.2" fill="#fff"/>
+              <circle cx="130" cy="94" r="2.2" fill="#fff"/>
+              <!-- レンズ反射 -->
+              <path d="M77 88 Q84 82 93 85" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="3" stroke-linecap="round"/>
+              <path d="M121 88 Q128 82 137 85" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <!-- ふわふわ太眉 -->
+            <path d="M66 76 Q84 62 103 75 Q88 78 66 76 Z" fill="#fff" stroke="#5c6c82" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M154 76 Q136 62 117 75 Q132 78 154 76 Z" fill="#fff" stroke="#5c6c82" stroke-width="3.5" stroke-linejoin="round"/>
+            <!-- 立派な口ひげ -->
+            <path d="M110 112 Q92 105 70 118 Q84 134 110 124 Q136 134 150 118 Q128 105 110 112 Z" fill="url(#gpBeard)" stroke="#5c6c82" stroke-width="4" stroke-linejoin="round"/>
+            <!-- 丸い鼻 -->
+            <circle cx="110" cy="108" r="10" fill="#f29b79" stroke="#6b341b" stroke-width="3.5"/>
+            <circle cx="106" cy="104" r="3" fill="rgba(255,255,255,0.7)"/>
+            <!-- 汗ドロップ（ピンチ時表示） -->
+            <path class="sweat-overlay sweat-drop hidden" d="M168 62 Q178 78 168 84 Q158 78 168 62 Z" fill="#63d7ff" stroke="#005f99" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: 'princess',
+        name: 'おひめさま',
+        fullName: 'かわいい おひめさま',
+        lines: {
+          idle: ['ドキドキするわね…', 'わたくしを えらぶの？', 'きれいに おしてね♪'],
+          nervous: ['いや〜！とびたくないわ！', 'ドレスが よごれちゃう！', 'おねがい、セーフでいて！'],
+          safe: ['よかったわ♪', 'ほっ…あんしんしたわ！', 'ステキよ！'],
+          boom: 'きゃあぁぁ〜っ！'
+        },
+        svg: () => `
+          <svg viewBox="0 0 220 220" class="w-full h-full overflow-visible">
+            <defs>
+              <linearGradient id="prHair" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fff07a"/><stop offset="55%" stop-color="#ffc82c"/><stop offset="100%" stop-color="#e08f00"/>
+              </linearGradient>
+              <linearGradient id="prDress" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ff88c2"/><stop offset="60%" stop-color="#ff3d9a"/><stop offset="100%" stop-color="#c41268"/>
+              </linearGradient>
+              <radialGradient id="prSkin" cx="42%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fff1e8"/><stop offset="100%" stop-color="#ffcfb8"/>
+              </radialGradient>
+            </defs>
+            <!-- 後ろ髪 -->
+            <path d="M52 92 Q32 145 46 184 Q75 196 110 190 Q145 196 174 184 Q188 145 168 92 Z" fill="url(#prHair)" stroke="#8a5200" stroke-width="5" stroke-linejoin="round"/>
+            <!-- ドレス -->
+            <path d="M68 146 Q110 132 152 146 L176 206 Q110 216 44 206 Z" fill="url(#prDress)" stroke="#7a073d" stroke-width="5" stroke-linejoin="round"/>
+            <!-- パフスリーブ -->
+            <circle cx="64" cy="156" r="16" fill="#ff7ab8" stroke="#7a073d" stroke-width="4.5"/>
+            <circle cx="156" cy="156" r="16" fill="#ff7ab8" stroke="#7a073d" stroke-width="4.5"/>
+            <!-- ハートブローチ -->
+            <path d="M110 166 C98 152 88 164 110 180 C132 164 122 152 110 166 Z" fill="#00d2ff" stroke="#fff" stroke-width="3"/>
+            <!-- レース裾 -->
+            <path d="M48 202 Q68 192 88 202 Q110 192 132 202 Q152 192 172 202" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+            <!-- 顔 -->
+            <ellipse cx="110" cy="100" rx="52" ry="48" fill="url(#prSkin)" stroke="#8a4b38" stroke-width="4.5"/>
+            <!-- 前髪ウェーブ -->
+            <path d="M56 96 Q58 46 110 46 Q162 46 164 96 Q148 70 128 84 Q112 62 92 84 Q72 68 56 96 Z" fill="url(#prHair)" stroke="#8a5200" stroke-width="4.5" stroke-linejoin="round"/>
+            <!-- 天使の輪 -->
+            <path d="M74 62 Q110 52 146 62" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="5" stroke-linecap="round"/>
+            <!-- 宝石ティアラ -->
+            <path d="M80 48 L88 22 L102 38 L110 14 L118 38 L132 22 L140 48 Z" fill="#ffd83b" stroke="#8a5200" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="110" cy="36" r="6" fill="#ff2e7e" stroke="#fff" stroke-width="2"/>
+            <circle cx="92" cy="40" r="3.5" fill="#00d2ff"/>
+            <circle cx="128" cy="40" r="3.5" fill="#00d2ff"/>
+            <!-- ぱっちり大きな目 -->
+            <g class="char-eye-blink">
+              <ellipse cx="89" cy="102" rx="11" ry="15" fill="#2d1a4d"/>
+              <ellipse cx="131" cy="102" rx="11" ry="15" fill="#2d1a4d"/>
+              <ellipse cx="89" cy="106" rx="8" ry="8" fill="#1ea8ff"/>
+              <ellipse cx="131" cy="106" rx="8" ry="8" fill="#1ea8ff"/>
+              <circle cx="85" cy="96" r="4.5" fill="#fff"/>
+              <circle cx="127" cy="96" r="4.5" fill="#fff"/>
+              <circle cx="93" cy="110" r="2.2" fill="#fff"/>
+              <circle cx="135" cy="110" r="2.2" fill="#fff"/>
+              <!-- まつ毛 -->
+              <path d="M77 92 L72 86 M143 92 L148 86" stroke="#2d1a4d" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+            <!-- ほっぺ & 笑顔 -->
+            <ellipse cx="73" cy="118" rx="9" ry="5.5" fill="rgba(255,100,150,0.55)"/>
+            <ellipse cx="147" cy="118" rx="9" ry="5.5" fill="rgba(255,100,150,0.55)"/>
+            <path d="M100 122 Q110 132 120 122" fill="none" stroke="#c44569" stroke-width="4" stroke-linecap="round"/>
+            <!-- 汗ドロップ -->
+            <path class="sweat-overlay sweat-drop hidden" d="M168 72 Q178 88 168 94 Q158 88 168 72 Z" fill="#63d7ff" stroke="#005f99" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: 'dog',
+        name: 'こわい いぬ',
+        fullName: 'こわい ばんけん',
+        lines: {
+          idle: ['ガルル…おしてみろ！', 'ワンだふるな ばくはつだぞ！', 'ビビってるのか〜？'],
+          nervous: ['ウゥッ…や、やめろワン！', 'しっぽが ふるえるぞ！', 'おすなよ…おすなよ！'],
+          safe: ['フッ、セーフか！', 'グルル…つぎは だめだぞ！', 'まあ いいワン！'],
+          boom: 'ワオォォォーン！'
+        },
+        svg: () => `
+          <svg viewBox="0 0 220 220" class="w-full h-full overflow-visible">
+            <defs>
+              <radialGradient id="dogFur" cx="42%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#a86a3a"/><stop offset="65%" stop-color="#6e3c1b"/><stop offset="100%" stop-color="#45210a"/>
+              </radialGradient>
+              <radialGradient id="dogSnout" cx="50%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#ffe7c2"/><stop offset="100%" stop-color="#dfa86c"/>
+              </radialGradient>
+            </defs>
+            <!-- 垂れ耳 -->
+            <path d="M56 78 Q22 86 24 134 Q48 136 62 110 Z" fill="#4f2810" stroke="#240f03" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M164 78 Q198 86 196 134 Q172 136 158 110 Z" fill="#4f2810" stroke="#240f03" stroke-width="5" stroke-linejoin="round"/>
+            <!-- ガッチリした体 -->
+            <path d="M56 154 Q110 136 164 154 L172 204 Q110 214 48 204 Z" fill="url(#dogFur)" stroke="#240f03" stroke-width="5" stroke-linejoin="round"/>
+            <!-- トゲ付き赤い首輪 -->
+            <path d="M62 146 Q110 166 158 146 L160 162 Q110 184 60 162 Z" fill="#e61c46" stroke="#4a0715" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="78,158 72,172 86,162" fill="#ffe066" stroke="#6b4400" stroke-width="2.5"/>
+            <polygon points="110,166 110,182 119,167" fill="#ffe066" stroke="#6b4400" stroke-width="2.5"/>
+            <polygon points="142,158 148,172 134,162" fill="#ffe066" stroke="#6b4400" stroke-width="2.5"/>
+            <!-- 頭 -->
+            <ellipse cx="110" cy="96" rx="64" ry="56" fill="url(#dogFur)" stroke="#240f03" stroke-width="5.5"/>
+            <!-- クリーム色のマズル -->
+            <ellipse cx="110" cy="120" rx="46" ry="30" fill="url(#dogSnout)" stroke="#3d1e0a" stroke-width="4.5"/>
+            <!-- 迫力の目 & 鋭い眉 -->
+            <g class="char-eye-blink">
+              <ellipse cx="86" cy="86" rx="13" ry="12" fill="#fff" stroke="#240f03" stroke-width="4"/>
+              <ellipse cx="134" cy="86" rx="13" ry="12" fill="#fff" stroke="#240f03" stroke-width="4"/>
+              <circle cx="88" cy="87" r="6" fill="#111"/>
+              <circle cx="132" cy="87" r="6" fill="#111"/>
+              <circle cx="86" cy="84" r="2.2" fill="#fff"/>
+              <circle cx="130" cy="84" r="2.2" fill="#fff"/>
+            </g>
+            <path d="M62 66 L104 82 L100 70 L66 56 Z" fill="#240f03"/>
+            <path d="M158 66 L116 82 L120 70 L154 56 Z" fill="#240f03"/>
+            <!-- ツヤのある黒い鼻 -->
+            <ellipse cx="110" cy="108" rx="17" ry="11" fill="#1a1818" stroke="#000" stroke-width="3"/>
+            <ellipse cx="104" cy="104" rx="6" ry="3" fill="rgba(255,255,255,0.65)"/>
+            <!-- 口と光る白いキバ -->
+            <path d="M78 134 Q110 124 142 134" fill="none" stroke="#240f03" stroke-width="5" stroke-linecap="round"/>
+            <polygon points="84,132 90,118 96,130" fill="#fff" stroke="#240f03" stroke-width="2.5"/>
+            <polygon points="136,132 130,118 124,130" fill="#fff" stroke="#240f03" stroke-width="2.5"/>
+            <!-- 汗ドロップ -->
+            <path class="sweat-overlay sweat-drop hidden" d="M168 62 Q178 78 168 84 Q158 78 168 62 Z" fill="#63d7ff" stroke="#005f99" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: 'bomb',
+        name: 'ばくだん',
+        fullName: 'スーパーボム',
+        lines: {
+          idle: ['チクタク…ドキドキ！', 'いつでも いけるぜ！', 'どの スイッチだ〜？'],
+          nervous: ['あ、あついぞ〜！', 'ひばなが バチバチだ〜！', 'そろそろ げんかいだぜ！'],
+          safe: ['まだ ばくはつしないぜ！', 'セーフ！セーフ！', 'ふぅ〜 あぶねぇ！'],
+          boom: 'ドッカーーーン！'
+        },
+        svg: () => `
+          <svg viewBox="0 0 220 220" class="w-full h-full overflow-visible">
+            <defs>
+              <radialGradient id="bmBody" cx="35%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#606e85"/><stop offset="42%" stop-color="#222a38"/><stop offset="100%" stop-color="#090c12"/>
+              </radialGradient>
+              <linearGradient id="bmCap" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ffe066"/><stop offset="50%" stop-color="#f5a623"/><stop offset="100%" stop-color="#b86b00"/>
+              </linearGradient>
+            </defs>
+            <!-- 導火線 & 火花 -->
+            <path d="M110 52 Q125 22 152 28" fill="none" stroke="#a66f38" stroke-width="9" stroke-linecap="round"/>
+            <g class="fuse-spark" transform="translate(156, 28)">
+              <polygon points="0,-24 6,-7 24,-10 10,2 20,18 2,10 -12,22 -8,4 -24,-6 -6,-7" fill="#fff266" stroke="#ff5500" stroke-width="3"/>
+              <circle cx="0" cy="0" r="8" fill="#ffffff"/>
+            </g>
+            <!-- 黄色い靴 -->
+            <ellipse cx="82" cy="196" rx="22" ry="12" fill="#ffc400" stroke="#5c3a00" stroke-width="4.5"/>
+            <ellipse cx="138" cy="196" rx="22" ry="12" fill="#ffc400" stroke="#5c3a00" stroke-width="4.5"/>
+            <!-- 真鍮キャップ -->
+            <rect x="82" y="48" width="56" height="24" rx="8" fill="url(#bmCap)" stroke="#5c3a00" stroke-width="4.5"/>
+            <!-- 白い手袋 -->
+            <circle cx="38" cy="136" r="18" fill="#fff" stroke="#3a4559" stroke-width="4.5"/>
+            <circle cx="182" cy="136" r="18" fill="#fff" stroke="#3a4559" stroke-width="4.5"/>
+            <!-- 球体ボディ -->
+            <circle cx="110" cy="128" r="66" fill="url(#bmBody)" stroke="#05070a" stroke-width="5.5"/>
+            <!-- 強烈なスペキュラー光沢 -->
+            <ellipse cx="78" cy="96" rx="22" ry="12" transform="rotate(-32 78 96)" fill="rgba(255,255,255,0.58)"/>
+            <ellipse cx="64" cy="116" rx="6" ry="4" transform="rotate(-32 64 116)" fill="rgba(140,210,255,0.55)"/>
+            <!-- 迫力ある目 -->
+            <g class="char-eye-blink">
+              <ellipse cx="90" cy="126" rx="11" ry="18" fill="#ffffff"/>
+              <ellipse cx="130" cy="126" rx="11" ry="18" fill="#ffffff"/>
+              <circle cx="92" cy="129" r="5" fill="#111"/>
+              <circle cx="128" cy="129" r="5" fill="#111"/>
+            </g>
+            <!-- 汗ドロップ -->
+            <path class="sweat-overlay sweat-drop hidden" d="M168 78 Q178 94 168 100 Q158 94 168 78 Z" fill="#63d7ff" stroke="#005f99" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: 'poop',
+        name: 'うんちくん',
+        fullName: 'ぴかぴか うんちくん',
+        lines: {
+          idle: ['ぷりぷり〜！', 'ピカピカだぞ〜！', 'とばされたくないぷり！'],
+          nervous: ['ひえ〜っ！くずれちゃう〜！', 'ぷりぷり…ドキドキだ〜！', 'おさないで ぷり〜！'],
+          safe: ['ピカピカ セーフ！', 'やった〜！セーフぷり！', 'まだまだ ここにいるぞ〜！'],
+          boom: 'ブリッ！とんでった〜！'
+        },
+        svg: () => `
+          <svg viewBox="0 0 220 220" class="w-full h-full overflow-visible">
+            <defs>
+              <linearGradient id="ppGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+                <stop offset="0%" stop-color="#c97b3e"/><stop offset="50%" stop-color="#944d1d"/><stop offset="100%" stop-color="#5c2a0a"/>
+              </linearGradient>
+            </defs>
+            <!-- キラキラ星 -->
+            <path d="M40 76 L44 64 L48 76 L60 80 L48 84 L44 96 L40 84 L28 80 Z" fill="#fff266" stroke="#ff9d00" stroke-width="2"/>
+            <path d="M178 62 L181 52 L184 62 L194 65 L184 68 L181 78 L178 68 L168 65 Z" fill="#fff266" stroke="#ff9d00" stroke-width="2"/>
+            <!-- 下段 -->
+            <ellipse cx="110" cy="172" rx="76" ry="30" fill="url(#ppGrad)" stroke="#3b1904" stroke-width="5.5"/>
+            <path d="M56 164 Q80 154 102 158" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="7" stroke-linecap="round"/>
+            <!-- 中段 -->
+            <ellipse cx="110" cy="126" rx="58" ry="29" fill="url(#ppGrad)" stroke="#3b1904" stroke-width="5.5"/>
+            <path d="M68 118 Q86 108 106 112" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="6.5" stroke-linecap="round"/>
+            <!-- 上段とぐろ -->
+            <path d="M66 106 Q72 58 112 52 Q126 30 116 20 Q146 30 144 64 Q158 76 154 106 Q110 118 66 106 Z" fill="url(#ppGrad)" stroke="#3b1904" stroke-width="5.5" stroke-linejoin="round"/>
+            <path d="M84 82 Q94 62 114 60" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="6" stroke-linecap="round"/>
+            <!-- くりくり笑顔の目 -->
+            <g class="char-eye-blink">
+              <circle cx="88" cy="130" r="14" fill="#fff" stroke="#3b1904" stroke-width="3.5"/>
+              <circle cx="132" cy="130" r="14" fill="#fff" stroke="#3b1904" stroke-width="3.5"/>
+              <circle cx="90" cy="132" r="7.5" fill="#23120b"/>
+              <circle cx="130" cy="132" r="7.5" fill="#23120b"/>
+              <circle cx="87" cy="128" r="3" fill="#fff"/>
+              <circle cx="127" cy="128" r="3" fill="#fff"/>
+            </g>
+            <!-- ほっぺ & ニコニコ口 -->
+            <ellipse cx="70" cy="148" rx="9" ry="5.5" fill="rgba(255,110,140,0.65)"/>
+            <ellipse cx="150" cy="148" rx="9" ry="5.5" fill="rgba(255,110,140,0.65)"/>
+            <path d="M92 150 Q110 172 128 150 Z" fill="#ff5e7e" stroke="#3b1904" stroke-width="3.5" stroke-linejoin="round"/>
+            <!-- 汗ドロップ -->
+            <path class="sweat-overlay sweat-drop hidden" d="M168 88 Q178 104 168 110 Q158 104 168 88 Z" fill="#63d7ff" stroke="#005f99" stroke-width="3"/>
+          </svg>`
+      }
+    ];
+
+    const SWITCH_COLORS = [
+      { bg: 'linear-gradient(180deg, #ff6b81 0%, #d61c3d 100%)', wire: '#ff4757' },
+      { bg: 'linear-gradient(180deg, #45d1ff 0%, #0077ee 100%)', wire: '#1e90ff' },
+      { bg: 'linear-gradient(180deg, #ffe855 0%, #f59f00 100%)', wire: '#ffbe0b' },
+      { bg: 'linear-gradient(180deg, #6cf06c 0%, #16a83a 100%)', wire: '#2ed573' },
+      { bg: 'linear-gradient(180deg, #c77dff 0%, #7b2cbf 100%)', wire: '#9b59b6' }
+    ];
+
+    const PLAYER_THEMES = [
+      { color: '#ff3b5c', bg: '#ffe3e8', icon: '🐶' },
+      { color: '#0088ff', bg: '#e0f2ff', icon: '🐱' },
+      { color: '#f59f00', bg: '#fff3cc', icon: '🐰' },
+      { color: '#1db954', bg: '#dcfce7', icon: '🐸' }
+    ];
+
+    const CPU_NAMES = ['CPUピポ', 'CPUモコ', 'CPUポン', 'CPUルル'];
+
+    /* 参加メンバー用 12種キャラクター（高クオリティ多層SVG / ID衝突防止プレフィックス pa_） */
+    const PLAYER_AVATARS = [
+      {
+        id: 'boy', name: 'おとこのこ', desc: 'げんきいっぱい！',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="pa_boy_sk" cx="42%" cy="34%" r="65%"><stop offset="0%" stop-color="#ffebd8"/><stop offset="100%" stop-color="#f5b994"/></radialGradient>
+            <linearGradient id="pa_boy_cap" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff5268"/><stop offset="100%" stop-color="#c91832"/></linearGradient>
+          </defs>
+          <path d="M28 96 Q60 80 92 96 L96 116 Q60 122 24 116 Z" fill="#1e88e5" stroke="#0d3b66" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M46 88 L60 104 L74 88" fill="#ffe042" stroke="#0d3b66" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="24" cy="68" r="9" fill="url(#pa_boy_sk)" stroke="#5c2d16" stroke-width="3.5"/>
+          <circle cx="96" cy="68" r="9" fill="url(#pa_boy_sk)" stroke="#5c2d16" stroke-width="3.5"/>
+          <ellipse cx="60" cy="66" rx="34" ry="32" fill="url(#pa_boy_sk)" stroke="#5c2d16" stroke-width="4"/>
+          <path d="M26 58 Q28 24 60 22 Q92 24 94 58 L84 48 L74 60 L60 44 L46 60 L34 48 Z" fill="#5d361d" stroke="#2d1709" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M20 46 Q60 10 98 44 Q62 34 20 46 Z" fill="url(#pa_boy_cap)" stroke="#590915" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M28 45 Q60 36 108 42 Q104 54 66 50 Q38 48 28 45 Z" fill="#e61c46" stroke="#590915" stroke-width="3.5"/>
+          <circle cx="60" cy="30" r="8" fill="#fff" stroke="#590915" stroke-width="2.5"/>
+          <path d="M56 30 L64 30 M60 26 L60 34" stroke="#ff3b5c" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="47" cy="68" rx="6" ry="8" fill="#23120b"/><ellipse cx="73" cy="68" rx="6" ry="8" fill="#23120b"/>
+          <circle cx="45" cy="65" r="2.6" fill="#fff"/><circle cx="71" cy="65" r="2.6" fill="#fff"/>
+          <ellipse cx="36" cy="77" rx="6" ry="3.5" fill="rgba(255,95,120,0.48)"/>
+          <ellipse cx="84" cy="77" rx="6" ry="3.5" fill="rgba(255,95,120,0.48)"/>
+          <path d="M48 80 Q60 92 72 80 Z" fill="#ff5e7e" stroke="#5c2d16" stroke-width="3" stroke-linejoin="round"/>
+        </svg>`
+      },
+      {
+        id: 'girl', name: 'おんなのこ', desc: 'リボンが キラリ♪',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="pa_gl_sk" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#fff0e8"/><stop offset="100%" stop-color="#ffcdb5"/></radialGradient>
+            <linearGradient id="pa_gl_hr" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#b5693d"/><stop offset="100%" stop-color="#6b3416"/></linearGradient>
+          </defs>
+          <path d="M24 58 Q4 66 12 96 Q24 98 28 80 Z" fill="url(#pa_gl_hr)" stroke="#3d1c0a" stroke-width="3.5"/>
+          <path d="M96 58 Q116 66 108 96 Q96 98 92 80 Z" fill="url(#pa_gl_hr)" stroke="#3d1c0a" stroke-width="3.5"/>
+          <circle cx="24" cy="54" r="9" fill="#ff4d94" stroke="#7a0a38" stroke-width="3"/><circle cx="96" cy="54" r="9" fill="#ff4d94" stroke="#7a0a38" stroke-width="3"/>
+          <circle cx="24" cy="54" r="3" fill="#ffe600"/><circle cx="96" cy="54" r="3" fill="#ffe600"/>
+          <path d="M30 98 Q60 84 90 98 L98 116 Q60 122 22 116 Z" fill="#ff66a8" stroke="#7a0a38" stroke-width="4"/>
+          <path d="M44 92 L60 105 L76 92" fill="#fff" stroke="#7a0a38" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="64" rx="33" ry="31" fill="url(#pa_gl_sk)" stroke="#7a4230" stroke-width="4"/>
+          <path d="M25 60 Q26 24 60 24 Q94 24 95 60 Q82 40 68 50 Q58 34 46 50 Q36 40 25 60 Z" fill="url(#pa_gl_hr)" stroke="#3d1c0a" stroke-width="3.8" stroke-linejoin="round"/>
+          <path d="M38 38 Q60 30 82 38" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="46" cy="67" rx="7" ry="9" fill="#2d1a4d"/><ellipse cx="74" cy="67" rx="7" ry="9" fill="#2d1a4d"/>
+          <ellipse cx="46" cy="70" rx="5" ry="5" fill="#ff4d94"/><ellipse cx="74" cy="70" rx="5" ry="5" fill="#ff4d94"/>
+          <circle cx="44" cy="63" r="3" fill="#fff"/><circle cx="72" cy="63" r="3" fill="#fff"/>
+          <path d="M38 60 L34 56 M82 60 L86 56" stroke="#2d1a4d" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="36" cy="76" rx="6.5" ry="3.8" fill="rgba(255,95,140,0.55)"/><ellipse cx="84" cy="76" rx="6.5" ry="3.8" fill="rgba(255,95,140,0.55)"/>
+          <path d="M52 79 Q60 88 68 79" fill="none" stroke="#c43b68" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'pdog', name: 'いぬ', desc: 'ワンワン！なかよし',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="pa_dg_f" cx="42%" cy="32%" r="65%"><stop offset="0%" stop-color="#ffd080"/><stop offset="100%" stop-color="#cf7b27"/></radialGradient>
+          </defs>
+          <polygon points="24,50 18,16 48,36" fill="#cf7b27" stroke="#4f2606" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="28,44 25,26 42,38" fill="#ffb3c1"/>
+          <polygon points="96,50 102,16 72,36" fill="#cf7b27" stroke="#4f2606" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="92,44 95,26 78,38" fill="#ffb3c1"/>
+          <path d="M28 96 Q60 84 92 96 L94 116 Q60 122 26 116 Z" fill="#cf7b27" stroke="#4f2606" stroke-width="4"/>
+          <path d="M36 92 L60 112 L84 92 Z" fill="#1ea8ff" stroke="#084166" stroke-width="3.5" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="64" rx="38" ry="33" fill="url(#pa_dg_f)" stroke="#4f2606" stroke-width="4"/>
+          <ellipse cx="60" cy="76" rx="28" ry="20" fill="#fff3dc"/>
+          <ellipse cx="44" cy="48" rx="5" ry="3" fill="#fff3dc"/><ellipse cx="76" cy="48" rx="5" ry="3" fill="#fff3dc"/>
+          <circle cx="44" cy="60" r="6.5" fill="#1e120a"/><circle cx="76" cy="60" r="6.5" fill="#1e120a"/>
+          <circle cx="42" cy="57" r="2.5" fill="#fff"/><circle cx="74" cy="57" r="2.5" fill="#fff"/>
+          <ellipse cx="60" cy="71" rx="9" ry="6.5" fill="#23120b"/>
+          <ellipse cx="57" cy="68.5" rx="3.2" ry="1.8" fill="rgba(255,255,255,0.65)"/>
+          <path d="M47 80 Q54 87 60 78 Q66 87 73 80" fill="none" stroke="#4f2606" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M55 83 Q60 95 65 83 Z" fill="#ff6b91" stroke="#4f2606" stroke-width="2.5"/>
+        </svg>`
+      },
+      {
+        id: 'cat', name: 'ねこ', desc: 'ニャン！すずがなるよ',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="pa_ct_f" cx="42%" cy="32%" r="65%"><stop offset="0%" stop-color="#ffe5a3"/><stop offset="100%" stop-color="#f0933c"/></radialGradient>
+          </defs>
+          <polygon points="24,52 22,14 52,36" fill="#f0933c" stroke="#592805" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="29,46 28,25 46,38" fill="#ffadc2"/>
+          <polygon points="96,52 98,14 68,36" fill="#f0933c" stroke="#592805" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="91,46 92,25 74,38" fill="#ffadc2"/>
+          <path d="M30 96 Q60 84 90 96 L94 116 Q60 122 26 116 Z" fill="#f0933c" stroke="#592805" stroke-width="4"/>
+          <path d="M34 92 Q60 102 86 92" fill="none" stroke="#e61c46" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="60" cy="100" r="8" fill="#ffe042" stroke="#7a4b00" stroke-width="3"/>
+          <circle cx="60" cy="101" r="2" fill="#7a4b00"/>
+          <ellipse cx="60" cy="64" rx="38" ry="32" fill="url(#pa_ct_f)" stroke="#592805" stroke-width="4"/>
+          <path d="M52 34 L54 46 M60 32 L60 45 M68 34 L66 46" stroke="#a64b0a" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="44" cy="64" rx="7" ry="8.5" fill="#1cb35d" stroke="#1e120a" stroke-width="2.5"/>
+          <ellipse cx="76" cy="64" rx="7" ry="8.5" fill="#1cb35d" stroke="#1e120a" stroke-width="2.5"/>
+          <ellipse cx="44" cy="64" rx="3" ry="6" fill="#111"/><ellipse cx="76" cy="64" rx="3" ry="6" fill="#111"/>
+          <circle cx="42" cy="60" r="2.6" fill="#fff"/><circle cx="74" cy="60" r="2.6" fill="#fff"/>
+          <polygon points="55,72 65,72 60,78" fill="#ff6b8b" stroke="#592805" stroke-width="2"/>
+          <path d="M49 80 Q55 86 60 79 Q65 86 71 80" fill="none" stroke="#592805" stroke-width="3" stroke-linecap="round"/>
+          <path d="M16 66 L32 70 M16 76 L32 75 M104 66 L88 70 M104 76 L88 75" stroke="#592805" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'monkey', name: 'サル', desc: 'ウキキ！ジャンプとくい',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="pa_mk_f" cx="42%" cy="32%" r="65%"><stop offset="0%" stop-color="#b07040"/><stop offset="100%" stop-color="#693818"/></radialGradient>
+          </defs>
+          <circle cx="18" cy="60" r="14" fill="#693818" stroke="#331705" stroke-width="4"/><circle cx="18" cy="60" r="8" fill="#f7cfa4"/>
+          <circle cx="102" cy="60" r="14" fill="#693818" stroke="#331705" stroke-width="4"/><circle cx="102" cy="60" r="8" fill="#f7cfa4"/>
+          <path d="M30 96 Q60 84 90 96 L94 116 Q60 122 26 116 Z" fill="#693818" stroke="#331705" stroke-width="4"/>
+          <path d="M42 94 Q60 108 78 94" fill="none" stroke="#ffe042" stroke-width="7" stroke-linecap="round"/>
+          <path d="M56 26 Q64 8 74 20 Q64 22 64 30" fill="none" stroke="#331705" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="60" cy="62" rx="35" ry="33" fill="url(#pa_mk_f)" stroke="#331705" stroke-width="4"/>
+          <path d="M60 52 Q42 36 32 54 Q26 72 44 86 Q60 94 76 86 Q94 72 88 54 Q78 36 60 52 Z" fill="#ffe1bd" stroke="#693818" stroke-width="2.5"/>
+          <circle cx="47" cy="60" r="6.5" fill="#1e120a"/><circle cx="73" cy="60" r="6.5" fill="#1e120a"/>
+          <circle cx="45" cy="57" r="2.5" fill="#fff"/><circle cx="71" cy="57" r="2.5" fill="#fff"/>
+          <ellipse cx="38" cy="70" rx="6" ry="3.5" fill="rgba(255,95,120,0.45)"/><ellipse cx="82" cy="70" rx="6" ry="3.5" fill="rgba(255,95,120,0.45)"/>
+          <circle cx="56" cy="70" r="2" fill="#5c2d16"/><circle cx="64" cy="70" r="2" fill="#5c2d16"/>
+          <path d="M44 77 Q60 91 76 77" fill="none" stroke="#331705" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'weird', name: 'へんなひと', desc: 'ヘンテコ だいさくせん！',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="pa_wd_sk" cx="42%" cy="32%" r="65%"><stop offset="0%" stop-color="#fff0cc"/><stop offset="100%" stop-color="#f2c480"/></radialGradient>
+          </defs>
+          <!-- プロペラ帽 -->
+          <rect x="57" y="10" width="6" height="14" fill="#d49400" stroke="#333" stroke-width="2"/>
+          <ellipse cx="42" cy="11" rx="16" ry="4.5" fill="#ff3b5c" stroke="#590915" stroke-width="2.5"/>
+          <ellipse cx="78" cy="11" rx="16" ry="4.5" fill="#ffe042" stroke="#7a4b00" stroke-width="2.5"/>
+          <circle cx="60" cy="11" r="4.5" fill="#00b4ff" stroke="#084166" stroke-width="2"/>
+          <!-- 体 & 水玉蝶ネクタイ -->
+          <path d="M28 96 Q60 84 92 96 L96 116 Q60 122 24 116 Z" fill="#9c36b5" stroke="#3b0c4a" stroke-width="4"/>
+          <polygon points="40,94 60,104 40,114" fill="#52e552" stroke="#105910" stroke-width="3"/>
+          <polygon points="80,94 60,104 80,114" fill="#52e552" stroke="#105910" stroke-width="3"/>
+          <circle cx="60" cy="104" r="5" fill="#ff3b5c" stroke="#590915" stroke-width="2"/>
+          <!-- 顔 -->
+          <ellipse cx="60" cy="64" rx="34" ry="33" fill="url(#pa_wd_sk)" stroke="#5c3614" stroke-width="4"/>
+          <!-- カラフル帽子 -->
+          <path d="M28 48 Q28 22 60 22 Q92 22 92 48 Z" fill="#32d160" stroke="#0e5423" stroke-width="4"/>
+          <path d="M60 22 L60 48 L92 48 Q92 22 60 22 Z" fill="#00aaff" stroke="#0e5423" stroke-width="3"/>
+          <!-- ぐるぐるメガネ & より目 -->
+          <circle cx="44" cy="60" r="13" fill="#fff" stroke="#ff5e7e" stroke-width="4"/>
+          <circle cx="76" cy="60" r="13" fill="#fff" stroke="#00aaff" stroke-width="4"/>
+          <line x1="57" y1="60" x2="63" y2="60" stroke="#333" stroke-width="3.5"/>
+          <circle cx="48" cy="62" r="4.5" fill="#111"/><circle cx="72" cy="57" r="5.5" fill="#111"/>
+          <circle cx="47" cy="60" r="1.5" fill="#fff"/><circle cx="71" cy="55" r="2" fill="#fff"/>
+          <!-- デカいピンクの鼻 -->
+          <ellipse cx="60" cy="70" rx="11" ry="8" fill="#ff6b91" stroke="#7a1533" stroke-width="3"/>
+          <ellipse cx="56" cy="67" rx="3.5" ry="2" fill="rgba(255,255,255,0.7)"/>
+          <!-- クルリン口ひげ & 出っ歯 -->
+          <path d="M60 79 Q42 75 30 85 Q42 93 60 82 Q78 93 90 85 Q78 75 60 79 Z" fill="#23120b"/>
+          <rect x="53" y="83" width="6.5" height="9" rx="1.5" fill="#fff" stroke="#333" stroke-width="1.8"/>
+          <rect x="60.5" y="83" width="6.5" height="9" rx="1.5" fill="#fff" stroke="#333" stroke-width="1.8"/>
+        </svg>`
+      },
+      {
+        id: 'rhino', name: 'サイ', desc: 'ドシンドシン！ツノがキラリ',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="pa_rh_b" cx="42%" cy="32%" r="65%"><stop offset="0%" stop-color="#9cb2c9"/><stop offset="100%" stop-color="#53687e"/></radialGradient>
+          </defs>
+          <ellipse cx="32" cy="34" rx="8" ry="12" transform="rotate(-24 32 34)" fill="#53687e" stroke="#222d38" stroke-width="4"/>
+          <ellipse cx="88" cy="34" rx="8" ry="12" transform="rotate(24 88 34)" fill="#53687e" stroke="#222d38" stroke-width="4"/>
+          <path d="M22 96 Q60 84 98 96 L100 116 Q60 122 20 116 Z" fill="url(#pa_rh_b)" stroke="#222d38" stroke-width="4"/>
+          <path d="M28 92 Q60 104 92 92" fill="none" stroke="#ff9d00" stroke-width="8" stroke-linecap="round"/>
+          <ellipse cx="60" cy="64" rx="40" ry="34" fill="url(#pa_rh_b)" stroke="#222d38" stroke-width="4"/>
+          <ellipse cx="60" cy="80" rx="28" ry="17" fill="#b8cae0" stroke="#222d38" stroke-width="3"/>
+          <!-- 小ツノ & 大ツノ -->
+          <path d="M54 58 L60 40 L66 58 Z" fill="#fff3c4" stroke="#4f4018" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M46 78 Q52 44 68 38 Q70 58 74 78 Z" fill="#fff8e0" stroke="#4f4018" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M54 68 Q58 50 64 46" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="38" cy="60" rx="6.5" ry="7.5" fill="#fff" stroke="#222d38" stroke-width="2.5"/>
+          <ellipse cx="82" cy="60" rx="6.5" ry="7.5" fill="#fff" stroke="#222d38" stroke-width="2.5"/>
+          <circle cx="40" cy="61" r="3.5" fill="#111"/><circle cx="80" cy="61" r="3.5" fill="#111"/>
+          <path d="M28 50 L46 56 M92 50 L74 56" stroke="#222d38" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="48" cy="86" r="2.8" fill="#222d38"/><circle cx="72" cy="86" r="2.8" fill="#222d38"/>
+        </svg>`
+      },
+      {
+        id: 'tiger', name: 'トラ', desc: 'ガオー！パワーまんてん',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="pa_tg_f" cx="42%" cy="32%" r="65%"><stop offset="0%" stop-color="#ffc13d"/><stop offset="100%" stop-color="#e87300"/></radialGradient>
+          </defs>
+          <circle cx="28" cy="36" r="14" fill="#e87300" stroke="#421a00" stroke-width="4"/><circle cx="28" cy="36" r="7" fill="#ffe6a3"/>
+          <circle cx="92" cy="36" r="14" fill="#e87300" stroke="#421a00" stroke-width="4"/><circle cx="92" cy="36" r="7" fill="#ffe6a3"/>
+          <path d="M26 96 Q60 84 94 96 L96 116 Q60 122 24 116 Z" fill="url(#pa_tg_f)" stroke="#421a00" stroke-width="4"/>
+          <ellipse cx="60" cy="64" rx="39" ry="33" fill="url(#pa_tg_f)" stroke="#421a00" stroke-width="4"/>
+          <!-- 縞模様 -->
+          <polygon points="52,32 68,32 60,48" fill="#2b1200"/>
+          <polygon points="44,34 50,36 47,48" fill="#2b1200"/>
+          <polygon points="76,34 70,36 73,48" fill="#2b1200"/>
+          <polygon points="22,60 36,62 24,69" fill="#2b1200"/>
+          <polygon points="24,72 37,71 28,80" fill="#2b1200"/>
+          <polygon points="98,60 84,62 96,69" fill="#2b1200"/>
+          <polygon points="96,72 83,71 92,80" fill="#2b1200"/>
+          <ellipse cx="60" cy="78" rx="22" ry="15" fill="#fff4d6"/>
+          <circle cx="44" cy="61" r="7" fill="#fff" stroke="#2b1200" stroke-width="2.5"/>
+          <circle cx="76" cy="61" r="7" fill="#fff" stroke="#2b1200" stroke-width="2.5"/>
+          <circle cx="45" cy="62" r="3.8" fill="#111"/><circle cx="75" cy="62" r="3.8" fill="#111"/>
+          <path d="M35 50 L52 56 M85 50 L68 56" stroke="#2b1200" stroke-width="4.2" stroke-linecap="round"/>
+          <polygon points="53,69 67,69 60,77" fill="#ff5e7e" stroke="#2b1200" stroke-width="2"/>
+          <path d="M47 82 Q60 92 73 82" fill="none" stroke="#2b1200" stroke-width="3.2" stroke-linecap="round"/>
+          <polygon points="50,83 54,77 57,83" fill="#fff"/><polygon points="70,83 66,77 63,83" fill="#fff"/>
+        </svg>`
+      },
+      {
+        id: 'dino', name: 'きょうりゅう', desc: 'ガオッ！ちびっこ きょうりゅう',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="pa_dn_g" cx="40%" cy="30%" r="68%"><stop offset="0%" stop-color="#7ee8c8"/><stop offset="70%" stop-color="#22b38a"/><stop offset="100%" stop-color="#0f7a5c"/></radialGradient>
+          </defs>
+          <!-- せなかの ギザギザ -->
+          <polygon points="38,30 46,14 54,28" fill="#ffb347" stroke="#8a4b00" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="54,26 62,8 70,26" fill="#ffb347" stroke="#8a4b00" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="70,28 80,14 84,32" fill="#ffb347" stroke="#8a4b00" stroke-width="3" stroke-linejoin="round"/>
+          <!-- からだ -->
+          <path d="M28 96 Q60 84 92 96 L96 116 Q60 122 24 116 Z" fill="url(#pa_dn_g)" stroke="#0b4d3a" stroke-width="4"/>
+          <path d="M44 96 Q60 90 76 96 L74 116 Q60 119 46 116 Z" fill="#e6fff4"/>
+          <!-- あたま -->
+          <ellipse cx="60" cy="62" rx="36" ry="33" fill="url(#pa_dn_g)" stroke="#0b4d3a" stroke-width="4"/>
+          <ellipse cx="48" cy="44" rx="11" ry="6" transform="rotate(-20 48 44)" fill="rgba(255,255,255,0.5)"/>
+          <!-- め -->
+          <circle cx="46" cy="60" r="8" fill="#fff" stroke="#0b4d3a" stroke-width="2.5"/>
+          <circle cx="74" cy="60" r="8" fill="#fff" stroke="#0b4d3a" stroke-width="2.5"/>
+          <circle cx="47" cy="61" r="4.2" fill="#111"/><circle cx="73" cy="61" r="4.2" fill="#111"/>
+          <circle cx="45.5" cy="59" r="1.6" fill="#fff"/><circle cx="71.5" cy="59" r="1.6" fill="#fff"/>
+          <!-- ほっぺ・はな・くち -->
+          <ellipse cx="36" cy="74" rx="6" ry="3.5" fill="rgba(255,110,140,0.5)"/>
+          <ellipse cx="84" cy="74" rx="6" ry="3.5" fill="rgba(255,110,140,0.5)"/>
+          <circle cx="56" cy="72" r="1.8" fill="#0b4d3a"/><circle cx="64" cy="72" r="1.8" fill="#0b4d3a"/>
+          <path d="M46 80 Q60 92 74 80" fill="#ff7a9a" stroke="#0b4d3a" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="51,81 54,86 57,82" fill="#fff"/><polygon points="69,81 66,86 63,82" fill="#fff"/>
+        </svg>`
+      },
+      {
+        id: 'lady', name: 'おすましさん', desc: 'ゆめみる おねえさん♪',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="pa_cn_hr" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff49c"/><stop offset="100%" stop-color="#f2ba2e"/></linearGradient>
+            <linearGradient id="pa_cn_dr" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a8e6ff"/><stop offset="100%" stop-color="#2e9eff"/></linearGradient>
+          </defs>
+          <!-- おだんごアップヘア -->
+          <circle cx="60" cy="22" r="16" fill="url(#pa_cn_hr)" stroke="#9e6d00" stroke-width="4"/>
+          <path d="M42 36 Q60 28 78 36" fill="none" stroke="#45d1ff" stroke-width="7" stroke-linecap="round"/>
+          <!-- 水色ドレス -->
+          <path d="M26 98 Q60 84 94 98 L100 116 Q60 122 20 116 Z" fill="url(#pa_cn_dr)" stroke="#0e4f8f" stroke-width="4"/>
+          <circle cx="28" cy="100" r="11" fill="#e6f7ff" stroke="#0e4f8f" stroke-width="3.5"/>
+          <circle cx="92" cy="100" r="11" fill="#e6f7ff" stroke="#0e4f8f" stroke-width="3.5"/>
+          <!-- チョーカー -->
+          <rect x="46" y="88" width="28" height="6" rx="3" fill="#1e293b"/>
+          <!-- 顔 -->
+          <ellipse cx="60" cy="63" rx="31" ry="29" fill="#fff0e8" stroke="#8a523c" stroke-width="3.8"/>
+          <path d="M28 60 Q28 28 60 28 Q92 28 92 60 Q78 44 60 44 Q42 44 28 60 Z" fill="url(#pa_cn_hr)" stroke="#9e6d00" stroke-width="3.8"/>
+          <path d="M36 39 Q60 32 84 39" fill="none" stroke="#45d1ff" stroke-width="6" stroke-linecap="round"/>
+          <path d="M36 39 Q60 32 84 39" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"/>
+          <!-- パールイヤリング -->
+          <circle cx="27" cy="68" r="5" fill="#e0f7ff" stroke="#0e4f8f" stroke-width="2"/>
+          <circle cx="93" cy="68" r="5" fill="#e0f7ff" stroke="#0e4f8f" stroke-width="2"/>
+          <!-- ぱっちり瞳 -->
+          <ellipse cx="47" cy="65" rx="6.5" ry="8.5" fill="#1e3a8a"/>
+          <ellipse cx="73" cy="65" rx="6.5" ry="8.5" fill="#1e3a8a"/>
+          <ellipse cx="47" cy="68" rx="4.5" ry="4.5" fill="#45d1ff"/>
+          <ellipse cx="73" cy="68" rx="4.5" ry="4.5" fill="#45d1ff"/>
+          <circle cx="45" cy="61" r="2.6" fill="#fff"/><circle cx="71" cy="61" r="2.6" fill="#fff"/>
+          <ellipse cx="36" cy="75" rx="5.5" ry="3.2" fill="rgba(255,110,150,0.48)"/>
+          <ellipse cx="84" cy="75" rx="5.5" ry="3.2" fill="rgba(255,110,150,0.48)"/>
+          <path d="M53 78 Q60 85 67 78" fill="none" stroke="#c44569" stroke-width="3" stroke-linecap="round"/>
+          <!-- キラキラ星 -->
+          <path d="M18 32 L21 24 L24 32 L32 35 L24 38 L21 46 L18 38 L10 35 Z" fill="#fff566" stroke="#45d1ff" stroke-width="1.5"/>
+          <path d="M100 28 L102 22 L104 28 L110 30 L104 32 L102 38 L100 32 L94 30 Z" fill="#fff566" stroke="#45d1ff" stroke-width="1.5"/>
+        </svg>`
+      },
+      {
+        id: 'ghost', name: 'おばけ', desc: 'フワフワ〜！びっくり',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="pa_gh_b" cx="42%" cy="28%" r="70%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#edf2ff"/><stop offset="100%" stop-color="#c5cff5"/></radialGradient>
+          </defs>
+          <!-- 手 -->
+          <ellipse cx="20" cy="68" rx="14" ry="9" transform="rotate(-24 20 68)" fill="url(#pa_gh_b)" stroke="#4c5785" stroke-width="4"/>
+          <ellipse cx="100" cy="68" rx="14" ry="9" transform="rotate(24 100 68)" fill="url(#pa_gh_b)" stroke="#4c5785" stroke-width="4"/>
+          <!-- ボディ -->
+          <path d="M24 98 Q22 20 60 18 Q98 20 96 98 Q84 114 74 96 Q60 116 46 96 Q36 114 24 98 Z" fill="url(#pa_gh_b)" stroke="#4c5785" stroke-width="4.5" stroke-linejoin="round"/>
+          <ellipse cx="48" cy="36" rx="14" ry="7" transform="rotate(-20 48 36)" fill="#fff"/>
+          <!-- おちゃめな目 & べろ -->
+          <ellipse cx="46" cy="56" rx="7" ry="10" fill="#232946"/>
+          <ellipse cx="74" cy="56" rx="7" ry="10" fill="#232946"/>
+          <circle cx="44" cy="52" r="2.8" fill="#fff"/><circle cx="72" cy="52" r="2.8" fill="#fff"/>
+          <ellipse cx="34" cy="69" rx="7" ry="4" fill="rgba(255,105,150,0.5)"/>
+          <ellipse cx="86" cy="69" rx="7" ry="4" fill="rgba(255,105,150,0.5)"/>
+          <path d="M46 72 Q60 88 74 72 Z" fill="#3b1d36" stroke="#232946" stroke-width="2.5"/>
+          <path d="M54 78 Q60 95 69 78 Z" fill="#ff5e91" stroke="#7a1533" stroke-width="2.5"/>
+        </svg>`
+      },
+      {
+        id: 'ironman', name: 'てつじん', desc: 'ガチャン！むてきロボット',
+        svg: () => `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="pa_ir_b" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8ec5ff"/><stop offset="48%" stop-color="#2e67c2"/><stop offset="100%" stop-color="#13336e"/></linearGradient>
+            <linearGradient id="pa_ir_m" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#a8b9cf"/></linearGradient>
+          </defs>
+          <!-- 肩アーマー -->
+          <circle cx="24" cy="96" r="16" fill="url(#pa_ir_b)" stroke="#091b3d" stroke-width="4"/>
+          <circle cx="96" cy="96" r="16" fill="url(#pa_ir_b)" stroke="#091b3d" stroke-width="4"/>
+          <path d="M28 92 Q60 84 92 92 L96 116 Q60 122 24 116 Z" fill="url(#pa_ir_b)" stroke="#091b3d" stroke-width="4"/>
+          <rect x="44" y="96" width="32" height="14" rx="4" fill="#ff3b30" stroke="#091b3d" stroke-width="3"/>
+          <circle cx="60" cy="103" r="4" fill="#ffe600"/>
+          <!-- とさか & アンテナ -->
+          <path d="M54 10 L66 10 L64 34 L56 34 Z" fill="url(#pa_ir_m)" stroke="#091b3d" stroke-width="3.5"/>
+          <!-- 耳リベット -->
+          <rect x="14" y="54" width="12" height="22" rx="4" fill="url(#pa_ir_m)" stroke="#091b3d" stroke-width="3.5"/>
+          <rect x="94" y="54" width="12" height="22" rx="4" fill="url(#pa_ir_m)" stroke="#091b3d" stroke-width="3.5"/>
+          <!-- ドーム型鋼鉄ヘッド -->
+          <rect x="24" y="28" width="72" height="62" rx="28" fill="url(#pa_ir_b)" stroke="#091b3d" stroke-width="4.5"/>
+          <ellipse cx="44" cy="40" rx="14" ry="6" transform="rotate(-18 44 40)" fill="rgba(255,255,255,0.52)"/>
+          <!-- 鼻突起 -->
+          <rect x="55" y="48" width="10" height="22" rx="3" fill="url(#pa_ir_m)" stroke="#091b3d" stroke-width="3"/>
+          <!-- 光る黄色い目 -->
+          <ellipse cx="43" cy="60" rx="10" ry="7" fill="#fff366" stroke="#091b3d" stroke-width="3"/>
+          <ellipse cx="77" cy="60" rx="10" ry="7" fill="#fff366" stroke="#091b3d" stroke-width="3"/>
+          <circle cx="43" cy="60" r="3" fill="#fff"/>
+          <circle cx="77" cy="60" r="3" fill="#fff"/>
+          <!-- 口スリット -->
+          <rect x="44" y="75" width="32" height="7" rx="3" fill="url(#pa_ir_m)" stroke="#091b3d" stroke-width="2.5"/>
+          <line x1="52" y1="75" x2="52" y2="82" stroke="#091b3d" stroke-width="2"/>
+          <line x1="60" y1="75" x2="60" y2="82" stroke="#091b3d" stroke-width="2"/>
+          <line x1="68" y1="75" x2="68" y2="82" stroke="#091b3d" stroke-width="2"/>
+        </svg>`
+      }
+    ];
+
+    function getAvatar(id) {
+      return PLAYER_AVATARS.find(a => a.id === id) || PLAYER_AVATARS[0];
+    }
+
+    function pickDistinctAvatars(usedIds, count) {
+      const pool = shuffle(PLAYER_AVATARS.map(a => a.id).filter(id => !usedIds.includes(id)));
+      const result = [];
+      for (let i = 0; i < count; i++) {
+        result.push(pool[i] || PLAYER_AVATARS[i % PLAYER_AVATARS.length].id);
+      }
+      return result;
+    }
+
+    /* ============================================================
+       2. Web Audio API サウンドエンジン
+    ============================================================ */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.bgmTempo = 240; // ms per beat
+        this.bgmPlaying = false;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted) this.stopBgm();
+        else if (currentScreen === 'game') this.startBgm(this.bgmTempo);
+        return this.muted;
+      }
+
+      tone(freq, dur, type = 'triangle', vol = 0.14, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      playClick() { this.unlock(); this.tone(660, 0.07, 'sine', 0.16); this.tone(990, 0.08, 'triangle', 0.1, 0.04); }
+      playSelect() { this.unlock(); this.tone(523, 0.06, 'sine', 0.12); this.tone(784, 0.09, 'sine', 0.12, 0.05); }
+      playJump() {
+        this.unlock();
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.24);
+      }
+      playSwitchPress() {
+        this.unlock();
+        this.tone(180, 0.1, 'square', 0.12);
+        this.tone(90, 0.12, 'sawtooth', 0.15, 0.04);
+      }
+      playCableZap(dur = 0.65) {
+        if (this.muted || !this.ctx) return;
+        const steps = Math.max(4, Math.floor(dur / 0.07));
+        for (let i = 0; i < steps; i++) {
+          this.tone(420 + i * 70 + (i % 2) * 140, 0.055, 'sawtooth', 0.06, i * 0.065);
+        }
+      }
+      playDrumRoll(dur = 0.6) {
+        if (this.muted || !this.ctx) return;
+        const count = Math.floor(dur / 0.06);
+        for (let i = 0; i < count; i++) {
+          this.tone(140 + (i % 2) * 25, 0.04, 'triangle', 0.11, i * 0.06);
+        }
+      }
+      playSafe() {
+        this.tone(523.25, 0.12, 'triangle', 0.18, 0);
+        this.tone(659.25, 0.12, 'triangle', 0.18, 0.09);
+        this.tone(783.99, 0.25, 'triangle', 0.2, 0.18);
+      }
+      playBoom() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // ノイズ爆発
+        const bufSize = this.ctx.sampleRate * 0.9;
+        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, now);
+        filter.frequency.exponentialRampToValueAtTime(120, now + 0.85);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.42, now);
+        g.gain.exponentialRampToValueAtTime(0.01, now + 0.88);
+        noise.connect(filter); filter.connect(g); g.connect(this.ctx.destination);
+        noise.start(now);
+
+        // 低音ブーム
+        const osc = this.ctx.createOscillator();
+        const og = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.6);
+        og.gain.setValueAtTime(0.42, now);
+        og.gain.exponentialRampToValueAtTime(0.01, now + 0.65);
+        osc.connect(og); og.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.68);
+
+        // 吹っ飛び下降ホイッスル
+        const wh = this.ctx.createOscillator();
+        const wg = this.ctx.createGain();
+        wh.type = 'sine';
+        wh.frequency.setValueAtTime(1250, now + 0.15);
+        wh.frequency.exponentialRampToValueAtTime(220, now + 1.05);
+        wg.gain.setValueAtTime(0.14, now + 0.15);
+        wg.gain.exponentialRampToValueAtTime(0.001, now + 1.08);
+        wh.connect(wg); wg.connect(this.ctx.destination);
+        wh.start(now + 0.15); wh.stop(now + 1.1);
+
+        // キラーン！
+        this.tone(1760, 0.28, 'sine', 0.16, 1.08);
+        this.tone(2637, 0.35, 'triangle', 0.12, 1.12);
+      }
+      playOverlapFanfare() {
+        [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.16, i * 0.07));
+      }
+      playVictory() {
+        const notes = [523, 659, 784, 659, 784, 1046];
+        const times = [0, 0.12, 0.24, 0.38, 0.5, 0.64];
+        notes.forEach((f, i) => this.tone(f, i === 5 ? 0.55 : 0.12, 'triangle', 0.2, times[i]));
+      }
+
+      startBgm(tempo = 250) {
+        this.bgmTempo = tempo;
+        if (this.bgmPlaying || this.muted) return;
+        this.bgmPlaying = true;
+        const bass = [196, 261, 220, 261, 174, 247, 196, 293];
+        const lead = [523, 0, 659, 587, 523, 0, 784, 659];
+        const tick = () => {
+          if (!this.bgmPlaying || this.muted) return;
+          if (this.ctx && this.ctx.state === 'running') {
+            const idx = this.bgmStep % bass.length;
+            this.tone(bass[idx], 0.14, 'triangle', 0.045);
+            if (lead[idx]) this.tone(lead[idx], 0.11, 'sine', 0.04);
+            this.bgmStep++;
+          }
+          this.bgmTimer = setTimeout(tick, this.bgmTempo);
+        };
+        tick();
+      }
+      setBgmTempo(tempo) { this.bgmTempo = tempo; }
+      stopBgm() {
+        this.bgmPlaying = false;
+        if (this.bgmTimer) { clearTimeout(this.bgmTimer); this.bgmTimer = null; }
+      }
+    }
+    const sfx = new SoundEngine();
+
+    /* ============================================================
+       3. パーティクルエフェクト（爆発炎・煙・星）
+    ============================================================ */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+    let fxRunning = false;
+
+    function resizeFxCanvas() {
+      const rect = document.getElementById('app-shell').getBoundingClientRect();
+      fxCanvas.width = rect.width;
+      fxCanvas.height = rect.height;
+    }
+    window.addEventListener('resize', resizeFxCanvas);
+
+    function spawnExplosion(xRatio = 0.5, yRatio = 0.43, count = 42, sizeScale = 1) {
+      resizeFxCanvas();
+      const cx = fxCanvas.width * xRatio;
+      const cy = fxCanvas.height * yRatio;
+      const colors = ['#fff566', '#ff9d00', '#ff3b30', '#ff0055', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (3 + Math.random() * 11) * sizeScale;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2 * sizeScale,
+          r: (8 + Math.random() * 18) * sizeScale,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.02,
+          color: colors[i % colors.length],
+          star: i % 3 === 0
+        });
+      }
+      if (!fxRunning) loopFx();
+    }
+
+    // パーティクル更新・描画ループ（life減算後の負の半径によるエラーを防止）
+    function loopFx() {
+      fxRunning = true;
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      const aliveParticles = [];
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.vx *= 0.96;
+        p.life -= p.decay;
+
+        // 減算後に寿命が尽きたパーティクルは描画・保持しない
+        if (p.life <= 0.02) continue;
+
+        const r = Math.max(0, p.r * p.life);
+        if (r <= 0) continue;
+
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.fillStyle = p.color;
+        if (p.star) {
+          fxCtx.beginPath();
+          for (let k = 0; k < 5; k++) {
+            const a = (k * 4 * Math.PI) / 5 - Math.PI / 2;
+            if (k === 0) fxCtx.moveTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r);
+            else fxCtx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r);
+          }
+          fxCtx.closePath(); fxCtx.fill();
+        } else {
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        aliveParticles.push(p);
+      }
+      particles = aliveParticles;
+      fxCtx.globalAlpha = 1;
+      if (particles.length > 0) requestAnimationFrame(loopFx);
+      else fxRunning = false;
+    }
+
+    /* ============================================================
+       4. グローバル状態管理
+    ============================================================ */
+    let currentScreen = 'title';
+    let selectedCharId = 'grandpa';
+    let previewCharId = 'grandpa';
+    let charReturnTarget = 'title';
+    let localHumanCount = 2;
+    let localPlayerAvatars = ['boy', 'girl', 'dino', 'ironman'];
+    let myOnlineAvatarId = 'boy';
+    let avatarPickerCtx = null; // { mode: 'local'|'online', slotIdx: number, selectedId: string }
+    let activeActionTimers = [];
+    let currentActors = []; // [{ pIdx, el, swX, swY }]
+
+    // 共通ゲーム状態
+    let gameMode = 'local'; // 'local' | 'online'
+    let gamePlan = 'turn';  // 'turn' | 'overlap'
+    let isAnimating = false;
+    let gameState = null;
+
+    // Firebase 状態
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'dokan-party-default';
+    let fbDb = null;
+    let fbAuth = null;
+    let fbUser = null;
+    let roomCode = null;
+    let roomUnsub = null;
+    let isHost = false;
+    let mySlotIndex = 0;
+    let joinInput = '';
+    let simTimerInterval = null;
+    let lastActionId = null;
+
+    function getChar(id) {
+      return CHARACTERS.find(c => c.id === id) || CHARACTERS[0];
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* ============================================================
+       5. 画面遷移・モーダル・おとON/OFF切替
+    ============================================================ */
+    function showScreen(name) {
+      currentScreen = name;
+      document.querySelectorAll('.screen').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `screen-${name}`);
+      });
+    }
+    window.showScreen = showScreen;
+
+    window.toggleMute = function() {
+      sfx.unlock();
+      const muted = sfx.toggleMute();
+      const iconEl = document.getElementById('mute-icon');
+      const labelEl = document.getElementById('mute-label');
+      if (iconEl) iconEl.textContent = muted ? '🔇' : '🔊';
+      if (labelEl) labelEl.textContent = muted ? 'OFF' : 'ON';
+      if (!muted) sfx.playClick();
+    };
+
+    window.openPwaModal = function() {
+      sfx.playClick();
+      document.getElementById('modal-pwa').classList.add('open');
+    };
+
+    window.closePwaModal = function() {
+      sfx.playClick();
+      document.getElementById('modal-pwa').classList.remove('open');
+    };
+
+    function showInfoModal(title, msg, icon = '⚠️') {
+      document.getElementById('modal-info-icon').textContent = icon;
+      document.getElementById('modal-info-title').textContent = title;
+      document.getElementById('modal-info-msg').textContent = msg;
+      document.getElementById('modal-info').classList.add('open');
+    }
+    window.showInfoModal = showInfoModal;
+
+    window.closeInfoModal = function() {
+      sfx.playClick();
+      document.getElementById('modal-info').classList.remove('open');
+    };
+
+    /* ============================================================
+       6. タイトルキャラ描画 & キャラ選択画面（とぶ役 5種）
+    ============================================================ */
+    function renderTitleChar() {
+      const ch = getChar(selectedCharId);
+      const wrap = document.getElementById('title-char-wrap');
+      const nameEl = document.getElementById('title-char-name');
+      if (wrap) wrap.innerHTML = ch.svg();
+      if (nameEl) nameEl.textContent = ch.name;
+    }
+
+    function renderCharGrid() {
+      const grid = document.getElementById('char-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      CHARACTERS.forEach(ch => {
+        const active = ch.id === previewCharId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rounded-2xl p-1 border-[3px] flex flex-col items-center justify-center transition active:scale-95 ${
+          active
+            ? 'bg-[#ffe600] border-[#e61c46] shadow-[0_0_12px_#ffe600] scale-105'
+            : 'bg-white/90 border-white shadow-sm'
+        }`;
+        btn.innerHTML = `
+          <div class="w-11 h-11">${ch.svg()}</div>
+          <span class="char-mini-name text-[9px] font-black text-[#3d1c45] leading-tight mt-0.5 w-full text-center">${ch.name}</span>
+        `;
+        btn.onclick = () => {
+          sfx.playSelect();
+          previewCharId = ch.id;
+          renderCharGrid();
+          updateCharPreview();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateCharPreview() {
+      const ch = getChar(previewCharId);
+      const stage = document.getElementById('char-preview-stage');
+      const nameEl = document.getElementById('char-preview-name');
+      const bubbleEl = document.getElementById('char-preview-bubble');
+      if (stage) {
+        stage.innerHTML = ch.svg();
+        const sweat = stage.querySelector('.sweat-overlay');
+        if (sweat) sweat.classList.add('hidden');
+      }
+      if (nameEl) nameEl.textContent = ch.fullName;
+      if (bubbleEl) bubbleEl.textContent = pickRandom(ch.lines.idle);
+    }
+
+    window.openCharSelect = function(target = 'title') {
+      sfx.playClick();
+      charReturnTarget = target;
+      previewCharId = selectedCharId;
+      renderCharGrid();
+      updateCharPreview();
+      showScreen('chars');
+    };
+
+    window.closeCharSelect = function() {
+      sfx.playClick();
+      showScreen(charReturnTarget === 'lobby' ? 'online-lobby' : 'title');
+    };
+
+    window.confirmCharSelect = async function() {
+      sfx.playClick();
+      selectedCharId = previewCharId;
+      renderTitleChar();
+
+      if (charReturnTarget === 'lobby' && isHost && roomCode && fbDb) {
+        try {
+          await updateDoc(roomRef(roomCode), {
+            charId: selectedCharId,
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.error('Character sync error:', err);
+          showInfoModal('つうしんに しっぱいしました', 'キャラの へんこうを そうしんできませんでした。');
+        }
+        showScreen('online-lobby');
+      } else {
+        showScreen(charReturnTarget === 'lobby' ? 'online-lobby' : 'title');
+      }
+    };
+
+    /* ============================================================
+       7. 1だいモード人数設定 & 初期化 & メンバーキャラ選択モーダル
+    ============================================================ */
+    window.openPlayerAvatarPicker = function(mode, slotIdx) {
+      sfx.playClick();
+      let currentId = 'boy';
+      let title = `P${slotIdx + 1} の キャラを えらんでね！`;
+      if (mode === 'local') {
+        currentId = localPlayerAvatars[slotIdx] || 'boy';
+        const isCpu = slotIdx >= localHumanCount;
+        title = isCpu ? `CPU の キャラを えらんでね！` : `P${slotIdx + 1} の キャラを えらんでね！`;
+      } else {
+        currentId = myOnlineAvatarId || 'boy';
+        title = `あなたの キャラを えらんでね！`;
+      }
+      avatarPickerCtx = { mode, slotIdx, selectedId: currentId };
+      document.getElementById('avatar-picker-title').textContent = title;
+      renderPlayerAvatarGrid();
+      updatePlayerAvatarPreview();
+      document.getElementById('modal-player-avatar').classList.add('open');
+    };
+
+    window.closePlayerAvatarPicker = function() {
+      sfx.playClick();
+      document.getElementById('modal-player-avatar').classList.remove('open');
+      avatarPickerCtx = null;
+    };
+
+    function renderPlayerAvatarGrid() {
+      const grid = document.getElementById('avatar-picker-grid');
+      grid.innerHTML = '';
+      PLAYER_AVATARS.forEach(a => {
+        const active = avatarPickerCtx && avatarPickerCtx.selectedId === a.id;
+        const btn = document.createElement('button');
+        btn.className = `rounded-2xl p-1 border-[3px] flex flex-col items-center justify-center transition active:scale-95 ${
+          active ? 'bg-[#ffe600] border-[#e61c46] shadow-[0_0_10px_#ffe600] scale-105' : 'bg-[#f8f9fa] border-[#dee2e6]'
+        }`;
+        btn.innerHTML = `
+          <div class="avatar-svg-box w-12 h-12">${a.svg()}</div>
+          <span class="char-mini-name text-[9px] font-black text-[#3d1c45] leading-tight mt-0.5 w-full text-center">${a.name}</span>
+        `;
+        btn.onclick = () => {
+          sfx.playSelect();
+          avatarPickerCtx.selectedId = a.id;
+          renderPlayerAvatarGrid();
+          updatePlayerAvatarPreview();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function updatePlayerAvatarPreview() {
+      if (!avatarPickerCtx) return;
+      const a = getAvatar(avatarPickerCtx.selectedId);
+      document.getElementById('avatar-picker-preview').innerHTML = a.svg();
+      document.getElementById('avatar-picker-name').textContent = a.name;
+      document.getElementById('avatar-picker-desc').textContent = a.desc;
+    }
+
+    window.confirmPlayerAvatar = async function() {
+      if (!avatarPickerCtx) return;
+      sfx.playClick();
+      const { mode, slotIdx, selectedId } = avatarPickerCtx;
+      document.getElementById('modal-player-avatar').classList.remove('open');
+      avatarPickerCtx = null;
+
+      if (mode === 'local') {
+        localPlayerAvatars[slotIdx] = selectedId;
+        selectLocalCount(localHumanCount);
+      } else {
+        myOnlineAvatarId = selectedId;
+        if (roomCode && fbDb) {
+          try {
+            const snap = await getDoc(roomRef(roomCode));
+            if (snap.exists()) {
+              const data = snap.data();
+              const players = [...(data.players || [])];
+              if (players[mySlotIndex]) {
+                players[mySlotIndex] = { ...players[mySlotIndex], avatarId: selectedId };
+                await updateDoc(roomRef(roomCode), { players, updatedAt: Date.now() });
+              }
+            }
+          } catch (e) {
+            console.error('Avatar sync error:', e);
+          }
+        }
+      }
+    };
+
+    window.openLocalSetup = function() {
+      sfx.playClick();
+      selectLocalCount(localHumanCount);
+      showScreen('local-setup');
+    };
+
+    window.selectLocalCount = function(cnt) {
+      sfx.playSelect();
+      localHumanCount = cnt;
+      document.querySelectorAll('.local-cnt-btn').forEach(btn => {
+        const isSel = Number(btn.dataset.count) === cnt;
+        btn.classList.toggle('btn-yellow', isSel);
+        btn.classList.toggle('btn-white', !isSel);
+      });
+      const preview = document.getElementById('local-roster-preview');
+      preview.innerHTML = '';
+      let cpuIdx = 0;
+      for (let i = 0; i < 4; i++) {
+        const isHuman = i < cnt;
+        const th = PLAYER_THEMES[i];
+        const av = getAvatar(localPlayerAvatars[i]);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'relative rounded-2xl px-2 py-2 border-[3px] flex items-center gap-2 font-black text-left shadow-sm active:scale-95 transition';
+        card.style.background = th.bg;
+        card.style.borderColor = th.color;
+        card.style.color = '#3d1c45';
+        card.onclick = () => openPlayerAvatarPicker('local', i);
+        card.innerHTML = `
+          <div class="avatar-svg-box w-10 h-10 flex-shrink-0">${av.svg()}</div>
+          <div class="min-w-0 flex-1">
+            <div class="roster-name text-sm font-black leading-tight whitespace-nowrap">${isHuman ? `P${i + 1}` : CPU_NAMES[cpuIdx++]}</div>
+            <div class="roster-sub text-[10px] font-extrabold text-[#6b4d78]">${av.name}</div>
+          </div>
+          <span class="absolute -top-2 -right-1 px-1.5 py-0.5 rounded-full bg-[#ffe600] text-[#4a2000] border border-white text-[9px] font-black shadow">かえる</span>
+        `;
+        preview.appendChild(card);
+      }
+    };
+
+    window.startLocalGame = function() {
+      sfx.playClick();
+      gameMode = 'local';
+      gamePlan = 'turn';
+      const players = [];
+      let cpuIdx = 0;
+      for (let i = 0; i < 4; i++) {
+        const isHuman = i < localHumanCount;
+        const avId = localPlayerAvatars[i] || PLAYER_AVATARS[i].id;
+        players.push({
+          id: `p${i}`,
+          name: isHuman ? `P${i + 1}` : CPU_NAMES[cpuIdx++],
+          isCpu: !isHuman,
+          alive: true,
+          color: PLAYER_THEMES[i].color,
+          bg: PLAYER_THEMES[i].bg,
+          icon: isHuman ? PLAYER_THEMES[i].icon : '🤖',
+          avatarId: avId,
+          choice: null
+        });
+      }
+      const order = shuffle([0, 1, 2, 3]);
+      const switchCount = 5;
+      gameState = {
+        round: 1,
+        charId: selectedCharId,
+        plan: 'turn',
+        players,
+        turnOrder: order,
+        turnPos: 0,
+        switchCount,
+        pressed: Array(switchCount).fill(false),
+        boomIndex: Math.floor(Math.random() * switchCount),
+        winnerId: null
+      };
+      initGameScreenUI();
+      showOverlay('じゅんばんきめ！', order.map((idx, r) => `${r + 1}ばん：${players[idx].name}`).join('<br>'), 1900, () => {
+        sfx.startBgm(250);
+        promptLocalTurn();
+      });
+    };
+
+    /* ============================================================
+       8. ゲーム画面描画（共通） & キャラのボタン押し・飛翔演出
+    ============================================================ */
+    function scheduleAction(fn, ms) {
+      const id = setTimeout(() => {
+        activeActionTimers = activeActionTimers.filter(t => t !== id);
+        fn();
+      }, ms);
+      activeActionTimers.push(id);
+      return id;
+    }
+
+    function clearPressActors() {
+      activeActionTimers.forEach(id => clearTimeout(id));
+      activeActionTimers = [];
+      currentActors = [];
+      const layer = document.getElementById('actor-layer');
+      if (layer) layer.innerHTML = '';
+    }
+
+    function getSwitchCenterCoords(switchIdx) {
+      const shellRect = document.getElementById('app-shell').getBoundingClientRect();
+      const swEl = document.getElementById(`switch-btn-${switchIdx}`);
+      if (!swEl || !shellRect.width) {
+        return { x: shellRect.width * 0.5 || 180, y: (shellRect.height || 640) - 96 };
+      }
+      const r = swEl.getBoundingClientRect();
+      return {
+        x: r.left - shellRect.left + r.width / 2,
+        y: r.top - shellRect.top + 18
+      };
+    }
+
+    function getPlayerBadgeCoords(pIdx) {
+      const shellRect = document.getElementById('app-shell').getBoundingClientRect();
+      const bar = document.getElementById('game-players-bar');
+      const card = bar && bar.children[pIdx];
+      if (!card || !shellRect.width) {
+        return { x: shellRect.width * 0.5 || 180, y: 110 };
+      }
+      const r = card.getBoundingClientRect();
+      return {
+        x: r.left - shellRect.left + r.width / 2,
+        y: r.top - shellRect.top + r.height / 2
+      };
+    }
+
+    function spawnImpactFx(x, y, label = 'ドン！') {
+      const layer = document.getElementById('actor-layer');
+      if (!layer) return;
+      const ring = document.createElement('div');
+      ring.className = 'impact-ring';
+      ring.style.left = `${x}px`;
+      ring.style.top = `${y + 6}px`;
+      layer.appendChild(ring);
+      setTimeout(() => ring.remove(), 500);
+
+      const txt = document.createElement('div');
+      txt.className = 'impact-text';
+      txt.textContent = label;
+      txt.style.left = `${x}px`;
+      txt.style.top = `${y - 54}px`;
+      layer.appendChild(txt);
+      setTimeout(() => txt.remove(), 700);
+    }
+
+    // プレイヤーキャラがバッジからスイッチへジャンプしてドスン！と押す演出
+    function playButtonPressScene(pIndices, switchIdx, dramatic, onSlam) {
+      const layer = document.getElementById('actor-layer');
+      if (!layer) { onSlam(); return; }
+      layer.innerHTML = '';
+      currentActors = [];
+
+      const swPt = getSwitchCenterCoords(switchIdx);
+      const count = pIndices.length;
+      const offsets = count === 1 ? [0] : count === 2 ? [-26, 26] : count === 3 ? [-36, 0, 36] : [-42, -14, 14, 42];
+      const hoverWait = dramatic ? 380 : 120;
+      const jumpDur = 400;
+
+      sfx.playJump();
+
+      pIndices.forEach((pIdx, i) => {
+        const p = gameState.players[pIdx];
+        const av = getAvatar(p.avatarId);
+        const startPt = getPlayerBadgeCoords(pIdx);
+        const landX = swPt.x + offsets[i];
+        const landY = swPt.y;
+
+        const el = document.createElement('div');
+        el.className = 'press-actor';
+        el.innerHTML = `
+          <div class="press-actor-inner avatar-svg-box">
+            <div class="press-actor-tag" style="background:${p.color};">${p.name}</div>
+            ${av.svg()}
+          </div>
+        `;
+        layer.appendChild(el);
+        currentActors.push({ pIdx, el, landX, landY });
+
+        const tx0 = startPt.x - 39;
+        const ty0 = startPt.y - 62;
+        const tx1 = landX - 39;
+        const tyHover = landY - 122;
+        const tyMid = Math.min(ty0, tyHover) - 55;
+
+        if (el.animate) {
+          el.animate([
+            { transform: `translate(${tx0}px, ${ty0}px) scale(0.45)`, opacity: 0.9 },
+            { transform: `translate(${(tx0 + tx1) / 2}px, ${tyMid}px) scale(1.08, 0.95)`, opacity: 1, offset: 0.55 },
+            { transform: `translate(${tx1}px, ${tyHover}px) scale(0.96, 1.06)`, opacity: 1 }
+          ], { duration: jumpDur, easing: 'cubic-bezier(.22,.85,.32,1)', fill: 'forwards' });
+        } else {
+          el.style.transform = `translate(${tx1}px, ${tyHover}px)`;
+        }
+      });
+
+      // 着地・ドスン！
+      scheduleAction(() => {
+        currentActors.forEach(({ el, landX, landY }) => {
+          const tx1 = landX - 39;
+          const tyHover = landY - 122;
+          const tyLand = landY - 64;
+          if (el.animate) {
+            el.animate([
+              { transform: `translate(${tx1}px, ${tyHover}px) scale(0.92, 1.1)` },
+              { transform: `translate(${tx1}px, ${tyLand + 10}px) scale(1.24, 0.72)`, offset: 0.65 },
+              { transform: `translate(${tx1}px, ${tyLand}px) scale(1, 1)` }
+            ], { duration: 190, easing: 'ease-out', fill: 'forwards' });
+          } else {
+            el.style.transform = `translate(${tx1}px, ${tyLand}px)`;
+          }
+          if (dramatic) el.classList.add('state-nervous');
+        });
+
+        const btn = document.getElementById(`switch-btn-${switchIdx}`);
+        if (btn) btn.classList.add('is-pressing');
+        spawnImpactFx(swPt.x, swPt.y, count >= 2 ? 'いっしょにドン！' : 'ドン！');
+        onSlam();
+      }, jumpDur + hoverWait);
+    }
+
+    function setPressActorsState(mode) {
+      currentActors.forEach(({ el }) => {
+        el.classList.remove('state-nervous', 'state-safe');
+        if (mode === 'safe') {
+          el.classList.add('state-safe');
+        }
+      });
+      if (mode === 'safe') {
+        scheduleAction(() => {
+          currentActors.forEach(({ el, landX, landY }) => {
+            if (el.animate) {
+              el.animate([
+                { transform: `translate(${landX - 39}px, ${landY - 64}px) scale(1)`, opacity: 1 },
+                { transform: `translate(${landX - 39}px, ${landY - 94}px) scale(0.3)`, opacity: 0 }
+              ], { duration: 320, easing: 'ease-in', fill: 'forwards' });
+            } else {
+              el.remove();
+            }
+          });
+        }, 620);
+      }
+    }
+
+    function blastOffActors(switchIdx = null) {
+      const shellRect = document.getElementById('app-shell').getBoundingClientRect();
+      if (switchIdx !== null && shellRect.width > 0) {
+        const swPt = getSwitchCenterCoords(switchIdx);
+        spawnExplosion(swPt.x / shellRect.width, swPt.y / shellRect.height, 26, 0.72);
+      }
+      const total = currentActors.length;
+      currentActors.forEach(({ el, landX, landY }, i) => {
+        el.classList.remove('state-nervous', 'state-safe');
+        const tx0 = landX - 39;
+        const ty0 = landY - 64;
+        // ターゲットキャラが右上へ飛ぶため、押したキャラは左上中心に放射状に飛ぶ！
+        const spreadX = total === 1 ? -195 : (-215 + (i / Math.max(1, total - 1)) * 180);
+        const endX = tx0 + spreadX;
+        const endY = -120;
+        const spin = (i % 2 === 0 ? -1080 : 1080);
+
+        if (el.animate) {
+          el.animate([
+            { transform: `translate(${tx0}px, ${ty0}px) scale(1) rotate(0deg)`, opacity: 1 },
+            { transform: `translate(${tx0 + 8}px, ${ty0 + 14}px) scale(1.26, 0.78) rotate(${i % 2 === 0 ? -24 : 24}deg)`, opacity: 1, offset: 0.14 },
+            { transform: `translate(${endX}px, ${endY}px) scale(0.06) rotate(${spin}deg)`, opacity: 0 }
+          ], { duration: 1180, easing: 'cubic-bezier(.22,.78,.36,1)', fill: 'forwards' });
+        } else {
+          el.style.opacity = '0';
+        }
+      });
+
+      if (total > 0) {
+        scheduleAction(() => {
+          const starL = document.getElementById('twinkle-star-left');
+          if (starL) {
+            starL.classList.remove('star-go');
+            void starL.offsetWidth;
+            starL.classList.add('star-go');
+          }
+        }, 920);
+      }
+    }
+
+    function initGameScreenUI() {
+      clearPressActors();
+      showScreen('game');
+      isAnimating = false;
+      lastActionId = null;
+      document.getElementById('app-shell').classList.remove('state-nervous');
+      document.getElementById('game-mode-badge').textContent = gameMode === 'online' ? `へや ${roomCode}` : '1だい';
+      renderGameCharacter('idle');
+      renderPlayersBar();
+      renderSwitchesAndCables();
+      updateGameBadges();
+    }
+
+    function renderGameCharacter(state = 'idle', customText = null) {
+      const ch = getChar(gameState.charId);
+      const wrap = document.getElementById('game-char-wrap');
+      wrap.className = 'char-stage-wrap';
+      wrap.innerHTML = ch.svg();
+
+      const sweat = wrap.querySelector('.sweat-overlay');
+      const shell = document.getElementById('app-shell');
+
+      if (state === 'idle') {
+        wrap.classList.add('char-anim-idle');
+        if (sweat) sweat.classList.add('hidden');
+        shell.classList.remove('state-nervous');
+        setBubble(customText || pickRandom(ch.lines.idle));
+      } else if (state === 'nervous') {
+        wrap.classList.add('char-anim-nervous');
+        if (sweat) sweat.classList.remove('hidden');
+        shell.classList.add('state-nervous');
+        setBubble(customText || pickRandom(ch.lines.nervous));
+      } else if (state === 'safe') {
+        wrap.classList.add('char-anim-safe');
+        if (sweat) sweat.classList.add('hidden');
+        setBubble(customText || pickRandom(ch.lines.safe));
+      } else if (state === 'boom') {
+        wrap.classList.add('char-anim-boom');
+        setBubble(customText || ch.lines.boom);
+      }
+    }
+
+    function setBubble(text) {
+      document.getElementById('game-bubble').textContent = text;
+    }
+
+    function setBanner(text) {
+      document.getElementById('game-banner').textContent = text;
+    }
+
+    function updateGameBadges() {
+      document.getElementById('game-round-badge').textContent = `ラウンド ${gameState.round}`;
+      const rem = gameState.pressed.filter(v => !v).length;
+      document.getElementById('remaining-badge').textContent = `のこり ${rem}こ`;
+      if (rem <= 3 && rem > 0) {
+        sfx.setBgmTempo(155);
+      } else {
+        sfx.setBgmTempo(250);
+      }
+    }
+
+    function renderPlayersBar() {
+      const bar = document.getElementById('game-players-bar');
+      bar.innerHTML = '';
+      const activeIdx = gameState.plan === 'turn' ? gameState.turnOrder[gameState.turnPos] : -1;
+
+      gameState.players.forEach((p, idx) => {
+        const isCurrent = gameState.plan === 'turn' && idx === activeIdx && p.alive;
+        const card = document.createElement('div');
+        card.className = `relative rounded-2xl py-1.5 px-1 border-[3px] flex flex-col items-center shadow-md transition-all ${
+          !p.alive ? 'p-badge-out' : isCurrent ? 'p-badge-active' : ''
+        }`;
+        card.style.background = p.bg;
+        card.style.borderColor = p.color;
+
+        let statusBadge = '';
+        if (!p.alive) {
+          statusBadge = `<span class="absolute -top-2 -right-1 text-base font-black text-[#e61c46] drop-shadow">✖</span>`;
+        } else if (gameState.plan === 'overlap' && p.choice !== null && p.choice !== undefined) {
+          statusBadge = `<span class="absolute -top-2 right-0 px-1.5 rounded-full bg-[#16a83a] text-white text-[9px] font-black border border-white">OK</span>`;
+        }
+        card.innerHTML = `
+          ${statusBadge}
+          <div class="avatar-svg-box w-10 h-10 leading-none">${getAvatar(p.avatarId).svg()}</div>
+          <span class="text-[10px] font-black text-[#3d1c45] leading-tight mt-0.5 truncate max-w-full">${p.name}</span>
+        `;
+        bar.appendChild(card);
+      });
+    }
+
+    function renderSwitchesAndCables(cursorIdx = -1, selectedIdx = -1) {
+      const row = document.getElementById('switches-row');
+      const svg = document.getElementById('cables-svg');
+      row.innerHTML = '';
+      svg.innerHTML = '';
+
+      const n = gameState.switchCount;
+      const startX = 180;
+
+      for (let i = 0; i < n; i++) {
+        const pressed = gameState.pressed[i];
+        const col = SWITCH_COLORS[i % SWITCH_COLORS.length];
+
+        // ケーブル描画
+        const targetX = ((i + 0.5) / n) * 360;
+        const pathD = `M ${targetX} 58 C ${targetX} 26, ${startX} 32, ${startX} 0`;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', pathD);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', pressed ? '#555a66' : col.wire);
+        path.setAttribute('stroke-width', pressed ? '5' : '7');
+        path.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(path);
+
+        const spark = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        spark.setAttribute('d', pathD);
+        spark.setAttribute('id', `cable-spark-${i}`);
+        spark.setAttribute('fill', 'none');
+        spark.setAttribute('stroke', '#fffb99');
+        spark.setAttribute('stroke-width', '8');
+        spark.setAttribute('stroke-linecap', 'round');
+        spark.setAttribute('class', 'cable-spark');
+        svg.appendChild(spark);
+
+        // スイッチボタン描画
+        const btn = document.createElement('button');
+        btn.id = `switch-btn-${i}`;
+        btn.className = `switch-btn ${pressed ? 'is-pressed' : ''} ${cursorIdx === i ? 'is-cursor' : ''} ${selectedIdx === i ? 'is-selected' : ''}`;
+        btn.disabled = pressed;
+        btn.onclick = () => onSwitchTap(i);
+        btn.innerHTML = `
+          <div class="switch-dome" style="background:${pressed ? '#6f7785' : col.bg};">${pressed ? '−' : i + 1}</div>
+          <div class="switch-base"></div>
+        `;
+        row.appendChild(btn);
+      }
+    }
+
+    function showOverlay(title, bodyHtml, duration = 1600, cb = null) {
+      const ov = document.getElementById('overlay-banner');
+      document.getElementById('overlay-banner-title').textContent = title;
+      document.getElementById('overlay-banner-body').innerHTML = bodyHtml;
+      ov.classList.remove('hidden');
+      setTimeout(() => {
+        ov.classList.add('hidden');
+        if (cb) cb();
+      }, duration);
+    }
+
+    /* ============================================================
+       9. 1だいモード進行ロジック
+    ============================================================ */
+    function getAvailableSwitches() {
+      const list = [];
+      for (let i = 0; i < gameState.switchCount; i++) {
+        if (!gameState.pressed[i]) list.push(i);
+      }
+      return list;
+    }
+
+    function promptLocalTurn() {
+      const pIdx = gameState.turnOrder[gameState.turnPos];
+      const p = gameState.players[pIdx];
+      if (!p.alive) {
+        advanceTurnPointer();
+        promptLocalTurn();
+        return;
+      }
+      renderPlayersBar();
+      renderSwitchesAndCables();
+      updateGameBadges();
+      const rem = getAvailableSwitches().length;
+      renderGameCharacter(rem <= 3 ? 'nervous' : 'idle');
+
+      if (p.isCpu) {
+        setBanner(`${p.name}が えらんでいるよ…`);
+        isAnimating = true;
+        runCpuPick(picked => {
+          executeTurnPress(pIdx, picked);
+        });
+      } else {
+        isAnimating = false;
+        setBanner(`${p.name}の ばんだよ！スイッチを おしてね`);
+      }
+    }
+
+    function runCpuPick(cb) {
+      const avail = getAvailableSwitches();
+      const steps = 4 + Math.floor(Math.random() * 4);
+      let count = 0;
+      const timer = setInterval(() => {
+        const pick = pickRandom(avail);
+        sfx.playSelect();
+        renderSwitchesAndCables(pick);
+        count++;
+        if (count >= steps) {
+          clearInterval(timer);
+          setTimeout(() => cb(pick), 320);
+        }
+      }, 240);
+    }
+
+    function onSwitchTap(idx) {
+      sfx.unlock();
+      if (isAnimating || gameState.pressed[idx]) return;
+
+      if (gameMode === 'local') {
+        const pIdx = gameState.turnOrder[gameState.turnPos];
+        if (gameState.players[pIdx].isCpu) return;
+        isAnimating = true;
+        executeTurnPress(pIdx, idx);
+      } else {
+        handleOnlineSwitchTap(idx);
+      }
+    }
+
+    function executeTurnPress(pIdx, switchIdx, onDone = null) {
+      isAnimating = true;
+      const p = gameState.players[pIdx];
+      const isBoom = switchIdx === gameState.boomIndex;
+      const remBefore = getAvailableSwitches().length;
+      const dramatic = remBefore <= 3;
+
+      setBanner(`${p.name}が ${switchIdx + 1}ばんを おすぞ！`);
+
+      playButtonPressScene([pIdx], switchIdx, dramatic, () => {
+        sfx.playSwitchPress();
+        setBanner(`${p.name}が ${switchIdx + 1}ばんを おした！`);
+
+        // 電流演出
+        const sparkEl = document.getElementById(`cable-spark-${switchIdx}`);
+        const sparkDur = dramatic ? 1.15 : 0.65;
+        if (sparkEl) {
+          sparkEl.style.setProperty('--spark-dur', `${sparkDur}s`);
+          sparkEl.classList.remove('spark-run');
+          void sparkEl.offsetWidth;
+          sparkEl.classList.add('spark-run');
+        }
+        sfx.playCableZap(sparkDur);
+
+        const shell = document.getElementById('app-shell');
+        if (dramatic) {
+          shell.classList.add('shake-light');
+          sfx.playDrumRoll(sparkDur);
+        }
+
+        scheduleAction(() => {
+          shell.classList.remove('shake-light');
+          const waitPause = dramatic ? 480 : 120;
+          if (dramatic) setBanner('ドキドキ……');
+
+          scheduleAction(() => {
+            if (isBoom) {
+              triggerExplosionSequence([pIdx], onDone, switchIdx);
+            } else {
+              sfx.playSafe();
+              gameState.pressed[switchIdx] = true;
+              renderGameCharacter('safe');
+              setPressActorsState('safe');
+              setBanner(`ピロリン♪ ${p.name} セーフ！`);
+              renderSwitchesAndCables();
+              updateGameBadges();
+              scheduleAction(() => {
+                clearPressActors();
+                if (onDone) onDone(false);
+                else {
+                  advanceTurnPointer();
+                  promptLocalTurn();
+                }
+              }, 1050);
+            }
+          }, waitPause);
+        }, sparkDur * 1000);
+      });
+    }
+
+    function triggerExplosionSequence(eliminatedIndices, onDone = null, boomSwitchIdx = null) {
+      sfx.playBoom();
+      const shell = document.getElementById('app-shell');
+      shell.classList.add('shake-hard');
+      const flash = document.getElementById('flash-overlay');
+      flash.classList.remove('flash-go'); void flash.offsetWidth; flash.classList.add('flash-go');
+
+      renderGameCharacter('boom');
+      blastOffActors(boomSwitchIdx);
+      spawnExplosion(0.5, 0.42);
+      const names = eliminatedIndices.map(i => gameState.players[i].name).join('、');
+      setBanner(`ドカーーーン！！ ${names} アウト！`);
+
+      scheduleAction(() => {
+        const star = document.getElementById('twinkle-star');
+        star.classList.remove('star-go'); void star.offsetWidth; star.classList.add('star-go');
+      }, 950);
+
+      scheduleAction(() => {
+        shell.classList.remove('shake-hard');
+        clearPressActors();
+        eliminatedIndices.forEach(i => { gameState.players[i].alive = false; });
+        renderPlayersBar();
+
+        if (onDone) {
+          onDone(true);
+          return;
+        }
+
+        const alive = gameState.players.filter(p => p.alive);
+        if (alive.length <= 1) {
+          showVictoryScreen(alive[0] || gameState.players[0]);
+        } else {
+          // 次のラウンド
+          gameState.round += 1;
+          const sc = Math.min(5, alive.length + 1);
+          gameState.switchCount = sc;
+          gameState.pressed = Array(sc).fill(false);
+          gameState.boomIndex = Math.floor(Math.random() * sc);
+          advanceTurnPointer();
+          showOverlay(`ラウンド ${gameState.round}`, `のこりは ${alive.length}にん！<br>スイッチは ${sc}こ！`, 1400, () => {
+            renderSwitchesAndCables();
+            updateGameBadges();
+            renderGameCharacter('idle');
+            promptLocalTurn();
+          });
+        }
+      }, 1750);
+    }
+
+    function advanceTurnPointer() {
+      for (let i = 1; i <= 4; i++) {
+        const nextPos = (gameState.turnPos + i) % 4;
+        if (gameState.players[gameState.turnOrder[nextPos]].alive) {
+          gameState.turnPos = nextPos;
+          break;
+        }
+      }
+    }
+
+    /* ============================================================
+       10. 優勝画面
+    ============================================================ */
+    function showVictoryScreen(winner) {
+      clearPressActors();
+      sfx.stopBgm();
+      sfx.playVictory();
+      const av = document.getElementById('winner-avatar');
+      av.style.background = winner.bg;
+      av.style.borderColor = winner.color;
+      av.innerHTML = getAvatar(winner.avatarId).svg();
+      document.getElementById('winner-name').textContent = winner.name;
+
+      const conf = document.getElementById('confetti-layer');
+      conf.innerHTML = '';
+      const colors = ['#ff3b5c', '#ffe600', '#00d2ff', '#52e552', '#c77dff', '#ff7b00'];
+      for (let i = 0; i < 34; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.background = colors[i % colors.length];
+        el.style.animationDuration = `${2.4 + Math.random() * 2.2}s`;
+        el.style.animationDelay = `${Math.random() * 1.5}s`;
+        conf.appendChild(el);
+      }
+      showScreen('result');
+    }
+
+    window.playAgain = function() {
+      sfx.playClick();
+      if (gameMode === 'local') startLocalGame();
+      else if (isHost && roomCode) hostStartOnlineGame();
+      else showScreen('online-lobby');
+    };
+
+    window.confirmBackToTitle = function() {
+      sfx.playClick();
+      backToTitleClean();
+    };
+
+    window.backToTitleClean = function() {
+      clearPressActors();
+      sfx.stopBgm();
+      if (simTimerInterval) { clearInterval(simTimerInterval); simTimerInterval = null; }
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      roomCode = null;
+      showScreen('title');
+    };
+
+    /* ============================================================
+       11. 4だいで つうしん（Firebase Firestore リアルタイム同期）
+    ============================================================ */
+    async function ensureFirebase() {
+      if (fbUser) return true;
+      try {
+        if (!fbDb) {
+          const app = initializeApp({});
+          fbAuth = getAuth(app);
+          fbDb = getFirestore(app);
+        }
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(fbAuth, __initial_auth_token);
+          fbUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(fbAuth);
+          fbUser = cred.user;
+        }
+        return true;
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        showInfoModal(
+          'つうしんに しっぱいしました',
+          'ネットにつながっていないか、つうしんが つかえません。「1だいで あそぶ」モードで あそんでね！'
+        );
+        return false;
+      }
+    }
+
+    function roomRef(code) {
+      return doc(fbDb, 'artifacts', appId, 'public', 'data', 'rooms', code);
+    }
+
+    window.openOnlineMenu = async function() {
+      sfx.playClick();
+      showScreen('online-menu');
+      document.getElementById('online-status-text').textContent = 'つうしんを せつぞくちゅう…';
+      const ok = await ensureFirebase();
+      document.getElementById('online-status-text').textContent = ok ? 'つうしん じゅんびOK！' : 'つうしんできませんでした';
+    };
+
+    window.createOnlineRoom = async function() {
+      sfx.playClick();
+      const ok = await ensureFirebase();
+      if (!ok) return;
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      isHost = true;
+      mySlotIndex = 0;
+      roomCode = code;
+
+      const initialData = {
+        code,
+        hostUid: fbUser.uid,
+        status: 'lobby',
+        charId: selectedCharId,
+        plan: 'turn',
+        players: [
+          { uid: fbUser.uid, name: 'P1', isCpu: false, alive: true, color: PLAYER_THEMES[0].color, bg: PLAYER_THEMES[0].bg, icon: PLAYER_THEMES[0].icon, avatarId: myOnlineAvatarId, choice: null }
+        ],
+        round: 1,
+        turnOrder: [0, 1, 2, 3],
+        turnPos: 0,
+        switchCount: 5,
+        pressed: [false, false, false, false, false],
+        boomIndex: 0,
+        lastAction: null,
+        updatedAt: Date.now()
+      };
+
+      try {
+        await setDoc(roomRef(code), initialData);
+        subscribeRoom(code);
+        showScreen('online-lobby');
+      } catch (e) {
+        showInfoModal('へやを つくれませんでした', 'もう1かい ためしてみてね。');
+      }
+    };
+
+    window.openJoinKeypad = function() {
+      sfx.playClick();
+      joinInput = '';
+      updateJoinDisplay();
+      showScreen('online-join');
+    };
+
+    window.keypadPress = function(d) {
+      sfx.playSelect();
+      if (joinInput.length < 4) { joinInput += d; updateJoinDisplay(); }
+    };
+    window.keypadClear = function() { sfx.playClick(); joinInput = ''; updateJoinDisplay(); };
+    window.keypadBack = function() { sfx.playClick(); joinInput = joinInput.slice(0, -1); updateJoinDisplay(); };
+
+    function updateJoinDisplay() {
+      document.getElementById('join-code-display').textContent = joinInput.padEnd(4, '-');
+      document.getElementById('btn-join-go').disabled = joinInput.length !== 4;
+    }
+
+    window.joinOnlineRoom = async function() {
+      sfx.playClick();
+      const ok = await ensureFirebase();
+      if (!ok) return;
+      const code = joinInput;
+      try {
+        const snap = await getDoc(roomRef(code));
+        if (!snap.exists()) {
+          showInfoModal('へやが みつかりません', 'ばんごうを もう1かい かくにんしてね！');
+          return;
+        }
+        const data = snap.data();
+        if (data.status !== 'lobby') {
+          showInfoModal('もう はじまっています', 'べつの へやに はいってね！');
+          return;
+        }
+        const players = data.players || [];
+        if (players.length >= 4) {
+          showInfoModal('へやが いっぱいです', '4にん そろっているよ！');
+          return;
+        }
+        isHost = false;
+        roomCode = code;
+        const existingIdx = players.findIndex(p => p.uid === fbUser.uid);
+        if (existingIdx >= 0) {
+          mySlotIndex = existingIdx;
+        } else {
+          mySlotIndex = players.length;
+          const th = PLAYER_THEMES[mySlotIndex];
+          players.push({
+            uid: fbUser.uid, name: `P${mySlotIndex + 1}`, isCpu: false, alive: true,
+            color: th.color, bg: th.bg, icon: th.icon, avatarId: myOnlineAvatarId, choice: null
+          });
+          await updateDoc(roomRef(code), { players, updatedAt: Date.now() });
+        }
+        subscribeRoom(code);
+        showScreen('online-lobby');
+      } catch (e) {
+        showInfoModal('つうしんに しっぱいしました', 'へやに はいれませんでした。');
+      }
+    };
+
+    window.leaveOnlineRoom = async function() {
+      sfx.playClick();
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      roomCode = null;
+      showScreen('online-menu');
+    };
+
+    window.setOnlinePlan = async function(plan) {
+      if (!isHost || !roomCode) return;
+      sfx.playSelect();
+      await updateDoc(roomRef(roomCode), { plan, updatedAt: Date.now() });
+    };
+
+    function subscribeRoom(code) {
+      if (roomUnsub) roomUnsub();
+      roomUnsub = onSnapshot(roomRef(code), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        handleRoomUpdate(data);
+      }, (err) => {
+        console.error('onSnapshot error:', err);
+        showInfoModal('つうしんが きれました', 'ネットの せつぞくを かくにんしてね。');
+      });
+    }
+
+    function handleRoomUpdate(data) {
+      selectedCharId = data.charId;
+      if (data.status === 'lobby') {
+        renderLobby(data);
+        if (currentScreen !== 'online-lobby' && currentScreen !== 'chars') {
+          showScreen('online-lobby');
+        }
+      } else if (data.status === 'playing') {
+        gameMode = 'online';
+        gamePlan = data.plan;
+        const firstEnter = currentScreen !== 'game';
+        gameState = {
+          round: data.round,
+          charId: data.charId,
+          plan: data.plan,
+          players: data.players,
+          turnOrder: data.turnOrder,
+          turnPos: data.turnPos,
+          switchCount: data.switchCount,
+          pressed: data.pressed,
+          boomIndex: data.boomIndex,
+          winnerId: data.winnerId
+        };
+        if (firstEnter) {
+          initGameScreenUI();
+          sfx.startBgm(250);
+        }
+        renderPlayersBar();
+        updateGameBadges();
+
+        // アクション再生（全端末同期）
+        if (data.lastAction && data.lastAction.id !== lastActionId) {
+          lastActionId = data.lastAction.id;
+          playOnlineAction(data.lastAction);
+        } else if (!isAnimating) {
+          renderOnlinePrompt();
+        }
+      } else if (data.status === 'result') {
+        const winner = data.players.find(p => p.alive) || data.players[0];
+        if (currentScreen !== 'result') showVictoryScreen(winner);
+      }
+    }
+
+    function renderLobby(data) {
+      document.getElementById('lobby-room-code').textContent = data.code;
+      document.getElementById('lobby-role-badge').textContent = isHost ? 'ホスト' : 'ゲスト';
+      document.getElementById('lobby-footer-host').classList.toggle('hidden', !isHost);
+      document.getElementById('lobby-footer-guest').classList.toggle('hidden', isHost);
+      document.getElementById('btn-lobby-char').classList.toggle('hidden', !isHost);
+
+      const ch = getChar(data.charId);
+      document.getElementById('lobby-char-mini').innerHTML = ch.svg();
+      document.getElementById('lobby-char-name').textContent = ch.name;
+
+      const btnA = document.getElementById('btn-plan-turn');
+      const btnB = document.getElementById('btn-plan-overlap');
+      btnA.className = `rounded-2xl p-2 border-[3px] text-left transition font-black ${data.plan === 'turn' ? 'bg-[#ffe600] border-[#e61c46] text-[#4a2000]' : 'bg-[#f4f1ff] border-[#d9ccf5] text-[#6b4d78]'}`;
+      btnB.className = `rounded-2xl p-2 border-[3px] text-left transition font-black ${data.plan === 'overlap' ? 'bg-[#ffe600] border-[#e61c46] text-[#4a2000]' : 'bg-[#f4f1ff] border-[#d9ccf5] text-[#6b4d78]'}`;
+
+      const grid = document.getElementById('lobby-players');
+      grid.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const p = data.players[i];
+        const th = PLAYER_THEMES[i];
+        const isMe = p && i === mySlotIndex;
+        const el = document.createElement(isMe ? 'button' : 'div');
+        if (isMe) {
+          el.type = 'button';
+          el.onclick = () => openPlayerAvatarPicker('online', i);
+        }
+        el.className = `relative rounded-2xl px-2 py-1.5 border-[3px] flex items-center gap-2 font-black text-sm text-left ${isMe ? 'shadow-md active:scale-95 transition' : ''}`;
+        el.style.background = p ? th.bg : '#f1f3f5';
+        el.style.borderColor = p ? th.color : '#ced4da';
+        el.style.color = p ? '#3d1c45' : '#868e96';
+        if (p) {
+          const av = getAvatar(p.avatarId);
+          el.innerHTML = `
+            <div class="avatar-svg-box w-10 h-10 flex-shrink-0">${av.svg()}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-black leading-tight whitespace-nowrap">${p.name}${isMe ? '<span class="text-[10px] text-[#e61c46]">（じぶん）</span>' : ''}</div>
+              <div class="text-[10px] font-extrabold text-[#6b4d78] truncate">${av.name}</div>
+            </div>
+            ${isMe ? '<span class="absolute -top-2 -right-1 px-1.5 py-0.5 rounded-full bg-[#ffe600] text-[#4a2000] border border-white text-[9px] font-black shadow">かえる</span>' : ''}
+          `;
+        } else {
+          el.innerHTML = `<span class="text-xl w-10 text-center">🤖</span><span>CPU</span>`;
+        }
+        grid.appendChild(el);
+      }
+    }
+
+    window.hostStartOnlineGame = async function() {
+      if (!isHost || !roomCode) return;
+      sfx.playClick();
+      const snap = await getDoc(roomRef(roomCode));
+      const data = snap.data();
+      const players = [...data.players];
+      const usedIds = players.map(p => p.avatarId).filter(Boolean);
+      const cpuAvatars = pickDistinctAvatars(usedIds, Math.max(0, 4 - players.length));
+      let cpuIdx = 0;
+      while (players.length < 4) {
+        const i = players.length;
+        const th = PLAYER_THEMES[i];
+        players.push({
+          uid: `cpu_${i}`, name: CPU_NAMES[cpuIdx], isCpu: true, alive: true,
+          color: th.color, bg: th.bg, icon: '🤖', avatarId: cpuAvatars[cpuIdx], choice: null
+        });
+        cpuIdx++;
+      }
+      players.forEach(p => { p.alive = true; p.choice = null; });
+      const order = shuffle([0, 1, 2, 3]);
+      await updateDoc(roomRef(roomCode), {
+        status: 'playing',
+        players,
+        round: 1,
+        turnOrder: order,
+        turnPos: 0,
+        switchCount: 5,
+        pressed: [false, false, false, false, false],
+        boomIndex: Math.floor(Math.random() * 5),
+        lastAction: null,
+        updatedAt: Date.now()
+      });
+    };
+
+    function renderOnlinePrompt() {
+      const rem = getAvailableSwitches().length;
+      renderGameCharacter(rem <= 3 ? 'nervous' : 'idle');
+
+      if (gameState.plan === 'turn') {
+        document.getElementById('simultaneous-timer-wrap').classList.add('hidden');
+        const pIdx = gameState.turnOrder[gameState.turnPos];
+        const p = gameState.players[pIdx];
+        renderSwitchesAndCables();
+        if (pIdx === mySlotIndex && p.alive) {
+          setBanner('あなたの ばんだよ！スイッチを おしてね');
+        } else {
+          setBanner(`${p.name}が えらんでいるよ…`);
+        }
+        // CPUの番はホストが自動操作
+        if (isHost && p.isCpu && !isAnimating) {
+          isAnimating = true;
+          runCpuPick(picked => pushTurnPress(pIdx, picked));
+        }
+      } else {
+        // プランB：かさなったら いっしょに おす（同時選択）
+        const me = gameState.players[mySlotIndex];
+        renderSwitchesAndCables(-1, me?.choice !== null ? me.choice : -1);
+        document.getElementById('simultaneous-timer-wrap').classList.remove('hidden');
+        if (me && me.alive && me.choice === null) {
+          setBanner('ひみつで スイッチを 1つ えらんでね！');
+        } else if (me && me.alive) {
+          setBanner('じゅんびOK！みんなを まっているよ…');
+        } else {
+          setBanner('みんなが えらんでいるよ…');
+        }
+        startSimTimer();
+
+        if (isHost) {
+          const allReady = gameState.players.filter(p => p.alive && !p.isCpu).every(p => p.choice !== null && p.choice !== undefined);
+          if (allReady && !isAnimating) {
+            isAnimating = true;
+            hostResolveOverlapRound();
+          }
+        }
+      }
+    }
+
+    function startSimTimer() {
+      if (simTimerInterval) return;
+      let t = 15;
+      document.getElementById('simultaneous-timer').textContent = t;
+      simTimerInterval = setInterval(() => {
+        t--;
+        document.getElementById('simultaneous-timer').textContent = Math.max(0, t);
+        if (t <= 0) {
+          clearInterval(simTimerInterval);
+          simTimerInterval = null;
+          if (!isAnimating && gameState.plan === 'overlap') {
+            const me = gameState.players[mySlotIndex];
+            if (me && me.alive && me.choice === null) {
+              handleOnlineSwitchTap(pickRandom(getAvailableSwitches()));
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    async function handleOnlineSwitchTap(idx) {
+      if (gameState.plan === 'turn') {
+        const pIdx = gameState.turnOrder[gameState.turnPos];
+        if (pIdx !== mySlotIndex) return;
+        isAnimating = true;
+        await pushTurnPress(pIdx, idx);
+      } else {
+        const me = gameState.players[mySlotIndex];
+        if (!me || !me.alive || me.choice !== null) return;
+        sfx.playSelect();
+        const players = [...gameState.players];
+        players[mySlotIndex] = { ...me, choice: idx };
+        await updateDoc(roomRef(roomCode), { players, updatedAt: Date.now() });
+      }
+    }
+
+    async function pushTurnPress(pIdx, switchIdx) {
+      await updateDoc(roomRef(roomCode), {
+        lastAction: { id: Date.now().toString(), type: 'turnPress', pIdx, switchIdx },
+        updatedAt: Date.now()
+      });
+    }
+
+    async function hostResolveOverlapRound() {
+      const avail = getAvailableSwitches();
+      const players = gameState.players.map(p => {
+        if (p.alive && p.isCpu && (p.choice === null || p.choice === undefined)) {
+          return { ...p, choice: pickRandom(avail) };
+        }
+        return { ...p };
+      });
+      await updateDoc(roomRef(roomCode), {
+        players,
+        lastAction: { id: Date.now().toString(), type: 'overlapReveal', picks: players.map(p => p.alive ? p.choice : null) },
+        updatedAt: Date.now()
+      });
+    }
+
+    function refreshOnlinePrompt() {
+      setTimeout(() => {
+        if (gameMode === 'online' && currentScreen === 'game' && !isAnimating && gameState) renderOnlinePrompt();
+      }, 30);
+    }
+
+    function playOnlineAction(action) {
+      if (simTimerInterval) { clearInterval(simTimerInterval); simTimerInterval = null; }
+      if (action.type === 'turnPress') {
+        executeTurnPress(action.pIdx, action.switchIdx, async (wasBoom) => {
+          if (!isHost) { isAnimating = false; refreshOnlinePrompt(); return; }
+          if (wasBoom) {
+            const alive = gameState.players.filter(p => p.alive);
+            if (alive.length <= 1) {
+              await updateDoc(roomRef(roomCode), { status: 'result', players: gameState.players, updatedAt: Date.now() });
+            } else {
+              const sc = Math.min(5, alive.length + 1);
+              advanceTurnPointer();
+              await updateDoc(roomRef(roomCode), {
+                players: gameState.players,
+                round: gameState.round + 1,
+                switchCount: sc,
+                pressed: Array(sc).fill(false),
+                boomIndex: Math.floor(Math.random() * sc),
+                turnPos: gameState.turnPos,
+                lastAction: null,
+                updatedAt: Date.now()
+              });
+            }
+          } else {
+            advanceTurnPointer();
+            await updateDoc(roomRef(roomCode), {
+              pressed: gameState.pressed,
+              turnPos: gameState.turnPos,
+              lastAction: null,
+              updatedAt: Date.now()
+            });
+          }
+          isAnimating = false;
+          refreshOnlinePrompt();
+        });
+      } else if (action.type === 'overlapReveal') {
+        isAnimating = true;
+        // 重なり判定
+        const groups = {};
+        action.picks.forEach((sw, pIdx) => {
+          if (sw === null || sw === undefined) return;
+          if (!groups[sw]) groups[sw] = [];
+          groups[sw].push(pIdx);
+        });
+        const overlaps = Object.entries(groups).filter(([, arr]) => arr.length >= 2);
+        if (overlaps.length > 0) {
+          sfx.playOverlapFanfare();
+          const msg = overlaps.map(([sw, arr]) => `${arr.map(i => gameState.players[i].name).join('と ')}が ${Number(sw) + 1}ばんで かさなった！`).join('<br>');
+          showOverlay('いっしょに おすぞ！', msg, 1800, () => runOverlapChecks(Object.entries(groups)));
+        } else {
+          showOverlay('せーの！', 'みんなで オープン！', 1100, () => runOverlapChecks(Object.entries(groups)));
+        }
+      }
+    }
+
+    function runOverlapChecks(entries) {
+      let i = 0;
+      const next = async () => {
+        if (i >= entries.length) {
+          if (isHost) {
+            const players = gameState.players.map(p => ({ ...p, choice: null }));
+            await updateDoc(roomRef(roomCode), {
+              players, pressed: gameState.pressed, lastAction: null, updatedAt: Date.now()
+            });
+          }
+          isAnimating = false;
+          refreshOnlinePrompt();
+          return;
+        }
+        const [swStr, pIndices] = entries[i++];
+        const sw = Number(swStr);
+        const names = pIndices.map(idx => gameState.players[idx].name).join('と ');
+        const isBoom = sw === gameState.boomIndex;
+        const dramatic = getAvailableSwitches().length <= 3;
+
+        setBanner(`${names}が ${sw + 1}ばんを ドスン！`);
+        playButtonPressScene(pIndices, sw, dramatic, () => {
+          sfx.playSwitchPress();
+          const sparkEl = document.getElementById(`cable-spark-${sw}`);
+          const sparkDur = dramatic ? 1.05 : 0.6;
+          if (sparkEl) {
+            sparkEl.style.setProperty('--spark-dur', `${sparkDur}s`);
+            sparkEl.classList.remove('spark-run');
+            void sparkEl.offsetWidth;
+            sparkEl.classList.add('spark-run');
+          }
+          sfx.playCableZap(sparkDur);
+
+          const shell = document.getElementById('app-shell');
+          if (dramatic) {
+            shell.classList.add('shake-light');
+            sfx.playDrumRoll(sparkDur);
+          }
+
+          scheduleAction(() => {
+            shell.classList.remove('shake-light');
+            if (isBoom) {
+              triggerExplosionSequence(pIndices, async () => {
+                if (!isHost) { isAnimating = false; refreshOnlinePrompt(); return; }
+                const alive = gameState.players.filter(p => p.alive);
+                if (alive.length === 0) {
+                  // 全員同時アウト → ひきわけやり直し
+                  const resetPlayers = gameState.players.map(p => pIndices.includes(gameState.players.indexOf(p)) ? { ...p, alive: true, choice: null } : { ...p, choice: null });
+                  await updateDoc(roomRef(roomCode), {
+                    players: resetPlayers,
+                    pressed: Array(gameState.switchCount).fill(false),
+                    boomIndex: Math.floor(Math.random() * gameState.switchCount),
+                    lastAction: null,
+                    updatedAt: Date.now()
+                  });
+                } else if (alive.length === 1) {
+                  await updateDoc(roomRef(roomCode), { status: 'result', players: gameState.players, updatedAt: Date.now() });
+                } else {
+                  const sc = Math.min(5, alive.length + 1);
+                  const resetPlayers = gameState.players.map(p => ({ ...p, choice: null }));
+                  await updateDoc(roomRef(roomCode), {
+                    players: resetPlayers,
+                    round: gameState.round + 1,
+                    switchCount: sc,
+                    pressed: Array(sc).fill(false),
+                    boomIndex: Math.floor(Math.random() * sc),
+                    lastAction: null,
+                    updatedAt: Date.now()
+                  });
+                }
+                isAnimating = false;
+                refreshOnlinePrompt();
+              }, sw);
+            } else {
+              sfx.playSafe();
+              gameState.pressed[sw] = true;
+              renderGameCharacter('safe');
+              setPressActorsState('safe');
+              renderSwitchesAndCables();
+              setBanner(`セーフ！ ${names}`);
+              scheduleAction(() => {
+                clearPressActors();
+                next();
+              }, 980);
+            }
+          }, sparkDur * 1000 + (dramatic ? 320 : 100));
+        });
+      };
+      next();
+    }
+
+    /* ============================================================
+       12. 初期起動
+    ============================================================ */
+    renderTitleChar();
+    resizeFxCanvas();
+    document.body.addEventListener('pointerdown', () => sfx.unlock(), { once: true });
+  </script>
+</body>
+</html>

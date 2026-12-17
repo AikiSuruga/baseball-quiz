@@ -2,16 +2,19 @@
    ・このサイトの ファイルは「さいしんを とりにいく → つながらないときは 保存しておいたもの」
      → GitHubで ファイルを 更新したら、つぎに ひらいたときに すぐ さいしんになります
    ・Tailwind・フォント・PeerJS などの 外部ファイルは「保存しておいたものを すぐ使い、うらで 更新」 */
-const VERSION = 'hiroba-v4';
+const VERSION = 'hiroba-v6';
 const CORE = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png',
   './defense.html', './pro.html', './party.html', './baseball.html', './airhockey.html', './marathon.html', './tango_ekiden.html',
-  './kart.html', './afterschool_dash.html', './sled.html', './tank.html', './beat.html', './puni_block.html', './tomochan.html', './crystal_duel.html', './kisekae.html'
+  './kart.html', './afterschool_dash.html', './sled.html', './tank.html', './beat.html', './dokan.html', './puni_block.html', './tomochan.html', './crystal_duel.html', './kisekae.html'
 ];
+// 3Dゲームで つかう 部品（three.js）と デザインの 部品（Tailwind）は、アプリを 入れたときに 先に 保存しておく
+// → いちども ひらいていない 3Dゲームも オフラインで あそべる
+const PRELOAD = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'https://cdn.tailwindcss.com'];
 const CDN = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com', 'cdnjs.cloudflare.com'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})).concat(PRELOAD.map((u) => c.add(new Request(u, { mode: 'cors' })).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
