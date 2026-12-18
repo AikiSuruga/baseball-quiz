@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" href="favicon-32.png">
   <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
-  <title>わくわくゲームひろば｜守備マスタークイズ・プロ野球クイズ2026・みんなでクイズ大会・サイバー野球・エアホッケー・杉並区民マラソン・丹後大学駅伝・カートレース・放課後ダッシュ！・ゆきやまソリ・サーファーズ！・ドッカン！せんしゃバトル・ぷにぷにブロック・ともちゃんを探せ・クリスタル・デュエル・キッズビート★パーティー！・ドカン！だいばくはつ・きらきら☆ドリームきせかえ</title>
+  <title>わくわくゲームひろば｜守備マスタークイズ・プロ野球クイズ2026・みんなでクイズ大会・サイバー野球・エアホッケー・杉並区民マラソン・丹後大学駅伝・カートレース・放課後ダッシュ！・ゆきやまソリ・サーファーズ！・ドッカン！せんしゃバトル・ぷにぷにブロック・ともちゃんを探せ・クリスタル・デュエル・キッズビート★パーティー！・はなうたメーカー・ドカン！だいばくはつ・きらきら☆ドリームきせかえ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -29,33 +29,36 @@
     .nb { display: inline-block; white-space: nowrap; }
     .site-title { white-space: nowrap; font-size: clamp(22px, 7.2vw, 48px); line-height: 1.2; }
     /* ジャンルの切りかえボタン */
-    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; padding: 2px; }
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 2px; }
     .chips::-webkit-scrollbar { display: none; }
     .chip { flex-shrink: 0; border: 2px solid rgba(255,255,255,.85); background: rgba(255,255,255,.22); color: #fff; font-weight: 900;
-      font-size: 12.5px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; backdrop-filter: blur(4px); }
+      font-size: 12px; padding: 5px 10px; border-radius: 999px; white-space: nowrap; backdrop-filter: blur(4px); }
     .chip.active { background: #fff; color: #4f46e5; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
     .chip-vs.active { color: #db2777; }
     /* ジャンルの見出し */
-    .genre { margin-top: 26px; }
-    .genre-title { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 900; font-size: 1.15rem; margin-bottom: 10px; text-shadow: 0 2px 6px rgba(0,0,0,.18); }
-    .genre-icon { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 3px 8px rgba(0,0,0,.18); border: 2px solid #fff; }
+    .genre { margin-top: 18px; }
+    .genre-title { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 900; font-size: 1.05rem; margin-bottom: 8px; text-shadow: 0 2px 6px rgba(0,0,0,.18); }
+    .genre-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 3px 8px rgba(0,0,0,.18); border: 2px solid #fff; }
     .count { font-size: 12px; background: rgba(255,255,255,.3); border-radius: 999px; padding: 1px 9px; }
     /* ゲームカード */
-    .grid-games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    @media (min-width: 640px) { .grid-games { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
-    @media (min-width: 960px) { .grid-games { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    .game { display: flex; flex-direction: column; background: #fff; border-radius: 20px; overflow: hidden; text-decoration: none;
-      box-shadow: 0 8px 20px rgba(30, 27, 75, .18); transition: transform .15s ease, box-shadow .15s ease; }
+    /* コンパクトな よこ長カード（スマホは 1れつ、ひろい画面は 2〜3れつ） */
+    .grid-games { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    @media (min-width: 560px) { .grid-games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+    @media (min-width: 960px) { .grid-games { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .game { position: relative; display: flex; flex-direction: row; align-items: center; gap: 11px; background: #fff; border-radius: 18px;
+      padding: 8px 26px 8px 8px; text-decoration: none;
+      box-shadow: 0 5px 14px rgba(30, 27, 75, .16); transition: transform .15s ease, box-shadow .15s ease; }
+    .game::after { content: '›'; position: absolute; right: 10px; top: 50%; transform: translateY(-52%); font-size: 26px; font-weight: 900; color: #cbd5e1; line-height: 1; }
     .game:active { transform: translateY(3px) scale(.985); }
     @media (hover: hover) { .game:hover { transform: translateY(-4px); box-shadow: 0 16px 28px rgba(30, 27, 75, .28); } }
-    .thumb { position: relative; aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; }
-    .thumb .icon { font-size: clamp(2.4rem, 11vw, 3.4rem); line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+    .thumb { position: relative; flex-shrink: 0; width: 64px; height: 64px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+    .thumb .icon { font-size: 2.1rem; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
     .thumb .icon svg { width: 1.15em; height: 1.15em; display: block; }
-    .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
     .tag { font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
-    .body { padding: 9px 10px 11px; display: flex; flex-direction: column; flex: 1; }
-    .body h3 { font-weight: 900; color: #1e293b; font-size: 14px; line-height: 1.35; }
-    .body p { font-weight: 700; color: #64748b; font-size: 11px; line-height: 1.5; margin-top: 3px; flex: 1; }
+    .body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .body h3 { font-weight: 900; color: #1e293b; font-size: 14.5px; line-height: 1.3; }
+    .body p { font-weight: 700; color: #64748b; font-size: 11px; line-height: 1.45; margin-top: 2px; }
     .hidden-by-filter { display: none !important; }
     /* アプリにする ボタンと 説明シート */
     .install-pill { margin-top: 12px; background: #fff; color: #4f46e5; font-weight: 900; font-size: 13px; padding: 7px 16px; border-radius: 999px; box-shadow: 0 4px 12px rgba(30,27,75,.2); }
@@ -91,7 +94,7 @@
       <button class="chip" data-filter="sports">⚾ スポーツ</button>
       <button class="chip" data-filter="race">🏎️ レース・アクション</button>
       <button class="chip" data-filter="puzzle">🧩 パズル・カード</button>
-      <button class="chip" data-filter="music">🎵 リズム</button>
+      <button class="chip" data-filter="music">🎵 おんがく</button>
       <button class="chip" data-filter="party">🎲 パーティー</button>
       <button class="chip" data-filter="dress">👗 きせかえ</button>
       <button class="chip chip-vs" data-filter="vs">📱 スマホでたいせん</button>
@@ -178,11 +181,15 @@
       </div>
     </section>
     <section class="genre" data-genre="music">
-      <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-violet-500 to-pink-500">🎵</span>リズム<span class="count">1</span></h2>
+      <h2 class="genre-title"><span class="genre-icon bg-gradient-to-br from-violet-500 to-pink-500">🎵</span>おんがく<span class="count">2</span></h2>
       <div class="grid-games">
         <a href="beat.html" class="game card" data-genre="music" data-vs="1">
           <div class="thumb bg-gradient-to-br from-violet-600 to-fuchsia-500"><span class="icon">🎧</span></div>
           <div class="body"><h3><span class="nb">キッズビート</span><wbr><span class="nb">★パーティー！</span></h3><p><span class="nb">リズムに あわせて</span><wbr><span class="nb">タップ！</span><wbr><span class="nb">みんなで</span><wbr><span class="nb">スコア<ruby>対決<rt>たいけつ</rt></ruby></span></p><div class="badges"><span class="tag bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">📱 4人たいせん</span></div></div>
+        </a>
+        <a href="hanauta.html" class="game card" data-genre="music">
+          <div class="thumb bg-gradient-to-br from-pink-400 to-amber-300"><span class="icon">🎤</span></div>
+          <div class="body"><h3><span class="nb">はなうた</span><wbr><span class="nb">メーカー</span></h3><p><span class="nb">はなうたが</span><wbr><span class="nb">おんがくに</span><wbr><span class="nb">へんしん！</span></p><div class="badges"><span class="tag bg-pink-50 text-pink-700 ring-1 ring-pink-200">🎤 マイクを つかう</span></div></div>
         </a>
       </div>
     </section>
