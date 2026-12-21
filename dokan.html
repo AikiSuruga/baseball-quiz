@@ -243,6 +243,16 @@
       filter: grayscale(0.85) brightness(0.65);
       opacity: 0.7;
     }
+    /* 残り1個がばくだんだったことを明かす表示 */
+    .switch-btn.is-bomb-reveal .switch-dome {
+      transform: translateY(-8px) scale(1.1);
+      box-shadow: 0 0 0 4px #ffe600, 0 0 22px #ff3b30, inset 0 -6px 0 rgba(0,0,0,0.3);
+      animation: bombRevealPulse 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes bombRevealPulse {
+      from { transform: translateY(-6px) scale(1.05); }
+      to { transform: translateY(-10px) scale(1.15); }
+    }
 
     /* キャラアニメーション */
     .char-stage-wrap {
@@ -2114,7 +2124,8 @@ var __firebase_config = '{"peer":true}';
     let myOnlineAvatarId = 'boy';
     let avatarPickerCtx = null; // { mode: 'local'|'online', slotIdx: number, selectedId: string }
     let activeActionTimers = [];
-    let currentActors = []; // [{ pIdx, el, swX, swY }]
+    let currentActors = []; // [{ pIdx, el, landX, landY }]
+    let overlayTimer = null;
 
     // 共通ゲーム状態
     let gameMode = 'local'; // 'local' | 'online'
@@ -2175,12 +2186,14 @@ var __firebase_config = '{"peer":true}';
 
     window.openPwaModal = function() {
       sfx.playClick();
-      document.getElementById('modal-pwa').classList.add('open');
+      const modal = document.getElementById('modal-pwa');
+      if (modal) modal.classList.add('open');
     };
 
     window.closePwaModal = function() {
       sfx.playClick();
-      document.getElementById('modal-pwa').classList.remove('open');
+      const modal = document.getElementById('modal-pwa');
+      if (modal) modal.classList.remove('open');
     };
 
     function showInfoModal(title, msg, icon = '⚠️') {
@@ -2449,6 +2462,7 @@ var __firebase_config = '{"peer":true}';
       };
       initGameScreenUI();
       showOverlay('じゅんばんきめ！', order.map((idx, r) => `${r + 1}ばん：${players[idx].name}`).join('<br>'), 1900, () => {
+        if (currentScreen !== 'game') return;
         sfx.startBgm(250);
         promptLocalTurn();
       });
@@ -2472,6 +2486,15 @@ var __firebase_config = '{"peer":true}';
       currentActors = [];
       const layer = document.getElementById('actor-layer');
       if (layer) layer.innerHTML = '';
+    }
+
+    function clearOverlay() {
+      if (overlayTimer) {
+        clearTimeout(overlayTimer);
+        overlayTimer = null;
+      }
+      const ov = document.getElementById('overlay-banner');
+      if (ov) ov.classList.add('hidden');
     }
 
     function getSwitchCenterCoords(switchIdx) {
@@ -2658,8 +2681,24 @@ var __firebase_config = '{"peer":true}';
       }
     }
 
+    // 最後の1個だけが残ってセーフでラウンド終了するときのネタバラシ表示
+    function revealRemainingBomb() {
+      const rem = getAvailableSwitches();
+      if (rem.length !== 1 || rem[0] !== gameState.boomIndex) return;
+      const lastBtn = document.getElementById(`switch-btn-${rem[0]}`);
+      if (!lastBtn) return;
+      lastBtn.classList.add('is-bomb-reveal');
+      lastBtn.disabled = true;
+      const dome = lastBtn.querySelector('.switch-dome');
+      if (dome) {
+        dome.style.background = 'linear-gradient(180deg, #ff5e5e 0%, #5c0011 100%)';
+        dome.textContent = '💣';
+      }
+    }
+
     function initGameScreenUI() {
       clearPressActors();
+      clearOverlay();
       showScreen('game');
       isAnimating = false;
       lastActionId = null;
@@ -2797,11 +2836,13 @@ var __firebase_config = '{"peer":true}';
     }
 
     function showOverlay(title, bodyHtml, duration = 1600, cb = null) {
+      clearOverlay();
       const ov = document.getElementById('overlay-banner');
       document.getElementById('overlay-banner-title').textContent = title;
       document.getElementById('overlay-banner-body').innerHTML = bodyHtml;
       ov.classList.remove('hidden');
-      setTimeout(() => {
+      overlayTimer = setTimeout(() => {
+        overlayTimer = null;
         ov.classList.add('hidden');
         if (cb) cb();
       }, duration);
@@ -2816,6 +2857,24 @@ var __firebase_config = '{"peer":true}';
         if (!gameState.pressed[i]) list.push(i);
       }
       return list;
+    }
+
+    function startNextLocalRoundAfterAllSafe() {
+      const alive = gameState.players.filter(p => p.alive);
+      if (alive.length <= 1) {
+        showVictoryScreen(alive[0] || gameState.players[0]);
+        return;
+      }
+      gameState.round += 1;
+      const sc = Math.min(5, alive.length + 1);
+      gameState.switchCount = sc;
+      gameState.pressed = Array(sc).fill(false);
+      gameState.boomIndex = Math.floor(Math.random() * sc);
+      advanceTurnPointer();
+      renderSwitchesAndCables();
+      updateGameBadges();
+      renderGameCharacter('idle');
+      promptLocalTurn();
     }
 
     function promptLocalTurn() {
@@ -2920,12 +2979,32 @@ var __firebase_config = '{"peer":true}';
               setBanner(`ピロリン♪ ${p.name} セーフ！`);
               renderSwitchesAndCables();
               updateGameBadges();
+
+              // 最後の2つから1つを選んでセーフだった場合（残り1個＝ばくだん確定）はラウンド終了して次へ
+              const remAfter = getAvailableSwitches().length;
               scheduleAction(() => {
                 clearPressActors();
-                if (onDone) onDone(false);
-                else {
-                  advanceTurnPointer();
-                  promptLocalTurn();
+                if (remAfter <= 1) {
+                  revealRemainingBomb();
+                  sfx.playOverlapFanfare();
+                  const nextRoundNum = gameState.round + 1;
+                  setBanner('みんな セーフ！のこり1こは ばくだん！');
+                  showOverlay(
+                    'みんな セーフ！',
+                    `のこりの 1こは ばくだん！<br>つぎは ラウンド ${nextRoundNum}！`,
+                    1800,
+                    () => {
+                      if (currentScreen !== 'game') return;
+                      if (onDone) onDone(false);
+                      else startNextLocalRoundAfterAllSafe();
+                    }
+                  );
+                } else {
+                  if (onDone) onDone(false);
+                  else {
+                    advanceTurnPointer();
+                    promptLocalTurn();
+                  }
                 }
               }, 1050);
             }
@@ -2975,6 +3054,7 @@ var __firebase_config = '{"peer":true}';
           gameState.boomIndex = Math.floor(Math.random() * sc);
           advanceTurnPointer();
           showOverlay(`ラウンド ${gameState.round}`, `のこりは ${alive.length}にん！<br>スイッチは ${sc}こ！`, 1400, () => {
+            if (currentScreen !== 'game') return;
             renderSwitchesAndCables();
             updateGameBadges();
             renderGameCharacter('idle');
@@ -2999,6 +3079,7 @@ var __firebase_config = '{"peer":true}';
     ============================================================ */
     function showVictoryScreen(winner) {
       clearPressActors();
+      clearOverlay();
       sfx.stopBgm();
       sfx.playVictory();
       const av = document.getElementById('winner-avatar');
@@ -3036,6 +3117,7 @@ var __firebase_config = '{"peer":true}';
 
     window.backToTitleClean = function() {
       clearPressActors();
+      clearOverlay();
       sfx.stopBgm();
       if (simTimerInterval) { clearInterval(simTimerInterval); simTimerInterval = null; }
       if (roomUnsub) { roomUnsub(); roomUnsub = null; }
@@ -3462,6 +3544,24 @@ var __firebase_config = '{"peer":true}';
                 updatedAt: Date.now()
               });
             }
+          } else if (getAvailableSwitches().length <= 1) {
+            // 最後の2つから1つを選んでセーフ（残り1個＝ばくだん確定）→ ラウンドを終了して次ラウンドへ
+            const alive = gameState.players.filter(p => p.alive);
+            if (alive.length <= 1) {
+              await updateDoc(roomRef(roomCode), { status: 'result', players: gameState.players, updatedAt: Date.now() });
+            } else {
+              const sc = Math.min(5, alive.length + 1);
+              advanceTurnPointer();
+              await updateDoc(roomRef(roomCode), {
+                round: gameState.round + 1,
+                switchCount: sc,
+                pressed: Array(sc).fill(false),
+                boomIndex: Math.floor(Math.random() * sc),
+                turnPos: gameState.turnPos,
+                lastAction: null,
+                updatedAt: Date.now()
+              });
+            }
           } else {
             advanceTurnPointer();
             await updateDoc(roomRef(roomCode), {
@@ -3487,9 +3587,15 @@ var __firebase_config = '{"peer":true}';
         if (overlaps.length > 0) {
           sfx.playOverlapFanfare();
           const msg = overlaps.map(([sw, arr]) => `${arr.map(i => gameState.players[i].name).join('と ')}が ${Number(sw) + 1}ばんで かさなった！`).join('<br>');
-          showOverlay('いっしょに おすぞ！', msg, 1800, () => runOverlapChecks(Object.entries(groups)));
+          showOverlay('いっしょに おすぞ！', msg, 1800, () => {
+            if (currentScreen !== 'game') return;
+            runOverlapChecks(Object.entries(groups));
+          });
         } else {
-          showOverlay('せーの！', 'みんなで オープン！', 1100, () => runOverlapChecks(Object.entries(groups)));
+          showOverlay('せーの！', 'みんなで オープン！', 1100, () => {
+            if (currentScreen !== 'game') return;
+            runOverlapChecks(Object.entries(groups));
+          });
         }
       }
     }
@@ -3498,14 +3604,48 @@ var __firebase_config = '{"peer":true}';
       let i = 0;
       const next = async () => {
         if (i >= entries.length) {
-          if (isHost) {
-            const players = gameState.players.map(p => ({ ...p, choice: null }));
-            await updateDoc(roomRef(roomCode), {
-              players, pressed: gameState.pressed, lastAction: null, updatedAt: Date.now()
-            });
+          const roundResetNeeded = getAvailableSwitches().length <= 1;
+          const finishOverlap = async () => {
+            if (currentScreen !== 'game') return;
+            if (isHost) {
+              const players = gameState.players.map(p => ({ ...p, choice: null }));
+              if (roundResetNeeded) {
+                const alive = gameState.players.filter(p => p.alive);
+                const sc = Math.min(5, alive.length + 1);
+                await updateDoc(roomRef(roomCode), {
+                  players,
+                  round: gameState.round + 1,
+                  switchCount: sc,
+                  pressed: Array(sc).fill(false),
+                  boomIndex: Math.floor(Math.random() * sc),
+                  lastAction: null,
+                  updatedAt: Date.now()
+                });
+              } else {
+                await updateDoc(roomRef(roomCode), {
+                  players, pressed: gameState.pressed, lastAction: null, updatedAt: Date.now()
+                });
+              }
+            }
+            isAnimating = false;
+            refreshOnlinePrompt();
+          };
+
+          if (roundResetNeeded) {
+            // 選んだスイッチがすべてセーフで残り1個（ばくだん）だけになったらラウンド終了して次ラウンドへ
+            revealRemainingBomb();
+            sfx.playOverlapFanfare();
+            const nextRoundNum = gameState.round + 1;
+            setBanner('みんな セーフ！のこり1こは ばくだん！');
+            showOverlay(
+              'みんな セーフ！',
+              `のこりの 1こは ばくだん！<br>つぎは ラウンド ${nextRoundNum}！`,
+              1800,
+              finishOverlap
+            );
+          } else {
+            await finishOverlap();
           }
-          isAnimating = false;
-          refreshOnlinePrompt();
           return;
         }
         const [swStr, pIndices] = entries[i++];
@@ -3573,6 +3713,7 @@ var __firebase_config = '{"peer":true}';
               renderGameCharacter('safe');
               setPressActorsState('safe');
               renderSwitchesAndCables();
+              updateGameBadges();
               setBanner(`セーフ！ ${names}`);
               scheduleAction(() => {
                 clearPressActors();
