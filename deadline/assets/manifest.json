@@ -1,7 +1,7 @@
 {
-  "player": false,
-  "normal": false,
-  "fast": false,
-  "ranged": false,
-  "boss": false
+  "player": true,
+  "normal": true,
+  "fast": true,
+  "ranged": true,
+  "boss": true
 }

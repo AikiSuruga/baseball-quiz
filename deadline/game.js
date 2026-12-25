@@ -336,17 +336,23 @@ gunGroup.add(muzzleLight);
 playerGroup.position.set(-0.6, 0, 1.9);
 scene.add(playerGroup);
 
+let playerSpriteRef = null;
+let playerSpriteBaseW = 1.6;
+let playerSpriteBaseH = 2.3;
+
 function applyPlayerSpriteIfLoaded() {
   const tex = SPRITE_TEXTURES.player;
   if (!tex) return;
   const img = tex.image;
   const aspect = img && img.height > 0 ? img.width / img.height : 0.7;
-  const h = 2.3;
+  const h = 2.35;
   const w = h * aspect;
+  playerSpriteBaseW = w;
+  playerSpriteBaseH = h;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
     map: tex,
     transparent: true,
-    alphaTest: 0.5
+    alphaTest: 0.45
   }));
   sprite.scale.set(w, h, 1);
   sprite.position.set(0, h / 2, 0);
@@ -354,6 +360,7 @@ function applyPlayerSpriteIfLoaded() {
   leftLeg.hip.visible = false;
   rightLeg.hip.visible = false;
   playerGroup.add(sprite);
+  playerSpriteRef = sprite;
 }
 
 // --- 市街地ブロック ---
@@ -363,18 +370,90 @@ const chunks = [];
 const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.55, metalness: 0.15 });
 const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x3b3d46, roughness: 0.8 });
 
+const hazardLights = [];
+const wireMat = new THREE.LineBasicMaterial({ color: 0x0c0e14, transparent: true, opacity: 0.75 });
+const metalMat = new THREE.MeshStandardMaterial({ color: 0x5c6470, metalness: 0.65, roughness: 0.35 });
+const darkPoleMat = new THREE.MeshStandardMaterial({ color: 0x1c1e24, metalness: 0.6, roughness: 0.5 });
+const tireMat = new THREE.MeshStandardMaterial({ color: 0x111216, roughness: 0.9 });
+const windowMat = new THREE.MeshStandardMaterial({ color: 0x1a2634, metalness: 0.85, roughness: 0.2 });
+
+function createAbandonedCar(x, z, rotY) {
+  const car = new THREE.Group();
+  car.position.set(x, 0, z);
+  car.rotation.y = rotY;
+  const bodyColors = [0x3d2224, 0x26323d, 0x3b3d3e, 0x4a4e54];
+  const bMat = new THREE.MeshStandardMaterial({
+    color: bodyColors[Math.floor(Math.random() * bodyColors.length)],
+    metalness: 0.55,
+    roughness: 0.45
+  });
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.58, 3.8), bMat);
+  lower.position.y = 0.52;
+  car.add(lower);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.52, 1.9), bMat);
+  cabin.position.set(0, 1.02, -0.15);
+  car.add(cabin);
+  const wind = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.42, 1.96), windowMat);
+  wind.position.set(0, 1.02, -0.15);
+  car.add(wind);
+
+  [[-0.82, 1.18], [0.82, 1.18], [-0.82, -1.18], [0.82, -1.18]].forEach(([wx, wz]) => {
+    const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.24, 10), tireMat);
+    tire.rotation.z = Math.PI / 2;
+    tire.position.set(wx, 0.32, wz);
+    car.add(tire);
+  });
+
+  // ヘッドライト & テールランプ（ハザード点滅）
+  const headMat = new THREE.MeshBasicMaterial({ color: 0xffeed0 });
+  const tailMat = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
+  [-0.58, 0.58].forEach((lx) => {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.06), headMat);
+    hl.position.set(lx, 0.56, -1.91);
+    car.add(hl);
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.06), tailMat);
+    tl.position.set(lx, 0.56, 1.91);
+    car.add(tl);
+    hazardLights.push(tl);
+  });
+  return car;
+}
+
+function createVendingMachine(x, z, rotY) {
+  const vm = new THREE.Group();
+  vm.position.set(x, 0.2, z);
+  vm.rotation.y = rotY;
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(1.0, 1.85, 0.68),
+    new THREE.MeshStandardMaterial({ color: Math.random() > 0.5 ? 0xb52b27 : 0x20608a, roughness: 0.45 })
+  );
+  body.position.y = 0.92;
+  vm.add(body);
+  const screen = new THREE.Mesh(
+    new THREE.BoxGeometry(0.84, 0.9, 0.05),
+    new THREE.MeshBasicMaterial({ color: 0xe8f7ff })
+  );
+  screen.position.set(0, 1.25, 0.34);
+  vm.add(screen);
+  return vm;
+}
+
 function createStreetChunk(zPos) {
   const chunk = new THREE.Group();
   chunk.position.z = zPos;
+
   const road = new THREE.Mesh(new THREE.PlaneGeometry(10, CHUNK_LENGTH), roadMat);
   road.rotation.x = -Math.PI / 2;
   chunk.add(road);
+
   [-7, 7].forEach((x) => {
     const sw = new THREE.Mesh(new THREE.BoxGeometry(4, 0.2, CHUNK_LENGTH), sidewalkMat);
     sw.position.set(x, 0.1, 0);
     chunk.add(sw);
   });
+
   [-1, 1].forEach((side) => {
+    // ビル群とネオン看板
     for (let i = 0; i < 2; i++) {
       const bW = 5 + Math.random() * 2;
       const bH = 12 + Math.random() * 18;
@@ -385,6 +464,7 @@ function createStreetChunk(zPos) {
       );
       building.position.set(side * (9.2 + bW / 2), bH / 2, (i - 0.5) * (CHUNK_LENGTH / 2));
       chunk.add(building);
+
       if (Math.random() > 0.3) {
         const nTex = neonData[Math.floor(Math.random() * neonData.length)];
         const sign = new THREE.Mesh(
@@ -395,19 +475,66 @@ function createStreetChunk(zPos) {
         chunk.add(sign);
       }
     }
-    const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.1, 5.6, 6),
-      new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.6 })
-    );
-    pole.position.set(side * 5.2, 2.8, 0);
+
+    // ガードレール
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, CHUNK_LENGTH - 1.5), metalMat);
+    rail.position.set(side * 5.05, 0.78, 0);
+    chunk.add(rail);
+    for (let p = -8; p <= 8; p += 4) {
+      const rPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.08), metalMat);
+      rPost.position.set(side * 5.05, 0.45, p);
+      chunk.add(rPost);
+    }
+
+    // 街灯・電柱
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 6.2, 6), darkPoleMat);
+    pole.position.set(side * 5.25, 3.1, 0);
     chunk.add(pole);
+
     const lamp = new THREE.Mesh(
-      new THREE.BoxGeometry(0.85, 0.15, 0.28),
+      new THREE.BoxGeometry(0.95, 0.14, 0.28),
       new THREE.MeshBasicMaterial({ color: 0xffe4b5 })
     );
-    lamp.position.set(side * 4.8, 5.6, 0);
+    lamp.position.set(side * 4.75, 5.9, 0);
     chunk.add(lamp);
+
+    // たわむ電線（奥行き方向）
+    const wirePts = [];
+    for (let w = 0; w <= 6; w++) {
+      const t = w / 6;
+      const wz = -CHUNK_LENGTH / 2 + t * CHUNK_LENGTH;
+      const sag = Math.sin(t * Math.PI) * 0.45;
+      wirePts.push(new THREE.Vector3(side * 5.25, 6.1 - sag, wz));
+    }
+    chunk.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wirePts), wireMat));
+
+    // 信号機（一部チャンク）
+    if (Math.random() > 0.6) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.12), darkPoleMat);
+      arm.position.set(side * 3.9, 5.1, -6);
+      chunk.add(arm);
+      const sigBox = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.34, 0.25), darkPoleMat);
+      sigBox.position.set(side * 3.2, 5.1, -5.85);
+      chunk.add(sigBox);
+      const redLight = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff2a3c }));
+      redLight.position.set(side * 3.2 - 0.25, 5.1, -5.72);
+      chunk.add(redLight);
+    }
+
+    // 自動販売機
+    if (Math.random() > 0.45) {
+      chunk.add(createVendingMachine(side * 8.15, (Math.random() - 0.5) * 12, side > 0 ? -Math.PI / 2 : Math.PI / 2));
+    }
   });
+
+  // 放置車両（ハザードランプ付き・中央の射線を塞ぎすぎないよう路肩寄り）
+  if (Math.random() > 0.4) {
+    const carSide = Math.random() > 0.5 ? 1 : -1;
+    const carX = carSide * (3.1 + Math.random() * 0.5);
+    const carZ = (Math.random() - 0.5) * 10;
+    chunk.add(createAbandonedCar(carX, carZ, (Math.random() - 0.5) * 0.25));
+  }
+
   scene.add(chunk);
   return chunk;
 }
@@ -1211,7 +1338,7 @@ function animate() {
   }
   rainPoints.geometry.attributes.position.needsUpdate = true;
 
-  // 主人公ランニングモーション（膝を後ろに曲げる）+ 左腕の振り
+  // 主人公ランニングモーション（3Dフォールバック + 画像スプライト共通）
   const runPhase = elapsed * 11;
   leftLeg.hip.rotation.x = Math.sin(runPhase) * 0.65;
   rightLeg.hip.rotation.x = Math.sin(runPhase + Math.PI) * 0.65;
@@ -1220,6 +1347,20 @@ function animate() {
   leftArmGroup.rotation.x = Math.sin(runPhase + Math.PI) * 0.5;
   torsoGroup.rotation.x = 0.12;
   playerGroup.position.y = Math.abs(Math.sin(runPhase)) * 0.09;
+  playerGroup.rotation.z = Math.cos(runPhase * 0.5) * 0.03;
+
+  // スプライト表示時の伸縮・射撃反動
+  if (playerSpriteRef) {
+    const recoil = muzzleFlashTimer > 0 ? 1.04 : 1.0;
+    const bobStretch = 1.0 + Math.sin(runPhase * 2) * 0.025;
+    playerSpriteRef.scale.set(playerSpriteBaseW * recoil, playerSpriteBaseH * bobStretch, 1);
+  }
+
+  // 放置車両のハザードランプ点滅
+  const hazardOn = Math.floor(elapsed * 2.2) % 2 === 0;
+  for (let i = 0; i < hazardLights.length; i++) {
+    hazardLights[i].visible = hazardOn;
+  }
 
   if (screenShake > 0) {
     screenShake -= delta;
@@ -1366,8 +1507,25 @@ function animate() {
           continue;
         }
       }
-      if (d.hitFlash > 0) { d.hitFlash -= delta; d.bodyMat.color.setHex(0xff2a6d); }
-      else { d.bodyMat.color.setHex(d.baseColor); }
+      // ゾンビのスプライト揺れ・歩きアニメーション
+      if (d.type === 'normal') {
+        e.rotation.z = Math.sin(elapsed * 5.2 + e.id) * 0.09;
+        e.position.y = Math.abs(Math.sin(elapsed * 5.2 + e.id)) * 0.08;
+      } else if (d.type === 'fast') {
+        e.rotation.z = Math.sin(elapsed * 14 + e.id) * 0.14;
+        e.position.y = Math.abs(Math.sin(elapsed * 14 + e.id)) * 0.16;
+      } else if (d.type === 'ranged') {
+        e.position.y = Math.sin(elapsed * 3.5 + e.id) * 0.07;
+      } else if (d.type === 'boss') {
+        e.rotation.z = Math.sin(elapsed * 2.2) * 0.04;
+        e.position.y = Math.abs(Math.sin(elapsed * 4.4)) * 0.14;
+      }
+      if (d.hitFlash > 0) {
+        d.hitFlash -= delta;
+        d.bodyMat.color.setHex(0xff2a6d);
+      } else {
+        d.bodyMat.color.setHex(d.baseColor);
+      }
     }
 
     // Raycaster判定（見えないヒットボックス + ボス弱点 + 敵の弾）
