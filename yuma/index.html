@@ -1,407 +1,624 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <!-- アプリ化（PWA）：ゲームひろば 共通の設定（yuma/ フォルダの中なので ../ で 1つ上を さす） -->
-  <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="theme-color" content="#111318">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="ゲームひろば">
-  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="../favicon-32.png">
-  <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {}));</script>
-  <title>ゆまの野望（やぼう）— 戦国（せんごく）シミュレーション＆クイズ</title>
-  <style>
-    :root {
-      --bg: #111318;
-      --panel: #1b1f29;
-      --panel-2: #242a37;
-      --ink: #f3f0e6;
-      --muted: #b6b1a3;
-      --accent: #d4a038;
-      --border: rgba(255,255,255,0.14);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-      background: radial-gradient(circle at top, #1d2230, var(--bg) 65%);
-      color: var(--ink);
-      min-height: 100vh;
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
-    }
-    ruby rt { font-size: 0.62em; color: var(--accent); }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 16px; border-bottom: 1px solid var(--border);
-      background: rgba(17,19,24,0.92); position: sticky; top: 0; z-index: 20;
-    }
-    h1 { margin: 0; font-size: 1.15rem; color: var(--accent); }
-    .status-bar { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; }
-    .pill { background: var(--panel-2); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); }
-    main { max-width: 1200px; margin: 0 auto; padding: 14px; display: grid; gap: 16px; }
-    .grid-2 { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .card h2 { margin: 0 0 10px; font-size: 1rem; color: var(--accent); }
-    .clan-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
-    .clan-btn {
-      text-align: left; background: var(--panel-2); color: var(--ink);
-      border: 1px solid var(--border); border-radius: 10px; padding: 8px; cursor: pointer;
-      display: flex; gap: 8px; align-items: center;
-    }
-    .clan-btn.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .clan-btn.conquered { opacity: 0.55; border-style: dashed; }
-    .thumb, .mon-badge {
-      width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
-      display: grid; place-items: center; background: #10131a; border: 1px solid var(--border); font-size: 0.72rem;
-    }
-    .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
-    .portrait-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-    .portrait-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
-    .portrait-mon {
-      width: 100%; aspect-ratio: 1 / 1; display: grid; place-items: center;
-      background: #121620; color: var(--accent); font-weight: 700; padding: 8px; text-align: center;
-    }
-    .portrait-meta { padding: 8px; font-size: 0.82rem; }
-    .log {
-      max-height: 240px; overflow-y: auto; background: #0f1218;
-      border-radius: 10px; padding: 10px; font-size: 0.85rem; line-height: 1.65; border: 1px solid var(--border);
-    }
-    .bottom-bar {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(17,19,24,0.96);
-      border-top: 1px solid var(--border);
-    }
-    button.action {
-      flex: 1; background: var(--accent); color: #14120d; border: none;
-      border-radius: 10px; padding: 11px 10px; font-weight: 700; cursor: pointer; font-size: 0.92rem;
-    }
-    button.secondary { background: var(--panel-2); color: var(--ink); border: 1px solid var(--border); flex: 0 0 auto; }
-    .nb { white-space: nowrap; display: inline-block; }
-    .menu-link { color: var(--ink); text-decoration: none; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; }
-    .title-row { display: flex; align-items: center; gap: 10px; }
-    /* さいごの けっかを 下に すこし 出す（スマホで ログが 見えなくても わかるように） */
-    #toast { position: fixed; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 40;
-      background: rgba(36,42,55,0.97); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px;
-      font-size: 0.88rem; line-height: 1.5; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; pointer-events: none; }
-    #toast.show { opacity: 1; transform: translateY(0); }
-    .mon-badge { color: #fff; font-weight: 800; font-size: 1.1rem; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: var(--panel); border: 1px solid var(--accent); border-radius: 14px; max-width: 520px; width: 100%; padding: 18px; }
-    .choice-btn {
-      display: block; width: 100%; text-align: left; margin-top: 8px;
-      padding: 10px 12px; border-radius: 8px; background: var(--panel-2);
-      color: var(--ink); border: 1px solid var(--border); cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#111318">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ゲームひろば">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../favicon-32.png">
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {}));</script>
+<title>ゆまの野望 — 戦国シミュレーション＆クイズ</title>
+<style>
+:root{--bg:#111318;--panel:#1b1f29;--panel-2:#242a37;--ink:#f3f0e6;--muted:#b6b1a3;--accent:#d4a038;--good:#4ade80;--bad:#f87171;--border:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:radial-gradient(circle at top,#1d2230,var(--bg) 65%);color:var(--ink);min-height:100vh;word-break:auto-phrase;line-break:strict}
+ruby rt{font-size:.6em;color:var(--accent)}
+button{font-family:inherit}
+.nb{white-space:nowrap;display:inline-block}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border);background:rgba(17,19,24,.94);position:sticky;top:0;z-index:20}
+h1{margin:0;font-size:1.15rem;color:var(--accent)}
+.title-row{display:flex;align-items:center;gap:10px}
+.menu-link{color:var(--ink);text-decoration:none;font-size:.8rem;font-weight:700;white-space:nowrap;background:var(--panel-2);border:1px solid var(--border);border-radius:999px;padding:5px 10px}
+.status-bar{display:flex;gap:6px;flex-wrap:wrap;font-size:.8rem}
+.pill{background:var(--panel-2);padding:4px 9px;border-radius:999px;border:1px solid var(--border);white-space:nowrap}
+main{max-width:1100px;margin:0 auto;padding:12px;display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px}
+.card h2{margin:0 0 8px;font-size:1rem;color:var(--accent)}
+.muted{color:var(--muted);font-size:.85rem;line-height:1.6}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;align-items:start}
+@media(max-width:820px){.layout{grid-template-columns:1fr}}
+.thumb,.mon-badge{width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;display:grid;place-items:center;border:1px solid var(--border);color:#fff;font-weight:800;font-size:1.15rem;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.big{width:96px;height:96px;font-size:2rem;border-radius:12px}
+@media(max-width:420px){.big{width:64px;height:64px;font-size:1.4rem}.vs strong{font-size:.85rem}}
+/* start */
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pick{display:flex;gap:8px;align-items:center;text-align:left;background:var(--panel-2);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:8px;cursor:pointer}
+.pick small{color:var(--muted)}
+.pick.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* map */
+#map{width:100%;height:auto;display:block;background:#0d1a26;border-radius:10px;touch-action:manipulation}
+#map .node{cursor:pointer}
+#map text{pointer-events:none;font-weight:800}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-top:6px}
+.info{display:flex;gap:10px;align-items:flex-start}
+.info h3{margin:0 0 2px;font-size:1rem}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.action{flex:1;min-width:0;background:var(--accent);color:#14120d;border:none;border-radius:10px;padding:11px 8px;font-weight:800;cursor:pointer;font-size:.95rem}
+button.action:disabled{opacity:.45;cursor:default}
+button.secondary{background:var(--panel-2);color:var(--ink);border:1px solid var(--border)}
+.dev{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dev button{background:var(--panel-2);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:8px 4px;cursor:pointer;font-size:.85rem;line-height:1.4}
+.dev button b{display:block;font-size:.95rem;color:var(--accent)}
+.dev button:disabled{opacity:.45}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.rc{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:.78rem;text-align:center;cursor:pointer;color:var(--ink);padding:0}
+.rc img,.rc .pm{width:100%;aspect-ratio:1/1;object-fit:cover;display:grid;place-items:center;font-size:1.8rem;font-weight:800;color:#fff}
+.rc .meta{padding:5px 4px 6px;line-height:1.45}
+.rc.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.rc.locked{opacity:.35}
+.log{max-height:180px;overflow-y:auto;background:#0f1218;border-radius:10px;padding:8px 10px;font-size:.82rem;line-height:1.6;border:1px solid var(--border)}
+/* modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--accent);border-radius:14px;max-width:560px;width:100%;padding:16px;max-height:calc(100vh - 24px);overflow-y:auto}
+.modal h2{margin:0 0 8px;color:var(--accent);font-size:1.1rem}
+.choice{display:block;width:100%;text-align:left;margin-top:8px;padding:11px 12px;border-radius:10px;background:var(--panel-2);color:var(--ink);border:1px solid var(--border);cursor:pointer;font-size:.98rem;line-height:1.45}
+.choice.ok{background:#14532d;border-color:var(--good)}
+.choice.ng{background:#7f1d1d;border-color:var(--bad)}
+.choice.gone{opacity:.25;pointer-events:none}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.8rem;margin-bottom:8px}
+.bar{height:10px;background:#0f1218;border-radius:6px;overflow:hidden;border:1px solid var(--border);margin-top:3px}
+.bar i{display:block;height:100%;transition:width .4s}
+.timer{height:6px;background:#0f1218;border-radius:4px;overflow:hidden;margin:6px 0 10px}
+.timer i{display:block;height:100%;background:var(--accent)}
+.qhead{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--muted)}
+.qtext{font-size:1.05rem;line-height:1.6;margin:4px 0 2px;font-weight:700}
+.fb{min-height:1.6em;font-size:.9rem;margin-top:8px;font-weight:700}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;margin:8px 0}
+.vs .side{display:flex;flex-direction:column;align-items:center;gap:4px}
+.vs .faces{display:flex;gap:6px;justify-content:center}
+.vs .vsmark{font-size:1.6rem;font-weight:900;color:var(--bad)}
+@keyframes inL{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inR{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+.vs .l{animation:inL .6s ease-out both}.vs .r{animation:inR .6s ease-out both}.vs .vsmark{animation:pop .5s .5s both}
+.speech{font-size:.85rem;background:#0f1218;border-radius:8px;padding:6px 8px;border:1px solid var(--border);margin-top:4px;line-height:1.5}
+.hintbtn{background:#1e3a5f;color:#fff;border:1px solid #60a5fa;border-radius:999px;padding:5px 10px;font-size:.8rem;font-weight:700;cursor:pointer}
+.hintbtn:disabled{opacity:.4}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;background:rgba(36,42,55,.97);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;font-size:.88rem;line-height:1.5;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;max-width:560px;margin:0 auto}
+#toast.show{opacity:1;transform:none}
+.hidden{display:none!important}
+</style>
 </head>
 <body>
-  <header>
-    <div class="title-row">
-      <h1>ゆまの<ruby>野望<rt>やぼう</rt></ruby></h1>
-      <a class="menu-link" href="../index.html">🏠 メニュー</a>
-    </div>
-    <div class="status-bar">
-      <span class="pill" id="st-year">1560年 春</span>
-      <span class="pill" id="st-clan">大名: -</span>
-      <span class="pill" id="st-gold">軍資金: 0</span>
-      <span class="pill" id="st-troops">兵力: 0</span>
-      <span class="pill" id="st-progress">制覇: 0/11</span>
-    </div>
-  </header>
+<header>
+  <div class="title-row">
+    <h1>ゆまの<ruby>野望<rt>やぼう</rt></ruby></h1>
+    <a class="menu-link" href="../index.html">🏠 メニュー</a>
+  </div>
+  <div class="status-bar" id="status"></div>
+</header>
 
-  <main>
-    <div class="grid-2">
+<main>
+  <!-- スタート画面 -->
+  <section class="card" id="start">
+    <h2>大名家を選んで天下統一をめざせ</h2>
+    <p class="muted"><span class="nb">日本地図の</span><span class="nb">となりの国だけ</span><span class="nb">攻められます。</span><span class="nb">合戦は</span><span class="nb">その国の</span><span class="nb">クイズ10問勝負。</span><span class="nb">敵も</span><span class="nb">攻めてくるので、</span><span class="nb">国を</span><span class="nb">すべて</span><span class="nb">取られると</span><span class="nb">負けです。</span></p>
+    <div class="pick-grid" id="pick"></div>
+    <div class="btn-row">
+      <button class="action" id="btn-start" disabled>この大名で始める</button>
+      <button class="action secondary hidden" id="btn-continue">つづきから</button>
+    </div>
+  </section>
+
+  <!-- ゲーム画面 -->
+  <div class="layout hidden" id="game">
+    <div style="display:grid;gap:12px">
       <section class="card">
-        <h2><ruby>最初<rt>さいしょ</rt></ruby>に<ruby>選<rt>えら</rt></ruby>ぶ大名家・<ruby>攻<rt>せ</rt></ruby>める<ruby>相手<rt>あいて</rt></ruby></h2>
-        <div class="clan-list" id="clan-list"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <button class="action secondary" id="btn-choose-start">この家を<ruby>自軍<rt>じぐん</rt></ruby>にする</button>
-          <button class="action secondary" id="btn-reset"><ruby>初期化<rt>しょきか</rt></ruby></button>
-        </div>
+        <h2>天下の形勢</h2>
+        <svg id="map" viewBox="0 0 100 100" role="img" aria-label="日本地図"></svg>
+        <div class="legend"><span>◎ 自分の国</span><span>⚔ 攻められる国</span><span>国をタップで くわしく</span></div>
       </section>
-
+      <section class="card" id="info"></section>
+    </div>
+    <div style="display:grid;gap:12px">
       <section class="card">
-        <h2><ruby>合戦<rt>かっせん</rt></ruby>・<ruby>内政<rt>ないせい</rt></ruby>ログ</h2>
+        <h2>内政・徴兵 <small class="muted" id="turn-note"></small></h2>
+        <div class="dev" id="dev"></div>
+        <div class="btn-row"><button class="action secondary" id="btn-recruit"></button></div>
+      </section>
+      <section class="card">
+        <h2>家臣団 <small class="muted" id="ret-count"></small></h2>
+        <div class="roster" id="roster"></div>
+      </section>
+      <section class="card">
+        <h2>記録</h2>
         <div class="log" id="log"></div>
+        <div class="btn-row"><button class="action secondary" id="btn-reset">はじめからやり直す</button></div>
       </section>
     </div>
-
-    <section class="card">
-      <h2><ruby>武将名鑑<rt>ぶしょうめいかん</rt></ruby>（<ruby>家臣<rt>かしん</rt></ruby>22名）</h2>
-      <div class="roster" id="roster"></div>
-    </section>
-  </main>
-
-  <div id="toast"></div>
-
-  <div class="bottom-bar">
-    <button class="action" id="btn-develop"><ruby>内政<rt>ないせい</rt></ruby></button>
-    <button class="action" id="btn-recruit"><ruby>徴兵<rt>ちょうへい</rt></ruby></button>
-    <button class="action" id="btn-attack"><ruby>合戦<rt>かっせん</rt></ruby></button>
   </div>
+</main>
 
-  <div class="modal-backdrop" id="quiz-modal">
-    <div class="modal">
-      <h2 id="quiz-title"><ruby>合戦<rt>かっせん</rt></ruby>クイズ</h2>
-      <p id="quiz-question"></p>
-      <div id="quiz-choices"></div>
-      <div style="margin-top:12px;"><button class="action secondary" id="btn-close-quiz">とじる</button></div>
+<div id="toast"></div>
+
+<!-- 汎用モーダル -->
+<div class="modal-backdrop" id="modal"><div class="modal" id="modal-body"></div></div>
+
+<script src="data/daimyos.js"></script>
+<script src="data/retainers.js"></script>
+<script src="data/quizzes.js"></script>
+<script>
+"use strict";
+const SAVE_KEY = "yuma_no_yabou_save_v3";
+const DAIMYOS = window.YUMA_DAIMYOS || [];
+const RETAINERS = window.YUMA_RETAINERS || [];
+const QUIZ = window.YUMA_QUIZZES || {};
+const D = Object.fromEntries(DAIMYOS.map(d => [d.id, d]));
+const SEASONS = ["春", "夏", "秋", "冬"];
+const QN_ATTACK = 10, QN_DEFEND = 5, Q_TIME = 20;
+
+// 地図の位置（0〜100）ととなりの国
+const POS = { date:[80,15], uesugi:[62,27], hojo:[74,49], takeda:[58,42], imagawa:[64,57], tokugawa:[52,62], oda:[40,56], saito:[46,40], mori:[24,58], chosokabe:[31,73], shimazu:[11,84] };
+const ADJ = {
+  date:["uesugi","hojo"], uesugi:["date","hojo","takeda","saito"], hojo:["date","uesugi","takeda","imagawa"],
+  takeda:["uesugi","hojo","imagawa","tokugawa","saito"], imagawa:["hojo","takeda","tokugawa"], tokugawa:["imagawa","takeda","oda"],
+  oda:["tokugawa","saito","mori","chosokabe"], saito:["oda","takeda","uesugi","mori"], mori:["oda","saito","chosokabe","shimazu"],
+  chosokabe:["mori","shimazu","oda"], shimazu:["mori","chosokabe"]
+};
+const DEV = {
+  com: { name: "商業", eff: "収入アップ" },
+  agr: { name: "農業", eff: "兵の上限・一揆に強い" },
+  cas: { name: "城づくり", eff: "守りの合戦が有利" }
+};
+
+let S = null;          // ゲームの状態
+let busy = false;      // 合戦などの最中
+
+// ---------- ユーティリティ ----------
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const season = () => SEASONS[(S.turn - 1) % 4];
+const owner = id => S.owner[id];
+const myAreas = () => DAIMYOS.filter(d => S.owner[d.id] === S.player).map(d => d.id);
+const lvCost = lv => 250 + lv * 150;
+const troopCap = () => 1500 + myAreas().length * 300 + S.dev.agr * 300;
+const income = () => 60 + myAreas().length * 70 + S.dev.com * 60;
+const castleMult = () => 1 + S.dev.cas * 0.15;
+
+function face(p, cls = "") {
+  const color = p.color || (D[p.clan] && D[p.clan].color) || "#555";
+  if (p.has_image && p.image) return `<img class="thumb ${cls}" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=&quot;mon-badge ${cls}&quot; style=&quot;background:${color}&quot;>${esc(p.name.slice(0,1))}</div>'">`;
+  return `<div class="mon-badge ${cls}" style="background:${color}" title="${esc(p.mon || "")}">${esc(p.name.slice(0, 1))}</div>`;
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
+function log(msg) { S.logs.unshift(`${S.year}年${season()}：${msg}`); S.logs = S.logs.slice(0, 80); }
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function openModal(html) { $("modal-body").innerHTML = html; $("modal").classList.add("open"); $("modal-body").scrollTop = 0; }
+function closeModal() { $("modal").classList.remove("open"); }
+
+// ---------- クイズ ----------
+function normQ(item) {
+  if (Array.isArray(item)) return { q: item[0], a: item[1], w: item.slice(2) };
+  return { q: item.q, a: item.choices[item.answer], w: item.choices.filter((_, i) => i !== item.answer) };
+}
+function drawQuestions(clanId, n) {
+  const pool = QUIZ[clanId] || [];
+  S.used[clanId] = S.used[clanId] || [];
+  let free = pool.map((_, i) => i).filter(i => !S.used[clanId].includes(i));
+  if (free.length < n) { S.used[clanId] = []; free = pool.map((_, i) => i); }
+  const picked = shuffle(free).slice(0, n);
+  S.used[clanId].push(...picked);
+  return picked.map(i => normQ(pool[i]));
+}
+
+// ---------- 状態 ----------
+function newGame(pid) {
+  const d = D[pid];
+  S = {
+    v: 3, player: pid, year: 1560, turn: 1, gold: d.gold, troops: d.troops,
+    dev: { com: 0, agr: 0, cas: 0 },
+    owner: Object.fromEntries(DAIMYOS.map(x => [x.id, x.id])),
+    etroops: Object.fromEntries(DAIMYOS.map(x => [x.id, x.troops])),
+    retainers: RETAINERS.filter(r => r.clan === pid).map(r => r.id),
+    used: {}, teppo: false, teaHint: 0, snow: false, sel: null, over: false, won: false,
+    logs: []
+  };
+  log(`${d.name}として天下統一への道を歩み始めた。`);
+  save();
+}
+function loadSave() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.v === 3 && D[s.player]) return s; } catch (e) {}
+  return null;
+}
+
+// ---------- 描画 ----------
+function renderStart() {
+  $("pick").innerHTML = DAIMYOS.map(d => `<button class="pick" data-id="${d.id}">${face(d)}<div><strong>${esc(d.name)}</strong><br><small><span class="nb">${esc(d.region)}</span> <span class="nb">兵${d.troops}</span></small></div></button>`).join("");
+  $("pick").querySelectorAll(".pick").forEach(b => b.onclick = () => {
+    $("pick").querySelectorAll(".pick").forEach(x => x.classList.toggle("sel", x === b));
+    $("btn-start").disabled = false; $("btn-start").dataset.id = b.dataset.id;
+  });
+  $("btn-continue").classList.toggle("hidden", !loadSave());
+}
+function renderStatus() {
+  if (!S) { $("status").innerHTML = ""; return; }
+  $("status").innerHTML = `<span class="pill">${S.year}年 ${season()}</span><span class="pill">💰 ${S.gold}</span><span class="pill">⚔ 兵 ${S.troops}/${troopCap()}</span><span class="pill">🏯 ${myAreas().length}/${DAIMYOS.length}国</span>`;
+}
+function canAttack(id) { return owner(id) !== S.player && ADJ[id].some(n => owner(n) === S.player); }
+function renderMap() {
+  const svg = $("map");
+  const land = `
+    <path d="M14 62 L22 56 L32 51 L38 44 L44 35 L54 25 L64 18 L71 10 L79 4 L88 5 L91 15 L88 29 L84 41 L81 51 L74 57 L66 64 L56 68 L46 67 L36 66 L26 66 L18 66 Z" fill="#1f3b2d" stroke="#2f5a45" stroke-width=".6"/>
+    <path d="M23 70 L33 67 L41 68 L40 75 L33 79 L25 77 Z" fill="#1f3b2d" stroke="#2f5a45" stroke-width=".6"/>
+    <path d="M5 67 L15 65 L19 70 L18 81 L15 92 L8 93 L4 84 L3 74 Z" fill="#1f3b2d" stroke="#2f5a45" stroke-width=".6"/>
+    <path d="M80 2 L90 1 L96 4 L92 8 L84 7 Z" fill="#1f3b2d" opacity=".5"/>`;
+  let lines = "";
+  const seen = new Set();
+  for (const a in ADJ) for (const b of ADJ[a]) {
+    const k = [a, b].sort().join("-"); if (seen.has(k)) continue; seen.add(k);
+    const hot = (owner(a) === S.player) !== (owner(b) === S.player);
+    lines += `<line x1="${POS[a][0]}" y1="${POS[a][1]}" x2="${POS[b][0]}" y2="${POS[b][1]}" stroke="${hot ? "#f87171" : "rgba(255,255,255,.22)"}" stroke-width="${hot ? .7 : .4}" stroke-dasharray="${hot ? "1.5 1" : "none"}"/>`;
+  }
+  let nodes = "";
+  for (const d of DAIMYOS) {
+    const [x, y] = POS[d.id], o = D[owner(d.id)], mine = owner(d.id) === S.player;
+    const att = canAttack(d.id), sel = S.sel === d.id;
+    nodes += `<g class="node" data-id="${d.id}">
+      <circle cx="${x}" cy="${y}" r="7" fill="transparent"/>
+      ${sel ? `<circle cx="${x}" cy="${y}" r="6.2" fill="none" stroke="#fff" stroke-width=".8"/>` : ""}
+      <circle cx="${x}" cy="${y}" r="4.6" fill="${o.color}" stroke="${mine ? "#d4a038" : att ? "#f87171" : "#0d1a26"}" stroke-width="${mine || att ? 1 : .5}"/>
+      <text x="${x}" y="${y + 1.5}" font-size="4.2" text-anchor="middle" fill="#fff">${esc(o.name.slice(0, 1))}</text>
+      <text x="${x}" y="${y + 8.6}" font-size="2.9" text-anchor="middle" fill="${mine ? "#d4a038" : "#cbd5e1"}">${mine ? "◎" : att ? "⚔" : ""}${esc(d.region.split("・")[0])}</text>
+    </g>`;
+  }
+  svg.innerHTML = land + lines + nodes;
+  svg.querySelectorAll(".node").forEach(g => g.onclick = () => { S.sel = g.dataset.id; renderMap(); renderInfo(); });
+}
+function renderInfo() {
+  const id = S.sel;
+  if (!id) { $("info").innerHTML = `<h2>国の情報</h2><p class="muted"><span class="nb">地図の国を</span><span class="nb">タップしてね。</span><span class="nb">赤い点線で</span><span class="nb">つながった国が</span><span class="nb">攻められます。</span></p>`; return; }
+  const d = D[id], o = D[owner(id)], mine = owner(id) === S.player;
+  const neighbors = ADJ[id].map(n => D[n].region.split("・")[0]).join("・");
+  const tr = mine ? "" : `<span class="nb">守る兵 ${S.etroops[o.id]}</span>`;
+  const rets = RETAINERS.filter(r => r.clan === id && !S.retainers.includes(r.id)).map(r => esc(r.name)).join("・");
+  let btn = "";
+  if (!mine && canAttack(id)) btn = `<div class="btn-row"><button class="action" id="btn-attack">⚔ ${esc(d.region.split("・")[0])}へ出陣する</button></div>`;
+  else if (!mine) btn = `<p class="muted">となりの国を取ると攻められます。</p>`;
+  $("info").innerHTML = `<h2>国の情報</h2><div class="info">${face(o)}<div>
+    <h3>${esc(d.region)} <small class="muted">（${mine ? "自分の国" : esc(o.name) + "の国"}）</small></h3>
+    <div class="muted"><span class="nb">となり：${neighbors}</span> ${tr}${rets ? `<br><span class="nb">勝つと家臣に：</span>${rets}` : ""}</div></div></div>${btn}`;
+  if ($("btn-attack")) $("btn-attack").onclick = () => openSortie(id);
+}
+function renderDev() {
+  $("dev").innerHTML = Object.entries(DEV).map(([k, v]) => {
+    const lv = S.dev[k], c = lvCost(lv), max = lv >= 5;
+    return `<button data-k="${k}" ${max || S.gold < c ? "disabled" : ""}><b>${v.name} Lv${lv}</b>${v.eff}<br>${max ? "最大" : `💰${c}`}</button>`;
+  }).join("");
+  $("dev").querySelectorAll("button").forEach(b => b.onclick = () => doDevelop(b.dataset.k));
+  const room = troopCap() - S.troops;
+  $("btn-recruit").innerHTML = `徴兵する（💰200 → 兵+400）${room <= 0 ? " 上限です" : ""}`;
+  $("btn-recruit").disabled = S.gold < 200 || room <= 0;
+  $("turn-note").textContent = `収入 ${income()}/季節`;
+}
+function myGenerals() {
+  const me = D[S.player];
+  return [{ ...me, id: "_lord", clan: S.player, role: "大名" }, ...S.retainers.map(id => RETAINERS.find(r => r.id === id)).filter(Boolean)];
+}
+function renderRoster() {
+  const list = myGenerals();
+  $("ret-count").textContent = `${list.length}人`;
+  $("roster").innerHTML = list.map(r => `<div class="rc">${r.has_image && r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : `<div class="pm" style="background:${(D[r.clan] || {}).color || "#555"}">${esc(r.name.slice(0, 1))}</div>`}<div class="meta"><strong>${esc(r.name)}</strong><br><span class="nb">武${r.valor}</span> <span class="nb">知${r.intellect}</span></div></div>`).join("");
+}
+function renderLog() { $("log").innerHTML = S.logs.map(l => `<div>${esc(l)}</div>`).join(""); }
+function renderAll() {
+  renderStatus();
+  if (!S) { $("start").classList.remove("hidden"); $("game").classList.add("hidden"); renderStart(); return; }
+  $("start").classList.add("hidden"); $("game").classList.remove("hidden");
+  renderMap(); renderInfo(); renderDev(); renderRoster(); renderLog();
+}
+
+// ---------- 自分の行動 ----------
+function doDevelop(k) {
+  if (busy) return;
+  const c = lvCost(S.dev[k]); if (S.gold < c || S.dev[k] >= 5) return;
+  S.gold -= c; S.dev[k]++;
+  const msg = `${DEV[k].name}を進めた（Lv${S.dev[k]}）。`;
+  log(msg); toast(msg); endTurn();
+}
+$("btn-recruit").onclick = () => {
+  if (busy || S.gold < 200) return;
+  const add = Math.min(400, troopCap() - S.troops); if (add <= 0) return;
+  S.gold -= 200; S.troops += add;
+  const msg = `徴兵して兵が${add}ふえた。`; log(msg); toast(msg); endTurn();
+};
+
+// 出陣：武将を2人まで選ぶ
+function openSortie(target) {
+  if (busy) return;
+  if (S.troops < 300) { toast("兵が300以上ないと出陣できません。徴兵しよう。"); return; }
+  const gens = myGenerals();
+  const picked = new Set();
+  openModal(`<h2>${esc(D[target].region)}へ出陣</h2>
+    <p class="muted"><span class="nb">連れていく武将を</span><span class="nb">2人まで選ぼう。</span><span class="nb">武力が高いほど</span><span class="nb">正解したときの</span><span class="nb">ダメージが大きく、</span><span class="nb">知力が高いと</span><span class="nb">「知略」で</span><span class="nb">選択肢を2つ消せます。</span></p>
+    <div class="roster">${gens.map(g => `<button class="rc" data-id="${g.id}">${g.has_image && g.image ? `<img src="${esc(g.image)}" alt="">` : `<div class="pm" style="background:${(D[g.clan] || {}).color || "#555"}">${esc(g.name.slice(0, 1))}</div>`}<div class="meta"><strong>${esc(g.name)}</strong><br><span class="nb">武${g.valor}</span> <span class="nb">知${g.intellect}</span></div></button>`).join("")}</div>
+    <p class="muted" id="sortie-sum" style="margin-top:8px"></p>
+    <div class="btn-row" style="position:sticky;bottom:-16px;background:var(--panel);padding:8px 0"><button class="action" id="go" disabled>出陣！</button><button class="action secondary" id="cancel">やめる</button></div>`);
+  const sel = () => gens.filter(g => picked.has(g.id));
+  const upd = () => {
+    const s = sel(), vm = valorMult(s), hints = hintCount(s) + S.teaHint;
+    $("modal-body").querySelectorAll(".rc").forEach(b => b.classList.toggle("sel", picked.has(b.dataset.id)));
+    $("sortie-sum").innerHTML = `<span class="nb">選んだ武将 ${s.length}/2</span>　<span class="nb">攻撃力 ×${vm.toFixed(2)}${S.teppo ? "（鉄砲隊）" : ""}</span>　<span class="nb">知略 ${hints}回</span>　<span class="nb">兵 ${S.troops} 対 ${S.etroops[owner(target)]}</span>`;
+    $("go").disabled = !s.length;
+  };
+  $("modal-body").querySelectorAll(".rc").forEach(b => b.onclick = () => {
+    const id = b.dataset.id;
+    if (picked.has(id)) picked.delete(id); else if (picked.size < 2) picked.add(id); else return toast("連れていけるのは2人までです。");
+    upd();
+  });
+  $("cancel").onclick = closeModal;
+  $("go").onclick = () => startBattle({ kind: "attack", target, gens: sel() });
+  upd();
+}
+function valorMult(gens) { return (1 + gens.reduce((s, g) => s + g.valor, 0) / 400) * (S.teppo ? 1.15 : 1); }
+function hintCount(gens) { return gens.reduce((s, g) => s + (g.intellect >= 95 ? 2 : g.intellect >= 85 ? 1 : 0), 0); }
+
+// ---------- 合戦 ----------
+function startBattle(opt) {
+  busy = true;
+  const enemyClan = opt.kind === "attack" ? owner(opt.target) : opt.attacker;
+  const E = D[enemyClan];
+  const areaClan = opt.kind === "attack" ? opt.target : opt.area;
+  const quizClan = opt.kind === "attack" ? opt.target : opt.attacker;
+  const n = opt.kind === "attack" ? QN_ATTACK : QN_DEFEND;
+  const yearF = Math.min(1.6, 1.15 + (S.year - 1560) * 0.05);
+  const B = {
+    ...opt, E, areaClan, n, idx: 0, combo: 0, correct: 0,
+    qs: drawQuestions(quizClan, n),
+    my: S.troops, myStart: S.troops,
+    en: opt.kind === "attack" ? S.etroops[enemyClan] : opt.force,
+    hints: hintCount(opt.gens) + (opt.kind === "attack" ? S.teaHint : 0),
+    vm: valorMult(opt.gens) * (opt.kind === "defend" ? castleMult() : 1),
+    edef: opt.kind === "attack" ? yearF : 1,
+    eatk: (opt.kind === "attack" ? yearF : 1.1) / (opt.kind === "defend" ? castleMult() : 1)
+  };
+  B.enStart = B.en;
+  if (opt.kind === "attack") S.teaHint = 0;
+  const lines = opt.kind === "attack"
+    ? [`${D[opt.target].region}をいただく！`, `${E.name}「来るなら来い！」`]
+    : [`${E.name}「${D[opt.area].region}をもらうぞ！」`, `守りきってみせる！`];
+  const myFaces = opt.gens.map(g => face(g, "big")).join("");
+  openModal(`<h2>${opt.kind === "attack" ? "⚔ 出陣" : "🔥 敵が攻めてきた！"}</h2>
+    <div class="vs">
+      <div class="side l"><div class="faces">${myFaces || face(D[S.player], "big")}</div><strong>${opt.gens.map(g => esc(g.name)).join("・") || esc(D[S.player].name)}</strong><span class="muted">兵 ${B.my}</span></div>
+      <div class="vsmark">VS</div>
+      <div class="side r">${face(E, "big")}<strong>${esc(E.name)}</strong><span class="muted">兵 ${B.en}</span></div>
     </div>
-  </div>
-
-  <div class="modal-backdrop" id="ending-modal">
-    <div class="modal">
-      <h2><ruby>天下統一<rt>てんかとういつ</rt></ruby>おめでとう！</h2>
-      <p id="ending-summary"></p>
-      <button class="action" id="btn-ending-reset">もう一度あそぶ</button>
-    </div>
-  </div>
-
-  <script src="data/daimyos.js"></script>
-  <script src="data/retainers.js"></script>
-  <script src="data/quizzes.js"></script>
-  <script>
-    const SAVE_KEY = "yuma_no_yabou_save_v2";
-    const daimyos = Array.isArray(window.YUMA_DAIMYOS) ? window.YUMA_DAIMYOS : [];
-    const retainers = Array.isArray(window.YUMA_RETAINERS) ? window.YUMA_RETAINERS : [];
-    const quizzesMap = window.YUMA_QUIZZES || {};
-    const lastQuestionByClan = {};
-
-    const defaultState = (clanId = "oda") => {
-      const d = daimyos.find(x => x.id === clanId) || daimyos[0] || { id: "oda", gold: 1200, troops: 1800, name: "織田信長" };
-      const firstTarget = daimyos.find(x => x.id !== d.id)?.id || "";
-      return {
-        year: 1560,
-        turn: 1,
-        playerClanId: d.id,
-        targetClanId: firstTarget,
-        gold: d.gold,
-        troops: d.troops,
-        enemyTroops: Object.fromEntries(daimyos.map(x => [x.id, x.troops])),
-        conquered: [d.id],
-        ended: false,
-        logs: [`1560年 春：${d.name}で天下統一をめざそう！`]
-      };
-    };
-
-    let state = defaultState("oda");
-
-    function autoSave() {
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+    <div class="speech">${esc(lines[0])}</div>
+    <div class="speech">${esc(lines[1])}</div>
+    <p class="muted"><span class="nb">${esc(D[quizClan].region)}の</span><span class="nb">クイズ${n}問勝負。</span><span class="nb">1問${Q_TIME}秒。</span><span class="nb">連続正解で</span><span class="nb">ダメージアップ！</span></p>
+    <div class="btn-row"><button class="action" id="begin">合戦開始！</button></div>`);
+  $("begin").onclick = () => askQ(B);
+}
+function bars(B) {
+  const pm = Math.max(0, B.my / B.myStart * 100), pe = Math.max(0, B.en / B.enStart * 100);
+  return `<div class="bars"><div>自軍 ${Math.max(0, B.my)}<div class="bar"><i style="width:${pm}%;background:#60a5fa"></i></div></div><div>${esc(B.E.name)} ${Math.max(0, B.en)}<div class="bar"><i style="width:${pe}%;background:#f87171"></i></div></div></div>`;
+}
+function askQ(B) {
+  const q = B.qs[B.idx];
+  const choices = shuffle([q.a, ...q.w.slice(0, 3)]);
+  openModal(`${bars(B)}
+    <div class="qhead"><span>第${B.idx + 1}問 / ${B.n}</span><span>${B.combo >= 2 ? `🔥${B.combo}連続` : ""}</span><button class="hintbtn" id="hint" ${B.hints > 0 && choices.length > 2 ? "" : "disabled"}>知略 ${B.hints}</button></div>
+    <div class="timer"><i id="tbar" style="width:100%"></i></div>
+    <div class="qtext">${esc(q.q)}</div>
+    <div id="choices">${choices.map((c, i) => `<button class="choice" data-i="${i}">${esc(c)}</button>`).join("")}</div>
+    <div class="fb" id="fb"></div>`);
+  const t0 = performance.now();
+  let done = false;
+  const tick = () => {
+    if (done) return;
+    const left = Q_TIME - (performance.now() - t0) / 1000;
+    const bar = $("tbar"); if (bar) bar.style.width = Math.max(0, left / Q_TIME * 100) + "%";
+    if (left <= 0) return answer(-1);
+    B.raf = requestAnimationFrame(tick);
+  };
+  B.raf = requestAnimationFrame(tick);
+  const answer = (i) => {
+    if (done) return; done = true; cancelAnimationFrame(B.raf);
+    const ok = i >= 0 && choices[i] === q.a;
+    document.querySelectorAll("#choices .choice").forEach((b, j) => {
+      b.disabled = true;
+      if (choices[j] === q.a) b.classList.add("ok"); else if (j === i) b.classList.add("ng");
+    });
+    let msg;
+    if (ok) {
+      B.combo++; B.correct++;
+      const dmg = Math.round(Math.max(80, B.my * 0.09) * B.vm * (1 + 0.1 * Math.min(B.combo - 1, 5)) / B.edef);
+      B.en -= dmg; msg = `⭕ 正解！ 敵に${dmg}の損害${B.combo >= 2 ? `（${B.combo}連続）` : ""}`;
+    } else {
+      B.combo = 0;
+      const loss = Math.round(Math.max(70, B.en * 0.13) * B.eatk);
+      B.my -= loss; msg = `${i < 0 ? "⌛ 時間切れ" : "❌ ざんねん"}… 正解は「${q.a}」 自軍-${loss}`;
     }
-
-    function loadSaved() {
-      try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        const base = defaultState(parsed.playerClanId || "oda");
-        state = {
-          ...base,
-          ...parsed,
-          enemyTroops: { ...base.enemyTroops, ...(parsed.enemyTroops || {}) },
-          conquered: Array.isArray(parsed.conquered) ? parsed.conquered : base.conquered,
-          logs: Array.isArray(parsed.logs) ? parsed.logs : base.logs
-        };
-      } catch (e) {
-        state = defaultState("oda");
-      }
+    $("fb").innerHTML = `<span style="color:${ok ? "var(--good)" : "var(--bad)"}">${esc(msg)}</span>`;
+    document.querySelector(".bars").outerHTML = bars(B);
+    B.idx++;
+    const finished = B.en <= 0 || B.my <= 0 || B.idx >= B.n;
+    setTimeout(() => finished ? finishBattle(B) : askQ(B), ok ? 1100 : 1900);
+  };
+  document.querySelectorAll("#choices .choice").forEach(b => b.onclick = () => answer(+b.dataset.i));
+  $("hint").onclick = () => {
+    if (B.hints <= 0 || done) return;
+    B.hints--; $("hint").disabled = true; $("hint").textContent = `知略 ${B.hints}`;
+    let removed = 0;
+    shuffle([...document.querySelectorAll("#choices .choice")]).forEach(b => {
+      if (removed < 2 && choices[+b.dataset.i] !== q.a) { b.classList.add("gone"); removed++; }
+    });
+  };
+}
+function finishBattle(B) {
+  const lost = B.myStart - Math.max(0, B.my);
+  let title, body, extra = "";
+  if (B.kind === "attack") {
+    const ec = B.E.id;
+    if (B.en <= 0) {
+      const tgt = B.target;
+      S.owner[tgt] = S.player;
+      const join = RETAINERS.filter(r => r.clan === tgt && !S.retainers.includes(r.id));
+      S.retainers.push(...join.map(r => r.id));
+      // 大名家の本国を落としたら、その家の兵は残りの国へ
+      S.etroops[ec] = Math.max(0, Math.round(S.etroops[ec] * 0.5));
+      if (!DAIMYOS.some(d => S.owner[d.id] === ec)) S.etroops[ec] = 0;
+      const loot = 300 + rnd(5) * 50; S.gold += loot;
+      const guard = Math.min(200, Math.max(0, B.my - 100)); B.my -= guard;
+      title = "🎉 大勝利！"; body = `${D[tgt].region}を手に入れた！ 軍資金+${loot}（守りの兵${guard}を残した）`;
+      if (join.length) extra = `<div class="speech">${join.map(r => face(r)).join(" ")}<br>${join.map(r => esc(r.name)).join("・")}が家臣になった！</div>`;
+      log(`${D[tgt].region}を攻め落とした（${B.correct}/${B.idx}問正解）。`);
+    } else {
+      S.etroops[ec] = Math.max(100, Math.round(B.en));
+      title = B.my <= 0 ? "💥 敗走…" : "🏳 引き上げ";
+      body = `${B.E.name}を倒しきれなかった。敵の兵は${S.etroops[ec]}まで減っている。`;
+      log(`${D[B.target].region}攻めは失敗（${B.correct}/${B.idx}問正解）。`);
     }
-
-    function appendLog(msg) {
-      const seasons = ["春", "夏", "秋", "冬"];
-      const season = seasons[(state.turn - 1) % 4];
-      state.logs.unshift(`${state.year}年 ${season}：${msg}`);
-      state.logs = state.logs.slice(0, 60);
-      autoSave();
-      renderLog();
-      const t = document.getElementById("toast");
-      if (t) { t.textContent = msg; t.classList.add("show"); clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600); }
+  } else {
+    const ec = B.E.id;
+    const atkLost = B.enStart - Math.max(0, B.en);
+    S.etroops[ec] = Math.max(100, S.etroops[ec] - atkLost);
+    if (B.en <= 0 || (B.my > 0 && B.my >= B.en)) {
+      title = "🛡 守りきった！"; body = `${B.E.name}の軍を追い返した。`;
+      log(`${B.E.name}の攻撃から${D[B.area].region}を守った。`);
+    } else {
+      S.owner[B.area] = ec;
+      title = "😢 国を取られた…"; body = `${D[B.area].region}を${B.E.name}に奪われた。`;
+      log(`${D[B.area].region}を${B.E.name}に奪われた。`);
     }
+  }
+  S.troops = Math.max(Math.max(0, Math.round(B.my)), myAreas().length ? 100 : 0);
+  openModal(`<h2>${title}</h2>${bars(B)}<p>${esc(body)}</p><p class="muted"><span class="nb">${B.correct}/${B.idx}問正解</span>　<span class="nb">自軍の損害 ${lost}</span></p>${extra}<div class="btn-row"><button class="action" id="ok">つづける</button></div>`);
+  $("ok").onclick = () => {
+    closeModal(); busy = false;
+    if (B.kind === "attack") { S.sel = null; endTurn(); }
+    else afterEnemy();
+  };
+}
 
-    function enemyTurn() {
-      const player = daimyos.find(d => d.id === state.playerClanId);
-      daimyos.forEach(d => {
-        if (d.id === state.playerClanId || state.conquered.includes(d.id)) return;
-        state.enemyTroops[d.id] = Math.min(d.troops + 900, (state.enemyTroops[d.id] || d.troops) + 60);
-        if (state.turn % 3 === 0 && d.id === state.targetClanId) {
-          const raid = 140;
-          state.troops = Math.max(200, state.troops - raid);
-          appendLog(`${d.name}が攻めてきた！自軍の兵力が${raid}減った。`);
-        }
-      });
-      if (player) autoSave();
+// ---------- ターンの終わり ----------
+let pendingInvasion = null;
+function endTurn() {
+  if (checkEnd()) return;
+  S.gold += income();
+  if (S.dev.agr) S.troops = Math.min(troopCap(), S.troops + S.dev.agr * 40);
+  // 敵の兵がふえる
+  for (const d of DAIMYOS) {
+    if (d.id === S.player) continue;
+    const areas = DAIMYOS.filter(x => S.owner[x.id] === d.id).length;
+    if (!areas) continue;
+    const cap = d.troops + 500 + (S.year - 1560) * 200 + (areas - 1) * 400;
+    S.etroops[d.id] = Math.min(cap, S.etroops[d.id] + 60 + areas * 40);
+  }
+  // 敵の侵攻
+  pendingInvasion = null;
+  if (S.turn >= 4 && !S.snow) {
+    const cands = [];
+    for (const d of DAIMYOS) {
+      const ec = S.owner[d.id]; if (ec === S.player) continue;
+      for (const n of ADJ[d.id]) if (S.owner[n] === S.player) cands.push({ attacker: ec, area: n });
     }
-
-    function advanceTurn() {
-      state.turn += 1;
-      if (state.turn % 4 === 1) state.year += 1;
-      enemyTurn();
+    const chance = Math.min(0.4, 0.14 + (S.turn - 4) * 0.012 + (myAreas().length - 1) * 0.02);
+    if (cands.length && Math.random() < chance) {
+      const c = cands[rnd(cands.length)];
+      if (S.etroops[c.attacker] >= 500) pendingInvasion = c;
     }
-
-    function pickQuiz(clanId) {
-      const pool = quizzesMap[clanId] || quizzesMap.oda || [];
-      if (!pool.length) return { q: "戦国時代に天下統一をめざした武将は？", choices: ["織田信長", "源頼朝", "坂本龍馬"], answer: 0 };
-      const candidates = pool.map((item, idx) => ({ item, idx })).filter(x => x.idx !== lastQuestionByClan[clanId]);
-      const chosen = (candidates.length ? candidates : pool.map((item, idx) => ({ item, idx })))[Math.floor(Math.random() * (candidates.length ? candidates.length : pool.length))];
-      lastQuestionByClan[clanId] = chosen.idx;
-      return chosen.item;
+  }
+  S.snow = false;
+  if (pendingInvasion) {
+    const c = pendingInvasion; pendingInvasion = null;
+    const force = Math.round(S.etroops[c.attacker] * 0.6);
+    const gens = bestDefenders();
+    save(); renderAll();
+    log(`${D[c.attacker].name}が${D[c.area].region}に攻めてきた！`);
+    if (S.troops < 50) {
+      S.owner[c.area] = c.attacker; log(`兵がおらず${D[c.area].region}を奪われた。`);
+      return afterEnemy();
     }
+    return startBattle({ kind: "defend", attacker: c.attacker, area: c.area, force, gens });
+  }
+  afterEnemy();
+}
+function bestDefenders() { return myGenerals().sort((a, b) => b.valor - a.valor).slice(0, 2); }
+function afterEnemy() {
+  if (checkEnd()) return;
+  S.turn++; if (S.turn % 4 === 1) S.year++;
+  save(); renderAll();
+  maybeEvent();
+}
+function checkEnd() {
+  const mine = myAreas().length;
+  if (mine === DAIMYOS.length && !S.won) {
+    S.won = true; save(); renderAll();
+    openModal(`<h2>🏯 天下統一！</h2>${face(D[S.player], "big")}<p><span class="nb">${S.year}年${season()}、</span><span class="nb">${esc(D[S.player].name)}は</span><span class="nb">ついに</span><span class="nb">天下を</span><span class="nb">統一した！</span></p><p class="muted"><span class="nb">家臣 ${S.retainers.length}人</span>　<span class="nb">${S.turn}季節で達成</span></p><div class="btn-row"><button class="action" id="again">もう一度あそぶ</button></div>`);
+    $("again").onclick = resetGame; return true;
+  }
+  if (mine === 0) {
+    S.over = true; save(); renderAll();
+    openModal(`<h2>落城…</h2><p><span class="nb">すべての国を</span><span class="nb">失ってしまった。</span><span class="nb">城を固め、</span><span class="nb">兵を増やして</span><span class="nb">もう一度</span><span class="nb">挑もう。</span></p><div class="btn-row"><button class="action" id="again">はじめから</button></div>`);
+    $("again").onclick = resetGame; return true;
+  }
+  return false;
+}
 
-    function openQuiz() {
-      const target = daimyos.find(d => d.id === state.targetClanId);
-      if (!target || target.id === state.playerClanId || state.conquered.includes(target.id)) {
-        appendLog("攻められる相手の大名家を選んでね。");
-        return;
-      }
-      const q = pickQuiz(target.id);
-      const modal = document.getElementById("quiz-modal");
-      document.getElementById("quiz-title").textContent = `${target.name} 攻略クイズ`;
-      document.getElementById("quiz-question").textContent = q.q;
-      const choicesEl = document.getElementById("quiz-choices");
-      choicesEl.innerHTML = "";
-      q.choices.forEach((label, idx) => {
-        const b = document.createElement("button");
-        b.className = "choice-btn";
-        b.textContent = label;
-        b.onclick = () => {
-          modal.classList.remove("open");
-          const eTroops = state.enemyTroops[target.id] || target.troops;
-          const ratio = state.troops / Math.max(1, eTroops);
-          const correct = idx === q.answer;
-          const score = (correct ? 0.65 : 0) + Math.min(0.6, ratio * 0.45);
-          if (score >= 0.85) {
-            const newEnemy = Math.max(0, eTroops - Math.round(state.troops * 0.65));
-            state.enemyTroops[target.id] = newEnemy;
-            state.troops = Math.max(200, state.troops - 180);
-            if (newEnemy <= 450) {
-              state.conquered.push(target.id);
-              state.gold += 350;
-              appendLog(`大勝利！${target.name}を制圧した！（自軍兵力-180、軍資金+350）`);
-            } else {
-              appendLog(`合戦に勝った！${target.name}の兵力を${eTroops - newEnemy}減らした。（自軍兵力-180）`);
-            }
-          } else {
-            state.troops = Math.max(200, state.troops - 320);
-            appendLog(correct ? `クイズ正解だけど兵力が足りず苦戦…（自軍兵力-320）` : `クイズまちがい…${target.name}に押し返された！（自軍兵力-320）`);
-          }
-          advanceTurn();
-          renderAll();
-          if (state.conquered.length === daimyos.length && !state.ended) {
-            state.ended = true;
-            autoSave();
-            document.getElementById("ending-summary").innerHTML = `<span class="nb">${state.year}年、</span><span class="nb">全${daimyos.length}大名家を</span><span class="nb">制覇して</span><span class="nb">天下統一を</span><span class="nb">達成しました！</span>`;
-            document.getElementById("ending-modal").classList.add("open");
-          }
-        };
-        choicesEl.appendChild(b);
-      });
-      modal.classList.add("open");
-    }
+// ---------- 季節のできごと ----------
+function maybeEvent() {
+  if (Math.random() > 0.38) return;
+  const s = season(), list = [];
+  if (s === "秋") list.push("harvest", "harvest");
+  if (s === "冬") list.push("snow");
+  list.push("ikki", "nanban", "doctor", "quake", "tea");
+  if (S.teppo) list.splice(list.indexOf("nanban"), 1);
+  const ev = list[rnd(list.length)];
+  const one = (title, text, btn = "わかった") => {
+    openModal(`<h2>${title}</h2><p>${text}</p><div class="btn-row"><button class="action" id="ok">${btn}</button></div>`);
+    $("ok").onclick = () => { closeModal(); save(); renderAll(); };
+  };
+  if (ev === "harvest") { const g = 80 * myAreas().length + S.dev.agr * 60; S.gold += g; log(`豊作で軍資金+${g}。`); one("🌾 豊作", `今年は米がよく実った。年貢が多く集まり、軍資金が${g}ふえた。`); }
+  else if (ev === "snow") { S.snow = true; log("大雪で敵の動きが止まった。"); one("❄ 大雪", "大雪で道がふさがった。この冬は敵が攻めてこない。"); }
+  else if (ev === "ikki") {
+    if (S.dev.agr >= 3) { log("一揆が起きかけたが、農業が豊かで収まった。"); one("🔥 一揆のうわさ", "百姓の不満が高まったが、農業が豊かなので一揆は起きなかった。"); }
+    else { const l = Math.round(S.troops * 0.12); S.troops -= l; log(`一揆が起き兵-${l}。`); one("🔥 一揆", `年貢に苦しむ百姓が一揆を起こした。しずめるのに兵が${l}減った。<br><small class="muted">農業Lv3で防げます。</small>`); }
+  }
+  else if (ev === "doctor") { const a = Math.min(250, Math.max(0, troopCap() - S.troops)); S.troops += a; log(`名医の手当てで兵+${a}。`); one("💊 名医", `旅の名医がけが人を手当てしてくれた。兵が${a}もどった。`); }
+  else if (ev === "quake") {
+    if (S.dev.cas > 0) { S.dev.cas--; log("地震で城が傷んだ（城づくり-1）。"); one("🌋 地震", "大きな地震で城の石垣がくずれた。城づくりのレベルが1下がった。"); }
+    else { const g = Math.min(S.gold, 150); S.gold -= g; log(`地震の復旧に軍資金-${g}。`); one("🌋 地震", `大きな地震があった。町の復旧に軍資金を${g}使った。`); }
+  }
+  else if (ev === "nanban") {
+    openModal(`<h2>⛵ 南蛮の商人</h2><p>ポルトガルの商人が鉄砲を売りに来た。💰500で鉄砲隊をつくると、合戦の攻撃力がずっと1.15倍になる。</p><div class="btn-row"><button class="action" id="buy" ${S.gold < 500 ? "disabled" : ""}>買う（💰500）</button><button class="action secondary" id="no">見送る</button></div>`);
+    $("buy").onclick = () => { S.gold -= 500; S.teppo = true; log("南蛮商人から鉄砲を買い、鉄砲隊をつくった。"); closeModal(); save(); renderAll(); };
+    $("no").onclick = () => { closeModal(); save(); renderAll(); };
+  }
+  else if (ev === "tea") {
+    openModal(`<h2>🍵 茶会のさそい</h2><p>名高い茶人から茶会にさそわれた。💰200を出して参加すると、各地の情報が集まり、次の出陣で知略が1回ふえる。</p><div class="btn-row"><button class="action" id="buy" ${S.gold < 200 ? "disabled" : ""}>参加する（💰200）</button><button class="action secondary" id="no">ことわる</button></div>`);
+    $("buy").onclick = () => { S.gold -= 200; S.teaHint++; log("茶会に参加し、各地の情報を得た。"); closeModal(); save(); renderAll(); };
+    $("no").onclick = () => { closeModal(); save(); renderAll(); };
+  }
+}
 
-    function renderStatus() {
-      const player = daimyos.find(d => d.id === state.playerClanId) || daimyos[0];
-      const seasons = ["春", "夏", "秋", "冬"];
-      const season = seasons[(state.turn - 1) % 4];
-      document.getElementById("st-year").textContent = `${state.year}年 ${season}`;
-      document.getElementById("st-clan").textContent = `自軍: ${player ? player.name : "-"}`;
-      document.getElementById("st-gold").textContent = `軍資金: ${state.gold}`;
-      document.getElementById("st-troops").textContent = `兵力: ${state.troops}`;
-      document.getElementById("st-progress").textContent = `制覇: ${state.conquered.length}/${daimyos.length}`;
-    }
+// ---------- 開始・リセット ----------
+function resetGame() { closeModal(); busy = false; try { localStorage.removeItem(SAVE_KEY); } catch (e) {} S = null; renderAll(); }
+$("btn-start").onclick = () => { const id = $("btn-start").dataset.id; if (!D[id]) return; newGame(id); renderAll(); toast(`${D[id].name}で出発！ となりの国をねらおう。`); };
+$("btn-continue").onclick = () => { S = loadSave(); if (S) renderAll(); };
+$("btn-reset").onclick = () => { if (confirm("セーブを消して、大名選びからやり直しますか？")) resetGame(); };
 
-    function renderClans() {
-      const wrap = document.getElementById("clan-list");
-      wrap.innerHTML = "";
-      daimyos.forEach(d => {
-        const btn = document.createElement("button");
-        const isPlayer = d.id === state.playerClanId;
-        const isTarget = d.id === state.targetClanId;
-        const isConquered = state.conquered.includes(d.id);
-        const eTroops = state.enemyTroops[d.id] ?? d.troops;
-        btn.className = `clan-btn ${isTarget ? "active" : ""} ${isConquered ? "conquered" : ""}`;
-        const media = d.has_image
-          ? `<img class="thumb" src="${d.image}" alt="${d.name}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'mon-badge',textContent:'${d.name.slice(0,1)}'}))">`
-          : `<div class="mon-badge" style="background:${d.color}" title="${d.mon}">${d.name.slice(0,1)}</div>`;
-        btn.innerHTML = `${media}<div><strong>${d.name}</strong><br><small><span class="nb">${d.region}</span> <span class="nb">/ 兵${eTroops}</span></small>${isPlayer ? "<br><em>自軍</em>" : isConquered ? "<br><em>制覇済</em>" : ""}</div>`;
-        btn.onclick = () => {
-          state.targetClanId = d.id;
-          renderClans();
-        };
-        wrap.appendChild(btn);
-      });
-    }
-
-    function renderRoster() {
-      const wrap = document.getElementById("roster");
-      wrap.innerHTML = retainers.map(r => {
-        const media = r.has_image
-          ? `<img src="${r.image}" alt="${r.name}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'portrait-mon',textContent:'${r.mon}'}))">`
-          : `<div class="portrait-mon">${r.mon}<br><small>${r.name.slice(0,1)}</small></div>`;
-        return `<div class="portrait-card">${media}<div class="portrait-meta"><strong>${r.name}</strong><small><span class="nb">${r.role}</span> <span class="nb">武${r.valor} 知${r.intellect}</span></small></div></div>`;
-      }).join("");
-    }
-
-    function renderLog() {
-      document.getElementById("log").innerHTML = state.logs.map(l => `<div>${l}</div>`).join("");
-    }
-
-    function renderAll() {
-      renderStatus();
-      renderClans();
-      renderRoster();
-      renderLog();
-    }
-
-    document.getElementById("btn-choose-start").onclick = () => {
-      const chosen = state.targetClanId || "oda";
-      if (!confirm(`${daimyos.find(d => d.id === chosen)?.name || chosen} を自軍にして新しく始めますか？`)) return;
-      state = defaultState(chosen);
-      autoSave();
-      renderAll();
-    };
-    document.getElementById("btn-reset").onclick = () => {
-      if (!confirm("セーブデータを消して最初にもどしますか？")) return;
-      localStorage.removeItem(SAVE_KEY);
-      state = defaultState("oda");
-      renderAll();
-    };
-    document.getElementById("btn-develop").onclick = () => {
-      state.gold += 250;
-      appendLog("内政をして軍資金が250ふえた。");
-      advanceTurn();
-      renderAll();
-    };
-    document.getElementById("btn-recruit").onclick = () => {
-      if (state.gold < 200) return appendLog("軍資金がたりないよ（200必要）。");
-      state.gold -= 200;
-      state.troops += 300;
-      appendLog("徴兵をして兵力が300ふえた。");
-      advanceTurn();
-      renderAll();
-    };
-    document.getElementById("btn-attack").onclick = openQuiz;
-    document.getElementById("btn-close-quiz").onclick = () => document.getElementById("quiz-modal").classList.remove("open");
-    document.getElementById("quiz-modal").onclick = (e) => { if (e.target.id === "quiz-modal") e.currentTarget.classList.remove("open"); };
-    document.getElementById("btn-ending-reset").onclick = () => {
-      document.getElementById("ending-modal").classList.remove("open");
-      localStorage.removeItem(SAVE_KEY);
-      state = defaultState("oda");
-      renderAll();
-    };
-
-    loadSaved();
-    renderAll();
-  </script>
+S = null;
+renderAll();
+</script>
 </body>
 </html>
