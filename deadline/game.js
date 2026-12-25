@@ -668,6 +668,7 @@ const leafMat = new THREE.MeshStandardMaterial({ color: 0x1d4a32, roughness: 0.9
 const barkMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.9 });
 const benchMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 0.8 });
 const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff1c9 });
+const USE_FRONT_PHOTOS = false;   // 写真の ビルは 見た目が 不自然なので つかわない
 const frontFaces = [];   // 写真を はる ビルの 正面（あとで 写真が 読みこめたら 差しかえる）
 
 function buildSceneSets(chunk) {
@@ -678,10 +679,10 @@ function buildSceneSets(chunk) {
   chunk.children.filter((c) => !keep.has(c)).forEach((c) => street.add(c));
   street.children.forEach((c) => {
     if (c.geometry && c.geometry.type === 'BoxGeometry' && c.geometry.parameters.height >= 12 && Math.abs(c.position.x) > 9) {
-      c.position.x += Math.sign(c.position.x) * 5.4;
+      /* 写真ビルは やめたので 位置は そのまま */
     }
   });
-  [-1, 1].forEach((side) => {
+  if (USE_FRONT_PHOTOS) [-1, 1].forEach((side) => {
     for (let i = 0; i < 2; i++) {
       const H = 10.9, D = CHUNK_LENGTH / 2 - 0.4;   // 写真の たて横の 比（720:820）に あわせる
       const base = new THREE.MeshStandardMaterial({ map: buildingTextures[(i + (side > 0 ? 1 : 0)) % buildingTextures.length], roughness: 0.8 });
@@ -841,6 +842,8 @@ function saveRecord(currentScore, currentMaxCombo, reachedStage) {
 // --- ゲーム状態 ---
 let gameState = 'TITLE';
 let currentStageIdx = 0;
+let stageKills = 0;   // いまの ステージで たおした 数（ノルマを こえると 次へ）
+const stageQuota = (st) => st.killsToClear || 0;
 let hp = GAME_DATA.player.maxHp;
 let score = 0;
 let combo = 0;
@@ -925,6 +928,14 @@ function showBanner(text, duration = 2000) {
 }
 
 // ステージの 進み具合（STAGE1 → 2 → 3 → BOSS）
+function updateQuota(stage, left, atEnd) {
+  const el = document.getElementById('quota-val');
+  if (!el) return;
+  const q = stageQuota(stage);
+  if (!q) { el.textContent = ''; return; }
+  el.textContent = left > 0 ? `撃破 ${Math.min(stageKills, q)} / ${q}` : 'CLEAR ▶';
+  el.classList.toggle('warn', left > 0 && atEnd);
+}
 function updateRouteBar() {
   const fill = document.getElementById('route-fill');
   if (!fill) return;
@@ -971,6 +982,7 @@ function applyStage(idx) {
 }
 
 function applyStageNow(idx) {
+  stageKills = 0;
   currentStageIdx = idx;
   const stage = GAME_DATA.stages[idx];
   stageBadgeEl.textContent = stage.name;
@@ -1382,6 +1394,7 @@ function damageEnemy(target, dmg, isWeakpoint, fromExplosion = false) {
       scoreVal.textContent = score;
     } else {
       combo++;
+      if (!isBossType(tType)) stageKills++;
       if (combo > maxCombo) maxCombo = combo;
       comboTimer = 3.2;
       // 改善5: コンボボーナス込みの実際の加算点を表示
@@ -1780,10 +1793,13 @@ function animate() {
     const stage = GAME_DATA.stages[currentStageIdx];
 
     if (!bossRef) {
-      totalDistance += moveDist;
+      // ノルマを たっせいするまでは ステージの おわり（targetDistance）で きょりを 止める
+      const quotaLeft = Math.max(0, stageQuota(stage) - stageKills);
+      totalDistance = quotaLeft > 0 ? Math.min(stage.targetDistance - 0.01, totalDistance + moveDist) : totalDistance + moveDist;
       distanceVal.textContent = `${Math.floor(totalDistance)} m`;
       updateRouteBar();
-      if (totalDistance >= stage.targetDistance) {
+      updateQuota(stage, quotaLeft, totalDistance >= stage.targetDistance - 0.5);
+      if (quotaLeft === 0 && totalDistance >= stage.targetDistance) {
         if (stage.hasBoss) spawnEntity(stage.bossType || 'boss');
         else if (currentStageIdx < GAME_DATA.stages.length - 1) applyStage(currentStageIdx + 1);
       }

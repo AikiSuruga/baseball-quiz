@@ -457,6 +457,9 @@
     .route { position: relative; width: 150px; height: 6px; margin: 2px 0 6px; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.35); border-radius: 4px; overflow: visible; }
     #route-fill { height: 100%; width: 0; background: linear-gradient(90deg, #ffd166, #ff2a6d); border-radius: 4px; }
     .route i { position: absolute; top: -3px; width: 2px; height: 12px; background: rgba(255,255,255,0.7); }
+    #quota-val { display: block; font-size: 12px; font-weight: 800; color: #ffd166; margin-top: 2px; white-space: nowrap; }
+    #quota-val.warn { color: #ff2a6d; animation: qblink .6s infinite alternate; }
+    @keyframes qblink { to { opacity: .45; } }
     .route b { position: absolute; right: -16px; top: -6px; font-size: 11px; }
     #stage-banner {
       position: absolute;
@@ -498,6 +501,7 @@
       <div class="distance-info">
         DISTANCE
         <span id="distance-val">0 m</span>
+        <span id="quota-val"></span>
         <button id="btn-mute">SOUND: ON</button>
       </div>
     </div>
