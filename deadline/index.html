@@ -444,6 +444,20 @@
       text-decoration: none;
       white-space: nowrap;
     }
+    /* ステージの 移動（いったん 暗くなる） */
+    #stage-fade {
+      position: absolute; inset: 0; z-index: 29; background: #050507; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      opacity: 0; transition: opacity 0.6s;
+    }
+    #stage-fade.on { opacity: 1; }
+    #stage-fade .fade-sub { font-size: 12px; letter-spacing: 4px; color: #9ca3af; }
+    #stage-fade .fade-title { font-size: 18px; font-weight: 900; letter-spacing: 1px; color: #ffd166; text-align: center; padding: 0 16px; }
+    /* ステージの 進み具合 */
+    .route { position: relative; width: 150px; height: 6px; margin: 2px 0 6px; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.35); border-radius: 4px; overflow: visible; }
+    #route-fill { height: 100%; width: 0; background: linear-gradient(90deg, #ffd166, #ff2a6d); border-radius: 4px; }
+    .route i { position: absolute; top: -3px; width: 2px; height: 12px; background: rgba(255,255,255,0.7); }
+    .route b { position: absolute; right: -16px; top: -6px; font-size: 11px; }
     #stage-banner {
       position: absolute;
       top: 34%;
@@ -471,11 +485,13 @@
     <div id="heal-flash"></div>
     <div id="low-hp-vignette"></div>
     <div id="stage-banner"></div>
+    <div id="stage-fade"><div class="fade-sub">MOVING…</div><div class="fade-title"></div></div>
 
     <div id="hud-top">
       <div>
         <div class="stage-badge" id="stage-badge">STAGE 1 : 繁華街・大通り</div>
         <div class="hp-wrap"><div id="hp-bar"></div></div>
+        <div class="route"><div id="route-fill"></div><i style="left:35%"></i><i style="left:70%"></i><b>👹</b></div>
         <div class="score-box">SCORE <span id="score-val">0</span></div>
         <div class="combo-text" id="combo-val">0 COMBO</div>
       </div>

@@ -2,7 +2,7 @@
    ・このサイトの ファイルは「さいしんを とりにいく → つながらないときは 保存しておいたもの」
      → GitHubで ファイルを 更新したら、つぎに ひらいたときに すぐ さいしんになります
    ・Tailwind・フォント・PeerJS などの 外部ファイルは「保存しておいたものを すぐ使い、うらで 更新」 */
-const VERSION = 'hiroba-v10';
+const VERSION = 'hiroba-v11';
 const CORE = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './favicon-32.png', './defense.html', './pro.html', './party.html', './baseball.html', './airhockey.html',
@@ -11,7 +11,7 @@ const CORE = [
   './kisekae.html',
   // DEADLINE: 000（deadline/ フォルダ）
   './deadline/', './deadline/index.html', './deadline/data.js', './deadline/audio.js', './deadline/game.js', './deadline/assets/manifest.json',
-  './deadline/assets/player_back.png', './deadline/assets/zombie_normal.png', './deadline/assets/zombie_fast.png', './deadline/assets/zombie_ranged.png', './deadline/assets/zombie_boss.png', './deadline/assets/zombie_elder.png',
+  './deadline/assets/building_front_1.jpg', './deadline/assets/building_front_2.jpg', './deadline/assets/player_back.png', './deadline/assets/zombie_normal.png', './deadline/assets/zombie_fast.png', './deadline/assets/zombie_ranged.png', './deadline/assets/zombie_boss.png', './deadline/assets/zombie_elder.png',
   './deadline/assets/zombie_woman.png', './deadline/assets/stage2_normal.png', './deadline/assets/stage2_ranged.png', './deadline/assets/stage3_normal.png', './deadline/assets/stage3_boss.png', './deadline/assets/stage2_bg_1.jpg',
   './deadline/assets/stage2_bg_2.jpg', './deadline/assets/stage2_bg_3.jpg', './deadline/assets/stage2_bg_4.jpg', './deadline/assets/stage2_bg_5.jpg', './deadline/assets/stage3_bg_1.jpg', './deadline/assets/stage3_bg_2.jpg',
   './deadline/assets/stage3_bg_3.jpg', './deadline/assets/stage3_bg_4.jpg', './deadline/assets/stage3_bg_5.jpg',

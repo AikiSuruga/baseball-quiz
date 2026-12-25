@@ -214,8 +214,9 @@ const ASSET_PATHS = {
   stage3_boss: 'assets/stage3_boss.png'
 };
 const PHOTO_PATHS = {
-  building_facade_1: 'assets/building_facade_1.jpg',
-  building_facade_2: 'assets/building_facade_2.jpg',
+  // ステージ1の 手前の ビル（写真の 空と 道路を けずった もの）
+  building_facade_1: 'assets/building_front_1.jpg',
+  building_facade_2: 'assets/building_front_2.jpg',
   car_set_1: 'assets/car_set_1.jpg',
   car_set_2: 'assets/car_set_2.jpg'
 };
@@ -621,6 +622,176 @@ function createStreetChunk(zPos) {
 }
 for (let i = 0; i < CHUNK_COUNT; i++) chunks.push(createStreetChunk(-i * CHUNK_LENGTH + CHUNK_LENGTH));
 
+// ==========================================
+// ステージごとの けしき（街 / 雑居ビルの中 / 公園）を チャンクごとに 用意して 切りかえる
+// ==========================================
+function makeCanvasTex(w, h, draw, rx = 1, ry = 1) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  return t;
+}
+// 床：ビルの中は タイル、公園は 石だたみ
+const floorTex = {
+  street: roadTex,
+  building: makeCanvasTex(256, 512, (x, w, h) => {
+    x.fillStyle = '#4a4d4f'; x.fillRect(0, 0, w, h);
+    for (let yy = 0; yy < h; yy += 64) for (let xx = 0; xx < w; xx += 64) {
+      const v = 70 + Math.random() * 25; x.fillStyle = `rgb(${v},${v + 2},${v + 4})`; x.fillRect(xx + 2, yy + 2, 60, 60);
+    }
+    for (let i = 0; i < 18; i++) { x.fillStyle = 'rgba(30,25,20,0.25)'; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 10 + Math.random() * 30, 6 + Math.random() * 16, 0, 0, 7); x.fill(); }
+  }),
+  park: makeCanvasTex(256, 512, (x, w, h) => {
+    x.fillStyle = '#3d3a36'; x.fillRect(0, 0, w, h);
+    for (let yy = 0; yy < h; yy += 32) for (let xx = (yy / 32) % 2 ? -24 : 0; xx < w; xx += 48) {
+      const v = 80 + Math.random() * 30; x.fillStyle = `rgb(${v},${v - 4},${v - 10})`; x.fillRect(xx + 2, yy + 2, 44, 28);
+    }
+  })
+};
+const wallTex = makeCanvasTex(512, 256, (x, w, h) => {
+  x.fillStyle = '#8b8a83'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(40,38,30,${0.05 + Math.random() * 0.12})`; x.fillRect(Math.random() * w, Math.random() * h, 20 + Math.random() * 80, 4 + Math.random() * 60); }
+  x.fillStyle = '#5f625f'; x.fillRect(0, h - 26, w, 26);            // はばき
+  x.strokeStyle = 'rgba(0,0,0,0.25)'; x.lineWidth = 2;
+  for (let xx = 0; xx < w; xx += 128) { x.beginPath(); x.moveTo(xx, 0); x.lineTo(xx, h); x.stroke(); }
+}, 2, 1);
+const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 });
+const ceilMat = new THREE.MeshStandardMaterial({ color: 0x6b6d6a, roughness: 0.95 });
+const doorMat = new THREE.MeshStandardMaterial({ color: 0x3b4a52, roughness: 0.6, metalness: 0.3 });
+const tubeMat = new THREE.MeshBasicMaterial({ color: 0xe9fff4 });
+const exitMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+const grassMat = new THREE.MeshStandardMaterial({ color: 0x1f3a2a, roughness: 1 });
+const leafMat = new THREE.MeshStandardMaterial({ color: 0x1d4a32, roughness: 0.9 });
+const barkMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.9 });
+const benchMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 0.8 });
+const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff1c9 });
+const frontFaces = [];   // 写真を はる ビルの 正面（あとで 写真が 読みこめたら 差しかえる）
+
+function buildSceneSets(chunk) {
+  const ud = chunk.userData;
+  const keep = new Set([chunk.children[0], ud.stage2Panel, ud.stage3Panel]);   // 0番目は 床
+  // --- 街：いまの けしきを まとめる。高い ビルは うしろへ さげて、手前に 写真の ビルを ならべる ---
+  const street = new THREE.Group();
+  chunk.children.filter((c) => !keep.has(c)).forEach((c) => street.add(c));
+  street.children.forEach((c) => {
+    if (c.geometry && c.geometry.type === 'BoxGeometry' && c.geometry.parameters.height >= 12 && Math.abs(c.position.x) > 9) {
+      c.position.x += Math.sign(c.position.x) * 5.4;
+    }
+  });
+  [-1, 1].forEach((side) => {
+    for (let i = 0; i < 2; i++) {
+      const H = 10.9, D = CHUNK_LENGTH / 2 - 0.4;   // 写真の たて横の 比（720:820）に あわせる
+      const base = new THREE.MeshStandardMaterial({ map: buildingTextures[(i + (side > 0 ? 1 : 0)) % buildingTextures.length], roughness: 0.8 });
+      const mats = [base, base, base, base, base, base];
+      const b = new THREE.Mesh(new THREE.BoxGeometry(5, H, D), mats);
+      // すこし 手前（プレイヤー側）に むけて、写真の 正面が 見えるように ならべる（のこぎり状）
+      b.position.set(side * 13.4, H / 2, (i - 0.5) * (CHUNK_LENGTH / 2));
+      b.rotation.y = side * 0.5;
+      street.add(b);
+      frontFaces.push({ mesh: b, face: side < 0 ? 0 : 1, flip: (i + (side > 0 ? 1 : 0)) % 2 === 1, pick: (chunk.userData.chunkIdx + i) % 2 });
+    }
+  });
+  chunk.add(street);
+
+  // --- 雑居ビルの 廊下：左右の かべ・天井・蛍光灯・ドア・非常口 ---
+  const corridor = new THREE.Group();
+  [-1, 1].forEach((side) => {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.4, CHUNK_LENGTH), wallMat);
+    wall.position.set(side * 5.45, 3.2, 0);
+    corridor.add(wall);
+    [-6, 4].forEach((dz, k) => {
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.4, 1.3), doorMat);
+      door.position.set(side * 5.18, 1.2, dz + (side > 0 ? 2 : 0));
+      corridor.add(door);
+      if (k === 0 && side < 0) {
+        const exit = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.7), exitMat);
+        exit.position.set(side * 5.15, 2.75, dz);
+        corridor.add(exit);
+      }
+    });
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, CHUNK_LENGTH, 8), metalMat);
+    pipe.rotation.x = Math.PI / 2;
+    pipe.position.set(side * 4.6, 6.0, 0);
+    corridor.add(pipe);
+  });
+  const ceil = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.3, CHUNK_LENGTH), ceilMat);
+  ceil.position.set(0, 6.55, 0);
+  corridor.add(ceil);
+  [-5, 5].forEach((dz) => {
+    const tube = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 2.4), tubeMat);
+    tube.position.set(0, 6.36, dz);
+    corridor.add(tube);
+  });
+  corridor.visible = false;
+  chunk.add(corridor);
+
+  // --- 霧の 公園：しばふ・木・街灯・ベンチ・低い さく ---
+  const park = new THREE.Group();
+  [-1, 1].forEach((side) => {
+    const grass = new THREE.Mesh(new THREE.BoxGeometry(14, 0.12, CHUNK_LENGTH), grassMat);
+    grass.position.set(side * 12, 0.04, 0);
+    park.add(grass);
+    for (let k = 0; k < 3; k++) {
+      const tx = side * (7.2 + Math.random() * 6), tz = -8 + k * 7 + Math.random() * 2;
+      const h = 2.2 + Math.random() * 1.5;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, h, 6), barkMat);
+      trunk.position.set(tx, h / 2, tz);
+      park.add(trunk);
+      const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 + Math.random() * 0.8, 0), leafMat);
+      crown.position.set(tx, h + 1.1, tz);
+      park.add(crown);
+    }
+    const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.6, 6), darkPoleMat);
+    lp.position.set(side * 5.6, 1.8, side * 4);
+    park.add(lp);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), lampGlowMat);
+    glow.position.set(side * 5.6, 3.7, side * 4);
+    park.add(glow);
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 1.8), benchMat);
+    bench.position.set(side * 6.3, 0.25, -side * 5);
+    park.add(bench);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, CHUNK_LENGTH), darkPoleMat);
+    rail.position.set(side * 5.25, 0.5, 0);
+    park.add(rail);
+  });
+  park.visible = false;
+  chunk.add(park);
+
+  ud.sets = { street, building: corridor, park };
+}
+chunks.forEach(buildSceneSets);
+
+function setSceneTheme(theme) {
+  chunks.forEach((ch) => {
+    const st = ch.userData.sets;
+    if (!st) return;
+    st.street.visible = theme === 'street';
+    st.building.visible = theme === 'building';
+    st.park.visible = theme === 'park';
+  });
+  roadMat.map = floorTex[theme] || roadTex;
+  roadMat.needsUpdate = true;
+}
+
+// 写真が 読みこめたら、手前の ビルの 正面に はる（左右反転で 変化を つける）
+function applyFrontPhotos() {
+  const photos = [PHOTO_TEXTURES.building_facade_1, PHOTO_TEXTURES.building_facade_2].filter(Boolean);
+  if (!photos.length) return;
+  const photoMats = [];
+  photos.forEach((tex) => {
+    const flipped = tex.clone(); flipped.wrapS = THREE.RepeatWrapping; flipped.repeat.x = -1; flipped.needsUpdate = true;
+    photoMats.push([new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }), new THREE.MeshStandardMaterial({ map: flipped, roughness: 0.85 })]);
+  });
+  frontFaces.forEach((f) => {
+    const mats = f.mesh.material.slice();
+    mats[f.face] = photoMats[f.pick % photoMats.length][f.flip ? 1 : 0];
+    f.mesh.material = mats;
+  });
+}
+
 // --- 雨パーティクル ---
 const rainGeo = new THREE.BufferGeometry();
 const rainCount = 450;
@@ -753,6 +924,19 @@ function showBanner(text, duration = 2000) {
   }, duration);
 }
 
+// ステージの 進み具合（STAGE1 → 2 → 3 → BOSS）
+function updateRouteBar() {
+  const fill = document.getElementById('route-fill');
+  if (!fill) return;
+  const last = GAME_DATA.stages[GAME_DATA.stages.length - 1].targetDistance;
+  if (!fill.dataset.marked) {
+    fill.dataset.marked = '1';
+    const marks = document.querySelectorAll('.route i');
+    GAME_DATA.stages.slice(0, -1).forEach((st, k) => { if (marks[k]) marks[k].style.left = `${(st.targetDistance / last) * 100}%`; });
+  }
+  fill.style.width = `${Math.min(100, (totalDistance / last) * 100)}%`;
+}
+
 function updateHpBarUI() {
   const pct = (hp / GAME_DATA.player.maxHp) * 100;
   hpBarEl.style.width = `${pct}%`;
@@ -761,7 +945,32 @@ function updateHpBarUI() {
     : 'linear-gradient(90deg, #00f5d4, #05d9e8)';
 }
 
+let stageFadeTimer = null;
 function applyStage(idx) {
+  const fade = document.getElementById('stage-fade');
+  if (idx > 0 && gameState === 'PLAYING' && fade) {
+    // つぎの 場所へ 移動：いったん 暗くして、そのあいだに けしきを 入れかえる
+    currentStageIdx = idx;
+    const stage = GAME_DATA.stages[idx];
+    fade.querySelector('.fade-title').textContent = stage.name;
+    fade.classList.add('on');
+    if (stageFadeTimer) clearTimeout(stageFadeTimer);
+    stageFadeTimer = setTimeout(() => {
+      stageFadeTimer = null;
+      if (gameState !== 'PLAYING' || currentStageIdx !== idx) { fade.classList.remove('on'); return; }
+      // 前の 場所の ゾンビ・弾は のこさない
+      enemies.slice().forEach((e) => { if (!isBossType(e.userData.type)) removeEnemy(e); });
+      projectiles.slice().forEach((pr) => removeProjectile(pr));
+      enemySpawnTimer = 1.4;
+      applyStageNow(idx);
+      setTimeout(() => fade.classList.remove('on'), 350);
+    }, 700);
+    return;
+  }
+  applyStageNow(idx);
+}
+
+function applyStageNow(idx) {
   currentStageIdx = idx;
   const stage = GAME_DATA.stages[idx];
   stageBadgeEl.textContent = stage.name;
@@ -806,6 +1015,7 @@ function applyStage(idx) {
       ud.stage3Panel.material.opacity = 0;
     }
   });
+  setSceneTheme(stage.theme || 'street');
   // 道路の上の パネルは つかわない（ゾンビが かくれるため）。かわりに 道の いちばん奥に 遠景として 1まい表示
   chunks.forEach((ch) => { const ud = ch.userData; if (ud && ud.stage2Panel) { ud.stage2Panel.visible = false; ud.stage3Panel.visible = false; } });
   const bgList = stage.theme === 'building' ? PHOTO_TEXTURES.stage2_bg : (stage.theme === 'park' ? PHOTO_TEXTURES.stage3_bg : []);
@@ -1239,6 +1449,7 @@ function startGame() {
   maxCombo = 0;
   comboTimer = 0;
   totalDistance = 0;
+  updateRouteBar();
   ammo = GAME_DATA.player.maxAmmo;
   isReloading = false;
   reloadTimer = 0;
@@ -1505,7 +1716,7 @@ function animate() {
   // STAGE 3 緊急封鎖ビーコンライト
   if (curStage.emergencyBeacon) {
     const pulse = (Math.sin(elapsed * 7.5) + 1) * 0.5;
-    beaconLight.intensity = 1.2 + pulse * 4.5;
+    beaconLight.intensity = 0.25 + pulse * 0.7;
   } else {
     beaconLight.intensity = 0;
   }
@@ -1571,6 +1782,7 @@ function animate() {
     if (!bossRef) {
       totalDistance += moveDist;
       distanceVal.textContent = `${Math.floor(totalDistance)} m`;
+      updateRouteBar();
       if (totalDistance >= stage.targetDistance) {
         if (stage.hasBoss) spawnEntity(stage.bossType || 'boss');
         else if (currentStageIdx < GAME_DATA.stages.length - 1) applyStage(currentStageIdx + 1);
@@ -1709,6 +1921,7 @@ function animate() {
 // W7: 事前読み込み完了後に START ボタンを有効化
 preloadAssets().then(() => {
   applyPlayerSpriteIfLoaded();
+  applyFrontPhotos();
   buildingTextures.forEach((tex) => {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;

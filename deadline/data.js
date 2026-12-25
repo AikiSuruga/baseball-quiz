@@ -206,7 +206,7 @@ const GAME_DATA = {
       lightHemiSky: 0x89b8a5,
       lightHemiGround: 0x0b1210,
       lightHemiIntensity: 0.92,
-      lightDirColor: 0xff3b5c,
+      lightDirColor: 0xbcd0e0,
       lightDirIntensity: 1.1,
       emergencyBeacon: true,
       pool: ['stage3_normal', 'woman', 'fast', 'stage2_ranged', 'barrel'],
