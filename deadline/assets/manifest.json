@@ -3,5 +3,17 @@
   "normal": true,
   "fast": true,
   "ranged": true,
-  "boss": true
+  "boss": true,
+  "elder": true,
+  "woman": true,
+  "stage2_normal": true,
+  "stage2_ranged": true,
+  "stage3_normal": true,
+  "stage3_boss": true,
+  "building_facade_1": false,
+  "building_facade_2": false,
+  "car_set_1": false,
+  "car_set_2": false,
+  "stage2_bg_count": 5,
+  "stage3_bg_count": 5
 }

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- アプリ化（PWA）：ゲームひろば 共通の設定（yuma/ フォルダの中なので ../ で 1つ上を さす） -->
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#111318">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ゲームひろば">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="../favicon-32.png">
+  <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {}));</script>
+  <title>ゆまの野望（やぼう）— 戦国（せんごく）シミュレーション＆クイズ</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #1b1f29;
+      --panel-2: #242a37;
+      --ink: #f3f0e6;
+      --muted: #b6b1a3;
+      --accent: #d4a038;
+      --border: rgba(255,255,255,0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: radial-gradient(circle at top, #1d2230, var(--bg) 65%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    ruby rt { font-size: 0.62em; color: var(--accent); }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      background: rgba(17,19,24,0.92); position: sticky; top: 0; z-index: 20;
+    }
+    h1 { margin: 0; font-size: 1.15rem; color: var(--accent); }
+    .status-bar { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; }
+    .pill { background: var(--panel-2); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); }
+    main { max-width: 1200px; margin: 0 auto; padding: 14px; display: grid; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 1rem; color: var(--accent); }
+    .clan-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+    .clan-btn {
+      text-align: left; background: var(--panel-2); color: var(--ink);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px; cursor: pointer;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .clan-btn.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .clan-btn.conquered { opacity: 0.55; border-style: dashed; }
+    .thumb, .mon-badge {
+      width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+      display: grid; place-items: center; background: #10131a; border: 1px solid var(--border); font-size: 0.72rem;
+    }
+    .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+    .portrait-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .portrait-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+    .portrait-mon {
+      width: 100%; aspect-ratio: 1 / 1; display: grid; place-items: center;
+      background: #121620; color: var(--accent); font-weight: 700; padding: 8px; text-align: center;
+    }
+    .portrait-meta { padding: 8px; font-size: 0.82rem; }
+    .log {
+      max-height: 240px; overflow-y: auto; background: #0f1218;
+      border-radius: 10px; padding: 10px; font-size: 0.85rem; line-height: 1.65; border: 1px solid var(--border);
+    }
+    .bottom-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(17,19,24,0.96);
+      border-top: 1px solid var(--border);
+    }
+    button.action {
+      flex: 1; background: var(--accent); color: #14120d; border: none;
+      border-radius: 10px; padding: 11px 10px; font-weight: 700; cursor: pointer; font-size: 0.92rem;
+    }
+    button.secondary { background: var(--panel-2); color: var(--ink); border: 1px solid var(--border); flex: 0 0 auto; }
+    .nb { white-space: nowrap; display: inline-block; }
+    .menu-link { color: var(--ink); text-decoration: none; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; }
+    .title-row { display: flex; align-items: center; gap: 10px; }
+    /* さいごの けっかを 下に すこし 出す（スマホで ログが 見えなくても わかるように） */
+    #toast { position: fixed; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 40;
+      background: rgba(36,42,55,0.97); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px;
+      font-size: 0.88rem; line-height: 1.5; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; pointer-events: none; }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    .mon-badge { color: #fff; font-weight: 800; font-size: 1.1rem; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--panel); border: 1px solid var(--accent); border-radius: 14px; max-width: 520px; width: 100%; padding: 18px; }
+    .choice-btn {
+      display: block; width: 100%; text-align: left; margin-top: 8px;
+      padding: 10px 12px; border-radius: 8px; background: var(--panel-2);
+      color: var(--ink); border: 1px solid var(--border); cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-row">
+      <h1>ゆまの<ruby>野望<rt>やぼう</rt></ruby></h1>
+      <a class="menu-link" href="../index.html">🏠 メニュー</a>
+    </div>
+    <div class="status-bar">
+      <span class="pill" id="st-year">1560年 春</span>
+      <span class="pill" id="st-clan">大名: -</span>
+      <span class="pill" id="st-gold">軍資金: 0</span>
+      <span class="pill" id="st-troops">兵力: 0</span>
+      <span class="pill" id="st-progress">制覇: 0/11</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid-2">
+      <section class="card">
+        <h2><ruby>最初<rt>さいしょ</rt></ruby>に<ruby>選<rt>えら</rt></ruby>ぶ大名家・<ruby>攻<rt>せ</rt></ruby>める<ruby>相手<rt>あいて</rt></ruby></h2>
+        <div class="clan-list" id="clan-list"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="action secondary" id="btn-choose-start">この家を<ruby>自軍<rt>じぐん</rt></ruby>にする</button>
+          <button class="action secondary" id="btn-reset"><ruby>初期化<rt>しょきか</rt></ruby></button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><ruby>合戦<rt>かっせん</rt></ruby>・<ruby>内政<rt>ないせい</rt></ruby>ログ</h2>
+        <div class="log" id="log"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2><ruby>武将名鑑<rt>ぶしょうめいかん</rt></ruby>（<ruby>家臣<rt>かしん</rt></ruby>22名）</h2>
+      <div class="roster" id="roster"></div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <div class="bottom-bar">
+    <button class="action" id="btn-develop"><ruby>内政<rt>ないせい</rt></ruby></button>
+    <button class="action" id="btn-recruit"><ruby>徴兵<rt>ちょうへい</rt></ruby></button>
+    <button class="action" id="btn-attack"><ruby>合戦<rt>かっせん</rt></ruby></button>
+  </div>
+
+  <div class="modal-backdrop" id="quiz-modal">
+    <div class="modal">
+      <h2 id="quiz-title"><ruby>合戦<rt>かっせん</rt></ruby>クイズ</h2>
+      <p id="quiz-question"></p>
+      <div id="quiz-choices"></div>
+      <div style="margin-top:12px;"><button class="action secondary" id="btn-close-quiz">とじる</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="ending-modal">
+    <div class="modal">
+      <h2><ruby>天下統一<rt>てんかとういつ</rt></ruby>おめでとう！</h2>
+      <p id="ending-summary"></p>
+      <button class="action" id="btn-ending-reset">もう一度あそぶ</button>
+    </div>
+  </div>
+
+  <script src="data/daimyos.js"></script>
+  <script src="data/retainers.js"></script>
+  <script src="data/quizzes.js"></script>
+  <script>
+    const SAVE_KEY = "yuma_no_yabou_save_v2";
+    const daimyos = Array.isArray(window.YUMA_DAIMYOS) ? window.YUMA_DAIMYOS : [];
+    const retainers = Array.isArray(window.YUMA_RETAINERS) ? window.YUMA_RETAINERS : [];
+    const quizzesMap = window.YUMA_QUIZZES || {};
+    const lastQuestionByClan = {};
+
+    const defaultState = (clanId = "oda") => {
+      const d = daimyos.find(x => x.id === clanId) || daimyos[0] || { id: "oda", gold: 1200, troops: 1800, name: "織田信長" };
+      const firstTarget = daimyos.find(x => x.id !== d.id)?.id || "";
+      return {
+        year: 1560,
+        turn: 1,
+        playerClanId: d.id,
+        targetClanId: firstTarget,
+        gold: d.gold,
+        troops: d.troops,
+        enemyTroops: Object.fromEntries(daimyos.map(x => [x.id, x.troops])),
+        conquered: [d.id],
+        ended: false,
+        logs: [`1560年 春：${d.name}で天下統一をめざそう！`]
+      };
+    };
+
+    let state = defaultState("oda");
+
+    function autoSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const base = defaultState(parsed.playerClanId || "oda");
+        state = {
+          ...base,
+          ...parsed,
+          enemyTroops: { ...base.enemyTroops, ...(parsed.enemyTroops || {}) },
+          conquered: Array.isArray(parsed.conquered) ? parsed.conquered : base.conquered,
+          logs: Array.isArray(parsed.logs) ? parsed.logs : base.logs
+        };
+      } catch (e) {
+        state = defaultState("oda");
+      }
+    }
+
+    function appendLog(msg) {
+      const seasons = ["春", "夏", "秋", "冬"];
+      const season = seasons[(state.turn - 1) % 4];
+      state.logs.unshift(`${state.year}年 ${season}：${msg}`);
+      state.logs = state.logs.slice(0, 60);
+      autoSave();
+      renderLog();
+      const t = document.getElementById("toast");
+      if (t) { t.textContent = msg; t.classList.add("show"); clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600); }
+    }
+
+    function enemyTurn() {
+      const player = daimyos.find(d => d.id === state.playerClanId);
+      daimyos.forEach(d => {
+        if (d.id === state.playerClanId || state.conquered.includes(d.id)) return;
+        state.enemyTroops[d.id] = Math.min(d.troops + 900, (state.enemyTroops[d.id] || d.troops) + 60);
+        if (state.turn % 3 === 0 && d.id === state.targetClanId) {
+          const raid = 140;
+          state.troops = Math.max(200, state.troops - raid);
+          appendLog(`${d.name}が攻めてきた！自軍の兵力が${raid}減った。`);
+        }
+      });
+      if (player) autoSave();
+    }
+
+    function advanceTurn() {
+      state.turn += 1;
+      if (state.turn % 4 === 1) state.year += 1;
+      enemyTurn();
+    }
+
+    function pickQuiz(clanId) {
+      const pool = quizzesMap[clanId] || quizzesMap.oda || [];
+      if (!pool.length) return { q: "戦国時代に天下統一をめざした武将は？", choices: ["織田信長", "源頼朝", "坂本龍馬"], answer: 0 };
+      const candidates = pool.map((item, idx) => ({ item, idx })).filter(x => x.idx !== lastQuestionByClan[clanId]);
+      const chosen = (candidates.length ? candidates : pool.map((item, idx) => ({ item, idx })))[Math.floor(Math.random() * (candidates.length ? candidates.length : pool.length))];
+      lastQuestionByClan[clanId] = chosen.idx;
+      return chosen.item;
+    }
+
+    function openQuiz() {
+      const target = daimyos.find(d => d.id === state.targetClanId);
+      if (!target || target.id === state.playerClanId || state.conquered.includes(target.id)) {
+        appendLog("攻められる相手の大名家を選んでね。");
+        return;
+      }
+      const q = pickQuiz(target.id);
+      const modal = document.getElementById("quiz-modal");
+      document.getElementById("quiz-title").textContent = `${target.name} 攻略クイズ`;
+      document.getElementById("quiz-question").textContent = q.q;
+      const choicesEl = document.getElementById("quiz-choices");
+      choicesEl.innerHTML = "";
+      q.choices.forEach((label, idx) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = label;
+        b.onclick = () => {
+          modal.classList.remove("open");
+          const eTroops = state.enemyTroops[target.id] || target.troops;
+          const ratio = state.troops / Math.max(1, eTroops);
+          const correct = idx === q.answer;
+          const score = (correct ? 0.65 : 0) + Math.min(0.6, ratio * 0.45);
+          if (score >= 0.85) {
+            const newEnemy = Math.max(0, eTroops - Math.round(state.troops * 0.65));
+            state.enemyTroops[target.id] = newEnemy;
+            state.troops = Math.max(200, state.troops - 180);
+            if (newEnemy <= 450) {
+              state.conquered.push(target.id);
+              state.gold += 350;
+              appendLog(`大勝利！${target.name}を制圧した！（自軍兵力-180、軍資金+350）`);
+            } else {
+              appendLog(`合戦に勝った！${target.name}の兵力を${eTroops - newEnemy}減らした。（自軍兵力-180）`);
+            }
+          } else {
+            state.troops = Math.max(200, state.troops - 320);
+            appendLog(correct ? `クイズ正解だけど兵力が足りず苦戦…（自軍兵力-320）` : `クイズまちがい…${target.name}に押し返された！（自軍兵力-320）`);
+          }
+          advanceTurn();
+          renderAll();
+          if (state.conquered.length === daimyos.length && !state.ended) {
+            state.ended = true;
+            autoSave();
+            document.getElementById("ending-summary").innerHTML = `<span class="nb">${state.year}年、</span><span class="nb">全${daimyos.length}大名家を</span><span class="nb">制覇して</span><span class="nb">天下統一を</span><span class="nb">達成しました！</span>`;
+            document.getElementById("ending-modal").classList.add("open");
+          }
+        };
+        choicesEl.appendChild(b);
+      });
+      modal.classList.add("open");
+    }
+
+    function renderStatus() {
+      const player = daimyos.find(d => d.id === state.playerClanId) || daimyos[0];
+      const seasons = ["春", "夏", "秋", "冬"];
+      const season = seasons[(state.turn - 1) % 4];
+      document.getElementById("st-year").textContent = `${state.year}年 ${season}`;
+      document.getElementById("st-clan").textContent = `自軍: ${player ? player.name : "-"}`;
+      document.getElementById("st-gold").textContent = `軍資金: ${state.gold}`;
+      document.getElementById("st-troops").textContent = `兵力: ${state.troops}`;
+      document.getElementById("st-progress").textContent = `制覇: ${state.conquered.length}/${daimyos.length}`;
+    }
+
+    function renderClans() {
+      const wrap = document.getElementById("clan-list");
+      wrap.innerHTML = "";
+      daimyos.forEach(d => {
+        const btn = document.createElement("button");
+        const isPlayer = d.id === state.playerClanId;
+        const isTarget = d.id === state.targetClanId;
+        const isConquered = state.conquered.includes(d.id);
+        const eTroops = state.enemyTroops[d.id] ?? d.troops;
+        btn.className = `clan-btn ${isTarget ? "active" : ""} ${isConquered ? "conquered" : ""}`;
+        const media = d.has_image
+          ? `<img class="thumb" src="${d.image}" alt="${d.name}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'mon-badge',textContent:'${d.name.slice(0,1)}'}))">`
+          : `<div class="mon-badge" style="background:${d.color}" title="${d.mon}">${d.name.slice(0,1)}</div>`;
+        btn.innerHTML = `${media}<div><strong>${d.name}</strong><br><small><span class="nb">${d.region}</span> <span class="nb">/ 兵${eTroops}</span></small>${isPlayer ? "<br><em>自軍</em>" : isConquered ? "<br><em>制覇済</em>" : ""}</div>`;
+        btn.onclick = () => {
+          state.targetClanId = d.id;
+          renderClans();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderRoster() {
+      const wrap = document.getElementById("roster");
+      wrap.innerHTML = retainers.map(r => {
+        const media = r.has_image
+          ? `<img src="${r.image}" alt="${r.name}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'portrait-mon',textContent:'${r.mon}'}))">`
+          : `<div class="portrait-mon">${r.mon}<br><small>${r.name.slice(0,1)}</small></div>`;
+        return `<div class="portrait-card">${media}<div class="portrait-meta"><strong>${r.name}</strong><small><span class="nb">${r.role}</span> <span class="nb">武${r.valor} 知${r.intellect}</span></small></div></div>`;
+      }).join("");
+    }
+
+    function renderLog() {
+      document.getElementById("log").innerHTML = state.logs.map(l => `<div>${l}</div>`).join("");
+    }
+
+    function renderAll() {
+      renderStatus();
+      renderClans();
+      renderRoster();
+      renderLog();
+    }
+
+    document.getElementById("btn-choose-start").onclick = () => {
+      const chosen = state.targetClanId || "oda";
+      if (!confirm(`${daimyos.find(d => d.id === chosen)?.name || chosen} を自軍にして新しく始めますか？`)) return;
+      state = defaultState(chosen);
+      autoSave();
+      renderAll();
+    };
+    document.getElementById("btn-reset").onclick = () => {
+      if (!confirm("セーブデータを消して最初にもどしますか？")) return;
+      localStorage.removeItem(SAVE_KEY);
+      state = defaultState("oda");
+      renderAll();
+    };
+    document.getElementById("btn-develop").onclick = () => {
+      state.gold += 250;
+      appendLog("内政をして軍資金が250ふえた。");
+      advanceTurn();
+      renderAll();
+    };
+    document.getElementById("btn-recruit").onclick = () => {
+      if (state.gold < 200) return appendLog("軍資金がたりないよ（200必要）。");
+      state.gold -= 200;
+      state.troops += 300;
+      appendLog("徴兵をして兵力が300ふえた。");
+      advanceTurn();
+      renderAll();
+    };
+    document.getElementById("btn-attack").onclick = openQuiz;
+    document.getElementById("btn-close-quiz").onclick = () => document.getElementById("quiz-modal").classList.remove("open");
+    document.getElementById("quiz-modal").onclick = (e) => { if (e.target.id === "quiz-modal") e.currentTarget.classList.remove("open"); };
+    document.getElementById("btn-ending-reset").onclick = () => {
+      document.getElementById("ending-modal").classList.remove("open");
+      localStorage.removeItem(SAVE_KEY);
+      state = defaultState("oda");
+      renderAll();
+    };
+
+    loadSaved();
+    renderAll();
+  </script>
+</body>
+</html>

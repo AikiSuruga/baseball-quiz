@@ -53,13 +53,17 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.outputEncoding = THREE.sRGBEncoding;
 container.insertBefore(renderer.domElement, container.firstChild);
 
-scene.add(new THREE.HemisphereLight(0xff9e7d, 0x1b1936, 1.05));
-const dirLight = new THREE.DirectionalLight(0xffa060, 0.9);
+const hemiLight = new THREE.HemisphereLight(0xffa47a, 0x2a1a2e, 1.15);
+scene.add(hemiLight);
+const dirLight = new THREE.DirectionalLight(0xffb370, 1.05);
 dirLight.position.set(-10, 20, -20);
 scene.add(dirLight);
 const backLight = new THREE.PointLight(0xffffff, 0.7, 15);
 backLight.position.set(0, 4, 6);
 scene.add(backLight);
+const beaconLight = new THREE.PointLight(0xff1e42, 0, 48);
+beaconLight.position.set(0, 9, -22);
+scene.add(beaconLight);
 
 // --- ジオメトリ・マテリアルの共有キャッシュ（C4: メモリリーク防止） ---
 const CACHE = {
@@ -182,13 +186,38 @@ const neonData = [
 
 // --- W7: manifest.json を使ったエラーの出ない画像読み込み ---
 const texLoader = new THREE.TextureLoader();
-const SPRITE_TEXTURES = { player: null, normal: null, fast: null, ranged: null, boss: null };
+const SPRITE_TEXTURES = {
+  player: null, normal: null, fast: null, ranged: null, boss: null,
+  elder: null, woman: null,
+  stage2_normal: null, stage2_ranged: null,
+  stage3_normal: null, stage3_boss: null
+};
+const PHOTO_TEXTURES = {
+  building_facade_1: null,
+  building_facade_2: null,
+  car_set_1: null,
+  car_set_2: null,
+  stage2_bg: [],
+  stage3_bg: []
+};
 const ASSET_PATHS = {
   player: 'assets/player_back.png',
   normal: 'assets/zombie_normal.png',
   fast: 'assets/zombie_fast.png',
   ranged: 'assets/zombie_ranged.png',
-  boss: 'assets/zombie_boss.png'
+  boss: 'assets/zombie_boss.png',
+  elder: 'assets/zombie_elder.png',
+  woman: 'assets/zombie_woman.png',
+  stage2_normal: 'assets/stage2_normal.png',
+  stage2_ranged: 'assets/stage2_ranged.png',
+  stage3_normal: 'assets/stage3_normal.png',
+  stage3_boss: 'assets/stage3_boss.png'
+};
+const PHOTO_PATHS = {
+  building_facade_1: 'assets/building_facade_1.jpg',
+  building_facade_2: 'assets/building_facade_2.jpg',
+  car_set_1: 'assets/car_set_1.jpg',
+  car_set_2: 'assets/car_set_2.jpg'
 };
 
 function preloadAssets() {
@@ -200,28 +229,51 @@ function preloadAssets() {
     fetch('assets/manifest.json')
       .then((res) => (res.ok ? res.json() : {}))
       .then((manifest) => {
-        const keys = Object.keys(ASSET_PATHS).filter((k) => manifest && manifest[k] === true);
-        if (keys.length === 0) {
-          resolve();
-          return;
-        }
-        let remaining = keys.length;
-        const done = () => {
-          remaining--;
-          if (remaining <= 0) resolve();
-        };
-        keys.forEach((key) => {
-          texLoader.load(
-            ASSET_PATHS[key],
-            (tex) => {
-              tex.encoding = THREE.sRGBEncoding;
-              SPRITE_TEXTURES[key] = tex;
-              done();
-            },
-            undefined,
-            () => done()
-          );
+        const jobs = [];
+        Object.keys(ASSET_PATHS).forEach((key) => {
+          if (manifest && manifest[key] === true) {
+            jobs.push(new Promise((res) => {
+              texLoader.load(ASSET_PATHS[key], (tex) => {
+                tex.encoding = THREE.sRGBEncoding;
+                SPRITE_TEXTURES[key] = tex;
+                res();
+              }, undefined, () => res());
+            }));
+          }
         });
+        Object.keys(PHOTO_PATHS).forEach((key) => {
+          if (manifest && manifest[key] === true) {
+            jobs.push(new Promise((res) => {
+              texLoader.load(PHOTO_PATHS[key], (tex) => {
+                tex.encoding = THREE.sRGBEncoding;
+                PHOTO_TEXTURES[key] = tex;
+                res();
+              }, undefined, () => res());
+            }));
+          }
+        });
+        const n2 = (manifest && manifest.stage2_bg_count) || 0;
+        for (let i = 1; i <= n2; i++) {
+          jobs.push(new Promise((res) => {
+            texLoader.load(`assets/stage2_bg_${i}.jpg`, (tex) => {
+              tex.encoding = THREE.sRGBEncoding;
+              PHOTO_TEXTURES.stage2_bg.push(tex);
+              res();
+            }, undefined, () => res());
+          }));
+        }
+        const n3 = (manifest && manifest.stage3_bg_count) || 0;
+        for (let i = 1; i <= n3; i++) {
+          jobs.push(new Promise((res) => {
+            texLoader.load(`assets/stage3_bg_${i}.jpg`, (tex) => {
+              tex.encoding = THREE.sRGBEncoding;
+              PHOTO_TEXTURES.stage3_bg.push(tex);
+              res();
+            }, undefined, () => res());
+          }));
+        }
+        if (jobs.length === 0) resolve();
+        else Promise.all(jobs).then(() => resolve());
       })
       .catch(() => resolve());
   });
@@ -378,41 +430,54 @@ const tireMat = new THREE.MeshStandardMaterial({ color: 0x111216, roughness: 0.9
 const windowMat = new THREE.MeshStandardMaterial({ color: 0x1a2634, metalness: 0.85, roughness: 0.2 });
 
 function createAbandonedCar(x, z, rotY) {
+  const spec = GAME_DATA.vehicles[Math.floor(Math.random() * GAME_DATA.vehicles.length)];
   const car = new THREE.Group();
   car.position.set(x, 0, z);
   car.rotation.y = rotY;
-  const bodyColors = [0x3d2224, 0x26323d, 0x3b3d3e, 0x4a4e54];
+  const photoTex = (spec.id === 'nv200' || spec.id === 'keitruck') ? PHOTO_TEXTURES.car_set_2 : PHOTO_TEXTURES.car_set_1;
   const bMat = new THREE.MeshStandardMaterial({
-    color: bodyColors[Math.floor(Math.random() * bodyColors.length)],
-    metalness: 0.55,
-    roughness: 0.45
+    color: spec.color,
+    map: photoTex || null,
+    metalness: 0.6,
+    roughness: 0.38
   });
-  const lower = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.58, 3.8), bMat);
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(spec.width, 0.56, spec.length), bMat);
   lower.position.y = 0.52;
   car.add(lower);
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.52, 1.9), bMat);
-  cabin.position.set(0, 1.02, -0.15);
+
+  const cabinLen = spec.id === 'keitruck' ? spec.length * 0.42 : spec.length * 0.52;
+  const cabinZ = spec.id === 'keitruck' ? -spec.length * 0.22 : -0.12;
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(spec.width * 0.88, spec.cabinH, cabinLen), bMat);
+  cabin.position.set(0, 0.78 + spec.cabinH * 0.5, cabinZ);
   car.add(cabin);
-  const wind = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.42, 1.96), windowMat);
-  wind.position.set(0, 1.02, -0.15);
+
+  const wind = new THREE.Mesh(new THREE.BoxGeometry(spec.width * 0.84, spec.cabinH * 0.78, cabinLen + 0.05), windowMat);
+  wind.position.set(0, 0.78 + spec.cabinH * 0.5, cabinZ);
   car.add(wind);
 
-  [[-0.82, 1.18], [0.82, 1.18], [-0.82, -1.18], [0.82, -1.18]].forEach(([wx, wz]) => {
+  if (spec.hasRack) {
+    const rack = new THREE.Mesh(new THREE.BoxGeometry(spec.width * 0.76, 0.14, spec.length * 0.45), metalMat);
+    rack.position.set(0, 0.84 + spec.cabinH, 0.15);
+    car.add(rack);
+  }
+
+  const wxOff = spec.width * 0.46;
+  const wzOff = spec.length * 0.31;
+  [[-wxOff, wzOff], [wxOff, wzOff], [-wxOff, -wzOff], [wxOff, -wzOff]].forEach(([wx, wz]) => {
     const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.24, 10), tireMat);
     tire.rotation.z = Math.PI / 2;
     tire.position.set(wx, 0.32, wz);
     car.add(tire);
   });
 
-  // ヘッドライト & テールランプ（ハザード点滅）
   const headMat = new THREE.MeshBasicMaterial({ color: 0xffeed0 });
-  const tailMat = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
-  [-0.58, 0.58].forEach((lx) => {
+  const tailMat = new THREE.MeshBasicMaterial({ color: spec.hazard });
+  [-spec.width * 0.33, spec.width * 0.33].forEach((lx) => {
     const hl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.06), headMat);
-    hl.position.set(lx, 0.56, -1.91);
+    hl.position.set(lx, 0.56, -spec.length * 0.5 - 0.02);
     car.add(hl);
     const tl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.06), tailMat);
-    tl.position.set(lx, 0.56, 1.91);
+    tl.position.set(lx, 0.56, spec.length * 0.5 + 0.02);
     car.add(tl);
     hazardLights.push(tl);
   });
@@ -535,6 +600,22 @@ function createStreetChunk(zPos) {
     chunk.add(createAbandonedCar(carX, carZ, (Math.random() - 0.5) * 0.25));
   }
 
+  // Stage 2 / Stage 3 専用シーンパネル（道路中央を塞がないよう左右壁＆最奥配置）
+  const stage2Panel = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })
+  );
+  stage2Panel.position.set(0, 6.2, -CHUNK_LENGTH * 0.5);
+  chunk.add(stage2Panel);
+
+  const stage3Panel = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })
+  );
+  stage3Panel.position.set(0, 6.4, -CHUNK_LENGTH * 0.5);
+  chunk.add(stage3Panel);
+
+  chunk.userData = { stage2Panel, stage3Panel, chunkIdx: chunks.length };
   scene.add(chunk);
   return chunk;
 }
@@ -550,10 +631,8 @@ for (let i = 0; i < rainCount; i++) {
   rainPos[i * 3 + 2] = -Math.random() * 55 + 6;
 }
 rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-const rainPoints = new THREE.Points(
-  rainGeo,
-  new THREE.PointsMaterial({ color: 0xaaccff, size: 0.12, transparent: true, opacity: 0.4 })
-);
+const rainMat = new THREE.PointsMaterial({ color: 0xaaccff, size: 0.14, transparent: true, opacity: 0.08 });
+const rainPoints = new THREE.Points(rainGeo, rainMat);
 scene.add(rainPoints);
 
 // --- W5: localStorage 安全な読み書き ---
@@ -616,6 +695,9 @@ let delayedExplosions = [];
 let enemySpawnTimer = 1.0;
 let bossRef = null;
 let bossAttackTimer = GAME_DATA.enemies.boss.attackInterval;
+// ボスの 種類（boss / stage3_boss など attackInterval を もつ敵）をまとめて あつかう
+const isBossType = (t) => !!(GAME_DATA.enemies[t] && GAME_DATA.enemies[t].attackInterval);
+const bossSpec = () => GAME_DATA.enemies[(bossRef && bossRef.userData.type) || 'boss'] || GAME_DATA.enemies.boss;
 let bossTelegraphTimer = 0;
 let bossTelegraphHits = 0;
 let bossPhase2 = false;
@@ -683,11 +765,67 @@ function applyStage(idx) {
   currentStageIdx = idx;
   const stage = GAME_DATA.stages[idx];
   stageBadgeEl.textContent = stage.name;
+  if (idx === 0) {
+    stageBadgeEl.style.background = 'rgba(200, 90, 30, 0.9)';
+    stageBadgeEl.style.borderColor = '#ffaa66';
+  } else if (idx === 1) {
+    stageBadgeEl.style.background = 'rgba(25, 95, 175, 0.9)';
+    stageBadgeEl.style.borderColor = '#66c2ff';
+  } else {
+    stageBadgeEl.style.background = 'rgba(210, 20, 55, 0.94)';
+    stageBadgeEl.style.borderColor = '#ff5c7a';
+  }
   scene.background.setHex(stage.skyColor);
   scene.fog.color.setHex(stage.skyColor);
   scene.fog.density = stage.fogDensity;
-  showBanner(stage.name, 2200);
-  // ステージの合間に救急箱を出現させる
+  hemiLight.color.setHex(stage.lightHemiSky);
+  hemiLight.groundColor.setHex(stage.lightHemiGround);
+  hemiLight.intensity = stage.lightHemiIntensity;
+  dirLight.color.setHex(stage.lightDirColor);
+  dirLight.intensity = stage.lightDirIntensity;
+  rainMat.opacity = stage.rainOpacity;
+  chunks.forEach((ch, ci) => {
+    const ud = ch.userData;
+    if (!ud || !ud.stage2Panel || !ud.stage3Panel) return;
+    if (stage.theme === 'building' && PHOTO_TEXTURES.stage2_bg.length > 0) {
+      const tex = PHOTO_TEXTURES.stage2_bg[(ci + idx) % PHOTO_TEXTURES.stage2_bg.length];
+      ud.stage2Panel.material.map = tex;
+      ud.stage2Panel.material.opacity = ci === CHUNK_COUNT - 1 ? 0.65 : 0.0;
+      ud.stage2Panel.position.z = -CHUNK_LENGTH * 0.5;
+      ud.stage2Panel.material.needsUpdate = true;
+      ud.stage3Panel.material.opacity = 0;
+    } else if (stage.theme === 'park' && PHOTO_TEXTURES.stage3_bg.length > 0) {
+      const tex = PHOTO_TEXTURES.stage3_bg[(ci + idx) % PHOTO_TEXTURES.stage3_bg.length];
+      ud.stage3Panel.material.map = tex;
+      ud.stage3Panel.material.opacity = ci === CHUNK_COUNT - 1 ? 0.65 : 0.0;
+      ud.stage3Panel.position.z = -CHUNK_LENGTH * 0.5;
+      ud.stage3Panel.material.needsUpdate = true;
+      ud.stage2Panel.material.opacity = 0;
+    } else {
+      ud.stage2Panel.material.opacity = 0;
+      ud.stage3Panel.material.opacity = 0;
+    }
+  });
+  // 道路の上の パネルは つかわない（ゾンビが かくれるため）。かわりに 道の いちばん奥に 遠景として 1まい表示
+  chunks.forEach((ch) => { const ud = ch.userData; if (ud && ud.stage2Panel) { ud.stage2Panel.visible = false; ud.stage3Panel.visible = false; } });
+  const bgList = stage.theme === 'building' ? PHOTO_TEXTURES.stage2_bg : (stage.theme === 'park' ? PHOTO_TEXTURES.stage3_bg : []);
+  if (!window.stageBackdrop) {
+    window.stageBackdrop = new THREE.Mesh(
+      new THREE.PlaneGeometry(60, 107),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, fog: false })
+    );
+    window.stageBackdrop.position.set(0, 20, -118);
+    window.stageBackdrop.renderOrder = -1;
+    scene.add(window.stageBackdrop);
+  }
+  if (bgList.length > 0) {
+    window.stageBackdrop.material.map = bgList[Math.floor(Math.random() * bgList.length)];
+    window.stageBackdrop.material.needsUpdate = true;
+    window.stageBackdrop.visible = true;
+  } else {
+    window.stageBackdrop.visible = false;
+  }
+  showBanner(stage.name, 2000);
   if (idx > 0) spawnEntity('medkit');
 }
 
@@ -850,7 +988,7 @@ function spawnEntity(type) {
     group.add(hitBox);
     const meshes = [hitBox];
 
-    if (type === 'boss') {
+    if (isBossType(type)) {
       coreMat = new THREE.MeshBasicMaterial({ color: 0xffd166 });
       coreMesh = new THREE.Mesh(CACHE.bossCoreGeo, coreMat);
       coreMesh.position.set(0, 1.15 * s, 0.42 * s);
@@ -861,7 +999,7 @@ function spawnEntity(type) {
     group.userData.hitMeshes = meshes;
   }
 
-  group.position.set(type === 'boss' ? 0 : (Math.random() - 0.5) * 6.8, 0, type === 'boss' ? -18 : -58);
+  group.position.set(isBossType(type) ? 0 : (Math.random() - 0.5) * 6.8, 0, isBossType(type) ? -18 : -58);
   group.userData = Object.assign(group.userData, {
     type,
     hp: spec.hp,
@@ -879,9 +1017,9 @@ function spawnEntity(type) {
   scene.add(group);
   enemies.push(group);
 
-  if (type === 'boss') {
+  if (isBossType(type)) {
     bossRef = group;
-    bossAttackTimer = GAME_DATA.enemies.boss.attackInterval;
+    bossAttackTimer = bossSpec().attackInterval;
     bossTelegraphTimer = 0;
     bossTelegraphHits = 0;
     bossPhase2 = false;
@@ -990,21 +1128,21 @@ function damageEnemy(target, dmg, isWeakpoint, fromExplosion = false) {
     if (isWeakpoint) spawnFloatText(aimX * 100, aimY * 100, 'CRITICAL!', 'crit');
   }
 
-  if (target.userData.type !== 'boss' && target.userData.type !== 'barrel' && target.userData.type !== 'medkit') {
+  if (!isBossType(target.userData.type) && target.userData.type !== 'barrel' && target.userData.type !== 'medkit') {
     target.position.z -= 0.55;
   }
 
   // ボスの弱点ヒットで攻撃予告をキャンセル + フェーズ2移行
-  if (target.userData.type === 'boss') {
+  if (isBossType(target.userData.type)) {
     const pct = Math.max(0, (target.userData.hp / target.userData.maxHp) * 100);
     bossHpBarEl.style.width = `${pct}%`;
 
     if (isWeakpoint && bossTelegraphTimer > 0) {
       bossTelegraphHits++;
-      if (bossTelegraphHits >= GAME_DATA.enemies.boss.cancelHits) {
+      if (bossTelegraphHits >= bossSpec().cancelHits) {
         bossTelegraphTimer = 0;
         bossTelegraphHits = 0;
-        bossAttackTimer = GAME_DATA.enemies.boss.attackInterval;
+        bossAttackTimer = bossSpec().attackInterval;
         showBanner('ATTACK CANCELED!', 900);
       }
     }
@@ -1012,7 +1150,7 @@ function damageEnemy(target, dmg, isWeakpoint, fromExplosion = false) {
       bossPhase2 = true;
       showBanner('BOSS PHASE 2: 弱点移動＆増援！', 1800);
       if (target.userData.coreMesh) {
-        target.userData.coreMesh.position.set(0.65, 1.45 * GAME_DATA.enemies.boss.scale, 0.42 * GAME_DATA.enemies.boss.scale);
+        target.userData.coreMesh.position.set(0.65, 1.45 * bossSpec().scale, 0.42 * bossSpec().scale);
       }
       spawnEntity('normal');
       spawnEntity('fast');
@@ -1045,7 +1183,7 @@ function damageEnemy(target, dmg, isWeakpoint, fromExplosion = false) {
       if (!fromExplosion) spawnFloatText(aimX * 100, aimY * 100 - 4, `+${gained}`, 'normal');
     }
 
-    if (tType === 'boss') {
+    if (isBossType(tType)) {
       bossRef = null;
       bossHudEl.style.display = 'none';
       endGame('CLEAR');
@@ -1322,7 +1460,9 @@ function animate() {
   const elapsed = clock.getElapsedTime();
   if (hitstopTimer > 0) { hitstopTimer -= delta; delta *= 0.25; }
 
-  const baseSpeed = bossRef ? GAME_DATA.player.moveSpeed * 0.45 : GAME_DATA.player.moveSpeed;
+  const curStage = GAME_DATA.stages[currentStageIdx] || GAME_DATA.stages[0];
+  const stageSpeed = GAME_DATA.player.moveSpeed * (curStage.speedMultiplier || 1.0);
+  const baseSpeed = bossRef ? stageSpeed * 0.48 : stageSpeed;
   const moveDist = baseSpeed * delta;
   for (const chunk of chunks) {
     chunk.position.z += moveDist;
@@ -1330,8 +1470,9 @@ function animate() {
   }
 
   const rArr = rainPoints.geometry.attributes.position.array;
+  const rainSpeed = curStage.id === 2 ? 36 : 22;
   for (let i = 0; i < rainCount; i++) {
-    rArr[i * 3 + 1] -= 22 * delta;
+    rArr[i * 3 + 1] -= rainSpeed * delta;
     rArr[i * 3 + 2] += moveDist * 0.8;
     if (rArr[i * 3 + 1] < 0) rArr[i * 3 + 1] = 14;
     if (rArr[i * 3 + 2] > 6) rArr[i * 3 + 2] = -50;
@@ -1360,6 +1501,13 @@ function animate() {
   const hazardOn = Math.floor(elapsed * 2.2) % 2 === 0;
   for (let i = 0; i < hazardLights.length; i++) {
     hazardLights[i].visible = hazardOn;
+  }
+  // STAGE 3 緊急封鎖ビーコンライト
+  if (curStage.emergencyBeacon) {
+    const pulse = (Math.sin(elapsed * 7.5) + 1) * 0.5;
+    beaconLight.intensity = 1.2 + pulse * 4.5;
+  } else {
+    beaconLight.intensity = 0;
   }
 
   if (screenShake > 0) {
@@ -1424,7 +1572,7 @@ function animate() {
       totalDistance += moveDist;
       distanceVal.textContent = `${Math.floor(totalDistance)} m`;
       if (totalDistance >= stage.targetDistance) {
-        if (stage.hasBoss) spawnEntity('boss');
+        if (stage.hasBoss) spawnEntity(stage.bossType || 'boss');
         else if (currentStageIdx < GAME_DATA.stages.length - 1) applyStage(currentStageIdx + 1);
       }
     }
@@ -1467,7 +1615,7 @@ function animate() {
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       const d = e.userData;
-      if (d.type === 'boss') {
+      if (isBossType(d.type)) {
         const swaySpeed = bossPhase2 ? 1.25 : 0.9;
         e.position.x = Math.sin(elapsed * swaySpeed) * 2.6;
 
@@ -1475,15 +1623,15 @@ function animate() {
           bossTelegraphTimer -= delta;
           if (d.coreMat) d.coreMat.color.setHex(Math.floor(elapsed * 20) % 2 === 0 ? 0xffffff : 0xff2a6d);
           if (bossTelegraphTimer <= 0) {
-            takeDamage(GAME_DATA.enemies.boss.damage);
-            bossAttackTimer = GAME_DATA.enemies.boss.attackInterval;
+            takeDamage(bossSpec().damage);
+            bossAttackTimer = bossSpec().attackInterval;
             bossTelegraphHits = 0;
           }
         } else {
           if (d.coreMat) d.coreMat.color.setHex(0xffd166);
           bossAttackTimer -= delta;
           if (bossAttackTimer <= 0) {
-            bossTelegraphTimer = GAME_DATA.enemies.boss.telegraphDuration;
+            bossTelegraphTimer = bossSpec().telegraphDuration;
             bossTelegraphHits = 0;
             showBanner('弱点を撃って攻撃を止めろ！', 1000);
           }
@@ -1492,7 +1640,7 @@ function animate() {
         const moveSpd = Math.max(1.5, baseSpeed + d.speedOffset);
         e.position.z += moveSpd * delta;
 
-        if (d.type === 'ranged' && e.position.z > -42 && e.position.z < -6) {
+        if (GAME_DATA.enemies[d.type]?.isRanged && e.position.z > -42 && e.position.z < -6) {
           d.attackTimer -= delta;
           if (d.attackTimer <= 0) {
             spawnProjectile(e.position);
@@ -1508,15 +1656,15 @@ function animate() {
         }
       }
       // ゾンビのスプライト揺れ・歩きアニメーション
-      if (d.type === 'normal') {
+      if (d.type === 'normal' || d.type === 'elder' || d.type === 'stage2_normal' || d.type === 'stage3_normal') {
         e.rotation.z = Math.sin(elapsed * 5.2 + e.id) * 0.09;
         e.position.y = Math.abs(Math.sin(elapsed * 5.2 + e.id)) * 0.08;
-      } else if (d.type === 'fast') {
+      } else if (d.type === 'fast' || d.type === 'woman') {
         e.rotation.z = Math.sin(elapsed * 14 + e.id) * 0.14;
         e.position.y = Math.abs(Math.sin(elapsed * 14 + e.id)) * 0.16;
       } else if (d.type === 'ranged') {
         e.position.y = Math.sin(elapsed * 3.5 + e.id) * 0.07;
-      } else if (d.type === 'boss') {
+      } else if (d.type === 'boss' || d.type === 'stage3_boss') {
         e.rotation.z = Math.sin(elapsed * 2.2) * 0.04;
         e.position.y = Math.abs(Math.sin(elapsed * 4.4)) * 0.14;
       }
@@ -1561,6 +1709,12 @@ function animate() {
 // W7: 事前読み込み完了後に START ボタンを有効化
 preloadAssets().then(() => {
   applyPlayerSpriteIfLoaded();
+  buildingTextures.forEach((tex) => {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    tex.needsUpdate = true;
+  });
   btnStart.disabled = false;
   btnStart.textContent = 'START MISSION';
 });
